@@ -3,9 +3,10 @@
 A design system for investment account screens, in two color themes.
 
 Copper is a design system built with Foundry. Its two light themes share one type scale, one spacing
-scale and one set of sizes, and differ only in color. Reference is measured from a working prototype,
-with a few colors darkened where they fell short of WCAG contrast. Patina is Copper's own theme, and
-the default. Every pair of text and background colors is checked in both themes.
+scale and one set of sizes, and differ only in color. Reference is modeled on a public investor portal’s
+visual language, as measured from a working prototype, with a few colors adjusted where they fell short
+of WCAG contrast. Patina, the default, is my own design. Every text and background pair the color roles
+define is checked for contrast in both themes.
 
 ## Status
 
