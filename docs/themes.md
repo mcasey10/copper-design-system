@@ -35,6 +35,7 @@ value for the same thing, Reference keeps one.
 | `text/muted` | #717777 | Labels on white only |
 | `text/muted-on-tint` | #636969 | Labels on any surface |
 | `text/on-solid` | #FFFFFF | Text on every solid fill |
+| `text/on-warning` | #040505 | Text on a warning badge |
 | `text/link` | #1255CC | Links and ghost buttons |
 | `text/link-hover` | #0D3D9E | Links on hover |
 | `text/disabled` | #9B9B9B | Disabled secondary controls |
