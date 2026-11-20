@@ -1,0 +1,10 @@
+/node_modules/
+/dist/
+/plugin/dist/
+/plugin/node_modules/
+*.tgz
+*.log
+.env*
+
+# Session transcripts are never committed.
+*.jsonl

@@ -1,0 +1,33 @@
+# Copper Design System
+
+## Purpose
+Copper is a design system for investment account screens, built with Foundry (the dev dependency
+`@mcasey10/foundry`, installed from its repository at a tag). It has two light color themes, modes of one
+Color collection: **Patina** (the default, first mode, `data-theme="patina"`) and **Reference**
+(`data-theme="reference"`, measured from a working prototype). A theme changes colors only.
+
+`tokens/tokens.json` is the **source of truth**. Generated output (`dist/`) is never edited by hand.
+
+## Hard rules
+- **Fictional data only.** No real company, product, fund or font names, tickers, people, logos or branding
+  in any file: tokens, copy, docs, sample data, comments, commit messages. Use obviously fictional names.
+- **The term lists live outside the repository.** `check:terms` and `check:paths` read them by argument or
+  environment variable (`checks.terms` in foundry.config.json). Never copy a list into the repository, and never
+  print a term from one; report only file, line and list line, as the checks do.
+- **Tokens are the source.** Change `tokens/tokens.json` (and the config) and regenerate; never patch output.
+  Every Color value is an alias to a primitive. Every published token needs a description in its group's
+  `$descriptions`.
+- **Never rely on color alone** for meaning (status, gain/loss, toward/away): pair it with an icon, a sign or a
+  text label. Gain and loss hues stay distinct from the action color (`accent/default`); danger is the loss
+  crimson; `text/on-solid` is the text on every solid fill. The scrim and the two shadow colors are the only
+  translucent colors.
+- **Plan before building.** Propose token, theme and component changes for approval before writing them.
+- **Names.** Every token name must be valid as a Figma variable name: lowercase words, digits and hyphens,
+  separated by `/` (no `.`, `{` or `}`). CSS names carry the `cu` prefix (`--cu-color-text-primary`,
+  `.cu-text-body`); Figma names take none.
+
+## Checks
+Run after any token or config change; each must exit 0:
+`npm run check:config`, `npm run tokens:css`, `npm run contrast` (every pair in both themes),
+`npm run check:tokens`, and on the maintainer's computer `npm run check:terms` and `npm run check:paths`.
+Add a contrast rule whenever a new text or icon color goes on a new background.

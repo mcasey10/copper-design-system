@@ -1,0 +1,65 @@
+{
+  "$schema": "node_modules/@mcasey10/foundry/config/schema.json",
+  "format": 1,
+  "designSystem": {
+    "name": "Copper",
+    "id": "copper",
+    "tagline": "A design system for investment account screens, in two color themes",
+    "versionFrom": "package.json"
+  },
+  "tokens": {
+    "file": "tokens/tokens.json",
+    "prefix": "cu",
+    "collections": [
+      { "group": "primitives", "name": "Primitives", "type": "color", "shape": "ramps", "modes": ["Value"],
+        "defaultMode": "Value", "published": false, "figmaScopes": [{ "scopes": [] }] },
+      { "group": "color", "name": "Color", "type": "color", "shape": "flat", "modes": "$modes", "defaultMode": "first",
+        "aliases": ["primitives"], "published": true,
+        "figmaScopes": [
+          { "match": "^text/", "scopes": ["TEXT_FILL"] },
+          { "match": "^(border|focus)/", "scopes": ["STROKE_COLOR"] },
+          { "match": "^surface/", "scopes": ["FRAME_FILL", "SHAPE_FILL"] },
+          { "match": "^shadow/", "scopes": ["EFFECT_COLOR"] },
+          { "scopes": ["ALL_FILLS", "STROKE_COLOR"] }
+        ] },
+      { "group": "spacing", "name": "Spacing", "type": "dimension", "shape": "flat", "modes": ["Value"],
+        "defaultMode": "Value", "published": true,
+        "figmaScopes": [{ "match": "^radius/", "scopes": ["CORNER_RADIUS"] }, { "scopes": ["GAP"] }] },
+      { "group": "size", "name": "Size", "type": "dimension", "shape": "flat", "modes": ["Value"],
+        "defaultMode": "Value", "published": true,
+        "figmaScopes": [
+          { "match": "^stroke/", "scopes": ["STROKE_FLOAT"] },
+          { "match": "^elevation/", "scopes": ["EFFECT_FLOAT"] },
+          { "scopes": ["WIDTH_HEIGHT"] }
+        ] }
+    ],
+    "typography": { "group": "typography" },
+    "contrast": { "group": "contrast", "collection": "color", "levels": { "body": 4.5, "large": 3, "ui": 3, "exempt": null } }
+  },
+  "css": {
+    "header": "/* Generated from tokens/tokens.json by Foundry. Do not edit; run `npm run tokens:css`. */",
+    "rootOrder": ["primitives", "spacing", "size", "color"],
+    "groups": {
+      "primitives": { "name": "{name}", "comment": "Primitives" },
+      "spacing": { "name": "{name}", "comment": "Spacing and radius" },
+      "size": { "name": "{name}", "comment": "Size, stroke and elevation" },
+      "color": { "name": "color/{name}", "comment": "Color",
+        "modes": {
+          "Patina": { "root": true, "attribute": { "name": "data-theme", "value": "patina" } },
+          "Reference": { "attribute": { "name": "data-theme", "value": "reference" } }
+        } }
+    },
+    "fontFamilyVar": "font-family",
+    "fontFallback": "system-ui, sans-serif",
+    "monoFallback": "ui-monospace, monospace",
+    "textClass": "text-{name}"
+  },
+  "checks": {
+    "terms": {
+      "banned": { "argument": "--banned", "environment": "COPPER_BANNED_TERMS" },
+      "restricted": { "argument": "--restricted", "environment": "COPPER_RESTRICTED_TERMS", "allowedIn": [] },
+      "paths": { "allowedFolders": { "argument": "--allowed-folders", "environment": "COPPER_ALLOWED_FOLDERS" },
+                 "userName": { "argument": "--user-name", "environment": "COPPER_USER_NAME" } }
+    }
+  }
+}
