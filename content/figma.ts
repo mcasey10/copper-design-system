@@ -100,7 +100,7 @@ const content = {
         title: "The two themes",
         rows: [
           ["Patina", "The default theme: the first mode of the Color collection, and the one these pages are shown in."],
-          ["Reference", "Colors measured from a working prototype, with a darker value wherever a measured color fell short of contrast."],
+          ["Reference", "Colors measured from a working prototype, with a few adjusted where they fell short of contrast."],
           ["Switching", "Set a frame's Color mode to Patina or Reference. A theme changes colors only: type, spacing, radius, sizes and strokes are the same in both."],
         ],
       },
