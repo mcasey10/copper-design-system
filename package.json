@@ -11,13 +11,15 @@
   "scripts": {
     "check:config": "foundry check:config",
     "tokens:css": "foundry tokens:css",
+    "tokens:dtcg": "foundry tokens:dtcg",
     "contrast": "foundry contrast",
     "contrast:failures": "foundry contrast:failures",
     "check:tokens": "foundry check:tokens",
+    "check:plugin": "foundry check:plugin",
     "check:terms": "foundry check:terms",
     "check:paths": "foundry check:paths"
   },
   "devDependencies": {
-    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.6"
+    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.7"
   }
 }

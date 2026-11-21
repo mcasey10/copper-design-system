@@ -28,6 +28,8 @@ Color collection: **Patina** (the default, first mode, `data-theme="patina"`) an
 
 ## Checks
 Run after any token or config change; each must exit 0:
-`npm run check:config`, `npm run tokens:css`, `npm run contrast` (every pair in both themes),
-`npm run check:tokens`, and on the maintainer's computer `npm run check:terms` and `npm run check:paths`.
+`npm run check:config`, `npm run tokens:css`, `npm run tokens:dtcg`, `npm run contrast` (every pair in both
+themes), `npm run check:tokens`, `npm run check:plugin`, and on the maintainer's computer `npm run check:terms`
+and `npm run check:paths`. After a change to the plugin, `content/figma.ts` or the config's `figma` or `roles`:
+`npm run typecheck` and `npm run build` in `plugin/`.
 Add a contrast rule whenever a new text or icon color goes on a new background.

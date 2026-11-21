@@ -14,3 +14,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `foundry.config.json`, the npm scripts and the CI workflow that build the token CSS and run the
   token checks with Foundry.
 - `docs/themes.md`: the Reference theme.
+- The plugin (`plugin/`), which builds the library's variables, text styles and three pages (Cover, Read me and
+  Foundations) from the token file with Foundry's page builders; the pages' words are in `content/figma.ts`.
+- `npm run tokens:dtcg`, which writes `dist/tokens.dtcg.json` (the tokens in the DTCG format), and
+  `npm run check:plugin`.

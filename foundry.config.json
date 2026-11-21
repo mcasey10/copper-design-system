@@ -34,6 +34,7 @@
         ] }
     ],
     "typography": { "group": "typography" },
+    "dtcg": { "content": "content/dtcg.ts", "extensionKey": "io.github.mcasey10.copper" },
     "contrast": { "group": "contrast", "collection": "color", "levels": { "body": 4.5, "large": 3, "ui": 3, "exempt": null } }
   },
   "css": {
@@ -54,12 +55,31 @@
     "monoFallback": "ui-monospace, monospace",
     "textClass": "text-{name}"
   },
+  "figma": {
+    "plugin": { "name": "Copper", "id": "copper-design-system-local", "commands": [{ "name": "Build library", "command": "library" }] },
+    "pinModes": { "color": "Patina" },
+    "pages": ["Cover", "Read me", "Foundations"],
+    "redrawnPages": ["Cover", "Read me", "Foundations"]
+  },
+  "roles": {
+    "surface": "color/surface/page", "panel": "color/surface/page", "accentSubtle": "color/surface/selected",
+    "border": "color/border/default", "borderStrong": "color/border/strong",
+    "text": "color/text/primary", "textMuted": "color/text/muted", "accent": "color/text/link",
+    "radiusXs": "spacing/radius/xs", "radiusSm": "spacing/radius/sm", "radiusMd": "spacing/radius/md",
+    "radiusPill": "spacing/radius/pill",
+    "space2xs": "spacing/space/2", "spaceXs": "spacing/space/4", "spaceMd": "spacing/space/8", "spaceLg": "spacing/space/12",
+    "spaceXl": "spacing/space/16", "space2xl": "spacing/space/24", "pagePadding": "spacing/space/40", "barHeight": "size/size/12",
+    "textDisplay": "typography/Display", "textTitle": "typography/Title", "textHeading": "typography/Heading",
+    "textBody": "typography/Body", "textBodyStrong": "typography/Body-strong", "textLabel": "typography/Label",
+    "textCaption": "typography/Caption"
+  },
   "checks": {
     "terms": {
       "banned": { "argument": "--banned", "environment": "COPPER_BANNED_TERMS" },
       "restricted": { "argument": "--restricted", "environment": "COPPER_RESTRICTED_TERMS", "allowedIn": [] },
       "paths": { "allowedFolders": { "argument": "--allowed-folders", "environment": "COPPER_ALLOWED_FOLDERS" },
                  "userName": { "argument": "--user-name", "environment": "COPPER_USER_NAME" } }
-    }
+    },
+    "plugin": { "manifest": "plugin/manifest.json" }
   }
 }

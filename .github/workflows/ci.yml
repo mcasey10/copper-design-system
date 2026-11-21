@@ -38,11 +38,32 @@ jobs:
       - name: Remove the credential
         if: always()
         run: rm -f "$HOME/.gitconfig"
+      # The Foundry commit npm installed: the lockfile's resolved address and npm ls's must agree.
+      - name: Installed Foundry commit
+        run: |
+          locked=$(node -p 'require("./package-lock.json").packages["node_modules/@mcasey10/foundry"].resolved')
+          installed=$(npm ls @mcasey10/foundry --json | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).dependencies["@mcasey10/foundry"].resolved))')
+          echo "lockfile:  $locked"
+          echo "installed: $installed"
+          test "$locked" = "$installed"
       - run: npx foundry check:config
       - run: npm run tokens:css
+      - run: npm run tokens:dtcg
       - run: npm run contrast
       - run: npm run check:tokens
-      # From C2.9: npm run tokens:dtcg; the plugin's npm ci, typecheck and build; git diff --exit-code
+      - run: npm run check:plugin
+      - name: Plugin, npm ci
+        working-directory: plugin
+        run: npm ci --no-audit --no-fund
+      - name: Plugin, typecheck
+        working-directory: plugin
+        run: npm run typecheck
+      - name: Plugin, build
+        working-directory: plugin
+        run: npm run build
+      # Nothing tracked changed: every committed file, generated or not, is as the steps above leave it.
+      - name: Committed files unchanged
+        run: git diff --exit-code
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

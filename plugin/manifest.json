@@ -1,0 +1,10 @@
+{
+  "name": "Copper",
+  "id": "copper-design-system-local",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"], "reasoning": "Builds everything from the bundled tokens; no network access needed." },
+  "menu": [{ "name": "Build library", "command": "library" }]
+}
