@@ -4,7 +4,83 @@ Copper has two light themes. Each is a mode of the Color collection: a frame in 
 mode, and a page by the attribute on its root element (`data-theme="patina"` or
 `data-theme="reference"`). A theme changes colors
 only: the text styles, spacing, radius, sizes and strokes are the same in both. Patina is the default.
-Its section is added here when its colors are set; until then it is a copy of Reference.
+
+## Patina
+
+**What it's for.** Patina gives Copper a look of its own: aged copper's verdigris and warm stone, with fills dark enough for white labels.
+
+Patina, the default, is Copper's own theme, designed with Claude under my direction.
+
+### Colors
+
+Every value is an alias to a primitive. Reference's value is beside it for comparison.
+
+| Role | Patina | Alias | Reference | Alias |
+|---|---|---|---|---|
+| `surface/page` | #FAF8F4 | `stone/50` | #FFFFFF | `neutral/0` |
+| `surface/raised` | #FFFFFF | `neutral/0` | #FFFFFF | `neutral/0` |
+| `surface/subtle` | #EFECE6 | `stone/125` | #F8F8F8 | `neutral/50` |
+| `surface/muted` | #F7F5F1 | `stone/75` | #FAFAFA | `neutral/25` |
+| `surface/inset` | #F4F2ED | `stone/100` | #F8F8F7 | `neutral/60` |
+| `surface/inset-strong` | #E9E6DF | `stone/175` | #F0F0F0 | `neutral/100` |
+| `surface/selected` | #E2EFEB | `verdigris/125` | #E1F5EE | `green/75` |
+| `surface/disabled` | #A29D94 | `stone/500` | #9B9B9B | `neutral/500` |
+| `surface/scrim` | #1A2423 at 30% | `alpha/slate-30` | #000000 at 30% | `alpha/black-30` |
+| `border/default` | #DCD7CE | `stone/225` | #E0E0E0 | `neutral/200` |
+| `border/subtle` | #E6E2DA | `stone/200` | #E8E9E9 | `neutral/150` |
+| `border/strong` | #3A4645 | `slate/750` | #040505 | `neutral/950` |
+| `border/summary` | #B3CDD2 | `verdigris/300` | #C8D8D4 | `green/150` |
+| `border/disabled` | #A29D94 | `stone/500` | #9B9B9B | `neutral/500` |
+| `text/primary` | #1A2423 | `slate/875` | #040505 | `neutral/950` |
+| `text/muted` | #5E6967 | `slate/650` | #717777 | `neutral/600` |
+| `text/muted-on-tint` | #545F5D | `slate/675` | #636969 | `neutral/650` |
+| `text/on-solid` | #FFFFFF | `neutral/0` | #FFFFFF | `neutral/0` |
+| `text/on-warning` | #FFFFFF | `neutral/0` | #040505 | `neutral/950` |
+| `text/link` | #1D5A87 | `petrol/700` | #1255CC | `blue/700` |
+| `text/link-hover` | #123E5F | `petrol/775` | #0D3D9E | `blue/800` |
+| `text/disabled` | #A29D94 | `stone/500` | #9B9B9B | `neutral/500` |
+| `accent/default` | #1F5E58 | `verdigris/700` | #040505 | `neutral/950` |
+| `accent/beacon` | #B0532A | `copper/625` | #007873 | `teal/700` |
+| `focus/ring` | #1D5A87 | `petrol/700` | #1255CC | `blue/700` |
+| `status/info-surface` | #E1EDEF | `verdigris/150` | #E8F5F0 | `green/50` |
+| `status/success-border` | #7DB5A4 | `verdigris/425` | #5DCAA5 | `green/400` |
+| `status/success-icon` | #2A7140 | `green/725` | #007A00 | `green/700` |
+| `status/warning-surface` | #FBF2E1 | `amber/75` | #FFF8E8 | `amber/50` |
+| `status/warning-accent` | #D8962A | `amber/500` | #FFAD00 | `amber/400` |
+| `status/warning-icon` | #8C5A0B | `amber/850` | #A35B00 | `amber/800` |
+| `status/warning-solid` | #A65400 | `amber/825` | #E07000 | `amber/600` |
+| `status/critical` | #962239 | `crimson/725` | #A8132F | `crimson/700` |
+| `status/neutral-surface` | #F4F2ED | `stone/100` | #F8F8F7 | `neutral/60` |
+| `finance/gain` | #2A7140 | `green/725` | #007A00 | `green/700` |
+| `finance/loss` | #962239 | `crimson/725` | #A8132F | `crimson/700` |
+| `finance/toward` | #2A7140 | `green/725` | #007A00 | `green/700` |
+| `finance/away` | #962239 | `crimson/725` | #A8132F | `crimson/700` |
+| `chart/equity` | #2E6E68 | `verdigris/650` | #2BBFB3 | `teal/400` |
+| `chart/bonds` | #9A5634 | `copper/650` | #C8902A | `gold/500` |
+| `chart/reserves` | #66706E | `slate/625` | #888888 | `neutral/550` |
+| `chart/label` | #FFFFFF | `neutral/0` | #040505 | `neutral/950` |
+| `shadow/popover` | #1A2423 at 15% | `alpha/slate-15` | #040505 at 15% | `alpha/ink-15` |
+| `shadow/header` | #1A2423 at 6% | `alpha/slate-6` | #040505 at 6% | `alpha/ink-6` |
+
+### Why
+
+- **Surfaces are warm stone** instead of neutral greys. `surface/raised` stays white, so cards and dialogs
+  still stand out from the page. Disabled fills are a warm grey.
+- **Borders** use the same warm stone for frames and dividers, a grey tinted toward the verdigris for
+  controls, and the warm grey when disabled.
+- **Text.** The ink and the muted greys are tinted toward the verdigris. Links are petrol blue, distinct
+  from the action color. `text/on-solid` stays white.
+- **Accent and focus.** The action color is a dark verdigris instead of black, kept distinct from the gain
+  green. The focus ring shares the links' petrol blue, so it is distinct from the action color too. The
+  coach-mark beacon is copper.
+- **Status.** Summary and success banners use a cooler verdigris-blue, so they stand apart from the stone
+  surfaces. The warning badge is a deeper burnt amber, so its label can be white.
+- **Finance.** The gain green is softer. Loss is a wine crimson, well away from the original red
+  (ΔE2000 ≥ 5); errors and destructive actions share it.
+- **Chart.** The fills are deepened (verdigris, copper, slate) so their labels can be white, where
+  Reference's labels are ink.
+- **Shadows and the scrim** are tinted with the ink instead of black.
+- **Contrast.** Every pair the roles define passes in both themes.
 
 ## Reference
 

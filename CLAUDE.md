@@ -19,7 +19,8 @@ Color collection: **Patina** (the default, first mode, `data-theme="patina"`) an
   `$descriptions`.
 - **Never rely on color alone** for meaning (status, gain/loss, toward/away): pair it with an icon, a sign or a
   text label. Gain and loss hues stay distinct from the action color (`accent/default`); danger is the loss
-  crimson; `text/on-solid` is the text on every solid fill. The scrim and the two shadow colors are the only
+  crimson; `text/on-solid` is the text on every solid fill except two: warning badges take `text/on-warning`,
+  and chart segments take `chart/label`. The scrim and the two shadow colors are the only
   translucent colors.
 - **Plan before building.** Propose token, theme and component changes for approval before writing them.
 - **Names.** Every token name must be valid as a Figma variable name: lowercase words, digits and hyphens,

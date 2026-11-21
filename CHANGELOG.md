@@ -18,3 +18,5 @@ and versions follow [Semantic Versioning](https://semver.org/).
   Foundations) from the token file with Foundry's page builders; the pages' words are in `content/figma.ts`.
 - `npm run tokens:dtcg`, which writes `dist/tokens.dtcg.json` (the tokens in the DTCG format), and
   `npm run check:plugin`.
+- Patina's own colors: 32 new primitives (the stone, slate, verdigris, petrol and copper ramps, and new steps
+  in amber, green, crimson and alpha) and Patina's value for every color role; `docs/themes.md` describes it.
