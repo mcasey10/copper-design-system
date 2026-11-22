@@ -28,3 +28,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
   `cu-density-compact`. Its seven tokens set the heights, side paddings and gaps of buttons and input fields,
   each an alias to a Size or Spacing step. Three new sizes: `size/32` and `size/40` for the compact heights, and
   `size/200` for a page-level input field's width.
+- `definitions/`: Button's and Text field's variant properties and component properties
+  (`components.ts`), what each takes and reports in code (`contract.ts`), and their documentation
+  (`docs.ts`).

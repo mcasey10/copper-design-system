@@ -1,0 +1,84 @@
+// Component definitions: every published component's variant properties and component properties, as plain data.
+// One source for two builds:
+//   • the Figma plugin creates each component's variants and properties from it, and its library checks fail if a
+//     built component doesn't match;
+//   • the Angular components type their inputs from it (VariantValue), their "All variants" stories come from it,
+//     and the parity check fails if a coded component doesn't match.
+// Names and values are written exactly as Figma shows them (sentence case: "Show label"). In code a property name
+// becomes camelCase (showLabel); values keep the same strings. The first value of each variant property is the
+// default. This file keeps its own copies of Foundry's types (format/components.ts), so nothing it reaches imports
+// Foundry.
+
+export type PropertyType = "TEXT" | "BOOLEAN" | "INSTANCE_SWAP" | "SLOT";
+
+export interface PropertyDef {
+  name: string;
+  type: PropertyType;
+  /** TEXT: the default text. BOOLEAN: the default value. */
+  default?: string | boolean;
+}
+
+export interface ComponentDef {
+  /** Variant properties in declaration order, each with its values in display order. */
+  variants: Record<string, readonly string[]>;
+  /** Component properties (text, boolean), in the order they're created. */
+  properties: readonly PropertyDef[];
+}
+
+const text = (name: string, value: string): PropertyDef => ({ name, type: "TEXT", default: value });
+const bool = (name: string, value: boolean): PropertyDef => ({ name, type: "BOOLEAN", default: value });
+
+const BUTTON_STATES = ["default", "hover", "pressed", "focus", "disabled"] as const;
+const FIELD_STATES = ["default", "focus", "error", "error-focus", "disabled"] as const;
+
+const DEFINITIONS = {
+  // 3 × 2 × 5 = 30 variants. md (48px) is the page action; sm (36px) the buttons inside a row. The link kind looks
+  // the same at both sizes. No icon property: Copper has no icons yet.
+  "Controls/Button": {
+    variants: { Kind: ["primary", "secondary", "link"], Size: ["md", "sm"], State: BUTTON_STATES },
+    properties: [text("Label", "Button")],
+  },
+  // 2 × 5 × 2 = 20 variants. md (48px) is the page input; sm (28px) the input inside a table row.
+  "Input/Text field": {
+    variants: { Size: ["md", "sm"], State: FIELD_STATES, Content: ["value", "placeholder"] },
+    properties: [
+      text("Label", "Label"),
+      text("Value", "Value"),
+      text("Placeholder", "Enter a value"),
+      text("Helper", "Helper text"),
+      bool("Show label", true),
+      bool("Show helper", true),
+    ],
+  },
+} as const satisfies Record<string, ComponentDef>;
+
+/** Every definition, by component name. */
+export const COMPONENTS: Record<string, ComponentDef> = DEFINITIONS;
+
+/** The name of a defined component, e.g. "Controls/Button". */
+export type ComponentName = keyof typeof DEFINITIONS;
+/** The values of one variant property, as a union: VariantValue<"Controls/Button", "Kind"> is "primary" | "secondary" | "link". */
+export type VariantValue<
+  C extends ComponentName,
+  P extends keyof (typeof DEFINITIONS)[C]["variants"],
+> = (typeof DEFINITIONS)[C]["variants"][P] extends readonly (infer V)[] ? V : never;
+
+/** A component's definition; throws for a name that has none, so a typo fails loudly. */
+export function componentDef(name: string): ComponentDef {
+  const def = COMPONENTS[name];
+  if (!def) throw new Error(`No component definition for "${name}" in definitions/components.ts`);
+  return def;
+}
+
+/** One property of a component; throws if the component doesn't define it. */
+export function propertyDef(component: string, property: string): PropertyDef {
+  const def = componentDef(component).properties.find((p) => p.name === property);
+  if (!def) throw new Error(`"${component}" has no property "${property}" in definitions/components.ts`);
+  return def;
+}
+
+/** A text property's default text. */
+export const defaultText = (component: string, property: string) => String(propertyDef(component, property).default ?? "");
+
+/** How many variants a component has: the product of its variant properties' value counts (1 if it has none). */
+export const variantCount = (def: ComponentDef) => Object.values(def.variants).reduce((n, values) => n * values.length, 1);

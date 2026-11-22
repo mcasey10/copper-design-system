@@ -1,0 +1,51 @@
+// Documentation registry: the one table for every published component's documentation. Plain data, shared by the
+// Figma plugin (descriptions, documentation links, usage notes) and the Storybook Docs pages.
+//   • description — exactly one sentence: the component's Figma description.
+//   • details — variants, properties and rules, shown in the component's usage note on the Components page.
+//   • use / dont — "Use when" / "Don't use when", shown in the usage note and in the component's own entry under
+//     Guidelines › Component usage.
+//   • related — the Guidelines sections and Patterns with rules that apply to it. Copper has none yet.
+//   • docs — optional. By default a component's documentation link follows DOCS_TARGET (below).
+// The format (the types) is Foundry's (@mcasey10/foundry/format/docs.ts), imported for its types only.
+
+import type { ComponentDoc, DocTarget, ResolvedDoc } from "@mcasey10/foundry/format/docs";
+
+/**
+ * Where documentation links point. "figma": each component's own entry under Guidelines › Component usage in the
+ * Figma file, until Copper's Storybook is published; then "storybook".
+ */
+export const DOCS_TARGET: "figma" | "storybook" = "figma";
+
+/** Every published component's documentation, by its Figma name. */
+export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
+  "Controls/Button": {
+    description: "Starts an action, in primary, secondary or link style.",
+    details:
+      "Kind (primary / secondary / link) × Size (md / sm) × State (default / hover / pressed / focus / disabled). Label " +
+      "is a component property. Height and side padding follow the Density mode. The link kind is text only, looks " +
+      "the same at both sizes, and is underlined in every state.",
+    use: "the user starts an action. One primary per area; secondary for the others; link for a quiet action in a row or a sentence.",
+    dont: "the user goes to another page (use a text link), or the action needs an icon to be understood (Copper has no icons yet).",
+    related: [],
+  },
+  "Input/Text field": {
+    description: "A labeled field for typing a short value, with helper text and an error state.",
+    details:
+      "Size (md / sm) × State (default / focus / error / error-focus / disabled) × Content (value / placeholder). " +
+      "Label, Value, Placeholder, Helper, Show label and Show helper are component properties. The label is in the " +
+      "primary text color. In an error, the border turns the critical color and the helper text becomes the error " +
+      "message. Height and side padding follow the Density mode; the width doesn't.",
+    use: "the user types a short value, such as a name or an amount.",
+    dont: "the user picks from a few fixed options, or writes more than one line.",
+    related: [],
+  },
+};
+
+/** A component's default documentation target: while DOCS_TARGET is "figma", its own Component usage entry. */
+const defaultTarget = (name: string): DocTarget => ({ page: "Guidelines", component: name });
+
+/** A component's documentation with its link target resolved, or undefined if it has none. */
+export function docFor(name: string): ResolvedDoc | undefined {
+  const entry = COMPONENT_DOCS[name];
+  return entry && { ...entry, docs: entry.docs ?? defaultTarget(name) };
+}
