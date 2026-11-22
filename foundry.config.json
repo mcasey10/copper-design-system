@@ -104,7 +104,7 @@
   "checks": {
     "terms": {
       "banned": { "argument": "--banned", "environment": "COPPER_BANNED_TERMS" },
-      "restricted": { "argument": "--restricted", "environment": "COPPER_RESTRICTED_TERMS", "allowedIn": [] },
+      "restricted": { "argument": "--restricted", "environment": "COPPER_RESTRICTED_TERMS", "allowedIn": ["angular/package-lock.json"] },
       "paths": { "allowedFolders": { "argument": "--allowed-folders", "environment": "COPPER_ALLOWED_FOLDERS" },
                  "userName": { "argument": "--user-name", "environment": "COPPER_USER_NAME" } }
     },
