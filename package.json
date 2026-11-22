@@ -20,6 +20,6 @@
     "check:paths": "foundry check:paths"
   },
   "devDependencies": {
-    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.7"
+    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.8"
   }
 }

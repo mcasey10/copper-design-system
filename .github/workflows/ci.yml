@@ -2,6 +2,9 @@
 # Foundry is private: npm reads it with FOUNDRY_READ_TOKEN (read-only Contents on mcasey10/foundry) through a git
 # URL rewrite, removed again right after the install. check:terms and check:paths run only on the maintainer's
 # computer: their lists never leave it.
+# Node 24.22.2: Angular 22 needs Node 24. The Angular steps (angular/) type-check the components and their templates,
+# compare them with their definitions, build Storybook and run the Chrome checks with the runner's own Chrome, as
+# Foundry's Tinplate workflow does.
 name: CI
 on:
   push:
@@ -16,17 +19,23 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
+    env:
+      CHROME_PATH: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Foundry's pin)
         with:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 20.20.2
+          node-version: 24.22.2
           cache: npm
-      - name: Node 20.20.2 and npm 10.8.2
-        run: test "$(node --version)" = v20.20.2 && test "$(npm --version)" = 10.8.2
+          cache-dependency-path: |
+            package-lock.json
+            plugin/package-lock.json
+            angular/package-lock.json
+      - name: Node and npm
+        run: node --version && npm --version && test "$(node --version)" = v24.22.2
       - name: Read access to Foundry
         env:
           FOUNDRY_READ_TOKEN: ${{ secrets.FOUNDRY_READ_TOKEN }}
@@ -61,6 +70,30 @@ jobs:
       - name: Plugin, build
         working-directory: plugin
         run: npm run build
+      - name: Angular, npm ci
+        working-directory: angular
+        run: npm ci --no-audit --no-fund
+      - name: Angular, typecheck (ngc, strict templates)
+        working-directory: angular
+        run: npm run typecheck
+      - name: Angular, check:parity
+        working-directory: angular
+        run: npm run check:parity
+      - name: Angular, check:css
+        working-directory: angular
+        run: npm run check:css
+      - name: Angular, build Storybook
+        working-directory: angular
+        run: npm run build-storybook
+      - name: Angular, check:a11y (axe on every story, in both themes and both densities)
+        working-directory: angular
+        run: npm run check:a11y
+      - name: Angular, check:interactions
+        working-directory: angular
+        run: npm run check:interactions
+      - name: Angular, check:docs
+        working-directory: angular
+        run: npm run check:docs
       # Nothing tracked changed: every committed file, generated or not, is as the steps above leave it.
       - name: Committed files unchanged
         run: git diff --exit-code
