@@ -1,7 +1,7 @@
-// Copper's words on its documentation pages: the Cover, Read me and Foundations. The plugin (plugin/src/main.ts)
-// passes them to Foundry's page builders; the name, tagline and version come from foundry.config.json's designSystem
-// and package.json. What the pages draw with is the config's roles, and what they show comes from tokens/tokens.json.
-// Every sample here is fictional.
+// Copper's words on its Figma pages: the Cover, Read me, Foundations, Components and Guidelines. The plugin
+// (plugin/src/main.ts) passes them to Foundry's page builders; the name, tagline and version come from
+// foundry.config.json's designSystem and package.json. What the pages draw with is the config's roles, and what they
+// show comes from tokens/tokens.json, definitions/components.ts and definitions/docs.ts. Every sample here is fictional.
 
 import type { FigmaContent } from "@mcasey10/foundry/format/figma";
 
@@ -75,7 +75,54 @@ const content = {
           { name: "Elevation/Scale", label: "Elevation · shadow offsets", collection: "size", match: "^elevation/" },
         ],
       },
+      {
+        kind: "modes",
+        collection: "density",
+        title: "Density",
+        description:
+          "Two modes, Default and Compact. Each Density token aliases a Size or Spacing step. Buttons and input fields " +
+          "take their heights and side paddings from them, and an input field the gaps between its label, field and " +
+          "helper text: set a frame's Density mode to switch. Type is the same in both densities. Each panel shows a " +
+          "primary button and a text field at both sizes in its mode.",
+      },
     ],
+  },
+
+  components: {
+    title: "Components",
+    description:
+      "Built from definitions/components.ts and the tokens, and updated in place each time the plugin builds the " +
+      "library, so instances stay linked. Each component set is shown in Patina at the Default density; the rows " +
+      "under it show instances in the other three combinations of theme and density.",
+    sections: {
+      Controls:
+        "Button: Kind (primary / secondary / link) × Size (md / sm) × State (default / hover / pressed / focus / " +
+        "disabled). Primary and secondary are pills whose height and side padding follow the Density mode; the link " +
+        "kind is underlined text.",
+      Input:
+        "Text field: Size (md / sm) × State (default / focus / error / error-focus / disabled) × Content (value / " +
+        "placeholder). An error is a critical border with Helper as the message. Height, side padding and gaps follow " +
+        "the Density mode; the width doesn't.",
+    },
+    usage: { use: "Use when", dont: "Don't use when", guidance: "Full guidance" },
+  },
+
+  guidelines: {
+    title: "Guidelines",
+    width: 1120,
+    intro:
+      "How to use Copper's components. Each component's documentation link opens its entry under Component usage, " +
+      "until Copper's Storybook is published.",
+    related: "Related",
+    componentUsage: {
+      title: "Component usage",
+      summary:
+        "One entry per component: what it is, its default variant, its variants and properties, when to use it and " +
+        "when to use something else.",
+      use: "Use when",
+      dont: "Don't use when",
+    },
+    footer: "Drawn from definitions/docs.ts each time the plugin builds the library. Change the source, not this page.",
   },
 
   readme: {
@@ -83,16 +130,18 @@ const content = {
     width: 960,
     subtitle: ({ version }) => `Version ${version}`,
     intro: ({ tagline }) =>
-      `${tagline}. Every page in this file is drawn from tokens/tokens.json by Copper's plugin. All data shown is fictional.`,
+      `${tagline}. Every page in this file is drawn by Copper's plugin from tokens/tokens.json and the component ` +
+      `definitions. All data shown is fictional.`,
     sections: [
       {
         kind: "definitions",
         title: "What's in this file",
         rows: [
-          ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing and Size."],
+          ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing, Size and Density (Default and Compact)."],
           ["Text styles", "Every text style, in one font family."],
-          ["Foundations", "Every color in both themes, the primitives, the text styles, and the spacing, radius, size, stroke and elevation scales."],
-          ["Components", "Not yet. They come next, built on these variables and text styles."],
+          ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
+          ["Components", "Button and Text field, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
+          ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
         ],
       },
       {
@@ -102,6 +151,15 @@ const content = {
           ["Patina", "The default theme: the first mode of the Color collection, and the one these pages are shown in."],
           ["Reference", "Colors measured from a working prototype, with a few adjusted where they fell short of contrast."],
           ["Switching", "Set a frame's Color mode to Patina or Reference. A theme changes colors only: type, spacing, radius, sizes and strokes are the same in both."],
+        ],
+      },
+      {
+        kind: "definitions",
+        title: "The two densities",
+        rows: [
+          ["Default", "The first mode of the Density collection, and the one these pages are shown in."],
+          ["Compact", "Shorter buttons and page-level input fields, with less side padding. Type is the same in both densities."],
+          ["Switching", "Set a frame's Density mode to Default or Compact."],
         ],
       },
       {
@@ -118,10 +176,10 @@ const content = {
         kind: "steps",
         title: "Changing Copper",
         items: [
-          "Change tokens/tokens.json.",
+          "Change tokens/tokens.json, or a component's definition in definitions/components.ts.",
           "Run the checks: npm run contrast and npm run check:tokens.",
           "Build the plugin: npm run build in plugin/.",
-          "Run Build library again. The Cover, this page and Foundations are drawn again where they were.",
+          "Run Build library again. The Cover, this page, Foundations and Guidelines are drawn again where they were; the components are updated in place, so their instances stay linked.",
         ],
       },
     ],
@@ -135,7 +193,7 @@ const content = {
     padding: 96,
     titleWidth: 1200,
     pinModes: { color: "Patina" },
-    eyebrow: { text: "TOKENS · THEMES · FOUNDATIONS", size: 28, style: "Semi Bold", letterSpacing: 12 },
+    eyebrow: { text: "TOKENS · THEMES · COMPONENTS", size: 28, style: "Semi Bold", letterSpacing: 12 },
     name: { size: 200, style: "Bold" },
     tagline: { size: 44, style: "Regular", breakAfter: "screens," },
     version: { text: ({ version }) => `Version ${version}`, size: 28, style: "Medium" },

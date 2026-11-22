@@ -36,6 +36,13 @@ and `npm run check:paths`. After a change to the plugin, `content/figma.ts` or t
 `npm run typecheck` and `npm run build` in `plugin/`.
 Add a contrast rule whenever a new text or icon color goes on a new background.
 
+## Figma (`plugin/`)
+The plugin builds each component from its definition (`plugin/src/components/`, on Foundry's `ensureComponentSet`):
+every fill, stroke, padding, gap and radius bound to a variable, heights, side paddings and a field's gaps bound to the
+Density variables, and layer names kept stable ("Label", "Field", "Helper"), since sets and layers are updated in place by name.
+Descriptions and usage come from `definitions/docs.ts`. Copper's own library checks are in `plugin/src/checks.ts`; a
+build's notification must end "library checks: pass".
+
 ## Angular (`angular/`)
 Copper's components in Angular 22: standalone components with signal inputs (`input()`, `model()`,
 `output()`), OnPush, emulated encapsulation, one folder per component (`button/button.ts`, `.html`, `.css`,

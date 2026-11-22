@@ -1,26 +1,49 @@
-// Copper's plugin: hands Foundry's runPlugin Copper's config, tokens and page builders.
+// Copper's plugin: hands Foundry's runPlugin Copper's config, tokens, tables and page builders.
 //
 // Menu command (Plugins → Development → Copper):
-//   • Build library — the variables, the text styles, and the Cover, Read me and Foundations pages.
+//   • Build library — the variables, the text styles, and the Cover, Read me, Foundations, Components and Guidelines
+//     pages.
 //
-// The three pages are drawn by Foundry's builders with Copper's words (content/figma.ts) and the config's roles.
-// Copper has no components yet, so its definitions and documentation tables are empty and there is no Components page.
-// foundry.config.json gives the names (only the keys imported here are bundled); the pages build in the order below.
+// The components (Button and Text field) are built from definitions/components.ts by Copper's specs
+// (src/components/), with their descriptions and usage from definitions/docs.ts. The pages are drawn by Foundry's
+// builders with Copper's words (content/figma.ts) and the config's roles. foundry.config.json gives the names (only the
+// keys imported here are bundled); the pages build in the order below: Components first, since Foundations and
+// Guidelines show its components.
 
 import { runPlugin } from "@mcasey10/foundry/plugin/main";
-import type { PluginSetup } from "@mcasey10/foundry/plugin/core/setup";
-import { buildFoundations } from "@mcasey10/foundry/plugin/library/pages/foundations";
+import type { PluginSetup, LibraryPage } from "@mcasey10/foundry/plugin/core/setup";
+import { buildGuidelines } from "@mcasey10/foundry/plugin/library/pages/guidelines";
 import { buildReadme } from "@mcasey10/foundry/plugin/library/pages/readme";
 import { buildCover } from "@mcasey10/foundry/plugin/library/pages/cover";
-import { designSystem, tokens as tokenModel, figma as figmaConfig, roles } from "../../foundry.config.json";
+import { designSystem, tokens as tokenModel, figma as figmaConfig, roles, targets } from "../../foundry.config.json";
 import tokens from "../../tokens/tokens.json";
 import { version } from "../../package.json";
 import content from "../../content/figma";
+import { COMPONENTS, componentDef, propertyDef, variantCount } from "../../definitions/components";
+import { COMPONENT_DOCS, docFor } from "../../definitions/docs";
+import { buildComponents, type Library } from "./pages/components";
+import { buildFoundations } from "./pages/foundations";
+import { LIBRARY_CHECKS, useKit } from "./checks";
+import { describe } from "./docs";
 
-/** Copper has no components yet: any lookup into the empty table is a mistake. */
-const noComponents = (name: string): never => {
-  throw new Error(`Copper has no components yet (${name})`);
-};
+/** The component sets, which the Components page builds and the pages after it show. */
+let lib: Library;
+
+const LIBRARY_PAGES: LibraryPage[] = [
+  {
+    page: "Components",
+    build: async (kit, page) => {
+      useKit(kit);
+      lib = await buildComponents(kit, page);
+    },
+  },
+  { page: "Foundations", build: (kit, page) => buildFoundations(kit, page, lib) },
+  // Only "Component usage": each component's documentation link opens its entry there, until Copper's Storybook is
+  // published.
+  { page: "Guidelines", build: (kit, page) => buildGuidelines(kit, page, content.guidelines, { icons: new Map(), sections: async () => {} }) },
+  { page: "Read me", build: (kit, page) => buildReadme(kit, page, content.readme) },
+  { page: "Cover", focus: true, build: (kit, page) => buildCover(kit, page, content.cover) },
+];
 
 runPlugin({
   designSystem,
@@ -29,19 +52,17 @@ runPlugin({
   tokens,
   roles,
   version,
-  definitions: { components: {}, componentDef: noComponents, propertyDef: noComponents, variantCount: () => 0 },
+  definitions: { file: targets.angular.definitions, components: COMPONENTS, componentDef, propertyDef, variantCount },
   docs: {
-    components: {},
+    file: targets.angular.storybook.docs,
+    components: COMPONENT_DOCS,
+    // Copper has no icons: nothing reads this entry.
     icon: { description: () => "", details: "", use: "", dont: "", related: [], docs: { url: "" } },
-    docFor: () => undefined,
-    describe: () => "",
+    docFor,
+    describe,
   },
   icons: { glyphs: {}, svgFor: (body) => body },
-  pages: [
-    { page: "Foundations", build: (kit, page) => buildFoundations(kit, page, content.foundations) },
-    { page: "Read me", build: (kit, page) => buildReadme(kit, page, content.readme) },
-    { page: "Cover", focus: true, build: (kit, page) => buildCover(kit, page, content.cover) },
-  ],
-  checks: { linkText: [], components: [], linkPages: [] },
+  pages: LIBRARY_PAGES,
+  checks: LIBRARY_CHECKS,
   examples: {},
 });

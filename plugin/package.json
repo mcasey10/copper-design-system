@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Local plugin that builds Copper's library from ../tokens/tokens.json. No network access.",
+  "description": "Local plugin that builds Copper's library from ../tokens/tokens.json and ../definitions/. No network access.",
   "scripts": {
     "build": "esbuild src/main.ts --bundle --outfile=dist/code.js --target=es2017 --log-level=warning",
     "typecheck": "tsc --noEmit -p ."

@@ -63,13 +63,14 @@
   "figma": {
     "plugin": { "name": "Copper", "id": "copper-design-system-local", "commands": [{ "name": "Build library", "command": "library" }] },
     "pinModes": { "color": "Patina", "density": "Default" },
-    "pages": ["Cover", "Read me", "Foundations"],
-    "redrawnPages": ["Cover", "Read me", "Foundations"]
+    "pages": ["Cover", "Read me", "Foundations", "Components", "Guidelines"],
+    "redrawnPages": ["Cover", "Read me", "Foundations", "Guidelines"],
+    "componentsPage": "Components"
   },
   "roles": {
     "surface": "color/surface/page", "panel": "color/surface/page", "accentSubtle": "color/surface/selected",
     "border": "color/border/default", "borderStrong": "color/border/strong",
-    "text": "color/text/primary", "textMuted": "color/text/muted", "accent": "color/text/link",
+    "text": "color/text/primary", "textMuted": "color/text/muted", "accent": "color/text/link", "focus": "color/focus/ring",
     "radiusXs": "spacing/radius/xs", "radiusSm": "spacing/radius/sm", "radiusMd": "spacing/radius/md",
     "radiusPill": "spacing/radius/pill",
     "space2xs": "spacing/space/2", "spaceXs": "spacing/space/4", "spaceMd": "spacing/space/8", "spaceLg": "spacing/space/12",

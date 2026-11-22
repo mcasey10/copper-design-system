@@ -12,7 +12,8 @@ define is checked for contrast in both themes.
 
 In progress. Today Copper holds its design tokens: primitives, the semantic colors in both themes,
 spacing, sizes, the Default and Compact densities, text styles and the contrast rules. Its first two components,
-Button and Text field, are coded in Angular (`angular/`), with their Storybook; their Figma components come next.
+Button and Text field, are coded in Angular (`angular/`), with their Storybook, and built in Figma by Copper's plugin
+from the same definitions.
 [docs/themes.md](docs/themes.md) describes each theme.
 
 ## Run the checks

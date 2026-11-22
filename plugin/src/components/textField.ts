@@ -1,0 +1,115 @@
+// Input/Text field: Size (md / sm) × State (default / focus / error / error-focus / disabled) × Content (value /
+// placeholder), 20 variants, from definitions/components.ts. Properties: Label, Value, Placeholder, Helper (text), Show
+// label and Show helper (boolean).
+// The label above (Label, text/primary), the field, and the helper text below (Label, text/muted-on-tint). The field's
+// height and side padding and the gaps between the three come from the Density collection (control/height or
+// field/height-sm, field/padding-x, field/gap); the width doesn't change with density (size/200, size/120). Focus keeps
+// the 1px ink border and adds Foundry's focus ring outside the field. An error is a 2px status/critical border, inside,
+// and the helper text becomes the message (Label-strong, status/critical), so it never relies on color alone. Every
+// fill, stroke, padding, gap and radius is bound to a variable, as the angular/ CSS does.
+
+import { Kit, color, density, space, size, configureFrame, truncate } from "@mcasey10/foundry/plugin/core/helpers";
+import {
+  ComponentSetSpec, Props, combos, ensureFrame, ensureText, prune, reference, ensureFocusRing, defineProp, variantAxes,
+} from "@mcasey10/foundry/plugin/core/ensure";
+import { defaultText } from "../../../definitions/components";
+import { describe } from "../docs";
+
+const NAME = "Input/Text field";
+
+interface FieldLook {
+  stroke: string;
+  /** The border's width: 1 (stroke/1), or 2 (stroke/2) for an error. */
+  weight: number;
+  label: string;
+  value: string;
+  helper: string;
+  helperStyle: string;
+  ring?: boolean;
+}
+
+const DEFAULT: FieldLook = {
+  stroke: "border/strong", weight: 1, label: "text/primary", value: "text/primary", helper: "text/muted-on-tint", helperStyle: "Label",
+};
+const ERROR: FieldLook = { ...DEFAULT, stroke: "status/critical", weight: 2, helper: "status/critical", helperStyle: "Label-strong" };
+
+/** Each State's look. The same tokens as angular/src/text-field/text-field.css. */
+const LOOKS: Record<string, FieldLook> = {
+  default: DEFAULT,
+  focus: { ...DEFAULT, ring: true },
+  error: ERROR,
+  "error-focus": { ...ERROR, ring: true },
+  disabled: { ...DEFAULT, stroke: "border/disabled", label: "text/disabled", value: "text/disabled", helper: "text/disabled" },
+};
+
+/** The placeholder's color in every State, as in code (::placeholder). */
+const PLACEHOLDER = "text/muted-on-tint";
+
+export function textFieldSpec(kit: Kit): ComponentSetSpec {
+  return {
+    name: NAME,
+    description: describe(NAME),
+    variants: combos(variantAxes(NAME)),
+    columnProp: "State",
+
+    async build(comp: ComponentNode, p: Props) {
+      const md = p.Size === "md";
+      const look = LOOKS[p.State];
+      const zero = space(kit, "space/0");
+      configureFrame(comp, {
+        gap: density(kit, "field/gap"),
+        padding: zero,
+        radius: space(kit, "radius/none"),
+        width: size(kit, md ? "size/200" : "size/120"),
+      });
+
+      const label = await ensureText(kit, comp, "Label", defaultText(NAME, "Label"), "Label", look.label, 0);
+
+      const field = ensureFrame(
+        comp,
+        "Field",
+        {
+          direction: "HORIZONTAL",
+          align: "CENTER",
+          gap: zero,
+          padding: { x: density(kit, "field/padding-x"), y: zero },
+          height: density(kit, md ? "control/height" : "field/height-sm"),
+          fill: color(kit, "surface/raised"),
+          stroke: color(kit, look.stroke),
+          strokeSides: { top: look.weight, right: look.weight, bottom: look.weight, left: look.weight },
+          radius: space(kit, "radius/sm"),
+          fillWidth: true,
+        },
+        1
+      );
+      // Value variants show the Value layer; placeholder variants show the Placeholder layer instead.
+      const content =
+        p.Content === "placeholder"
+          ? await ensureText(kit, field, "Placeholder", defaultText(NAME, "Placeholder"), "Body", PLACEHOLDER, 0)
+          : await ensureText(kit, field, "Value", defaultText(NAME, "Value"), "Body", look.value, 0);
+      truncate(content, { fill: true });
+      const ring = ensureFocusRing(kit, field, !!look.ring, space(kit, "radius/sm"));
+      prune(field, ring ? [content, ring] : [content]);
+
+      const helper = await ensureText(kit, comp, "Helper", defaultText(NAME, "Helper"), look.helperStyle, look.helper, 2);
+      prune(comp, [label, field, helper]);
+    },
+
+    wire(set: ComponentSetNode, variants: ComponentNode[]) {
+      const labelKey = defineProp(set, "Label");
+      const valueKey = defineProp(set, "Value");
+      const placeholderKey = defineProp(set, "Placeholder");
+      const helperKey = defineProp(set, "Helper");
+      const showLabelKey = defineProp(set, "Show label");
+      const showHelperKey = defineProp(set, "Show helper");
+      for (const comp of variants) {
+        reference(comp, "Label", "characters", labelKey);
+        reference(comp, "Label", "visible", showLabelKey);
+        reference(comp, "Value", "characters", valueKey);
+        reference(comp, "Placeholder", "characters", placeholderKey);
+        reference(comp, "Helper", "characters", helperKey);
+        reference(comp, "Helper", "visible", showHelperKey);
+      }
+    },
+  };
+}

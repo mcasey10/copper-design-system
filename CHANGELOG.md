@@ -38,3 +38,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   typing, the label and helper, the error, disabled and the Compact density. The token CSS comes from
   `foundry tokens:css`. `foundry.config.json` gains the Angular target, with the density loop for `check:a11y` and
   documentation links to the Figma file (`docsTarget: "figma"`); `definitions/docs.ts` gains `storybookDocsId`.
+- Button and Text field in Figma: the plugin builds both from `definitions/` (`plugin/src/components/`), with
+  every fill, stroke, padding, gap and radius bound to a variable, and their heights and side paddings (the link
+  kind hugs its label) and the field's gaps bound to the Density collection. It also draws two more pages:
+  Components, with each component set, three rows of its instances in the other combinations of theme and density,
+  and its usage note; and Guidelines, with only Component usage, where each component's documentation link points.
+  Foundations gains the Density modes, each with a primary button and a text field at both sizes. Copper's own
+  library checks: the link kind's underlined text style, nothing unbound, and the Density bindings.
