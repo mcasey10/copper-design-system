@@ -2,6 +2,11 @@
 /dist/
 /plugin/dist/
 /plugin/node_modules/
+/angular/node_modules/
+/angular/.angular/
+/angular/storybook-static/
+/angular/src/tokens.css
+/angular/a11y-report.json
 *.tgz
 *.log
 .env*

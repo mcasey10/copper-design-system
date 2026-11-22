@@ -35,3 +35,16 @@ themes), `npm run check:tokens`, `npm run check:plugin`, and on the maintainer's
 and `npm run check:paths`. After a change to the plugin, `content/figma.ts` or the config's `figma` or `roles`:
 `npm run typecheck` and `npm run build` in `plugin/`.
 Add a contrast rule whenever a new text or icon color goes on a new background.
+
+## Angular (`angular/`)
+Copper's components in Angular 22: standalone components with signal inputs (`input()`, `model()`,
+`output()`), OnPush, emulated encapsulation, one folder per component (`button/button.ts`, `.html`, `.css`,
+`.stories.ts`), and Storybook 10.6 for Angular. Node 24.22.2 in `angular/`. Each component follows its
+definition and contract under Foundry's Angular mapping: variant inputs typed `VariantValue<"Name", "Axis">`, no
+`state` input (hover, pressed and focus are CSS; disabled is `disabled` with `booleanAttribute`), events as
+`output()` under their own names, an input with its `<x>Change` event as one `model()`. CSS uses token custom
+properties and text classes only; heights, side paddings and gaps come from the Density tokens. Start a component
+with `npx foundry angular:stub "<Figma name>"`, then add it to `src/coded.ts` and `src/index.ts`. A story shows a
+density with the class on an element in its template, never with its own `density` global (the density loop sets
+that). Run in `angular/`, each must exit 0: `npm run typecheck`, `check:parity`, `check:css`, `build-storybook`,
+then `check:a11y` (both themes × both densities), `check:interactions` and `check:docs`.

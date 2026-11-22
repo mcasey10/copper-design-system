@@ -1,0 +1,92 @@
+/* Controls/Button. Every value is a token. Height and side padding come from the Density collection
+   (control/height, control/padding-x and their -sm forms), so the Compact density applies through its class. */
+:host {
+  display: inline-flex;
+}
+
+.cu-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--cu-control-height);
+  margin: 0;
+  padding: 0 var(--cu-control-padding-x);
+  border: var(--cu-stroke-control) solid transparent;
+  border-radius: var(--cu-radius-pill);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cu-button--sm {
+  height: var(--cu-control-height-sm);
+  padding: 0 var(--cu-control-padding-x-sm);
+}
+
+.cu-button--primary {
+  background: var(--cu-color-accent-default);
+  color: var(--cu-color-text-on-solid);
+}
+
+.cu-button--primary:hover:not(:disabled) {
+  background: var(--cu-color-accent-hover);
+}
+
+.cu-button--primary:active:not(:disabled) {
+  background: var(--cu-color-accent-pressed);
+}
+
+.cu-button--secondary {
+  background: var(--cu-color-surface-raised);
+  color: var(--cu-color-text-primary);
+  border-color: var(--cu-color-border-strong);
+}
+
+.cu-button--secondary:hover:not(:disabled) {
+  background: var(--cu-color-surface-hover);
+}
+
+.cu-button--secondary:active:not(:disabled) {
+  background: var(--cu-color-surface-pressed);
+}
+
+/* The link kind is text only, hugging its label, and looks the same at both sizes; it is underlined in every state
+   (its text style, Body-link). */
+.cu-button--link,
+.cu-button--link.cu-button--sm {
+  height: auto;
+  min-height: var(--cu-size-24);
+  padding: 0;
+  border-color: transparent;
+  border-radius: var(--cu-radius-sm);
+  background: transparent;
+  color: var(--cu-color-text-link);
+}
+
+.cu-button--link:hover:not(:disabled),
+.cu-button--link:active:not(:disabled) {
+  color: var(--cu-color-text-link-hover);
+}
+
+/* The focus ring: 2px focus/ring, outside the control (3px away), so it never shifts the layout. */
+.cu-button:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}
+
+.cu-button:disabled {
+  cursor: default;
+}
+
+.cu-button--primary:disabled {
+  background: var(--cu-color-surface-disabled);
+}
+
+.cu-button--secondary:disabled {
+  border-color: var(--cu-color-border-disabled);
+  color: var(--cu-color-text-disabled);
+}
+
+.cu-button--link:disabled {
+  color: var(--cu-color-text-disabled);
+}

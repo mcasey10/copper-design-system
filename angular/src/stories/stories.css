@@ -1,0 +1,29 @@
+/* The stories' own look: the "All variants" table and the rows of examples. Tokens only. */
+.cu-variants {
+  border-collapse: separate;
+  border-spacing: var(--cu-space-16) var(--cu-space-12);
+  color: var(--cu-color-text-primary);
+}
+
+.cu-variants th {
+  color: var(--cu-color-text-muted);
+  font-weight: inherit;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cu-variants td {
+  vertical-align: top;
+}
+
+.cu-story-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cu-space-16);
+}
+
+body {
+  background: var(--cu-color-surface-page);
+  color: var(--cu-color-text-primary);
+}

@@ -1,0 +1,7 @@
+// The coded table: every defined component (definitions/components.ts) → its Angular class and its source file,
+// relative to angular/. `foundry check:parity` reads each component's declarations from its source and fails if a
+// defined component is missing here. Plain data: nothing here imports Angular.
+export const CODED = {
+  "Controls/Button": { component: "Button", source: "src/button/button.ts" },
+  "Input/Text field": { component: "TextField", source: "src/text-field/text-field.ts" },
+};

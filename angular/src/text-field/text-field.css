@@ -1,0 +1,80 @@
+/* Input/Text field. Every value is a token. The box's height and side padding and the gaps between label, box and
+   helper come from the Density collection (control/height, field/height-sm, field/padding-x, field/gap); the width
+   (size/200, size/120) doesn't change with density. */
+:host {
+  display: inline-flex;
+}
+
+.cu-text-field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--cu-field-gap);
+  width: var(--cu-size-200);
+}
+
+.cu-text-field--sm {
+  width: var(--cu-size-120);
+}
+
+.cu-text-field__label {
+  color: var(--cu-color-text-primary);
+}
+
+.cu-text-field__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--cu-control-height);
+  margin: 0;
+  padding: 0 var(--cu-field-padding-x);
+  border: var(--cu-stroke-1) solid var(--cu-color-border-strong);
+  border-radius: var(--cu-radius-sm);
+  background: var(--cu-color-surface-raised);
+  color: var(--cu-color-text-primary);
+}
+
+.cu-text-field--sm .cu-text-field__input {
+  height: var(--cu-field-height-sm);
+}
+
+.cu-text-field__input::placeholder {
+  color: var(--cu-color-text-muted-on-tint);
+  opacity: 1;
+}
+
+/* Focus: the 1px ink border stays, and the 2px focus/ring sits outside the box (3px away). :focus-within on the
+   field, so a story can force it through the host's first child (data-state="focus"). */
+.cu-text-field__input:focus {
+  outline: none;
+}
+
+.cu-text-field:focus-within .cu-text-field__input {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}
+
+.cu-text-field__helper {
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+/* Error: a 2px status/critical border (the 1px border and a 1px inset line, so nothing moves), and the helper text
+   becomes the error message, in Label-strong. Also aria-invalid, so the color is never the only sign. */
+.cu-text-field--invalid .cu-text-field__input {
+  border-color: var(--cu-color-status-critical);
+  box-shadow: inset 0 0 0 var(--cu-stroke-1) var(--cu-color-status-critical);
+}
+
+.cu-text-field--invalid .cu-text-field__helper {
+  color: var(--cu-color-status-critical);
+}
+
+.cu-text-field__input:disabled {
+  border-color: var(--cu-color-border-disabled);
+  color: var(--cu-color-text-disabled);
+}
+
+/* Disabled: the label and helper take text/disabled, exempt from contrast as parts of an inactive control (WCAG 1.4.3);
+   the field carries aria-disabled, which says so to assistive technology and to axe. */
+.cu-text-field--disabled .cu-text-field__label,
+.cu-text-field--disabled .cu-text-field__helper {
+  color: var(--cu-color-text-disabled);
+}

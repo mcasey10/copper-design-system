@@ -11,7 +11,8 @@ define is checked for contrast in both themes.
 ## Status
 
 In progress. Today Copper holds its design tokens: primitives, the semantic colors in both themes,
-spacing, sizes, text styles and the contrast rules. A Figma library and components come next.
+spacing, sizes, the Default and Compact densities, text styles and the contrast rules. Its first two components,
+Button and Text field, are coded in Angular (`angular/`), with their Storybook; their Figma components come next.
 [docs/themes.md](docs/themes.md) describes each theme.
 
 ## Run the checks
@@ -28,6 +29,20 @@ npm run check:tokens      # every published token has a description; the version
 
 `check:terms` and `check:paths` run on the maintainer's computer only: they read lists kept outside
 the repository.
+
+The Angular components need Node 24.22.2 (Angular 22 needs 24.15 or later) and Chrome for the last three checks:
+
+```bash
+cd angular
+npm ci
+npm run typecheck           # ngc, strict templates: the components and their stories
+npm run check:parity        # each component declares what its definition and contract give it
+npm run check:css           # tokens only, in CSS, inline styles and templates
+npm run build-storybook     # writes storybook-static/
+npm run check:a11y          # axe on every story, in both themes and both densities
+npm run check:interactions  # every play function
+npm run check:docs          # every component has its Docs page
+```
 
 In CSS, Patina is on `:root`. To choose a theme, set `data-theme="patina"` or `data-theme="reference"`
 on the root element. Every token's CSS name starts with `--cu-`, and every text style's class with

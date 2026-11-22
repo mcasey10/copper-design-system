@@ -49,3 +49,10 @@ export function docFor(name: string): ResolvedDoc | undefined {
   const entry = COMPONENT_DOCS[name];
   return entry && { ...entry, docs: entry.docs ?? defaultTarget(name) };
 }
+
+/**
+ * The id of a component's Storybook Docs page: its stories sit under "Components/" followed by its name
+ * ("Controls/Button" → "components-controls-button--docs"). `foundry check:docs` reads it.
+ */
+export const storybookDocsId = (name: string): string =>
+  `${`Components/${name}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}--docs`;

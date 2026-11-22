@@ -78,6 +78,29 @@
     "textBody": "typography/Body", "textBodyStrong": "typography/Body-strong", "textLabel": "typography/Label",
     "textCaption": "typography/Caption"
   },
+  "targets": {
+    "angular": {
+      "kind": "angular",
+      "folder": "angular",
+      "index": "angular/src/index.ts",
+      "coded": "angular/src/coded.ts",
+      "definitions": "definitions/components.ts",
+      "contract": "definitions/contract.ts",
+      "storybook": {
+        "static": "angular/storybook-static",
+        "colorCollection": "color",
+        "densityCollection": "density",
+        "viewport": [1024, 768],
+        "a11y": { "disabledRules": ["region", "landmark-one-main", "page-has-heading-one"], "report": "angular/a11y-report.json" },
+        "interactionsTag": "play-fn",
+        "docs": "definitions/docs.ts",
+        "docsTarget": "figma",
+        "docsTitle": "Components/"
+      },
+      "css": { "scan": "angular/src", "tokens": "angular/src/tokens.css" }
+    }
+  },
+  "commands": { "build-storybook": "npm run build-storybook" },
   "checks": {
     "terms": {
       "banned": { "argument": "--banned", "environment": "COPPER_BANNED_TERMS" },

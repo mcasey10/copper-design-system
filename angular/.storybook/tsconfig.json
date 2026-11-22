@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "allowSyntheticDefaultImports": true, "resolveJsonModule": true },
+  "include": [
+    "../src/**/*.ts",
+    "./preview.ts",
+    "../../definitions/*.ts",
+    "../../node_modules/@mcasey10/foundry/targets/angular/stories.ts",
+    "../../node_modules/@mcasey10/foundry/targets/angular/mapping.ts",
+    "../../node_modules/@mcasey10/foundry/targets/storybook/stories.ts",
+    "../../node_modules/@mcasey10/foundry/targets/react/mapping.ts"
+  ]
+}

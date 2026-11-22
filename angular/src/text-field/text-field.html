@@ -1,0 +1,26 @@
+<div
+  class="cu-text-field"
+  [class.cu-text-field--sm]="size() === 'sm'"
+  [class.cu-text-field--invalid]="invalid()"
+  [class.cu-text-field--disabled]="disabled()"
+  [attr.aria-disabled]="disabled() ? 'true' : null"
+>
+  @if (showLabel()) {
+    <label class="cu-text-field__label cu-text-label" [for]="id">{{ label() }}</label>
+  }
+  <input
+    class="cu-text-field__input cu-text-body"
+    type="text"
+    [id]="id"
+    [value]="value()"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [attr.aria-label]="showLabel() ? null : label()"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-describedby]="showHelper() ? helperId : null"
+    (input)="onInput($event)"
+  />
+  @if (showHelper()) {
+    <span class="cu-text-field__helper" [class.cu-text-label]="!invalid()" [class.cu-text-label-strong]="invalid()" [id]="helperId">{{ helper() }}</span>
+  }
+</div>
