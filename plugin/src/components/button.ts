@@ -5,6 +5,10 @@
 // label (at least size/24 tall, as in code), looks the same at both sizes, and is underlined in every state through its
 // text style, Body-link. Focus keeps the default look and adds Foundry's focus ring outside the control. Every fill,
 // stroke, padding, gap and radius is bound to a variable (zeros to space/0 and radius/none), as the angular/ CSS does.
+// Every kind has a 1.5px stroke (stroke/control) included in the layout, as code's border is, so each button is as wide
+// as in code (label + 2 × side padding + 2 × 1.5): secondary's is border/strong (border/disabled when disabled); primary's
+// and the link kind's are transparent (code's `border-color: transparent`), bound to the variant's own fill or text
+// color at opacity 0, so nothing in them is raw.
 
 import { Kit, color, density, space, size, configureFrame, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import {
@@ -43,7 +47,7 @@ const LOOKS: Record<string, Record<string, Look>> = {
   },
 };
 
-/** The secondary kind's border: 1.5px, which the stroke scale binds to stroke/control. */
+/** Every kind's border: 1.5px, which the stroke scale binds to stroke/control. */
 const BORDER = 1.5;
 
 /** The text style of a kind's label: the link kind's is underlined. Check row 1 (checks.ts) holds the same rule. */
@@ -71,9 +75,16 @@ export function buttonSpec(kit: Kit): ComponentSetSpec {
         height: link ? undefined : density(kit, md ? "control/height" : "control/height-sm"),
         radius,
         fill: look.fill ? color(kit, look.fill) : undefined,
-        stroke: look.stroke ? color(kit, look.stroke) : undefined,
-        strokeSides: look.stroke ? { top: BORDER, right: BORDER, bottom: BORDER, left: BORDER } : undefined,
+        stroke: color(kit, look.stroke ?? look.fill ?? look.text),
+        strokeSides: { top: BORDER, right: BORDER, bottom: BORDER, left: BORDER },
       });
+      // Primary's and the link kind's borders are transparent in code: the same stroke, at opacity 0.
+      if (!look.stroke) {
+        const paint = comp.strokes[0] as SolidPaint;
+        if ((paint.opacity ?? 1) !== 0) comp.strokes = [{ ...paint, opacity: 0 }];
+      }
+      // The stroke takes space, as code's border does (box-sizing: border-box).
+      if (!comp.strokesIncludedInLayout) comp.strokesIncludedInLayout = true;
       // The link kind hugs its label but keeps a 24px target, as min-height does in code.
       if (link) setNum(comp, "minHeight", size(kit, "size/24"));
       const label = await ensureText(kit, comp, "Label", defaultText(NAME, "Label"), labelStyle(p.Kind), look.text, 0);

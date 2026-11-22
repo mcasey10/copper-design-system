@@ -25,7 +25,9 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "is a component property. Height and side padding follow the Density mode. The link kind is text only, looks " +
       "the same at both sizes, and is underlined in every state.",
     use: "the user starts an action. One primary per area; secondary for the others; link for a quiet action in a row or a sentence.",
-    dont: "the user goes to another page (use a text link), or the action needs an icon to be understood (Copper has no icons yet).",
+    dont:
+      "the user goes to another page (use link text in the Body-link style, not a button), or the action needs an " +
+      "icon to be understood (Copper has no icons yet).",
     related: [],
   },
   "Input/Text field": {
@@ -35,7 +37,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "Label, Value, Placeholder, Helper, Show label and Show helper are component properties. The label is in the " +
       "primary text color. In an error, the border turns the critical color and the helper text becomes the error " +
       "message. Height and side padding follow the Density mode; the width doesn't.",
-    use: "the user types a short value, such as a name or an amount.",
+    use: "the user types a short value, such as a name or a confirmation number.",
     dont: "the user picks from a few fixed options, or writes more than one line.",
     related: [],
   },
