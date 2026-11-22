@@ -18,7 +18,8 @@ from the same definitions.
 
 ## Run the checks
 
-You need Node 20.20.2 (any 20.19 or later works) and read access to Foundry's repository.
+You need Node 24.22.2, the version CI uses (the root checks alone also run on Node 20.19 or later), and read access
+to Foundry's repository.
 
 ```bash
 npm ci

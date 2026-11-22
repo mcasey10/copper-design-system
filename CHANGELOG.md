@@ -11,8 +11,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   modes, Patina (the default) and Reference; the Spacing collection (spacing and radius); the Size
   collection (sizes, strokes and shadow offsets); 17 text styles in Inter; and the contrast rules,
   checked in both themes.
-- `foundry.config.json`, the npm scripts and the CI workflow that build the token CSS and run the
-  token checks with Foundry.
+- `foundry.config.json`, the npm scripts and the CI workflow (on Node 24.22.2) that build the token CSS, run the
+  token checks with Foundry, build the Figma plugin and run the Angular checks: typecheck, parity, CSS, the
+  Storybook build, accessibility, interactions and docs.
 - `docs/themes.md`: the Reference theme.
 - The plugin (`plugin/`), which builds the library's variables, text styles and three pages (Cover, Read me and
   Foundations) from the token file with Foundry's page builders; the pages' words are in `content/figma.ts`.
