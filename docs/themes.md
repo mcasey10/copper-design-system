@@ -173,6 +173,6 @@ value for the same thing, Reference keeps one.
 - **Disabled is a color, not an opacity.** The app faded disabled controls to 40%. Reference uses the colors
   that fade gives on white, so disabled states need no opacity token. They are exempt from contrast minimums.
 - **Link hover** wasn't captured in the app; Reference uses the darker blue its documentation gives.
-- **Hover and pressed were chosen in C3, not measured.** The app's hover and pressed colors weren't captured.
+- **Hover and pressed were chosen for Copper, not measured.** The app's hover and pressed colors weren't captured.
   The ink can't get darker, so a primary button's fill lightens a little under the pointer and a little more
   while pressed. A secondary button turns light grey under the pointer and a darker grey while pressed.

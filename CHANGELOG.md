@@ -23,7 +23,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Four color roles for buttons under the pointer and while pressed: `accent/hover`, `accent/pressed`,
   `surface/hover` and `surface/pressed`, with four new primitives (`verdigris/750`, `verdigris/800`,
   `neutral/850` and `neutral/900`) and their contrast pairs. Reference's hover and pressed colors were chosen
-  in C3, not measured.
+  for Copper, not measured.
 - The Density collection, with two modes: Default, on `:root`, and Compact, under the class
   `cu-density-compact`. Its seven tokens set the heights, side paddings and gaps of buttons and input fields,
   each an alias to a Size or Spacing step. Three new sizes: `size/32` and `size/40` for the compact heights, and
