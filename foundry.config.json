@@ -31,7 +31,10 @@
           { "match": "^stroke/", "scopes": ["STROKE_FLOAT"] },
           { "match": "^elevation/", "scopes": ["EFFECT_FLOAT"] },
           { "scopes": ["WIDTH_HEIGHT"] }
-        ] }
+        ] },
+      { "group": "density", "name": "Density", "type": "dimension", "shape": "flat", "modes": "$modes",
+        "defaultMode": "Default", "aliases": ["size", "spacing"], "aliasesRequired": true, "published": true,
+        "figmaScopes": [{ "match": "height", "scopes": ["WIDTH_HEIGHT"] }, { "scopes": ["GAP"] }] }
     ],
     "typography": { "group": "typography" },
     "dtcg": { "content": "content/dtcg.ts", "extensionKey": "io.github.mcasey10.copper" },
@@ -39,7 +42,7 @@
   },
   "css": {
     "header": "/* Generated from tokens/tokens.json by Foundry. Do not edit; run `npm run tokens:css`. */",
-    "rootOrder": ["primitives", "spacing", "size", "color"],
+    "rootOrder": ["primitives", "spacing", "size", "color", "density"],
     "groups": {
       "primitives": { "name": "{name}", "comment": "Primitives" },
       "spacing": { "name": "{name}", "comment": "Spacing and radius" },
@@ -48,7 +51,9 @@
         "modes": {
           "Patina": { "root": true, "attribute": { "name": "data-theme", "value": "patina" } },
           "Reference": { "attribute": { "name": "data-theme", "value": "reference" } }
-        } }
+        } },
+      "density": { "name": "{name}", "comment": "Density",
+        "modes": { "Default": { "root": true }, "Compact": { "class": "density-{mode}" } } }
     },
     "fontFamilyVar": "font-family",
     "fontFallback": "system-ui, sans-serif",
@@ -57,7 +62,7 @@
   },
   "figma": {
     "plugin": { "name": "Copper", "id": "copper-design-system-local", "commands": [{ "name": "Build library", "command": "library" }] },
-    "pinModes": { "color": "Patina" },
+    "pinModes": { "color": "Patina", "density": "Default" },
     "pages": ["Cover", "Read me", "Foundations"],
     "redrawnPages": ["Cover", "Read me", "Foundations"]
   },

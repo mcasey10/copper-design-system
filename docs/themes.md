@@ -24,6 +24,8 @@ Every value is an alias to a primitive. Reference's value is beside it for compa
 | `surface/inset` | #F4F2ED | `stone/100` | #F8F8F7 | `neutral/60` |
 | `surface/inset-strong` | #E9E6DF | `stone/175` | #F0F0F0 | `neutral/100` |
 | `surface/selected` | #E2EFEB | `verdigris/125` | #E1F5EE | `green/75` |
+| `surface/hover` | #EFECE6 | `stone/125` | #F0F0F0 | `neutral/100` |
+| `surface/pressed` | #DCD7CE | `stone/225` | #E0E0E0 | `neutral/200` |
 | `surface/disabled` | #A29D94 | `stone/500` | #9B9B9B | `neutral/500` |
 | `surface/scrim` | #1A2423 at 30% | `alpha/slate-30` | #000000 at 30% | `alpha/black-30` |
 | `border/default` | #DCD7CE | `stone/225` | #E0E0E0 | `neutral/200` |
@@ -40,6 +42,8 @@ Every value is an alias to a primitive. Reference's value is beside it for compa
 | `text/link-hover` | #123E5F | `petrol/775` | #0D3D9E | `blue/800` |
 | `text/disabled` | #A29D94 | `stone/500` | #9B9B9B | `neutral/500` |
 | `accent/default` | #1F5E58 | `verdigris/700` | #040505 | `neutral/950` |
+| `accent/hover` | #12504A | `verdigris/750` | #232525 | `neutral/900` |
+| `accent/pressed` | #0B413C | `verdigris/800` | #343737 | `neutral/850` |
 | `accent/beacon` | #B0532A | `copper/625` | #007873 | `teal/700` |
 | `focus/ring` | #1D5A87 | `petrol/700` | #1255CC | `blue/700` |
 | `status/info-surface` | #E1EDEF | `verdigris/150` | #E8F5F0 | `green/50` |
@@ -73,6 +77,8 @@ Every value is an alias to a primitive. Reference's value is beside it for compa
 - **Accent and focus.** The action color is a dark verdigris instead of black, kept distinct from the gain
   green. The focus ring shares the links' petrol blue, so it is distinct from the action color too. The
   coach-mark beacon is copper.
+- **Hover and pressed.** A primary button's verdigris darkens a step under the pointer and two steps while
+  pressed. A secondary button takes warm stone tints.
 - **Status.** Summary and success banners use a cooler verdigris-blue, so they stand apart from the stone
   surfaces. The warning badge is a deeper burnt amber, so its label can be white.
 - **Finance.** The gain green is softer. Loss is a wine crimson, well away from the original red
@@ -100,6 +106,8 @@ value for the same thing, Reference keeps one.
 | `surface/inset` | #F8F8F7 | Inset panels, advisory notices |
 | `surface/inset-strong` | #F0F0F0 | The header row of an inset panel |
 | `surface/selected` | #E1F5EE | A selected option or row, an account pill |
+| `surface/hover` | #F0F0F0 | A secondary button under the pointer |
+| `surface/pressed` | #E0E0E0 | A secondary button while it's pressed |
 | `surface/disabled` | #9B9B9B | A disabled primary button |
 | `surface/scrim` | #000000 at 30% | Behind a dialog |
 | `border/default` | #E0E0E0 | Frames, table headers, dialogs |
@@ -116,6 +124,8 @@ value for the same thing, Reference keeps one.
 | `text/link-hover` | #0D3D9E | Links on hover |
 | `text/disabled` | #9B9B9B | Disabled secondary controls |
 | `accent/default` | #040505 | Primary buttons, active toggle segments, the selected tab's indicator |
+| `accent/hover` | #232525 | A primary button under the pointer |
+| `accent/pressed` | #343737 | A primary button while it's pressed |
 | `accent/beacon` | #007873 | The coach-mark beacon |
 | `focus/ring` | #1255CC | The 2px focus ring |
 | `status/info-surface` | #E8F5F0 | Summary and success banners |
@@ -143,6 +153,8 @@ value for the same thing, Reference keeps one.
 - **Measured first.** Every value is the one the app rendered, unless a reason below changed it.
 - **Muted text has two roles.** The app's grey label color passes 4.5:1 on white only, by a small margin. On
   the tinted surfaces it fell short, so labels there use a slightly darker grey (`text/muted-on-tint`).
+- **Field labels are ink, an accessibility deviation.** The app showed some field labels in its muted grey,
+  which fails 4.5:1 on tints, so every field label is `text/primary`.
 - **The focus ring is blue and solid.** The app showed focus as a faint dark ring that measured 1.6:1 against
   white, well under the 3:1 a focus indicator needs. Reference uses a 2px ring in the link blue.
 - **Teal moved off white text.** The app's bright teal failed contrast with white text and as a marker on
@@ -161,3 +173,6 @@ value for the same thing, Reference keeps one.
 - **Disabled is a color, not an opacity.** The app faded disabled controls to 40%. Reference uses the colors
   that fade gives on white, so disabled states need no opacity token. They are exempt from contrast minimums.
 - **Link hover** wasn't captured in the app; Reference uses the darker blue its documentation gives.
+- **Hover and pressed were chosen in C3, not measured.** The app's hover and pressed colors weren't captured.
+  The ink can't get darker, so a primary button's fill lightens a little under the pointer and a little more
+  while pressed. A secondary button turns light grey under the pointer and a darker grey while pressed.

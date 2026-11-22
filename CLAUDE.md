@@ -15,7 +15,8 @@ Color collection: **Patina** (the default, first mode, `data-theme="patina"`) an
   environment variable (`checks.terms` in foundry.config.json). Never copy a list into the repository, and never
   print a term from one; report only file, line and list line, as the checks do.
 - **Tokens are the source.** Change `tokens/tokens.json` (and the config) and regenerate; never patch output.
-  Every Color value is an alias to a primitive. Every published token needs a description in its group's
+  Every Color value is an alias to a primitive. Every Density value is an alias to a Size or Spacing step,
+  never a raw number: add a step instead. Every published token needs a description in its group's
   `$descriptions`.
 - **Never rely on color alone** for meaning (status, gain/loss, toward/away): pair it with an icon, a sign or a
   text label. Gain and loss hues stay distinct from the action color (`accent/default`); danger is the loss
