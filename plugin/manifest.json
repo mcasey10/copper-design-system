@@ -6,5 +6,6 @@
   "editorType": ["figma"],
   "documentAccess": "dynamic-page",
   "networkAccess": { "allowedDomains": ["none"], "reasoning": "Builds everything from the bundled tokens; no network access needed." },
-  "menu": [{ "name": "Build library", "command": "library" }]
+  "menu": [{ "name": "Build library", "command": "library" }],
+  "enablePrivatePluginApi": true
 }
