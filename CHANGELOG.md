@@ -46,3 +46,5 @@ and versions follow [Semantic Versioning](https://semver.org/).
   and its usage note; and Guidelines, with only Component usage, where each component's documentation link points.
   Foundations gains the Density modes, each with a primary button and a text field at both sizes. Copper's own
   library checks: the link kind's underlined text style, nothing unbound, and the Density bindings.
+- Line heights on a 4px grid: each is the nearest multiple of 4 to the line height the prototypes Copper grew out
+  of used, and Display is set tight at 1.2. Font sizes are unchanged.

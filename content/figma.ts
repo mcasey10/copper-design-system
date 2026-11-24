@@ -40,7 +40,7 @@ const content = {
       {
         kind: "typography",
         title: "Typography",
-        description: "One font family for every style, with a line height of 1.5 times the size. Each style shows its size, line height and font style.",
+        description: "One font family for every style. Line heights are multiples of 4, so text sits on the 4px grid; Display, a single-line page title, is set tight. Each style shows its size, line height and font style.",
         samples: {
           Display: "Account overview",
           Title: "Review your changes",
