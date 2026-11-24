@@ -1,0 +1,18 @@
+<label class="cu-checkbox" [class.cu-checkbox--disabled]="disabled()">
+  <span class="cu-checkbox__box">
+    <input
+      class="cu-checkbox__input"
+      type="checkbox"
+      [checked]="checked() === 'true'"
+      [disabled]="disabled()"
+      [attr.aria-label]="showLabel() ? null : label()"
+      (change)="onChange($event)"
+    />
+    @if (checked() === "true") {
+      <svg class="cu-checkbox__check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="checkPath" /></svg>
+    }
+  </span>
+  @if (showLabel()) {
+    <span class="cu-checkbox__label cu-text-label">{{ label() }}</span>
+  }
+</label>

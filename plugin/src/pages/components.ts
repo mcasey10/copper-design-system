@@ -4,19 +4,25 @@
 // sections, the component sets and the preview rows are matched by name and updated in place, so instances stay linked.
 // Under each component set, three preview rows of instances show it in the other three combinations of theme and
 // density (the set itself is in Patina at the Default density, the page's modes): each row is a frame with its Color
-// and Density modes set.
+// and Density modes set. A section holds one or more components, each as its set, its "Previews/<name>" frame and its
+// usage note; a frame still named "Previews" (from before a section held two) is renamed in place, so its instances
+// stay linked.
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
-import { ensureComponentSet, ensureFrame, ensureInstance, ensureText, prune, variantOf, type Props } from "@mcasey10/foundry/plugin/core/ensure";
+import {
+  ensureComponentSet, ensureFrame, ensureInstance, ensureText, prune, variantOf, type ComponentSetSpec, type Props,
+} from "@mcasey10/foundry/plugin/core/ensure";
 import { roleVar, roleStyle } from "@mcasey10/foundry/plugin/core/roles";
 import { buttonSpec } from "../components/button";
+import { checkboxSpec } from "../components/checkbox";
 import { textFieldSpec } from "../components/textField";
 import content from "../../../content/figma";
 
 /** The component sets, for the pages built after this one (Foundations' density sample, the check rows). */
 export interface Library {
   button: ComponentSetNode;
+  checkbox: ComponentSetNode;
   textField: ComponentSetNode;
 }
 
@@ -27,7 +33,10 @@ export const PREVIEW_ROWS: { label: string; modes: Record<string, string> }[] = 
   { label: "Reference · Compact", modes: { color: "Reference", density: "Compact" } },
 ];
 
-/** The instances in each preview row: Button's kinds at both sizes; Text field's default, error and disabled at both sizes. */
+/**
+ * The instances in each preview row: Button's kinds at both sizes; Checkbox unchecked and checked, at rest and disabled;
+ * Text field's default, error and disabled at both sizes.
+ */
 export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   "Controls/Button": [
     { Kind: "primary", Size: "md", State: "default" },
@@ -36,6 +45,12 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Kind: "secondary", Size: "sm", State: "default" },
     { Kind: "link", Size: "md", State: "default" },
     { Kind: "link", Size: "sm", State: "default" },
+  ],
+  "Controls/Checkbox": [
+    { Checked: "false", State: "default" },
+    { Checked: "true", State: "default" },
+    { Checked: "false", State: "disabled" },
+    { Checked: "true", State: "disabled" },
   ],
   "Input/Text field": [
     { Size: "md", State: "default", Content: "value" },
@@ -47,9 +62,12 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   ],
 };
 
-/** The "Previews" frame at `index` in a section: one row per PREVIEW_ROWS entry, each with its modes set. */
+/** The "Previews/<name>" frame at `index` in a section: one row per PREVIEW_ROWS entry, each with its modes set. */
 async function previews(kit: Kit, section: FrameNode, index: number, set: ComponentSetNode) {
-  const frame = ensureFrame(section, "Previews", { gap: roleVar(kit, "spaceLg") }, index);
+  const name = `Previews/${set.name}`;
+  const legacy = section.children.find((c) => c.type === "FRAME" && c.name === "Previews");
+  if (legacy && !section.children.some((c) => c.name === name)) legacy.name = name;
+  const frame = ensureFrame(section, name, { gap: roleVar(kit, "spaceLg") }, index);
   const rows: SceneNode[] = [];
   for (const [i, { label, modes }] of PREVIEW_ROWS.entries()) {
     const row = ensureFrame(
@@ -79,19 +97,24 @@ async function previews(kit: Kit, section: FrameNode, index: number, set: Compon
   prune(frame, rows);
 }
 
-/** Copper's sections and components, in order: each set, its preview rows, then its usage note. */
+/** One component in a section, from `index`: its set, its preview rows, then its usage note. */
+async function component(kit: Kit, page: PageNode, scaffold: ComponentsScaffold, section: FrameNode, index: number, spec: ComponentSetSpec) {
+  const set = await ensureComponentSet(kit, page, section, index, spec);
+  await previews(kit, section, index + 1, set);
+  await scaffold.usage(section, index + 2, set.name);
+  return set;
+}
+
+/** Copper's sections and components, in order. */
 async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold): Promise<Library> {
   const controls = await scaffold.section(1, "Controls");
-  const button = await ensureComponentSet(kit, page, controls, 1, buttonSpec(kit));
-  await previews(kit, controls, 2, button);
-  await scaffold.usage(controls, 3, button.name);
+  const button = await component(kit, page, scaffold, controls, 1, buttonSpec(kit));
+  const checkbox = await component(kit, page, scaffold, controls, 4, checkboxSpec(kit));
 
   const input = await scaffold.section(2, "Input");
-  const textField = await ensureComponentSet(kit, page, input, 1, textFieldSpec(kit));
-  await previews(kit, input, 2, textField);
-  await scaffold.usage(input, 3, textField.name);
+  const textField = await component(kit, page, scaffold, input, 1, textFieldSpec(kit));
 
-  return { button, textField };
+  return { button, checkbox, textField };
 }
 
 /** Builds the Components page in place and returns the component sets. */

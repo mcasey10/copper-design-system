@@ -38,6 +38,12 @@ const DEFINITIONS = {
     variants: { Kind: ["primary", "secondary", "link"], Size: ["md", "sm"], State: BUTTON_STATES },
     properties: [text("Label", "Button")],
   },
+  // 2 × 4 = 8 variants. One size, a 16px box, in both densities. Checked is a variant property, not a State: it is the
+  // control's value. No pressed state: a press toggles Checked.
+  "Controls/Checkbox": {
+    variants: { Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
+    properties: [text("Label", "Label"), bool("Show label", true)],
+  },
   // 2 × 5 × 2 = 20 variants. md (48px) is the page input; sm (28px) the input inside a table row.
   "Input/Text field": {
     variants: { Size: ["md", "sm"], State: FIELD_STATES, Content: ["value", "placeholder"] },

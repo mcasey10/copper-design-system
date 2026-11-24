@@ -2,13 +2,17 @@
 // every page is drawn). Each failure is a line in the run report, and the notification says "library checks: N FAILED".
 //   1. Button's link kind uses Body-link and is underlined in every state; the other kinds use Body-strong. (Foundry's
 //      link-text rows check one layer in every variant, so they can't hold a rule that depends on the kind.)
-//   2. In both component sets, every fill, stroke, stroke width, padding, gap and corner radius is bound to a variable.
+//   2. Each newer component's text layers use their text styles: Checkbox's label is Label.
+//   3. In every component set, every fill, stroke, stroke width, padding, gap and corner radius is bound to a variable.
 //      With nothing raw, both themes and both densities resolve everywhere.
-//   3. Heights, side paddings and the field's gaps are bound to Density variables, not straight to Size or Spacing, so
-//      both densities resolve: Button's primary and secondary kinds (the link kind hugs its label), and every Text field.
+//   4. Sizes: heights, side paddings and the field's gaps are bound to Density variables, not straight to Size or
+//      Spacing, so both densities resolve: Button's primary and secondary kinds (the link kind hugs its label), and every
+//      Text field. A component that is the same in both densities is bound to its Size and Spacing steps and to no
+//      Density variable: Checkbox's box is size/16.
+// The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
-import { Kit, density } from "@mcasey10/foundry/plugin/core/helpers";
+import { Kit, density, size } from "@mcasey10/foundry/plugin/core/helpers";
 
 /** The build's variables and text styles, set when the Components page is built (the checks run after it). */
 let kit: Kit | undefined;
@@ -66,7 +70,28 @@ function linkProblems(set: ComponentNode | ComponentSetNode): string[] {
   return problems;
 }
 
-// ---------------------------------------------------------------- 2. Nothing unbound
+// ---------------------------------------------------------------- 2. The newer components' text styles
+
+/** The text style each named text layer must use, by component and variant. */
+const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<string, string>> = {
+  "Controls/Checkbox": () => ({ Label: "Label" }),
+};
+
+function textStyleProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const styles = theKit().styles;
+  const rule = TEXT_STYLES[set.name];
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    for (const [layer, expected] of Object.entries(rule(propsOf(variant)))) {
+      const text = variant.findOne((n) => n.type === "TEXT" && n.name === layer) as TextNode | null;
+      if (!text) problems.push(`${set.name} / ${variant.name}: no "${layer}" text`);
+      else if (text.textStyleId !== styles.get(expected)?.id) problems.push(`${where(set, variant, text)}: doesn't use the ${expected} text style`);
+    }
+  }
+  return problems;
+}
+
+// ---------------------------------------------------------------- 3. Nothing unbound
 
 const STROKE_WIDTHS = ["strokeTopWeight", "strokeRightWeight", "strokeBottomWeight", "strokeLeftWeight"];
 const RADII = ["topLeftRadius", "topRightRadius", "bottomLeftRadius", "bottomRightRadius"];
@@ -96,42 +121,64 @@ function unboundProblems(set: ComponentNode | ComponentSetNode): string[] {
   return problems;
 }
 
-// ---------------------------------------------------------------- 3. The Density bindings
+// ---------------------------------------------------------------- 4. Sizes
 
-/** The Density variable each field must be bound to, by node: [node, field, density token]. */
-function densityBindings(setName: string, variant: ComponentNode): [SceneNode | null, string, string][] {
+/** A binding a size must have: [node, field, the variable, how a message names it]. */
+type Binding = [SceneNode | null, string, Variable, string];
+
+/** The bindings each variant's sizes must have, by component. */
+function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
+  const k = theKit();
   const p = propsOf(variant);
   const md = p.Size === "md";
+  const d = (token: string): [Variable, string] => [density(k, token), `the Density variable ${token}`];
+  const s = (token: string): [Variable, string] => [size(k, token), `the Size variable ${token}`];
   if (setName === "Controls/Button") {
     if (p.Kind === "link") return [];
     const padding = md ? "control/padding-x" : "control/padding-x-sm";
     return [
-      [variant, "height", md ? "control/height" : "control/height-sm"],
-      [variant, "paddingLeft", padding],
-      [variant, "paddingRight", padding],
+      [variant, "height", ...d(md ? "control/height" : "control/height-sm")],
+      [variant, "paddingLeft", ...d(padding)],
+      [variant, "paddingRight", ...d(padding)],
+    ];
+  }
+  if (setName === "Controls/Checkbox") {
+    const box = variant.findChild((n) => n.type === "FRAME" && n.name === "Box");
+    return [
+      [box, "width", ...s("size/16")],
+      [box, "height", ...s("size/16")],
     ];
   }
   const field = variant.findChild((n) => n.type === "FRAME" && n.name === "Field");
   return [
-    [field, "height", md ? "control/height" : "field/height-sm"],
-    [field, "paddingLeft", "field/padding-x"],
-    [field, "paddingRight", "field/padding-x"],
-    [variant, "itemSpacing", "field/gap"],
+    [field, "height", ...d(md ? "control/height" : "field/height-sm")],
+    [field, "paddingLeft", ...d("field/padding-x")],
+    [field, "paddingRight", ...d("field/padding-x")],
+    [variant, "itemSpacing", ...d("field/gap")],
   ];
 }
 
-function densityProblems(set: ComponentNode | ComponentSetNode): string[] {
+/** Components that are the same in both densities: nothing in them may be bound to a Density variable. */
+const SAME_IN_BOTH_DENSITIES = ["Controls/Checkbox"];
+
+function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
   const k = theKit();
   const problems: string[] = [];
+  const densityIds = new Set<string>();
+  const densityCollection = density(k, "field/gap").variableCollectionId;
+  for (const variable of k.vars.values()) if (variable.variableCollectionId === densityCollection) densityIds.add(variable.id);
   for (const variant of variantsOf(set)) {
-    for (const [node, field, token] of densityBindings(set.name, variant)) {
+    for (const [node, field, variable, label] of sizeBindings(set.name, variant)) {
       if (!node) {
-        problems.push(`${set.name} / ${variant.name}: no "Field" frame`);
+        problems.push(`${set.name} / ${variant.name}: a layer is missing for ${field} (${label})`);
         continue;
       }
-      if (boundId(node, field) !== density(k, token).id) {
-        problems.push(`${where(set, variant, node)}: ${field} isn't bound to the Density variable ${token}`);
-      }
+      if (boundId(node, field) !== variable.id) problems.push(`${where(set, variant, node)}: ${field} isn't bound to ${label}`);
+    }
+    if (SAME_IN_BOTH_DENSITIES.indexOf(set.name) < 0) continue;
+    for (const node of [variant as SceneNode, ...variant.findAll()]) {
+      const bound = Object.entries((node as Bound).boundVariables ?? {}).filter(([, a]) => densityIds.has((a as VariableAlias | undefined)?.id ?? ""));
+      for (const [field] of bound) problems.push(`${where(set, variant, node)}: ${field} is bound to a Density variable; this component is the same in both densities`);
     }
   }
   return problems;
@@ -140,12 +187,18 @@ function densityProblems(set: ComponentNode | ComponentSetNode): string[] {
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
+  ...(TEXT_STYLES[component] ? [{ component, problems: textStyleProblems }] : []),
   { component, problems: unboundProblems },
-  { component, problems: densityProblems },
+  { component, problems: sizeProblems },
 ];
 
 export const LIBRARY_CHECKS: LibraryChecks = {
   linkText: [],
-  components: [{ component: "Controls/Button", problems: linkProblems }, ...rows("Controls/Button"), ...rows("Input/Text field")],
+  components: [
+    { component: "Controls/Button", problems: linkProblems },
+    ...rows("Controls/Button"),
+    ...rows("Controls/Checkbox"),
+    ...rows("Input/Text field"),
+  ],
   linkPages: [],
 };

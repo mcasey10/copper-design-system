@@ -1,0 +1,87 @@
+/* Controls/Checkbox. Every value is a token. The box is size/16 and the gap to the label space/8 in both densities:
+   nothing here comes from the Density collection. The native input is the box (appearance: none), so it keeps its
+   keyboard behavior and its accessible name; the check mark is an SVG over it. */
+:host {
+  display: inline-flex;
+}
+
+.cu-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cu-space-8);
+  color: var(--cu-color-text-primary);
+  cursor: pointer;
+}
+
+.cu-checkbox__box {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+}
+
+.cu-checkbox__input {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: var(--cu-stroke-control) solid var(--cu-color-border-strong);
+  border-radius: var(--cu-radius-xs);
+  background: var(--cu-color-surface-raised);
+  cursor: pointer;
+}
+
+/* Checked: the box fills with accent/default, its border the same color, and the check mark shows (text/on-solid). */
+.cu-checkbox__input:checked {
+  border-color: var(--cu-color-accent-default);
+  background: var(--cu-color-accent-default);
+}
+
+.cu-checkbox__check {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--cu-color-text-on-solid);
+  pointer-events: none;
+}
+
+/* Hover anywhere on the control, the box or its label. */
+.cu-checkbox:hover .cu-checkbox__input:not(:disabled) {
+  background: var(--cu-color-surface-hover);
+}
+
+.cu-checkbox:hover .cu-checkbox__input:checked:not(:disabled) {
+  border-color: var(--cu-color-accent-hover);
+  background: var(--cu-color-accent-hover);
+}
+
+/* The focus ring: 2px focus/ring, outside the box (3px away), so it never shifts the layout. The second selector only
+   matches when a story forces focus on the label (the label itself is never focused). */
+.cu-checkbox__input:focus-visible,
+.cu-checkbox:focus-visible .cu-checkbox__input {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}
+
+/* Disabled: border/disabled, and a checked box surface/disabled; the label text/disabled, exempt from contrast as part
+   of an inactive control (WCAG 1.4.3). */
+.cu-checkbox--disabled,
+.cu-checkbox__input:disabled {
+  cursor: default;
+}
+
+.cu-checkbox__input:disabled {
+  border-color: var(--cu-color-border-disabled);
+  background: var(--cu-color-surface-raised);
+}
+
+.cu-checkbox__input:checked:disabled {
+  background: var(--cu-color-surface-disabled);
+}
+
+.cu-checkbox--disabled .cu-checkbox__label {
+  color: var(--cu-color-text-disabled);
+}

@@ -98,9 +98,9 @@ const content = {
       "under it show instances in the other three combinations of theme and density.",
     sections: {
       Controls:
-        "Button: Kind (primary / secondary / link) × Size (md / sm) × State (default / hover / pressed / focus / " +
-        "disabled). Primary and secondary are pills whose height and side padding follow the Density mode; the link " +
-        "kind is underlined text.",
+        "Button and Checkbox, the controls the user acts with. Button's primary and secondary kinds are pills whose " +
+        "height and side padding follow the Density mode, and its link kind is underlined text; Checkbox is a 16px box " +
+        "in both densities. Each usage note starts with the component's variants and properties.",
       Input:
         "Text field: Size (md / sm) × State (default / focus / error / error-focus / disabled) × Content (value / " +
         "placeholder). An error is a critical border with Helper as the message. Height, side padding and gaps follow " +
@@ -142,7 +142,7 @@ const content = {
           ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing, Size and Density (Default and Compact)."],
           ["Text styles", "Every text style, in one font family."],
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
-          ["Components", "Button and Text field, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
+          ["Components", "Button, Checkbox and Text field, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
           ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
         ],
       },

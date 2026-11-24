@@ -30,6 +30,17 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "icon to be understood (Copper has no icons yet).",
     related: [],
   },
+  "Controls/Checkbox": {
+    description: "A box the user checks to turn one option on or off, with an optional label.",
+    details:
+      "Checked (false / true) × State (default / hover / focus / disabled). Label and Show label are component " +
+      "properties. A checked box is filled and shows a check mark, so it never relies on color alone. One size, a " +
+      "16px box, in both densities: the box takes no height or padding from the Density mode. Without Show label, " +
+      "the label is still the box's accessible name.",
+    use: "the user turns one option on or off, such as selling all shares of a fund, or picks any number of items from a list.",
+    dont: "the user must pick exactly one of several options, or the choice starts an action at once (use a button).",
+    related: [],
+  },
   "Input/Text field": {
     description: "A labeled field for typing a short value, with helper text and an error state.",
     details:

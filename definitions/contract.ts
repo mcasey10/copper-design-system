@@ -38,6 +38,15 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { input: "type", note: "button (the default) or submit, for the native button inside." },
     ],
   },
+  "Controls/Checkbox": {
+    // checked (the variant property Checked) and checkedChange form a two-way pair: in Angular one model(), [(checked)].
+    members: [
+      {
+        event: "checkedChange",
+        note: "The user checked or unchecked the box: a click on the box or its label, or Space. Never while disabled.",
+      },
+    ],
+  },
   "Input/Text field": {
     // When invalid is true, the field shows Helper as the error message.
     stateInputs: { error: "invalid" },

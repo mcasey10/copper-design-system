@@ -52,3 +52,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
   figures in rows, and `Label-numeric` (12/16), for figures in nested table cells. In CSS each class sets
   `font-variant-numeric: tabular-nums`; Figma's plugin API can't turn the feature on, so each style's description
   says to set it by hand.
+- Checkbox (`Controls/Checkbox`): Checked (false / true) × State (default / hover / focus / disabled), with Label and
+  Show label; one 16px box in both densities. In Angular (`cu-checkbox`) it is a native checkbox, so a click on the
+  box or its label and Space toggle it, with `[(checked)]`; in Figma the plugin builds its 8 variants. Its check mark
+  is shared path data, `definitions/glyphs.ts`, drawn by both builds. The Components page's sections can now hold
+  more than one component (each with its own preview rows, `Previews/<name>`), and Copper's library checks gain a
+  text-style row and a sizes row that also checks what doesn't follow the Density mode. Color descriptions name the
+  checkbox where it uses a role, and two contrast rules cover it: a checked box on the surfaces a checkbox sits on, and
+  control borders on three more surfaces (inset, selected and warning).
