@@ -2,12 +2,13 @@
 // every page is drawn). Each failure is a line in the run report, and the notification says "library checks: N FAILED".
 //   1. Button's link kind uses Body-link and is underlined in every state; the other kinds use Body-strong. (Foundry's
 //      link-text rows check one layer in every variant, so they can't hold a rule that depends on the kind.)
-//   2. Each newer component's text layers use their text styles: Checkbox's label is Label.
+//   2. Each newer component's text layers use their text styles: Checkbox's label is Label; Amount input's label is
+//      Label, its value Body-numeric (tabular figures), its helper Label, or Label-strong in an error.
 //   3. In every component set, every fill, stroke, stroke width, padding, gap and corner radius is bound to a variable.
 //      With nothing raw, both themes and both densities resolve everywhere.
 //   4. Sizes: heights, side paddings and the field's gaps are bound to Density variables, not straight to Size or
 //      Spacing, so both densities resolve: Button's primary and secondary kinds (the link kind hugs its label), and every
-//      Text field. A component that is the same in both densities is bound to its Size and Spacing steps and to no
+//      Text field and Amount input. A component that is the same in both densities is bound to its Size and Spacing steps and to no
 //      Density variable: Checkbox's box is size/16.
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
@@ -75,6 +76,7 @@ function linkProblems(set: ComponentNode | ComponentSetNode): string[] {
 /** The text style each named text layer must use, by component and variant. */
 const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<string, string>> = {
   "Controls/Checkbox": () => ({ Label: "Label" }),
+  "Input/Amount input": (p) => ({ Label: "Label", Value: "Body-numeric", Helper: p.State.indexOf("error") >= 0 ? "Label-strong" : "Label" }),
 };
 
 function textStyleProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -199,6 +201,7 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Controls/Button"),
     ...rows("Controls/Checkbox"),
     ...rows("Input/Text field"),
+    ...rows("Input/Amount input"),
   ],
   linkPages: [],
 };

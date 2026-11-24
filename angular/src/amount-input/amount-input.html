@@ -1,0 +1,28 @@
+<div
+  class="cu-amount-input"
+  [class.cu-amount-input--sm]="size() === 'sm'"
+  [class.cu-amount-input--invalid]="invalid()"
+  [class.cu-amount-input--disabled]="disabled()"
+  [attr.aria-disabled]="disabled() ? 'true' : null"
+>
+  @if (showLabel()) {
+    <label class="cu-amount-input__label cu-text-label" [for]="id">{{ label() }}</label>
+  }
+  <input
+    class="cu-amount-input__input cu-text-body-numeric"
+    type="text"
+    inputmode="decimal"
+    autocomplete="off"
+    [id]="id"
+    [value]="value()"
+    [disabled]="disabled()"
+    [attr.aria-label]="showLabel() ? null : label()"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-describedby]="showHelper() ? helperId : null"
+    (blur)="commit($event)"
+    (keydown.enter)="commit($event)"
+  />
+  @if (showHelper()) {
+    <span class="cu-amount-input__helper" [class.cu-text-label]="!invalid()" [class.cu-text-label-strong]="invalid()" [id]="helperId">{{ helper() }}</span>
+  }
+</div>

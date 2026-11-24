@@ -56,6 +56,13 @@ const DEFINITIONS = {
       bool("Show helper", true),
     ],
   },
+  // 2 × 2 × 5 = 20 variants. One field for dollars and shares: the units look the same and differ only in how code
+  // formats the value. md (48px) is the page input; sm (28px, 120px wide) the input inside a table row. No Value
+  // property: each Unit shows a sample value in Figma, and code holds the value (definitions/contract.ts).
+  "Input/Amount input": {
+    variants: { Unit: ["dollars", "shares"], Size: ["md", "sm"], State: FIELD_STATES },
+    properties: [text("Label", "Amount"), text("Helper", "Helper text"), bool("Show label", true), bool("Show helper", true)],
+  },
 } as const satisfies Record<string, ComponentDef>;
 
 /** Every definition, by component name. */

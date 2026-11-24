@@ -53,4 +53,20 @@ export const CONTRACT: Record<string, ComponentContract> = {
     notInCode: { Content: "In code the field shows its placeholder whenever the value is empty, so there is nothing to choose." },
     members: [{ event: "valueChange", note: "The value changed as the user typed." }],
   },
+  "Input/Amount input": {
+    // When invalid is true, the field shows Helper as the error message.
+    stateInputs: { error: "invalid" },
+    members: [
+      {
+        input: "value",
+        note: "The amount as the field shows it, formatted: $150.00 for dollars, 12.500 for shares; empty when there is none.",
+      },
+      {
+        event: "valueChange",
+        note:
+          "The amount changed: reported, formatted, when the field loses focus or the user presses Enter. Dollars are " +
+          "typed in cents (15000 is $150.00); text that isn't an amount is reported as typed.",
+      },
+    ],
+  },
 };

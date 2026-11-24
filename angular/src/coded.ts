@@ -5,4 +5,5 @@ export const CODED = {
   "Controls/Button": { component: "Button", source: "src/button/button.ts" },
   "Controls/Checkbox": { component: "Checkbox", source: "src/checkbox/checkbox.ts" },
   "Input/Text field": { component: "TextField", source: "src/text-field/text-field.ts" },
+  "Input/Amount input": { component: "AmountInput", source: "src/amount-input/amount-input.ts" },
 };

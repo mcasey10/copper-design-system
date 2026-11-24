@@ -2,3 +2,4 @@
 export { Button } from "./button/button";
 export { Checkbox } from "./checkbox/checkbox";
 export { TextField } from "./text-field/text-field";
+export { AmountInput } from "./amount-input/amount-input";

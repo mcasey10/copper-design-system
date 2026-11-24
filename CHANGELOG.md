@@ -60,3 +60,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   text-style row and a sizes row that also checks what doesn't follow the Density mode. Color descriptions name the
   checkbox where it uses a role, and two contrast rules cover it: a checked box on the surfaces a checkbox sits on, and
   control borders on three more surfaces (inset, selected and warning).
+- Amount input (`Input/Amount input`), one field for dollars and shares: Unit (dollars / shares) × Size (md / sm) ×
+  State (default / focus / error / error-focus / disabled), with Label, Helper, Show label and Show helper, laid out
+  as Text field (its heights, side paddings and gaps from the Density collection; md 200px wide, sm the in-row
+  120 × 28). The value is right-aligned in `Body-numeric` and never truncated. In Angular (`cu-amount-input`) dollars
+  are typed in cents (15000 becomes $150.00) and shown with 2 decimals, shares with 3, each formatted when the field
+  loses focus or on Enter and then reported, with `[(value)]` holding the formatted text; in Figma the plugin builds
+  its 20 variants, each Unit with a sample value.

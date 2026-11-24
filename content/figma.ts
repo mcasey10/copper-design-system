@@ -102,9 +102,9 @@ const content = {
         "height and side padding follow the Density mode, and its link kind is underlined text; Checkbox is a 16px box " +
         "in both densities. Each usage note starts with the component's variants and properties.",
       Input:
-        "Text field: Size (md / sm) × State (default / focus / error / error-focus / disabled) × Content (value / " +
-        "placeholder). An error is a critical border with Helper as the message. Height, side padding and gaps follow " +
-        "the Density mode; the width doesn't.",
+        "Text field and Amount input, the fields the user types into. An error is a critical border with Helper as " +
+        "the message. Height, side padding and gaps follow the Density mode; the width doesn't. Each usage note starts " +
+        "with the component's variants and properties.",
     },
     usage: { use: "Use when", dont: "Don't use when", guidance: "Full guidance" },
   },
@@ -142,7 +142,7 @@ const content = {
           ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing, Size and Density (Default and Compact)."],
           ["Text styles", "Every text style, in one font family."],
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
-          ["Components", "Button, Checkbox and Text field, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
+          ["Components", "Button, Checkbox, Text field and Amount input, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
           ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
         ],
       },
