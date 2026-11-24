@@ -9,7 +9,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 - The token file, `tokens/tokens.json`: primitives; the Color collection with two light themes as its
   modes, Patina (the default) and Reference; the Spacing collection (spacing and radius); the Size
-  collection (sizes, strokes and shadow offsets); 17 text styles in Inter; and the contrast rules,
+  collection (sizes, strokes and shadow offsets); 19 text styles in Inter; and the contrast rules,
   checked in both themes.
 - `foundry.config.json`, the npm scripts and the CI workflow (on Node 24.22.2) that build the token CSS, run the
   token checks with Foundry, build the Figma plugin and run the Angular checks: typecheck, parity, CSS, the
@@ -48,3 +48,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   library checks: the link kind's underlined text style, nothing unbound, and the Density bindings.
 - Line heights on a 4px grid: each is the nearest multiple of 4 to the line height the prototypes Copper grew out
   of used, and Display is set tight at 1.2. Font sizes are unchanged.
+- Two text styles with tabular figures, so digits line up: `Body-numeric` (14/20), for amounts in input fields and
+  figures in rows, and `Label-numeric` (12/16), for figures in nested table cells. In CSS each class sets
+  `font-variant-numeric: tabular-nums`; Figma's plugin API can't turn the feature on, so each style's description
+  says to set it by hand.
