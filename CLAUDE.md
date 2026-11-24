@@ -39,8 +39,8 @@ Add a contrast rule whenever a new text or icon color goes on a new background.
 ## Figma (`plugin/`)
 The plugin builds each component from its definition (`plugin/src/components/`, on Foundry's `ensureComponentSet`):
 every fill, stroke, padding, gap and radius bound to a variable, heights, side paddings and a field's gaps bound to the
-Density variables, and layer names kept stable ("Label", "Field", "Helper", "Box", "Check"), since sets and layers are updated
-in place by name. A glyph (a checkbox's check mark) is path data in `definitions/glyphs.ts`, which both builds draw: the plugin
+Density variables, and layer names kept stable ("Label", "Field", "Helper", "Box", "Check", "Icon"), since sets and layers are
+updated in place by name. A glyph (a checkbox's check mark, a badge's warning sign) is path data in `definitions/glyphs.ts`, which both builds draw: the plugin
 into a 16px frame whose shape is filled with a color variable, Angular as an inline SVG. Descriptions and usage come from
 `definitions/docs.ts`. Copper's own library checks are in `plugin/src/checks.ts`; a
 build's notification must end "library checks: pass".

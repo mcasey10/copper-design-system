@@ -65,6 +65,17 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont: "the value isn't an amount (use a text field), or the amount is shown but not edited (show it as text).",
     related: [],
   },
+  "Data/Badge": {
+    description: "A short uppercase label on a solid fill that flags a condition of a row or a value.",
+    details:
+      "Tone (warning). Label and Show icon are component properties. The warning tone is a solid fill with " +
+      "text/on-warning text and a warning icon, shown by default; the label always says what the badge means, so it " +
+      "never relies on color alone. Text in the Badge style (11/16, uppercase); 20px tall, the same in both " +
+      "densities. Only the warning tone so far.",
+    use: "a row or a value needs a short flag the user should notice, such as a holding period or a required amount.",
+    dont: "the message needs a sentence or an action (use a notice), or the label would be more than a few words.",
+    related: [],
+  },
 };
 
 /** A component's default documentation target: while DOCS_TARGET is "figma", its own Component usage entry. */

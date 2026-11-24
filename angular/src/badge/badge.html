@@ -1,0 +1,6 @@
+<span class="cu-badge cu-text-badge" [class]="toneClass()">
+  @if (showIcon()) {
+    <svg class="cu-badge__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="glyph()" /></svg>
+  }
+  <span class="cu-badge__label">{{ label() }}</span>
+</span>

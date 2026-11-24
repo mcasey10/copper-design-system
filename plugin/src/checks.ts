@@ -3,17 +3,19 @@
 //   1. Button's link kind uses Body-link and is underlined in every state; the other kinds use Body-strong. (Foundry's
 //      link-text rows check one layer in every variant, so they can't hold a rule that depends on the kind.)
 //   2. Each newer component's text layers use their text styles: Checkbox's label is Label; Amount input's label is
-//      Label, its value Body-numeric (tabular figures), its helper Label, or Label-strong in an error.
+//      Label, its value Body-numeric (tabular figures), its helper Label, or Label-strong in an error; Badge's label is
+//      Badge.
 //   3. In every component set, every fill, stroke, stroke width, padding, gap and corner radius is bound to a variable.
 //      With nothing raw, both themes and both densities resolve everywhere.
 //   4. Sizes: heights, side paddings and the field's gaps are bound to Density variables, not straight to Size or
 //      Spacing, so both densities resolve: Button's primary and secondary kinds (the link kind hugs its label), and every
 //      Text field and Amount input. A component that is the same in both densities is bound to its Size and Spacing steps and to no
-//      Density variable: Checkbox's box is size/16.
+//      Density variable: Checkbox's box is size/16; Badge's padding is space/2 above and below and space/8 at the sides,
+//      its gap space/4 and its icon size/16.
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
-import { Kit, density, size } from "@mcasey10/foundry/plugin/core/helpers";
+import { Kit, density, size, space } from "@mcasey10/foundry/plugin/core/helpers";
 
 /** The build's variables and text styles, set when the Components page is built (the checks run after it). */
 let kit: Kit | undefined;
@@ -77,6 +79,7 @@ function linkProblems(set: ComponentNode | ComponentSetNode): string[] {
 const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<string, string>> = {
   "Controls/Checkbox": () => ({ Label: "Label" }),
   "Input/Amount input": (p) => ({ Label: "Label", Value: "Body-numeric", Helper: p.State.indexOf("error") >= 0 ? "Label-strong" : "Label" }),
+  "Data/Badge": () => ({ Label: "Badge" }),
 };
 
 function textStyleProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -135,6 +138,7 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   const md = p.Size === "md";
   const d = (token: string): [Variable, string] => [density(k, token), `the Density variable ${token}`];
   const s = (token: string): [Variable, string] => [size(k, token), `the Size variable ${token}`];
+  const sp = (token: string): [Variable, string] => [space(k, token), `the Spacing variable ${token}`];
   if (setName === "Controls/Button") {
     if (p.Kind === "link") return [];
     const padding = md ? "control/padding-x" : "control/padding-x-sm";
@@ -151,6 +155,18 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       [box, "height", ...s("size/16")],
     ];
   }
+  if (setName === "Data/Badge") {
+    const icon = variant.findChild((n) => n.type === "FRAME" && n.name === "Icon");
+    return [
+      [variant, "paddingTop", ...sp("space/2")],
+      [variant, "paddingBottom", ...sp("space/2")],
+      [variant, "paddingLeft", ...sp("space/8")],
+      [variant, "paddingRight", ...sp("space/8")],
+      [variant, "itemSpacing", ...sp("space/4")],
+      [icon, "width", ...s("size/16")],
+      [icon, "height", ...s("size/16")],
+    ];
+  }
   const field = variant.findChild((n) => n.type === "FRAME" && n.name === "Field");
   return [
     [field, "height", ...d(md ? "control/height" : "field/height-sm")],
@@ -161,7 +177,7 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
 }
 
 /** Components that are the same in both densities: nothing in them may be bound to a Density variable. */
-const SAME_IN_BOTH_DENSITIES = ["Controls/Checkbox"];
+const SAME_IN_BOTH_DENSITIES = ["Controls/Checkbox", "Data/Badge"];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
   const k = theKit();
@@ -202,6 +218,7 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Controls/Checkbox"),
     ...rows("Input/Text field"),
     ...rows("Input/Amount input"),
+    ...rows("Data/Badge"),
   ],
   linkPages: [],
 };

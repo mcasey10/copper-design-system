@@ -67,3 +67,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   are typed in cents (15000 becomes $150.00) and shown with 2 decimals, shares with 3, each formatted when the field
   loses focus or on Enter and then reported, with `[(value)]` holding the formatted text; in Figma the plugin builds
   its 20 variants, each Unit with a sample value.
+- Badge (`Data/Badge`): Tone (warning, the only tone so far), with Label and Show icon. A pill on
+  `status/warning-solid` with `text/on-warning` text in the Badge style and the warning sign (a second shared glyph),
+  `space/2` above and below and `space/8` at the sides, so it is 20px tall in both densities; the label says what it
+  means, so it never relies on color alone. In Angular (`cu-badge`) the icon is hidden from assistive technology; in
+  Figma the plugin builds it in a new Data section of the Components page.

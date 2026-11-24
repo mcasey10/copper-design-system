@@ -18,6 +18,7 @@ import { buttonSpec } from "../components/button";
 import { checkboxSpec } from "../components/checkbox";
 import { textFieldSpec } from "../components/textField";
 import { amountInputSpec } from "../components/amountInput";
+import { badgeSpec } from "../components/badge";
 import content from "../../../content/figma";
 
 /** The component sets, for the pages built after this one (Foundations' density sample, the check rows). */
@@ -26,6 +27,7 @@ export interface Library {
   checkbox: ComponentSetNode;
   textField: ComponentSetNode;
   amountInput: ComponentSetNode;
+  badge: ComponentSetNode;
 }
 
 /** The preview rows under each set: a label, and the modes of its frame by token group. */
@@ -38,7 +40,7 @@ export const PREVIEW_ROWS: { label: string; modes: Record<string, string> }[] = 
 /**
  * The instances in each preview row: Button's kinds at both sizes; Checkbox unchecked and checked, at rest and disabled;
  * Text field's default, error and disabled at both sizes; Amount input in dollars at md (default, error, disabled), and at
- * sm in dollars and shares (default) and in shares with an error.
+ * sm in dollars and shares (default) and in shares with an error; Badge's one variant.
  */
 export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   "Controls/Button": [
@@ -71,6 +73,7 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Unit: "shares", Size: "sm", State: "default" },
     { Unit: "shares", Size: "sm", State: "error" },
   ],
+  "Data/Badge": [{ Tone: "warning" }],
 };
 
 /** The "Previews/<name>" frame at `index` in a section: one row per PREVIEW_ROWS entry, each with its modes set. */
@@ -126,7 +129,10 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const textField = await component(kit, page, scaffold, input, 1, textFieldSpec(kit));
   const amountInput = await component(kit, page, scaffold, input, 4, amountInputSpec(kit));
 
-  return { button, checkbox, textField, amountInput };
+  const data = await scaffold.section(3, "Data");
+  const badge = await component(kit, page, scaffold, data, 1, badgeSpec(kit));
+
+  return { button, checkbox, textField, amountInput, badge };
 }
 
 /** Builds the Components page in place and returns the component sets. */

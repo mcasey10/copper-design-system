@@ -63,6 +63,12 @@ const DEFINITIONS = {
     variants: { Unit: ["dollars", "shares"], Size: ["md", "sm"], State: FIELD_STATES },
     properties: [text("Label", "Amount"), text("Helper", "Helper text"), bool("Show label", true), bool("Show helper", true)],
   },
+  // 1 variant so far: the warning tone. The label says what the badge means; Show icon shows the tone's glyph before it.
+  // The same in both densities.
+  "Data/Badge": {
+    variants: { Tone: ["warning"] },
+    properties: [text("Label", "Badge"), bool("Show icon", true)],
+  },
 } as const satisfies Record<string, ComponentDef>;
 
 /** Every definition, by component name. */
