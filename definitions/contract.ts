@@ -54,18 +54,16 @@ export const CONTRACT: Record<string, ComponentContract> = {
     members: [{ event: "valueChange", note: "The value changed as the user typed." }],
   },
   "Input/Amount input": {
-    // When invalid is true, the field shows Helper as the error message.
+    // When invalid is true, the field shows Helper as the error message. value (the text property Value) and
+    // valueChange form a two-way pair: in Angular one model(), [(value)].
     stateInputs: { error: "invalid" },
     members: [
       {
-        input: "value",
-        note: "The amount as the field shows it, formatted: $150.00 for dollars, 12.500 for shares; empty when there is none.",
-      },
-      {
         event: "valueChange",
         note:
-          "The amount changed: reported, formatted, when the field loses focus or the user presses Enter. Dollars are " +
-          "typed in cents (15000 is $150.00); text that isn't an amount is reported as typed.",
+          "The amount changed: reported, formatted, when the field loses focus or the user presses Enter. What is " +
+          "typed is read as written, a decimal point marking cents (25000 is $25,000.00, 150.5 is $150.50); text " +
+          "that isn't an amount is reported as typed.",
       },
     ],
   },

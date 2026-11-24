@@ -6,12 +6,14 @@
 // density (the set itself is in Patina at the Default density, the page's modes): each row is a frame with its Color
 // and Density modes set. A section holds one or more components, each as its set, its "Previews/<name>" frame and its
 // usage note; a frame still named "Previews" (from before a section held two) is renamed in place, so its instances
-// stay linked.
+// stay linked. A preview instance whose set's text default doesn't fit its variant gets its own value
+// (PREVIEW_PROPERTIES): Amount input's shares previews show 12.500, not the set's $1,250.00.
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
 import {
-  ensureComponentSet, ensureFrame, ensureInstance, ensureText, prune, variantOf, type ComponentSetSpec, type Props,
+  ensureComponentSet, ensureFrame, ensureInstance, ensureText, prune, setProps, variantOf, type ComponentSetSpec,
+  type Props,
 } from "@mcasey10/foundry/plugin/core/ensure";
 import { roleVar, roleStyle } from "@mcasey10/foundry/plugin/core/roles";
 import { buttonSpec } from "../components/button";
@@ -76,6 +78,14 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   "Data/Badge": [{ Tone: "warning" }],
 };
 
+/**
+ * Text property values set on preview instances, by set, where the set's one default doesn't fit the variant: Amount
+ * input's Value default is in dollars, so its shares previews show a share count, formatted as code formats it.
+ */
+export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string, string> | undefined> = {
+  "Input/Amount input": (p) => (p.Unit === "shares" ? { Value: "12.500" } : undefined),
+};
+
 /** The "Previews/<name>" frame at `index` in a section: one row per PREVIEW_ROWS entry, each with its modes set. */
 async function previews(kit: Kit, section: FrameNode, index: number, set: ComponentSetNode) {
   const name = `Previews/${set.name}`;
@@ -102,7 +112,10 @@ async function previews(kit: Kit, section: FrameNode, index: number, set: Compon
     const instances: SceneNode[] = [];
     for (const [j, props] of PREVIEW_VARIANTS[set.name].entries()) {
       const variant = variantOf(set, props);
-      instances.push(await ensureInstance(items, variant.name, variant, j));
+      const instance = await ensureInstance(items, variant.name, variant, j);
+      const values = PREVIEW_PROPERTIES[set.name]?.(props);
+      if (values) setProps(instance, values);
+      instances.push(instance);
     }
     prune(items, instances);
     prune(row, [caption, items]);

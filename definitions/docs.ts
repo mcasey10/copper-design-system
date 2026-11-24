@@ -56,11 +56,11 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     description: "A field for typing an amount in dollars or shares, right-aligned in tabular figures.",
     details:
       "Unit (dollars / shares) × Size (md / sm) × State (default / focus / error / error-focus / disabled). Label, " +
-      "Helper, Show label and Show helper are component properties. The units look the same: dollars are typed in " +
-      "cents (15000 becomes $150.00) and shown with 2 decimals, shares with 3, each formatted when the field loses " +
-      "focus. The value is right-aligned in Body-numeric and never truncated. In an error, the border turns the " +
-      "critical color and the helper text becomes the error message. Height and side padding follow the Density " +
-      "mode; the width doesn't.",
+      "Value, Helper, Show label and Show helper are component properties. The units look the same: what is typed " +
+      "is read as written, a decimal point marking cents (25000 becomes $25,000.00), and shown with 2 decimals for " +
+      "dollars, 3 for shares, formatted when the field loses focus. The value is right-aligned in Body-numeric and " +
+      "never truncated. In an error, the border turns the critical color and the helper text becomes the error " +
+      "message. Height and side padding follow the Density mode; the width doesn't.",
     use: "the user types a dollar amount or a number of shares, such as an amount to sell: md on a page, sm in a table row.",
     dont: "the value isn't an amount (use a text field), or the amount is shown but not edited (show it as text).",
     related: [],

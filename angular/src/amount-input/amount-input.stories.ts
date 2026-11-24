@@ -76,25 +76,26 @@ export const AllVariants: Story = {
 };
 
 /**
- * Dollars are typed in cents: 15000 becomes $150.00 when the field loses focus. While typing, the field shows the
- * digits and reports nothing; leaving it reports the formatted value once.
+ * What is typed is read as written: 25000 becomes $25,000.00 when the field loses focus. While typing, the field shows
+ * the digits and reports nothing; leaving it reports the formatted value once.
  */
 export const Typing: Story = {
   tags: ["play-fn"],
   args: { value: "" },
   play: async ({ canvas, args, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Amount" });
-    await userEvent.type(field, "15000");
-    await expect(field).toHaveValue("15000");
+    await userEvent.type(field, "25000");
+    await expect(field).toHaveValue("25000");
     await expect(args.valueChange).not.toHaveBeenCalled();
     await leave(field, userEvent);
-    await expect(field).toHaveValue("$150.00");
+    await expect(field).toHaveValue("$25,000.00");
     await expect(args.valueChange).toHaveBeenCalledTimes(1);
-    await expect(args.valueChange).toHaveBeenLastCalledWith("$150.00");
+    await expect(args.valueChange).toHaveBeenLastCalledWith("$25,000.00");
   },
 };
 
-/** Formatting on blur: shares get three decimals, a decimal point is read as written, and Enter formats too. */
+/** Formatting on blur: shares get three decimals, a decimal point marks cents, digits alone are dollars, and Enter
+ * formats too. */
 export const FormatOnBlur: Story = {
   tags: ["play-fn"],
   render: () => ({
@@ -106,11 +107,11 @@ export const FormatOnBlur: Story = {
     await leave(shares, userEvent);
     await expect(shares).toHaveValue("1,204.551");
     const dollars = canvas.getByRole("textbox", { name: "Dollars" });
-    await userEvent.type(dollars, "99.5{Enter}");
-    await expect(dollars).toHaveValue("$99.50");
+    await userEvent.type(dollars, "150.5{Enter}");
+    await expect(dollars).toHaveValue("$150.50");
     await userEvent.clear(dollars);
     await userEvent.type(dollars, "7{Enter}");
-    await expect(dollars).toHaveValue("$0.07");
+    await expect(dollars).toHaveValue("$7.00");
   },
 };
 

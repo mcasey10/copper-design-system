@@ -61,12 +61,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
   checkbox where it uses a role, and two contrast rules cover it: a checked box on the surfaces a checkbox sits on, and
   control borders on three more surfaces (inset, selected and warning).
 - Amount input (`Input/Amount input`), one field for dollars and shares: Unit (dollars / shares) × Size (md / sm) ×
-  State (default / focus / error / error-focus / disabled), with Label, Helper, Show label and Show helper, laid out
-  as Text field (its heights, side paddings and gaps from the Density collection; md 200px wide, sm the in-row
-  120 × 28). The value is right-aligned in `Body-numeric` and never truncated. In Angular (`cu-amount-input`) dollars
-  are typed in cents (15000 becomes $150.00) and shown with 2 decimals, shares with 3, each formatted when the field
-  loses focus or on Enter and then reported, with `[(value)]` holding the formatted text; in Figma the plugin builds
-  its 20 variants, each Unit with a sample value.
+  State (default / focus / error / error-focus / disabled), with Label, Value, Helper, Show label and Show helper,
+  laid out as Text field (its heights, side paddings and gaps from the Density collection; md 200px wide, sm the
+  in-row 120 × 28). The value is right-aligned in `Body-numeric` and never truncated. In Angular (`cu-amount-input`)
+  what is typed is read as written, a decimal point marking cents (25000 becomes $25,000.00), and shown with 2
+  decimals for dollars, 3 for shares, formatted when the field loses focus or on Enter and then reported, with
+  `[(value)]` holding the formatted text; in Figma the plugin builds its 20 variants, each showing Value's default,
+  $1,250.00, and the Components page's shares previews show 12.500.
 - Badge (`Data/Badge`): Tone (warning, the only tone so far), with Label and Show icon. A pill on
   `status/warning-solid` with `text/on-warning` text in the Badge style and the warning sign (a second shared glyph),
   `space/2` above and below and `space/8` at the sides, so it is 20px tall in both densities; the label says what it

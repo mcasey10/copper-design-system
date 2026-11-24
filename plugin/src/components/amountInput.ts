@@ -1,9 +1,10 @@
 // Input/Amount input: Unit (dollars / shares) × Size (md / sm) × State (default / focus / error / error-focus /
-// disabled), 20 variants, from definitions/components.ts. Properties: Label, Helper (text), Show label and Show helper
-// (boolean).
+// disabled), 20 variants, from definitions/components.ts. Properties: Label, Value, Helper (text), Show label and Show
+// helper (boolean).
 // One field for dollars and shares: the two units look the same and differ only in how code formats the value (dollars
-// typed in cents, with 2 decimals; shares with 3), so in Figma each Unit shows its own sample value. The label above
-// (Label, text/primary), the field, and the helper text below (Label, text/muted-on-tint), as Text field: the field's
+// with 2 decimals, shares with 3). Figma keeps one default per text property, so every variant shows Value's default,
+// $1,250.00, shares too; the Components page's shares previews set it to 12.500. The label above (Label, text/primary),
+// the field, and the helper text below (Label, text/muted-on-tint), as Text field: the field's
 // height and side padding and the gaps between the three come from the Density collection (control/height or
 // field/height-sm, field/padding-x, field/gap); the width doesn't change with density (size/200, size/120: the in-row
 // 120 × 28). The value is right-aligned in Body-numeric (tabular figures), fills the field and is never truncated: a
@@ -46,9 +47,6 @@ const LOOKS: Record<string, FieldLook> = {
   disabled: { ...DEFAULT, stroke: "border/disabled", label: "text/disabled", value: "text/disabled", helper: "text/disabled" },
 };
 
-/** Each Unit's sample value, formatted as code formats it. */
-const SAMPLE: Record<string, string> = { dollars: "$1,250.00", shares: "12.500" };
-
 export function amountInputSpec(kit: Kit): ComponentSetSpec {
   return {
     name: NAME,
@@ -86,7 +84,7 @@ export function amountInputSpec(kit: Kit): ComponentSetSpec {
         },
         1
       );
-      const value = await ensureText(kit, field, "Value", SAMPLE[p.Unit], "Body-numeric", look.value, 0);
+      const value = await ensureText(kit, field, "Value", defaultText(NAME, "Value"), "Body-numeric", look.value, 0);
       // Right-aligned across the field's width, and never truncated.
       if (value.layoutSizingHorizontal !== "FILL") value.layoutSizingHorizontal = "FILL";
       if (value.textAlignHorizontal !== "RIGHT") value.textAlignHorizontal = "RIGHT";
@@ -101,12 +99,14 @@ export function amountInputSpec(kit: Kit): ComponentSetSpec {
 
     wire(set: ComponentSetNode, variants: ComponentNode[]) {
       const labelKey = defineProp(set, "Label");
+      const valueKey = defineProp(set, "Value");
       const helperKey = defineProp(set, "Helper");
       const showLabelKey = defineProp(set, "Show label");
       const showHelperKey = defineProp(set, "Show helper");
       for (const comp of variants) {
         reference(comp, "Label", "characters", labelKey);
         reference(comp, "Label", "visible", showLabelKey);
+        reference(comp, "Value", "characters", valueKey);
         reference(comp, "Helper", "characters", helperKey);
         reference(comp, "Helper", "visible", showHelperKey);
       }

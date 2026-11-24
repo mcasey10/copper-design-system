@@ -1,6 +1,7 @@
 // Input/Amount input: Copper's amount field, from definitions/components.ts and definitions/contract.ts.
-// One field for dollars and shares (Unit): they look the same and differ in format only. Dollars are typed in cents
-// (15000 becomes $150.00) and shown with 2 decimals; shares with 3 (12.5 becomes 12.500). The value is formatted when
+// One field for dollars and shares (Unit): they look the same and differ in format only. What is typed is read as
+// written, a decimal point marking the fraction (25000 becomes $25,000.00, 150.5 becomes $150.50): dollars are shown
+// with 2 decimals, shares with 3 (12.5 becomes 12.500). The value is formatted when
 // the field loses focus or the user presses Enter, and only then reported: `value` with `valueChange` is one model(),
 // bound as [(value)], holding the formatted text. While the user types, the field shows what they typed. Text that
 // isn't an amount is left as typed, for the application to mark invalid. The State part "error" is the input `invalid`
@@ -15,26 +16,18 @@ type Unit = VariantValue<"Input/Amount input", "Unit">;
 const PLACES: Record<Unit, number> = { dollars: 2, shares: 3 };
 
 /**
- * An amount as the field shows it: "$1,250.00" for dollars, "12.500" for shares, "" for nothing. Dollars typed as
- * digits alone are cents; anything with a decimal point is read as written and rounded half up. Text that isn't an
- * amount comes back unchanged.
+ * An amount as the field shows it: "$1,250.00" for dollars, "12.500" for shares, "" for nothing. What is typed is
+ * read as written (digits are whole dollars or shares, a decimal point marks the fraction) and rounded half up. Text
+ * that isn't an amount comes back unchanged.
  */
 export function formatAmount(text: string, unit: Unit): string {
   const raw = text.replace(/[\s$,]/g, "");
   if (raw === "") return "";
+  const match = /^(\d*)(?:\.(\d*))?$/.exec(raw);
+  if (!match || (match[1] === "" && !match[2])) return text;
   const places = PLACES[unit];
-  let whole: string;
-  let fraction: string;
-  if (unit === "dollars" && /^\d+$/.test(raw)) {
-    const cents = raw.padStart(3, "0");
-    whole = cents.slice(0, -2);
-    fraction = cents.slice(-2);
-  } else {
-    const match = /^(\d*)(?:\.(\d*))?$/.exec(raw);
-    if (!match || (match[1] === "" && !match[2])) return text;
-    whole = match[1];
-    fraction = match[2] ?? "";
-  }
+  const whole = match[1];
+  const fraction = match[2] ?? "";
   let n = BigInt((whole || "0") + fraction.padEnd(places, "0").slice(0, places));
   if ((fraction[places] ?? "0") >= "5") n += 1n;
   const digits = n.toString().padStart(places + 1, "0");
@@ -68,7 +61,10 @@ export class AmountInput {
   readonly invalid = input<boolean>(false);
   /** The disabled state. */
   readonly disabled = input(false, { transform: booleanAttribute });
-  /** The amount as the field shows it, formatted; reported as valueChange when the field loses focus or on Enter. */
+  /**
+   * Value (text property): the amount as the field shows it, formatted, empty when there is none; reported as
+   * valueChange when the field loses focus or on Enter. Empty by default in code, where a new field has no amount.
+   */
   readonly value = model<string>("");
 
   /** Ids that tie the label and the helper to the input. */
