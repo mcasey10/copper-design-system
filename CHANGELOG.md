@@ -9,7 +9,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 - The token file, `tokens/tokens.json`: primitives; the Color collection with two light themes as its
   modes, Patina (the default) and Reference; the Spacing collection (spacing and radius); the Size
-  collection (sizes, strokes and shadow offsets); 19 text styles in Inter; and the contrast rules,
+  collection (sizes, strokes and shadow offsets); 20 text styles in Inter; and the contrast rules,
   checked in both themes.
 - `foundry.config.json`, the npm scripts and the CI workflow (on Node 24.22.2) that build the token CSS, run the
   token checks with Foundry, build the Figma plugin and run the Angular checks: typecheck, parity, CSS, the
@@ -26,9 +26,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   `neutral/850` and `neutral/900`) and their contrast pairs. Reference's hover and pressed colors were chosen
   for Copper, not measured.
 - The Density collection, with two modes: Default, on `:root`, and Compact, under the class
-  `cu-density-compact`. Its seven tokens set the heights, side paddings and gaps of buttons and input fields,
-  each an alias to a Size or Spacing step. Three new sizes: `size/32` and `size/40` for the compact heights, and
-  `size/200` for a page-level input field's width.
+  `cu-density-compact`. Its twelve tokens set the heights, side paddings and gaps of buttons, input fields and
+  rows, each an alias to a Size or Spacing step. Three new sizes: `size/32` and `size/40` for the compact heights,
+  and `size/200` for a page-level input field's width.
 - `definitions/`: Button's and Text field's variant properties and component properties
   (`components.ts`), what each takes and reports in code (`contract.ts`), and their documentation
   (`docs.ts`).
@@ -73,3 +73,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   `space/2` above and below and `space/8` at the sides, so it is 20px tall in both densities; the label says what it
   means, so it never relies on color alone. In Angular (`cu-badge`) the icon is hidden from assistive technology; in
   Figma the plugin builds it in a new Data section of the Components page.
+- Five row tokens in the Density collection, each an alias in both modes: `row/height` (64 / 48 in Default /
+  Compact), `row/padding-x` (12 / 8), `row/cell-padding-x` (8 / 4), `row/details-height` (32 / 28, a minimum) and
+  `row/details-padding-x` (16 / 12), for a list row's main line and its details line. A text style,
+  `Body-strong-numeric` (14/20 Bold, tabular figures), for bold figures in rows.

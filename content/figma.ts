@@ -51,6 +51,7 @@ const content = {
           "Body-link": "View details",
           "Body-strong-link": "Sample Growth Fund",
           "Body-numeric": "$15,000.00",
+          "Body-strong-numeric": "−$123,456.78",
           Small: "Sample Bond Fund · 1,204.551 shares",
           "Small-strong": "Total",
           "Small-italic": "Details are shown for the selected account.",
@@ -82,8 +83,8 @@ const content = {
         collection: "density",
         title: "Density",
         description:
-          "Two modes, Default and Compact. Each Density token aliases a Size or Spacing step. Buttons and input fields " +
-          "take their heights and side paddings from them, and an input field the gaps between its label, field and " +
+          "Two modes, Default and Compact. Each Density token aliases a Size or Spacing step. Buttons, input fields and " +
+          "rows take their heights and side paddings from them, and an input field the gaps between its label, field and " +
           "helper text: set a frame's Density mode to switch. Type is the same in both densities. Each panel shows a " +
           "primary button and a text field at both sizes in its mode.",
       },
@@ -163,7 +164,7 @@ const content = {
         title: "The two densities",
         rows: [
           ["Default", "The first mode of the Density collection, and the one these pages are shown in."],
-          ["Compact", "Shorter buttons and page-level input fields, with less side padding. Type is the same in both densities."],
+          ["Compact", "Shorter buttons, page-level input fields and rows, with less side padding. Type is the same in both densities."],
           ["Switching", "Set a frame's Density mode to Default or Compact."],
         ],
       },
