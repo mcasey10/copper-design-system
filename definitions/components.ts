@@ -69,10 +69,11 @@ const DEFINITIONS = {
       bool("Show helper", true),
     ],
   },
-  // 1 variant so far: the warning tone. The label says what the badge means; Show icon shows the tone's glyph before it.
-  // The same in both densities.
+  // 1 × 2 = 2 variants: the warning tone, so far, with one of two icons. The tone is the color; Icon says what kind of
+  // flag it is (warning, the default, or clock for a holding period). The label says what the badge means; Show icon
+  // shows the icon before it. The same in both densities.
   "Data/Badge": {
-    variants: { Tone: ["warning"] },
+    variants: { Tone: ["warning"], Icon: ["warning", "clock"] },
     properties: [text("Label", "Badge"), bool("Show icon", true)],
   },
 } as const satisfies Record<string, ComponentDef>;

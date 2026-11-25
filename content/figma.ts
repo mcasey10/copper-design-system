@@ -107,8 +107,8 @@ const content = {
         "the message. Height, side padding and gaps follow the Density mode; the width doesn't. Each usage note starts " +
         "with the component's variants and properties.",
       Data:
-        "Badge: Tone (warning). A short uppercase label on a solid fill that flags a condition of a row or a value, " +
-        "with the tone's icon unless Show icon is off. 20px tall in both densities.",
+        "Badge: Tone (warning) × Icon (warning / clock). A short uppercase label on a solid fill that flags a " +
+        "condition of a row or a value, with its icon unless Show icon is off. 20px tall in both densities.",
     },
     usage: { use: "Use when", dont: "Don't use when", guidance: "Full guidance" },
   },

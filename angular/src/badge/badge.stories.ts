@@ -10,6 +10,7 @@ import {
   variantsTemplate,
 } from "@mcasey10/foundry/targets/angular/stories";
 import { COMPONENTS } from "../../../definitions/components";
+import { GLYPHS } from "../../../definitions/glyphs";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { Badge } from "./badge";
@@ -35,7 +36,10 @@ export const Default: Story = {};
 /** Without the icon: the label still says what the badge means. */
 export const WithoutIcon: Story = { args: { showIcon: false } };
 
-/** Every variant, laid out like the Figma variant set: so far, the warning tone. */
+/** The clock icon, for a holding period. */
+export const Clock: Story = { args: { icon: "clock", label: "Wait & save $37.03" } };
+
+/** Every variant, laid out like the Figma variant set: so far, the warning tone with each icon. */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
@@ -57,6 +61,21 @@ export const LabelIsTheMeaning: Story = {
     const icon = canvasElement.querySelector(".cu-badge__icon");
     await expect(icon).toHaveAttribute("aria-hidden", "true");
     await expect(getComputedStyle(canvas.getByText("Hold period")).textTransform).toBe("uppercase");
+  },
+};
+
+/** Icon picks the glyph: the warning sign by default, the clock when Icon is clock. The tone, and so the color, stays. */
+export const IconGlyphs: Story = {
+  tags: ["play-fn"],
+  render: () => ({
+    template: `<div class="cu-story-row"><cu-badge label="Required"></cu-badge><cu-badge icon="clock" label="Wait & save $37.03"></cu-badge></div>`,
+  }),
+  play: async ({ canvas }) => {
+    const badge = (text: string) => canvas.getByText(text).closest(".cu-badge") as HTMLElement;
+    const path = (text: string) => badge(text).querySelector(".cu-badge__icon path")?.getAttribute("d");
+    await expect(path("Required")).toBe(GLYPHS.warning);
+    await expect(path("Wait & save $37.03")).toBe(GLYPHS.clock);
+    await expect(badge("Wait & save $37.03")).toHaveClass("cu-badge--warning");
   },
 };
 

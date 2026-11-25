@@ -68,11 +68,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
   decimals for dollars, 3 for shares, formatted when the field loses focus or on Enter and then reported, with
   `[(value)]` holding the formatted text; in Figma the plugin builds its 20 variants, each showing Value's default,
   $1,250.00, and the Components page's shares previews show 12.500.
-- Badge (`Data/Badge`): Tone (warning, the only tone so far), with Label and Show icon. A pill on
-  `status/warning-solid` with `text/on-warning` text in the Badge style and the warning sign (a second shared glyph),
-  `space/2` above and below and `space/8` at the sides, so it is 20px tall in both densities; the label says what it
-  means, so it never relies on color alone. In Angular (`cu-badge`) the icon is hidden from assistive technology; in
-  Figma the plugin builds it in a new Data section of the Components page.
+- Badge (`Data/Badge`): Tone (warning, the only tone so far) × Icon (warning / clock), with Label and Show icon. A
+  pill on `status/warning-solid` with `text/on-warning` text in the Badge style and its icon (shared glyphs: the
+  warning sign, the default, or a clock for a holding period), `space/2` above and below and `space/8` at the sides,
+  so it is 20px tall in both densities; the label says what it means, so it never relies on color alone. In Angular
+  (`cu-badge`) the icon is hidden from assistive technology; in Figma the plugin builds it in a new Data section of
+  the Components page.
 - Five row tokens in the Density collection, each an alias in both modes: `row/height` (64 / 48 in Default /
   Compact), `row/padding-x` (12 / 8), `row/cell-padding-x` (8 / 4), `row/details-height` (32 / 28, a minimum) and
   `row/details-padding-x` (16 / 12), for a list row's main line and its details line. A text style,

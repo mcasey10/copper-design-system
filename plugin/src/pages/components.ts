@@ -42,7 +42,7 @@ export const PREVIEW_ROWS: { label: string; modes: Record<string, string> }[] = 
 /**
  * The instances in each preview row: Button's kinds at both sizes; Checkbox unchecked and checked, at rest and disabled;
  * Text field's default, error and disabled at both sizes; Amount input in dollars at md (default, error, disabled), and at
- * sm in dollars and shares (default) and in shares with an error; Badge's one variant.
+ * sm in dollars and shares (default) and in shares with an error; Badge with each icon.
  */
 export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   "Controls/Button": [
@@ -75,7 +75,10 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Unit: "shares", Size: "sm", State: "default" },
     { Unit: "shares", Size: "sm", State: "error" },
   ],
-  "Data/Badge": [{ Tone: "warning" }],
+  "Data/Badge": [
+    { Tone: "warning", Icon: "warning" },
+    { Tone: "warning", Icon: "clock" },
+  ],
 };
 
 /**
