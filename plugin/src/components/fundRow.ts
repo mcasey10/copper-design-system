@@ -1,6 +1,7 @@
 // Data/Fund row: Mode (automated / active / inactive) × Impact status (neutral / toward / away), 9 variants, from
 // definitions/components.ts. Properties: Fund name, Symbol, Shares, Balance, Sell amount, Method, Est short term gains,
-// Est long term gains, Est tax, Impact (text), Show sell amount input and Show details row (boolean).
+// Est long term gains, Est tax, Impact (text), Show sell amount input, Show read-only amount and Show details row
+// (boolean).
 // One fund the user holds, 1375 wide: surface/raised (inactive: surface/muted) with a 1px border/subtle divider at the
 // bottom (stroke/1); then:
 //   • "Main row": row/height tall with row/padding-x at the sides (Density); ten cells, each a vertical stack centered in
@@ -12,9 +13,9 @@
 //   Fund       fund name (Label, text/muted, truncates) over the symbol (Body-strong)        every mode
 //   Position   shares (Eyebrow, text/muted) over the balance (Body-strong-numeric)           every mode
 //   Sell amount  automated: "Sell amount" (Eyebrow) over Sell amount (Body-strong-numeric); active: an Amount input
-//              (dollars, sm, no label or helper), exposed, shown by Show sell amount input, with the label and the
-//              read-only amount kept hidden beside it (a designer shows them by hand: one boolean can't show one layer
-//              and hide another)
+//              (dollars, sm, no label or helper), exposed, shown by Show sell amount input (default on), and beside it
+//              the label and the read-only amount, shown by Show read-only amount (default off): one or the other, as
+//              a Figma boolean can only show a layer, never hide one and show another
 //   Sell all shares  active: a Checkbox, "Sell all shares", exposed
 //   Cost basis "Cost basis method" (Eyebrow) over the method (Body-strong; text/muted in automated), with an "Edit" link
 //              button in active                                                                  automated, active
@@ -44,9 +45,9 @@ export const COLUMNS: { name: string; width?: number; align: "MIN" | "MAX"; tigh
   { name: "Sell amount", width: 128, align: "MAX", tight: true },
   { name: "Sell all shares", width: 128, align: "MIN" },
   { name: "Cost basis", width: 144, align: "MIN" },
-  { name: "Short term gains", width: 112, align: "MAX" },
-  { name: "Long term gains", width: 112, align: "MAX" },
-  { name: "Tax", width: 104, align: "MAX" },
+  { name: "Short term gains", width: 120, align: "MAX" },
+  { name: "Long term gains", width: 120, align: "MAX" },
+  { name: "Tax", width: 112, align: "MAX" },
   { name: "Impact", width: 112, align: "MAX" },
   { name: "Action", align: "MAX" },
 ];
@@ -84,6 +85,7 @@ export const PATHS = {
   "Est tax": ["Main row", "Tax", "Value"],
   Impact: ["Main row", "Impact", "Value"],
   "Show sell amount input": ["Main row", "Sell amount", "Amount input"],
+  "Show read-only amount": ["Main row", "Sell amount", "Label"],
   "Show details row": ["Details row"],
 } as const;
 
@@ -239,10 +241,15 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
       const keys = new Map<string, string>();
       for (const name of Object.keys(PATHS)) keys.set(name, defineProp(set, name));
       for (const comp of variants) {
+        const active = comp.variantProperties?.Mode === "active";
         for (const [name, path] of Object.entries(PATHS)) {
+          // Show read-only amount belongs to active rows; automated rows always show their amount.
+          if (name === "Show read-only amount" && !active) continue;
           const field = name.startsWith("Show ") ? "visible" : "characters";
           referenceAt(comp, path, field, keys.get(name)!);
         }
+        // Show read-only amount shows the label and the amount together (PATHS names the label).
+        if (active) referenceAt(comp, ["Main row", "Sell amount", "Value"], "visible", keys.get("Show read-only amount")!);
       }
     },
   };

@@ -98,6 +98,7 @@ export const CONTRACT: Record<string, ComponentContract> = {
     host: "tbody",
     notInCode: {
       "Show details row": "In code the application places a Details row in the row's details slot, or doesn't.",
+      "Show read-only amount": "In code the amount shows as text whenever showSellAmountInput is false: one input, not two.",
     },
     members: [
       { slot: "details", note: "The row's Details row (a cu-details-row), placed after the main row." },

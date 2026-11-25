@@ -93,7 +93,9 @@ const DEFINITIONS = {
   // read-only), active (in the sale, in Manual mode), inactive (not in the sale). Mode is the row's axis; every other
   // difference is a boolean. Impact status colors the Impact value by direction against the target allocation, always
   // with the signed percent and the asset class as text; inactive rows show no Impact, so their three are drawn alike.
-  // A figure not yet known is "—". The row isn't interactive; its controls are.
+  // A figure not yet known is "—". In active rows the sell amount is either the Amount input (Show sell amount input) or
+  // the amount as text (Show read-only amount, when the lots set it): one or the other, since a Figma boolean can only
+  // show a layer, not hide one and show another. The row isn't interactive; its controls are.
   "Data/Fund row": {
     variants: { Mode: ["automated", "active", "inactive"], "Impact status": ["neutral", "toward", "away"] },
     properties: [
@@ -108,6 +110,7 @@ const DEFINITIONS = {
       text("Est tax", "—"),
       text("Impact", "—"),
       bool("Show sell amount input", true),
+      bool("Show read-only amount", false),
       bool("Show details row", true),
     ],
   },
