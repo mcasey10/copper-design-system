@@ -7,4 +7,6 @@ export const CODED = {
   "Input/Text field": { component: "TextField", source: "src/text-field/text-field.ts" },
   "Input/Amount input": { component: "AmountInput", source: "src/amount-input/amount-input.ts" },
   "Data/Badge": { component: "Badge", source: "src/badge/badge.ts" },
+  "Data/Details row": { component: "DetailsRow", source: "src/details-row/details-row.ts" },
+  "Data/Fund row": { component: "FundRow", source: "src/fund-row/fund-row.ts" },
 };

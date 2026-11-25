@@ -1,0 +1,66 @@
+<tr class="cu-fund-row" [class]="classes()">
+  <th class="cu-fund-row__cell cu-fund-row__fund" scope="row">
+    <span class="cu-fund-row__name cu-fund-row__muted cu-text-label">{{ fundName() }}</span>
+    <span class="cu-fund-row__line cu-text-body-strong">{{ symbol() }}</span>
+  </th>
+  <td class="cu-fund-row__cell cu-fund-row__position cu-fund-row__figure">
+    <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">{{ shares() }}</span>
+    <span class="cu-fund-row__line cu-text-body-strong-numeric">{{ balance() }}</span>
+  </td>
+  <td class="cu-fund-row__cell cu-fund-row__sell-amount cu-fund-row__figure">
+    @if (mode() === "automated" || (mode() === "active" && !showSellAmountInput())) {
+      <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">Sell amount</span>
+      <span class="cu-fund-row__line cu-text-body-strong-numeric">{{ sellAmount() || "—" }}</span>
+    } @else if (mode() === "active") {
+      <cu-amount-input unit="dollars" size="sm" [label]="amountLabel()" [showLabel]="false" [showHelper]="false" [(value)]="sellAmount" />
+    }
+  </td>
+  <td class="cu-fund-row__cell cu-fund-row__sell-all">
+    @if (mode() === "active") {
+      <cu-checkbox label="Sell all shares" [checked]="sellAll() ? 'true' : 'false'" (checkedChange)="onSellAll($event)" />
+    }
+  </td>
+  <td class="cu-fund-row__cell cu-fund-row__cost-basis">
+    @if (mode() !== "inactive") {
+      <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">Cost basis method</span>
+      <span class="cu-fund-row__method-line">
+        <span class="cu-fund-row__method cu-text-body-strong">{{ method() }}</span>
+        @if (mode() === "active") {
+          <cu-button kind="link" size="sm" label="Edit" (press)="editMethod.emit()" />
+        }
+      </span>
+    }
+  </td>
+  <td class="cu-fund-row__cell cu-fund-row__gains cu-fund-row__figure">
+    @if (mode() !== "inactive") {
+      <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">Est. ST gains</span>
+      <span class="cu-fund-row__line cu-text-body-strong-numeric">{{ estShortTermGains() }}</span>
+    }
+  </td>
+  <td class="cu-fund-row__cell cu-fund-row__gains cu-fund-row__figure">
+    @if (mode() !== "inactive") {
+      <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">Est. LT gains</span>
+      <span class="cu-fund-row__line cu-text-body-strong-numeric">{{ estLongTermGains() }}</span>
+    }
+  </td>
+  <td class="cu-fund-row__cell cu-fund-row__tax cu-fund-row__figure">
+    @if (mode() !== "inactive") {
+      <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">Est. tax</span>
+      <span class="cu-fund-row__line cu-text-body-strong-numeric">{{ estTax() }}</span>
+    }
+  </td>
+  <td class="cu-fund-row__cell cu-fund-row__impact cu-fund-row__figure">
+    @if (mode() !== "inactive") {
+      <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">Impact</span>
+      <span class="cu-fund-row__line cu-fund-row__impact-value cu-text-label-strong">{{ impact() }}</span>
+    }
+  </td>
+  <td class="cu-fund-row__cell cu-fund-row__action">
+    @if (mode() === "inactive") {
+      <cu-button kind="secondary" size="sm" label="Sell" (press)="sell.emit()" />
+    } @else if (mode() === "active") {
+      <cu-button kind="secondary" size="sm" label="Cancel" (press)="cancel.emit()" />
+    }
+  </td>
+</tr>
+<ng-content select="[details]" />

@@ -4,18 +4,25 @@
 //      link-text rows check one layer in every variant, so they can't hold a rule that depends on the kind.)
 //   2. Each newer component's text layers use their text styles: Checkbox's label is Label; Amount input's label is
 //      Label, its value Body-numeric (tabular figures), its helper Label, or Label-strong in an error; Badge's label is
-//      Badge.
+//      Badge. Details row: the details text Small-italic, the trigger's label Label. Fund row: the fund name Label, the
+//      symbol and the method Body-strong, eyebrow labels and the shares Eyebrow, figures Body-strong-numeric, the
+//      impact Label-strong (only the cells each mode shows). A composite's layers are named by path, so a layer inside
+//      a nested instance is never mistaken for the component's own.
 //   3. In every component set, every fill, stroke, stroke width, padding, gap and corner radius is bound to a variable.
-//      With nothing raw, both themes and both densities resolve everywhere.
+//      With nothing raw, both themes and both densities resolve everywhere. A side with no stroke (width 0, such as
+//      the sides of a row's bottom divider) has nothing to bind.
 //   4. Sizes: heights, side paddings and the field's gaps are bound to Density variables, not straight to Size or
 //      Spacing, so both densities resolve: Button's primary and secondary kinds (the link kind hugs its label), and every
 //      Text field and Amount input. A component that is the same in both densities is bound to its Size and Spacing steps and to no
 //      Density variable: Checkbox's box is size/16; Badge's padding is space/2 above and below and space/8 at the sides,
-//      its gap space/4 and its icon size/16.
+//      its gap space/4 and its icon size/16. Details row: its header's minimum height and side padding
+//      (row/details-height, row/details-padding-x). Fund row: its main row's height and side padding (row/height,
+//      row/padding-x), and each cell's side padding (row/cell-padding-x; the sell amount space/4 in both densities).
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
 import { Kit, density, size, space } from "@mcasey10/foundry/plugin/core/helpers";
+import { layerAt } from "./layers";
 
 /** The build's variables and text styles, set when the Components page is built (the checks run after it). */
 let kit: Kit | undefined;
@@ -80,6 +87,35 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Controls/Checkbox": () => ({ Label: "Label" }),
   "Input/Amount input": (p) => ({ Label: "Label", Value: "Body-numeric", Helper: p.State.indexOf("error") >= 0 ? "Label-strong" : "Label" }),
   "Data/Badge": () => ({ Label: "Badge" }),
+  "Data/Details row": () => ({ "Header › Message › Details text": "Small-italic", "Header › Trigger › Label": "Label" }),
+  "Data/Fund row": (p) => ({
+    "Main row › Fund › Fund name": "Label",
+    "Main row › Fund › Symbol": "Body-strong",
+    "Main row › Position › Shares": "Eyebrow",
+    "Main row › Position › Balance": "Body-strong-numeric",
+    ...(p.Mode === "inactive"
+      ? {}
+      : {
+          "Main row › Sell amount › Label": "Eyebrow",
+          "Main row › Sell amount › Value": "Body-strong-numeric",
+          "Main row › Cost basis › Label": "Eyebrow",
+          "Main row › Cost basis › Method row › Method": "Body-strong",
+          "Main row › Short term gains › Label": "Eyebrow",
+          "Main row › Short term gains › Value": "Body-strong-numeric",
+          "Main row › Long term gains › Label": "Eyebrow",
+          "Main row › Long term gains › Value": "Body-strong-numeric",
+          "Main row › Tax › Label": "Eyebrow",
+          "Main row › Tax › Value": "Body-strong-numeric",
+          "Main row › Impact › Label": "Eyebrow",
+          "Main row › Impact › Value": "Label-strong",
+        }),
+  }),
+};
+
+/** A text layer by name anywhere in the variant, or by path ("Main row › Tax › Value") for a composite. */
+const textLayer = (variant: ComponentNode, layer: string): TextNode | null => {
+  const node = layer.indexOf(" › ") >= 0 ? layerAt(variant, layer.split(" › ")) : variant.findOne((n) => n.type === "TEXT" && n.name === layer);
+  return node && node.type === "TEXT" ? node : null;
 };
 
 function textStyleProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -88,7 +124,7 @@ function textStyleProblems(set: ComponentNode | ComponentSetNode): string[] {
   const problems: string[] = [];
   for (const variant of variantsOf(set)) {
     for (const [layer, expected] of Object.entries(rule(propsOf(variant)))) {
-      const text = variant.findOne((n) => n.type === "TEXT" && n.name === layer) as TextNode | null;
+      const text = textLayer(variant, layer);
       if (!text) problems.push(`${set.name} / ${variant.name}: no "${layer}" text`);
       else if (text.textStyleId !== styles.get(expected)?.id) problems.push(`${where(set, variant, text)}: doesn't use the ${expected} text style`);
     }
@@ -116,7 +152,7 @@ function unboundProblems(set: ComponentNode | ComponentSetNode): string[] {
       if ("fills" in node && paintsUnbound(node.fills as ReadonlyArray<Paint>)) missing.push("fill");
       if ("strokes" in node && node.strokes.length) {
         if (paintsUnbound(node.strokes)) missing.push("stroke");
-        missing.push(...STROKE_WIDTHS.filter((f) => !boundId(node, f)));
+        missing.push(...STROKE_WIDTHS.filter((f) => (node as unknown as Record<string, unknown>)[f] !== 0 && !boundId(node, f)));
       }
       if (HAS_RADIUS.indexOf(node.type) >= 0) missing.push(...RADII.filter((f) => !boundId(node, f)));
       if ("layoutMode" in node && node.layoutMode !== "NONE") missing.push(...SPACING.filter((f) => !boundId(node, f)));
@@ -167,6 +203,29 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       [icon, "height", ...s("size/16")],
     ];
   }
+  if (setName === "Data/Details row") {
+    const header = variant.findChild((n) => n.type === "FRAME" && n.name === "Header");
+    return [
+      [header, "minHeight", ...d("row/details-height")],
+      [header, "paddingLeft", ...d("row/details-padding-x")],
+      [header, "paddingRight", ...d("row/details-padding-x")],
+    ];
+  }
+  if (setName === "Data/Fund row") {
+    const main = variant.findChild((n) => n.type === "FRAME" && n.name === "Main row") as FrameNode | null;
+    const cells: Binding[] = [];
+    for (const name of FUND_ROW_CELLS) {
+      const cell = main?.findChild((n) => n.type === "FRAME" && n.name === name) ?? null;
+      const padding = name === "Sell amount" ? sp("space/4") : d("row/cell-padding-x");
+      cells.push([cell, "paddingLeft", ...padding], [cell, "paddingRight", ...padding]);
+    }
+    return [
+      [main, "height", ...d("row/height")],
+      [main, "paddingLeft", ...d("row/padding-x")],
+      [main, "paddingRight", ...d("row/padding-x")],
+      ...cells,
+    ];
+  }
   const field = variant.findChild((n) => n.type === "FRAME" && n.name === "Field");
   return [
     [field, "height", ...d(md ? "control/height" : "field/height-sm")],
@@ -175,6 +234,11 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     [variant, "itemSpacing", ...d("field/gap")],
   ];
 }
+
+/** The Fund row's cells, left to right (written here, not read from the spec). */
+const FUND_ROW_CELLS = [
+  "Fund", "Position", "Sell amount", "Sell all shares", "Cost basis", "Short term gains", "Long term gains", "Tax", "Impact", "Action",
+];
 
 /** Components that are the same in both densities: nothing in them may be bound to a Density variable. */
 const SAME_IN_BOTH_DENSITIES = ["Controls/Checkbox", "Data/Badge"];
@@ -219,6 +283,8 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Input/Text field"),
     ...rows("Input/Amount input"),
     ...rows("Data/Badge"),
+    ...rows("Data/Details row"),
+    ...rows("Data/Fund row"),
   ],
   linkPages: [],
 };

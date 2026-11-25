@@ -21,12 +21,13 @@ export interface PropertyDef {
 export interface ComponentDef {
   /** Variant properties in declaration order, each with its values in display order. */
   variants: Record<string, readonly string[]>;
-  /** Component properties (text, boolean), in the order they're created. */
+  /** Component properties (text, boolean, slot), in the order they're created. */
   properties: readonly PropertyDef[];
 }
 
 const text = (name: string, value: string): PropertyDef => ({ name, type: "TEXT", default: value });
 const bool = (name: string, value: boolean): PropertyDef => ({ name, type: "BOOLEAN", default: value });
+const slot = (name: string): PropertyDef => ({ name, type: "SLOT" });
 
 const BUTTON_STATES = ["default", "hover", "pressed", "focus", "disabled"] as const;
 const FIELD_STATES = ["default", "focus", "error", "error-focus", "disabled"] as const;
@@ -75,6 +76,40 @@ const DEFINITIONS = {
   "Data/Badge": {
     variants: { Tone: ["warning"], Icon: ["warning", "clock"] },
     properties: [text("Label", "Badge"), bool("Show icon", true)],
+  },
+  // 2 × 4 = 8 variants. The line under a Fund row: the details text, a badge, and the Lot details trigger, which opens
+  // the lot details (a slot) below. Expanded is the disclosure's value, as Checked is the Checkbox's. The trigger is
+  // disabled until there is something to show (State disabled).
+  "Data/Details row": {
+    variants: { Expanded: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
+    properties: [
+      text("Details text", "Details message"),
+      bool("Show details text", true),
+      bool("Show badge", true),
+      slot("Lot details"),
+    ],
+  },
+  // 3 × 3 = 9 variants. One holding in the fund list of Fund Selection: automated (the system's recommended sale,
+  // read-only), active (in the sale, in Manual mode), inactive (not in the sale). Mode is the row's axis; every other
+  // difference is a boolean. Impact status colors the Impact value by direction against the target allocation, always
+  // with the signed percent and the asset class as text; inactive rows show no Impact, so their three are drawn alike.
+  // A figure not yet known is "—". The row isn't interactive; its controls are.
+  "Data/Fund row": {
+    variants: { Mode: ["automated", "active", "inactive"], "Impact status": ["neutral", "toward", "away"] },
+    properties: [
+      text("Fund name", "Fund name"),
+      text("Symbol", "SYMBL"),
+      text("Shares", "0.000 SHARES"),
+      text("Balance", "$0.00"),
+      text("Sell amount", "—"),
+      text("Method", "MinTax"),
+      text("Est short term gains", "—"),
+      text("Est long term gains", "—"),
+      text("Est tax", "—"),
+      text("Impact", "—"),
+      bool("Show sell amount input", true),
+      bool("Show details row", true),
+    ],
   },
 } as const satisfies Record<string, ComponentDef>;
 

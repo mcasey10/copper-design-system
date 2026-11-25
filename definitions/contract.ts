@@ -17,6 +17,12 @@ export interface ComponentContract {
   notInCode?: Record<string, string>;
   /** Inputs, events and slots with no Figma property, in the order a target lists them. */
   members?: readonly Member[];
+  /**
+   * The native element the component is, when its meaning depends on it: "tr" for a table row, "tbody" for a group of
+   * rows. In Angular the selector is then an attribute on that element (tbody[cu-fund-row]), so a row is a real row of
+   * its table. Without it, the component is its own element (cu-button).
+   */
+  host?: string;
 }
 
 export type Member =
@@ -65,6 +71,47 @@ export const CONTRACT: Record<string, ComponentContract> = {
           "typed is read as written, a decimal point marking cents (25000 is $25,000.00, 150.5 is $150.50); text " +
           "that isn't an amount is reported as typed.",
       },
+    ],
+  },
+  "Data/Details row": {
+    // One table row (<tr cu-details-row>) whose one cell spans the table. expanded (the variant property Expanded) and
+    // expandedChange form a two-way pair: in Angular one model(), [(expanded)]. The Figma slot Lot details is the
+    // default slot: the lot details, shown only when expanded (a Lot details table). In Figma the badge is an exposed
+    // Badge; in code the application places a cu-badge in the badge slot.
+    host: "tr",
+    notInCode: {
+      "Show badge": "In code the application places a Badge in the row's badge slot, or doesn't.",
+    },
+    members: [
+      {
+        event: "expandedChange",
+        note: "The user opened or closed the lot details: a click, Enter or Space on the trigger. Never while disabled.",
+      },
+      { input: "columns", note: "How many columns the row's one cell spans: the table's column count." },
+      { slot: "badge", note: "The row's badge (a cu-badge, such as a holding period's), after the details text." },
+    ],
+  },
+  "Data/Fund row": {
+    // One row group per fund (<tbody cu-fund-row>): the main row, then its Details row. In Figma the Amount input, the
+    // Checkbox and the Details row are exposed instances; in code sellAmount is the inner Amount input's [(value)] and
+    // sellAll the inner Checkbox's checked.
+    host: "tbody",
+    notInCode: {
+      "Show details row": "In code the application places a Details row in the row's details slot, or doesn't.",
+    },
+    members: [
+      { slot: "details", note: "The row's Details row (a cu-details-row), placed after the main row." },
+      {
+        event: "sellAmountChange",
+        note:
+          "The amount changed: reported, formatted, when the field loses focus or on Enter (the inner Amount input's " +
+          "valueChange). With Sell amount, one two-way pair.",
+      },
+      { input: "sellAll", note: "Whether Sell all shares is checked." },
+      { event: "sellAllChange", note: "The user checked or unchecked Sell all shares. With sellAll, one two-way pair." },
+      { event: "sell", note: "The Sell button was activated (inactive rows)." },
+      { event: "cancel", note: "The Cancel button was activated (active rows)." },
+      { event: "editMethod", note: "The Edit link beside the cost basis method was activated (active rows)." },
     ],
   },
 };

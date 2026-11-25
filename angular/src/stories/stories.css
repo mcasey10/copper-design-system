@@ -16,6 +16,25 @@
   vertical-align: top;
 }
 
+/* A table for the row components' stories: full width, fixed columns, borders collapsed (a Fund row's divider). */
+.cu-story-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* A narrow table, so a long details text wraps. */
+.cu-story-narrow {
+  width: calc(var(--cu-space-8) * 40);
+}
+
+/* Stand-in lot details in a Details row. */
+.cu-story-lots {
+  margin: 0;
+  padding: var(--cu-space-8) 0;
+  color: var(--cu-color-text-primary);
+}
+
 .cu-story-row {
   display: flex;
   flex-wrap: wrap;

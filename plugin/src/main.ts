@@ -4,8 +4,9 @@
 //   • Build library — the variables, the text styles, and the Cover, Read me, Foundations, Components and Guidelines
 //     pages.
 //
-// The components (Button and Text field) are built from definitions/components.ts by Copper's specs
-// (src/components/), with their descriptions and usage from definitions/docs.ts. The pages are drawn by Foundry's
+// The components (Button, Checkbox, Text field, Amount input, Badge, Details row and Fund row) are built from
+// definitions/components.ts by Copper's specs (src/components/), with their descriptions and usage from
+// definitions/docs.ts. The pages are drawn by Foundry's
 // builders with Copper's words (content/figma.ts) and the config's roles. foundry.config.json gives the names (only the
 // keys imported here are bundled); the pages build in the order below: Components first, since Foundations and
 // Guidelines show its components.

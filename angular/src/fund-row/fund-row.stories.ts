@@ -1,0 +1,177 @@
+// Data/Fund row's stories. The Docs text, controls, defaults and the actions come from the definitions, the contract and
+// the documentation registry, through Foundry's Angular story helpers. The component is a table row group
+// (tbody[cu-fund-row]), so every story renders it inside a table, as an application does, with the table collapsing its
+// borders (the row group's divider). Fund names and symbols are fictional.
+import { argsToTemplate, moduleMetadata, type Meta, type StoryObj } from "@storybook/angular";
+import { expect, fn } from "storybook/test";
+import {
+  angularArgTypes,
+  angularDefaultArgs,
+  angularVariantGrid,
+  docsText,
+  variantsTemplate,
+} from "@mcasey10/foundry/targets/angular/stories";
+import { COMPONENTS } from "../../../definitions/components";
+import { CONTRACT } from "../../../definitions/contract";
+import { docFor } from "../../../definitions/docs";
+import { Badge } from "../badge/badge";
+import { DetailsRow } from "../details-row/details-row";
+import { FundRow } from "./fund-row";
+
+const NAME = "Data/Fund row";
+const def = COMPONENTS[NAME];
+const doc = docFor(NAME);
+
+/** A Details row for the details slot: the table has ten columns. */
+const details = (text: string, content = "") => `<tr cu-details-row details [columns]="10" detailsText="${text}">${content}</tr>`;
+
+const meta: Meta<FundRow> = {
+  title: "Components/Data/Fund row",
+  component: FundRow,
+  tags: ["autodocs"],
+  decorators: [moduleMetadata({ imports: [FundRow, DetailsRow, Badge] })],
+  parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
+  argTypes: angularArgTypes(def, CONTRACT[NAME]),
+  args: {
+    ...angularDefaultArgs(def, CONTRACT[NAME]),
+    fundName: "Sample Growth Fund",
+    symbol: "SGF01",
+    shares: "1,234.567 SHARES",
+    balance: "$123,456.78",
+    sellAmount: "$25,000.00",
+    estShortTermGains: "+$1,250.00",
+    estLongTermGains: "−$310.50",
+    estTax: "$215.40",
+    impact: "−1.2% US equity",
+    impactStatus: "toward",
+    sellAmountChange: fn(),
+    sellAllChange: fn(),
+    sell: fn(),
+    cancel: fn(),
+    editMethod: fn(),
+  },
+  render: (args) => ({
+    props: args,
+    template: `<table class="cu-story-table"><tbody cu-fund-row ${argsToTemplate(args)}>${details("Sells long-term lots first to keep this year's tax low.")}</tbody></table>`,
+  }),
+};
+export default meta;
+type Story = StoryObj<FundRow>;
+
+/** Automated: the recommended sale, every figure read-only, with its Details row. */
+export const Default: Story = {};
+
+/** Active: in the sale, in Manual mode, with the Amount input, Sell all shares, the method's Edit link and Cancel. */
+export const Active: Story = { args: { mode: "active", sellAmount: "" } };
+
+/** Active with the amount set by the lots (Specific ID): the amount is read-only text. */
+export const ReadOnlyAmount: Story = { args: { mode: "active", showSellAmountInput: false } };
+
+/** Inactive: not in the sale, on a muted surface, with a Sell button and no Details row. */
+export const Inactive: Story = {
+  args: { mode: "inactive" },
+  render: (args) => ({ props: args, template: `<table class="cu-story-table"><tbody cu-fund-row ${argsToTemplate(args)}></tbody></table>` }),
+};
+
+/** In an IRA, per-fund tax is N/A, never $0.00; before an amount, figures are dashes. */
+export const NotApplicable: Story = {
+  args: { mode: "active", sellAmount: "", estShortTermGains: "—", estLongTermGains: "—", estTax: "N/A", impact: "—", impactStatus: "neutral" },
+};
+
+/** A fund list: an automated row, an active row with a hold-period badge, and an inactive row, in one table. */
+export const FundList: Story = {
+  render: () => ({
+    template: `<table class="cu-story-table">
+<tbody cu-fund-row fundName="Sample Growth Fund" symbol="SGF01" shares="1,234.567 SHARES" balance="$123,456.78" sellAmount="$25,000.00" estShortTermGains="+$1,250.00" estLongTermGains="−$310.50" estTax="$215.40" impact="−1.2% US equity" impactStatus="toward">${details("Sells long-term lots first to keep this year's tax low.")}</tbody>
+<tbody cu-fund-row mode="active" fundName="Sample Bond Fund" symbol="SBF02" shares="8,500.000 SHARES" balance="$85,000.00" sellAmount="$10,000.00" estShortTermGains="+$40.00" estLongTermGains="+$1,020.00" estTax="$161.00" impact="+0.8% Bonds" impactStatus="away">${details("Selling now realizes short-term gains.", `<cu-badge badge icon="clock" label="Wait & save $37.03"></cu-badge>`)}</tbody>
+<tbody cu-fund-row mode="inactive" fundName="Sample International Fund With A Long Name" symbol="SIF03" shares="420.150 SHARES" balance="$9,876.54"></tbody>
+</table>`,
+  }),
+};
+
+/** Every variant, laid out like the Figma variant set: Mode × Impact status (inactive rows show no Impact). */
+export const AllVariants: Story = {
+  name: "All variants",
+  parameters: { controls: { disable: true } },
+  render: () =>
+    variantsTemplate({
+      grid: angularVariantGrid(def, CONTRACT[NAME]),
+      selector: "tbody[cu-fund-row]",
+      inputs: (props) => ({ ...props, impact: "−1.2% US equity" }),
+      className: "cu-variants",
+      captionClass: "cu-text-caption",
+    }),
+};
+
+/** Sell (inactive) and Cancel (active) report their events. */
+export const SellAndCancel: Story = {
+  tags: ["play-fn"],
+  render: (args) => ({
+    props: args,
+    template: `<table class="cu-story-table"><tbody cu-fund-row mode="inactive" symbol="SGF01" (sell)="sell()"></tbody><tbody cu-fund-row mode="active" symbol="SBF02" (cancel)="cancel()"></tbody></table>`,
+  }),
+  play: async ({ canvas, args, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Sell" }));
+    await expect(args.sell).toHaveBeenCalledTimes(1);
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await expect(args.cancel).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** The amount typed in the active row is formatted on Enter and reported as sellAmountChange. */
+export const EnterAmount: Story = {
+  tags: ["play-fn"],
+  args: { mode: "active", sellAmount: "" },
+  play: async ({ canvas, args, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Sell amount, SGF01" });
+    await userEvent.type(field, "25000{Enter}");
+    await expect(field).toHaveValue("$25,000.00");
+    await expect(args.sellAmountChange).toHaveBeenLastCalledWith("$25,000.00");
+  },
+};
+
+/** Sell all shares reports sellAllChange; the Edit link reports editMethod. */
+export const SellAllAndEdit: Story = {
+  tags: ["play-fn"],
+  args: { mode: "active" },
+  play: async ({ canvas, args, userEvent }) => {
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Sell all shares" }));
+    await expect(args.sellAllChange).toHaveBeenLastCalledWith(true);
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await expect(args.editMethod).toHaveBeenCalledTimes(1);
+  },
+};
+
+/**
+ * A row group: the main row, whose first cell is the row header (the fund), then the Details row. Figures are
+ * right-aligned and never wrap; the fund name truncates with an ellipsis.
+ */
+export const Structure: Story = {
+  tags: ["play-fn"],
+  play: async ({ canvasElement }) => {
+    const group = canvasElement.querySelector("tbody[cu-fund-row]") as HTMLElement;
+    const rows = [...group.children].filter((c) => c.tagName === "TR");
+    await expect(rows.length).toBe(2);
+    await expect(rows[1]).toHaveAttribute("cu-details-row");
+    const header = rows[0].querySelector("th");
+    await expect(header).toHaveAttribute("scope", "row");
+    const figures = [...rows[0].querySelectorAll(".cu-fund-row__figure")].map((c) => getComputedStyle(c).textAlign);
+    await expect(figures).toEqual(["right", "right", "right", "right", "right", "right"]);
+    const name = rows[0].querySelector(".cu-fund-row__name") as HTMLElement;
+    await expect(getComputedStyle(name).textOverflow).toBe("ellipsis");
+  },
+};
+
+/** The main row is row/height tall: 64 at the Default density, 48 under cu-density-compact (each with its Details row). */
+export const RowHeight: Story = {
+  tags: ["play-fn"],
+  render: () => ({
+    template:
+      `<table class="cu-story-table"><tbody cu-fund-row mode="active" symbol="DEF01">${details("Default.")}</tbody></table>` +
+      `<div class="cu-density-compact"><table class="cu-story-table"><tbody cu-fund-row mode="active" symbol="CMP01">${details("Compact.")}</tbody></table></div>`,
+  }),
+  play: async ({ canvas }) => {
+    const height = (symbol: string) => (canvas.getByText(symbol).closest("tr") as HTMLElement).getBoundingClientRect().height;
+    await expect([height("DEF01"), height("CMP01")]).toEqual([64, 48]);
+  },
+};

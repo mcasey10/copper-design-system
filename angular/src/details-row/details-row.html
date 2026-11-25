@@ -1,0 +1,23 @@
+<td class="cu-details-row" [attr.colspan]="columns()">
+  <div class="cu-details-row__header">
+    <div class="cu-details-row__message">
+      @if (showDetailsText()) {
+        <span class="cu-details-row__text cu-text-small-italic">{{ detailsText() }}</span>
+      }
+      <ng-content select="[badge]" />
+    </div>
+    <button
+      class="cu-details-row__trigger cu-text-label"
+      type="button"
+      [class.cu-details-row__trigger--open]="open()"
+      [disabled]="disabled()"
+      [attr.aria-expanded]="open() ? 'true' : 'false'"
+      [attr.aria-controls]="panelId"
+      (click)="toggle()"
+    >
+      <span class="cu-details-row__label">Lot details</span>
+      <svg class="cu-details-row__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
+    </button>
+  </div>
+  <div class="cu-details-row__lots" [id]="panelId" [hidden]="!open()"><ng-content /></div>
+</td>

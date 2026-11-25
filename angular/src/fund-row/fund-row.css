@@ -1,0 +1,119 @@
+/* Data/Fund row. Every value is a token. The host is a native <tbody>: it keeps its own display, and its bottom border is
+   the divider under the row group (stroke/1, border/subtle), which a table draws when it collapses its borders
+   (border-collapse: collapse). The main row is row/height tall; its cells have row/cell-padding-x at the sides (the sell
+   amount space/4), and the first and last cells add row/padding-x, all from the Density collection. The column widths
+   are fixed sizes on the 8px grid, the same in both densities; the action column takes the rest. */
+:host {
+  --cu-fund-row-fund: calc(var(--cu-space-8) * 31);
+  --cu-fund-row-position: calc(var(--cu-space-8) * 16);
+  --cu-fund-row-sell-amount: calc(var(--cu-space-8) * 16);
+  --cu-fund-row-sell-all: calc(var(--cu-space-8) * 16);
+  --cu-fund-row-cost-basis: calc(var(--cu-space-8) * 18);
+  --cu-fund-row-gains: calc(var(--cu-space-8) * 14);
+  --cu-fund-row-tax: calc(var(--cu-space-8) * 13);
+  --cu-fund-row-impact: calc(var(--cu-space-8) * 14);
+  border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+.cu-fund-row__cell {
+  box-sizing: border-box;
+  height: var(--cu-row-height);
+  padding: 0 var(--cu-row-cell-padding-x);
+  background: var(--cu-color-surface-raised);
+  color: var(--cu-color-text-primary);
+  font-weight: inherit;
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* Inactive rows: surface/muted, and text/muted-on-tint for muted text on it. */
+.cu-fund-row--inactive .cu-fund-row__cell {
+  background: var(--cu-color-surface-muted);
+}
+
+.cu-fund-row__muted {
+  color: var(--cu-color-text-muted);
+}
+
+.cu-fund-row--inactive .cu-fund-row__muted {
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-fund-row__line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* The first and last cells hold the row's side padding too. */
+.cu-fund-row__fund {
+  width: calc(var(--cu-fund-row-fund) + var(--cu-row-padding-x));
+  padding-left: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x));
+}
+
+.cu-fund-row__action {
+  padding-right: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x));
+  text-align: right;
+}
+
+/* The fund name truncates; the symbol and every figure never do. */
+.cu-fund-row__name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cu-fund-row__position {
+  width: var(--cu-fund-row-position);
+}
+
+.cu-fund-row__sell-amount {
+  width: var(--cu-fund-row-sell-amount);
+  padding: 0 var(--cu-space-4);
+}
+
+.cu-fund-row__sell-all {
+  width: var(--cu-fund-row-sell-all);
+}
+
+.cu-fund-row__cost-basis {
+  width: var(--cu-fund-row-cost-basis);
+}
+
+.cu-fund-row__gains {
+  width: var(--cu-fund-row-gains);
+}
+
+.cu-fund-row__tax {
+  width: var(--cu-fund-row-tax);
+}
+
+.cu-fund-row__impact {
+  width: var(--cu-fund-row-impact);
+}
+
+/* Figures and their labels are right-aligned, so digits line up across rows. */
+.cu-fund-row__figure {
+  text-align: right;
+}
+
+/* The method and its Edit link, space/8 apart; the method is muted in automated rows. */
+.cu-fund-row__method-line {
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-8);
+  white-space: nowrap;
+}
+
+.cu-fund-row--automated .cu-fund-row__method {
+  color: var(--cu-color-text-muted);
+}
+
+/* Impact: toward or away from the target allocation; text/primary without a target. */
+.cu-fund-row--impact-toward .cu-fund-row__impact-value {
+  color: var(--cu-color-finance-toward);
+}
+
+.cu-fund-row--impact-away .cu-fund-row__impact-value {
+  color: var(--cu-color-finance-away);
+}

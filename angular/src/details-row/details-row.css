@@ -1,0 +1,82 @@
+/* Data/Details row. Every value is a token. The host is a native <tr>: it keeps its own display. Its one cell holds the
+   header line (at least row/details-height tall, row/details-padding-x at the sides, both from the Density collection;
+   it grows with a long details text) and the lot details below it, on surface/inset with a 1px border/subtle rule on
+   the left and space/32 of indent. */
+.cu-details-row {
+  padding: 0;
+  background: var(--cu-color-surface-raised);
+  vertical-align: top;
+}
+
+.cu-details-row__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cu-space-16);
+  box-sizing: border-box;
+  min-height: var(--cu-row-details-height);
+  padding: 0 var(--cu-row-details-padding-x);
+}
+
+/* The details text (Small-italic, text/muted) and the badge, space/4 apart. The text wraps; the line grows. */
+.cu-details-row__message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cu-space-4);
+  min-width: 0;
+}
+
+.cu-details-row__text {
+  color: var(--cu-color-text-muted);
+}
+
+/* The trigger: "Lot details" in Label, text/muted, and the 16px chevron, space/4 apart; text/primary under the
+   pointer; text/disabled when disabled. The chevron turns 180° when expanded. */
+.cu-details-row__trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cu-space-4);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cu-color-text-muted);
+  cursor: pointer;
+}
+
+.cu-details-row__trigger:hover:not(:disabled) {
+  color: var(--cu-color-text-primary);
+}
+
+/* The focus ring sits inside the trigger (2px focus/ring on its edge), as in a tightly packed line. */
+.cu-details-row__trigger:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) * -1);
+}
+
+.cu-details-row__trigger:disabled {
+  color: var(--cu-color-text-disabled);
+  cursor: default;
+}
+
+.cu-details-row__glyph {
+  flex: none;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: currentColor;
+}
+
+.cu-details-row__trigger--open .cu-details-row__glyph {
+  transform: rotate(180deg);
+}
+
+.cu-details-row__lots {
+  padding-left: var(--cu-space-32);
+  border-left: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+  background: var(--cu-color-surface-inset);
+}
+
+.cu-details-row__lots[hidden] {
+  display: none;
+}
