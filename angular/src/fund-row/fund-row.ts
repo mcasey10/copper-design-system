@@ -11,9 +11,10 @@
 // Figures are bold, in tabular figures, right-aligned and never truncated. Impact status colors the impact toward or
 // away from the target allocation; its text always carries the signed percent and the asset class, so it never relies
 // on color alone. sellAmount is the inner Amount input's value and, with sellAmountChange, one model(), bound as
-// [(sellAmount)]; sellAll is the inner Checkbox's checked, with sellAllChange, [(sellAll)]. Every cell is aligned to
-// the top, so the labels share one line. The row's height and paddings follow the Density mode; the column widths
-// don't (fund-row.css). The divider under the row group is the
+// [(sellAmount)]; sellAll is the inner Checkbox's checked, with sellAllChange, [(sellAll)]. In every cell the label is
+// pinned to the top and the value is centered in a row as tall as the Amount input, so the values, the input's text
+// and the checkbox share one line. The row's height and paddings follow the Density mode; the column widths don't
+// (fund-row.css). The divider under the row group is the
 // tbody's bottom border, which a table draws when it collapses its borders.
 import { ChangeDetectionStrategy, Component, computed, input, model, output, ViewEncapsulation } from "@angular/core";
 import type { VariantValue } from "../../../definitions/components";

@@ -183,7 +183,8 @@ export const SellAmountLabel: Story = {
     const cell = (symbol: string) => (canvas.getByText(symbol).closest("tr") as HTMLElement).querySelector(".cu-fund-row__sell-amount") as HTMLElement;
     for (const [symbol, height] of [["IND", 64], ["ROD", 64], ["INC", 48], ["ROC", 48]] as const) {
       const sell = cell(symbol);
-      const [label, value] = [...sell.children] as HTMLElement[];
+      const [label, row] = [...(sell.querySelector(".cu-fund-row__stack") as HTMLElement).children] as HTMLElement[];
+      const value = row.firstElementChild as HTMLElement;
       await expect(label.textContent?.trim()).toBe("Sell amount");
       await expect(label).toHaveClass("cu-text-eyebrow");
       await expect(value.matches(symbol.startsWith("IN") ? "cu-amount-input" : ".cu-text-body-strong-numeric")).toBe(true);
@@ -196,8 +197,8 @@ export const SellAmountLabel: Story = {
 };
 
 /**
- * Every cell is aligned to the top, row/padding-top below the row's top (12 Default, 2 Compact), so the labels share
- * one line: the fund name, every eyebrow label, the Checkbox and the Cancel button start at the same height.
+ * Every cell's stack starts row/padding-top below the row's top (12 Default, 2 Compact), with its label pinned to the
+ * top, so the labels share one line: the fund name and every eyebrow label start at the same height.
  */
 export const LabelsOnOneLine: Story = {
   tags: ["play-fn"],
@@ -214,6 +215,48 @@ export const LabelsOnOneLine: Story = {
       await expect(firsts.length).toBe(10);
       const offsets = firsts.map((e) => Math.round((e.getBoundingClientRect().top - top) * 100) / 100);
       await expect(offsets).toEqual(Array(10).fill(inset));
+    }
+  },
+};
+
+/**
+ * Every value is centered in a row as tall as the Amount input (field/height-sm), so the values' text, the input's text
+ * and the checkbox share one center line, within 0.5px: 16 + 14 = 30 below the top of the cells' stacks, which is 42
+ * below the row's top at Default (12 + 30) and 32 at Compact (2 + 30). Each density has an active row with the input
+ * and one with the read-only amount.
+ */
+export const ValuesOnOneLine: Story = {
+  tags: ["play-fn"],
+  render: () => ({
+    template: ["", "cu-density-compact"]
+      .map(
+        (density) =>
+          `<div class="${density}"><table class="cu-story-table">` +
+          `<tbody cu-fund-row mode="active" symbol="IN${density ? "C" : "D"}" estShortTermGains="+$1,250.00" estLongTermGains="−$310.50" estTax="$215.40" impact="−1.2% US equity" impactStatus="toward">${details("Input.")}</tbody>` +
+          `<tbody cu-fund-row mode="active" symbol="RO${density ? "C" : "D"}" sellAmount="$10,000.00" [showSellAmountInput]="false">${details("Read-only.")}</tbody>` +
+          `</table></div>`
+      )
+      .join(""),
+  }),
+  play: async ({ canvas }) => {
+    const center = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return (r.top + r.bottom) / 2;
+    };
+    for (const symbol of ["IND", "ROD", "INC", "ROC"]) {
+      const row = canvas.getByText(symbol).closest("tr") as HTMLElement;
+      const top = (row.querySelector(".cu-fund-row__stack") as HTMLElement).getBoundingClientRect().top;
+      // Every value's text (the symbol, the balance, the sell amount, the method and its Edit link, the figures, the
+      // impact), the input's box (its text is centered in it), and the checkbox's box and label.
+      const parts: [string, Element][] = [...row.querySelectorAll(".cu-fund-row__value")].flatMap((value) =>
+        [...value.querySelectorAll(".cu-fund-row__line, .cu-fund-row__method, button, input, .cu-checkbox__label")].map((e) => [`${e.className || e.tagName}`, e] as [string, Element])
+      );
+      const kinds = (selector: string) => parts.filter(([, e]) => e.matches(selector)).length;
+      await expect(kinds(".cu-amount-input__input")).toBe(symbol.startsWith("IN") ? 1 : 0);
+      await expect(kinds(".cu-checkbox__input")).toBe(1);
+      await expect(kinds(".cu-text-body-strong-numeric")).toBe(symbol.startsWith("IN") ? 4 : 5);
+      const off = parts.map(([name, e]) => [name, Math.round((center(e) - top) * 100) / 100] as const).filter(([, c]) => Math.abs(c - 30) > 0.5);
+      await expect(off).toEqual([]);
     }
   },
 };

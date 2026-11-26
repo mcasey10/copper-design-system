@@ -4,11 +4,14 @@
 // (boolean).
 // One fund the user holds, 1375 wide: surface/raised (inactive: surface/muted) with a 1px border/subtle divider at the
 // bottom (stroke/1); then:
-//   • "Main row": row/height tall with row/padding-x at the sides and row/padding-top above (Density); ten cells, each a
-//     vertical stack aligned to the top, so their labels share one line, with row/cell-padding-x at its sides (the sell
-//     amount space/4). Widths are fixed sizes on the 8px grid,
-//     the same in both densities (COLUMNS); "Action" takes the rest. Figure cells (Position, Sell amount, the gains, Tax,
-//     Impact) and Action are right-aligned; the others left-aligned.
+//   • "Main row": row/height tall with row/padding-x at the sides, row/padding-top above and row/padding-bottom below
+//     (Density); ten cells, each filling the row's height, with row/cell-padding-x at its sides (the sell amount
+//     space/4). In every cell but Action the label is pinned to the top and the value sits in a "Content" row as tall
+//     as the Amount input (field/height-sm, 28 in both densities), centered in it, so every value's text, the input's
+//     text and the checkbox share one line (12 + 16 + 28 + 8 = 64; 2 + 16 + 28 + 2 = 48). Sell all shares has no
+//     label: its content row sits at the bottom, on the same line. Action's button is centered in the cell. Widths are
+//     fixed sizes on the 8px grid, the same in both densities (COLUMNS); "Action" takes the rest. Figure cells
+//     (Position, Sell amount, the gains, Tax, Impact) and Action are right-aligned; the others left-aligned.
 //   • "Details row" (automated and active): a Details row, exposed, filling the width; Show details row shows it.
 // What each Mode shows, cell by cell:
 //   Fund       fund name (Label, text/muted, truncates) over the symbol (Body-strong)        every mode
@@ -76,17 +79,17 @@ const IMPACT_INK: Record<string, string> = { neutral: "text/primary", toward: "f
 /** Where each text property and boolean is referenced, as layer paths (layers.ts). */
 export const PATHS = {
   "Fund name": ["Main row", "Fund", "Fund name"],
-  Symbol: ["Main row", "Fund", "Symbol"],
+  Symbol: ["Main row", "Fund", "Content", "Symbol"],
   Shares: ["Main row", "Position", "Shares"],
-  Balance: ["Main row", "Position", "Balance"],
-  "Sell amount": ["Main row", "Sell amount", "Value"],
-  Method: ["Main row", "Cost basis", "Method row", "Method"],
-  "Est short term gains": ["Main row", "Short term gains", "Value"],
-  "Est long term gains": ["Main row", "Long term gains", "Value"],
-  "Est tax": ["Main row", "Tax", "Value"],
-  Impact: ["Main row", "Impact", "Value"],
-  "Show sell amount input": ["Main row", "Sell amount", "Amount input"],
-  "Show read-only amount": ["Main row", "Sell amount", "Value"],
+  Balance: ["Main row", "Position", "Content", "Balance"],
+  "Sell amount": ["Main row", "Sell amount", "Content", "Value"],
+  Method: ["Main row", "Cost basis", "Content", "Method"],
+  "Est short term gains": ["Main row", "Short term gains", "Content", "Value"],
+  "Est long term gains": ["Main row", "Long term gains", "Content", "Value"],
+  "Est tax": ["Main row", "Tax", "Content", "Value"],
+  Impact: ["Main row", "Impact", "Content", "Value"],
+  "Show sell amount input": ["Main row", "Sell amount", "Content", "Amount input"],
+  "Show read-only amount": ["Main row", "Sell amount", "Content", "Value"],
   "Show details row": ["Details row"],
 } as const;
 
@@ -96,6 +99,15 @@ export interface FundRowDeps {
   amountInput: ComponentSetNode;
   button: ComponentSetNode;
   detailsRow: ComponentSetNode;
+}
+
+/**
+ * Moves the cell's own layers with these names into its content row. A layer keeps its ID when it moves, so its
+ * property reference and every instance's override go with it (a file built before the content rows has them in the
+ * cell).
+ */
+function adopt(cell: FrameNode, content: FrameNode, names: string[]) {
+  for (const layer of [...cell.children]) if (layer !== content && names.indexOf(layer.name) >= 0) content.appendChild(layer);
 }
 
 /** A figure: right-aligned, hugging, never truncated. */
@@ -141,74 +153,102 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
         },
         0
       );
-      // Every cell starts row/padding-top below the row's top, so the labels share one line.
+      // The cells fill the height between row/padding-top and row/padding-bottom: a label (16) over a content row (28).
       setNum(main, "paddingTop", density(kit, "row/padding-top"));
+      setNum(main, "paddingBottom", density(kit, "row/padding-bottom"));
       const cells: Record<string, FrameNode> = {};
       for (const [i, col] of COLUMNS.entries()) {
         const padding: Num = col.tight ? space(kit, "space/4") : density(kit, "row/cell-padding-x");
-        cells[col.name] = ensureFrame(
+        // The label at the top and the content row at the bottom (Auto spacing); Sell all shares, with no label, puts
+        // its content row at the bottom too; Action centers its button.
+        const justify = col.name === "Action" ? "CENTER" : col.name === "Sell all shares" ? "MAX" : "SPACE_BETWEEN";
+        const cell = ensureFrame(
           main,
           col.name,
-          { align: col.align, gap: zero, padding: { x: padding, y: zero }, radius: none, ...(col.width ? { width: col.width } : { fillWidth: true }) },
+          { align: col.align, justify, gap: zero, padding: { x: padding, y: zero }, radius: none, ...(col.width ? { width: col.width } : { fillWidth: true }) },
           i
         );
+        if (cell.layoutSizingVertical !== "FILL") cell.layoutSizingVertical = "FILL";
+        cells[col.name] = cell;
       }
+
+      /** A cell's content row: field/height-sm tall, filling the cell's width, its value centered vertically. */
+      const contentRow = (cell: string, index: number, gap: Num = zero): FrameNode => {
+        const col = COLUMNS.find((c) => c.name === cell)!;
+        const height = density(kit, "field/height-sm");
+        return ensureFrame(cells[cell], "Content", { direction: "HORIZONTAL", align: "CENTER", justify: col.align, gap, padding: zero, radius: none, height, fillWidth: true }, index);
+      };
 
       // Fund and Position: every mode.
       const fundName = await ensureText(kit, cells.Fund, "Fund name", defaultText(NAME, "Fund name"), "Label", muted, 0);
       truncate(fundName, { fill: true });
-      const symbol = await ensureText(kit, cells.Fund, "Symbol", defaultText(NAME, "Symbol"), "Body-strong", "text/primary", 1);
-      prune(cells.Fund, [fundName, symbol]);
+      const fundContent = contentRow("Fund", 1);
+      adopt(cells.Fund, fundContent, ["Symbol"]);
+      const symbol = await ensureText(kit, fundContent, "Symbol", defaultText(NAME, "Symbol"), "Body-strong", "text/primary", 0);
+      prune(fundContent, [symbol]);
+      prune(cells.Fund, [fundName, fundContent]);
       const shares = await ensureText(kit, cells.Position, "Shares", defaultText(NAME, "Shares"), "Eyebrow", muted, 0);
-      const balance = await ensureText(kit, cells.Position, "Balance", defaultText(NAME, "Balance"), "Body-strong-numeric", "text/primary", 1);
+      const positionContent = contentRow("Position", 1);
+      adopt(cells.Position, positionContent, ["Balance"]);
+      const balance = await ensureText(kit, positionContent, "Balance", defaultText(NAME, "Balance"), "Body-strong-numeric", "text/primary", 0);
       figure(shares);
       figure(balance);
-      prune(cells.Position, [shares, balance]);
+      prune(positionContent, [balance]);
+      prune(cells.Position, [shares, positionContent]);
 
-      // A labeled cell: its eyebrow label over a value, or nothing in inactive rows.
-      const labeled = async (cell: string, value: string, style: string, ink: string, chars: string): Promise<SceneNode[] | null> => {
+      // A labeled cell: its eyebrow label over its content row, which holds the value; nothing in inactive rows.
+      const labeled = async (cell: string, value: string, style: string, ink: string, chars: string, also: string[] = []) => {
         if (inactive) {
           prune(cells[cell], []);
           return null;
         }
         const label = await ensureText(kit, cells[cell], "Label", LABELS[cell], "Eyebrow", muted, 0);
-        const text = await ensureText(kit, cells[cell], value, chars, style, ink, 1);
+        const content = contentRow(cell, 1);
+        adopt(cells[cell], content, [value, ...also]);
+        const text = await ensureText(kit, content, value, chars, style, ink, 0);
         figure(label);
         figure(text);
-        return [label, text];
+        prune(cells[cell], [label, content]);
+        return { label, content, text };
       };
 
       // Sell amount: the label always shows. In active rows the read-only amount is hidden by default and the Amount
       // input shown, each by its boolean (wire). The label used to be shown by Show read-only amount: in a file built
       // then, that reference is dropped here, before the label is shown.
-      const sell = await labeled("Sell amount", "Value", "Body-strong-numeric", "text/primary", defaultText(NAME, "Sell amount"));
+      const sell = await labeled("Sell amount", "Value", "Body-strong-numeric", "text/primary", defaultText(NAME, "Sell amount"), ["Amount input"]);
       if (sell && active) {
-        const [label, value] = sell;
+        const { label, content, text: value } = sell;
         unreferenceAt(comp, ["Main row", "Sell amount", "Label"], "visible");
         if (!label.visible) label.visible = true;
         if (value.visible) value.visible = false;
-        const input = await ensureInstance(cells["Sell amount"], "Amount input", variantOf(deps.amountInput, { Unit: "dollars", Size: "sm", State: "default" }), 2);
+        const input = await ensureInstance(content, "Amount input", variantOf(deps.amountInput, { Unit: "dollars", Size: "sm", State: "default" }), 1);
         setProps(input, { Label: "Sell amount", "Show label": false, "Show helper": false });
         if (!input.isExposedInstance) input.isExposedInstance = true;
-        prune(cells["Sell amount"], [...sell, input]);
+        prune(content, [value, input]);
       } else if (sell) {
-        for (const layer of sell) if (!layer.visible) layer.visible = true;
-        prune(cells["Sell amount"], sell);
+        for (const layer of [sell.label, sell.text]) if (!layer.visible) layer.visible = true;
+        prune(sell.content, [sell.text]);
       }
 
-      // Sell all shares: active only.
+      // Sell all shares: active only, its content row on the same line as the others.
       if (active) {
-        const box = await ensureInstance(cells["Sell all shares"], "Checkbox", variantOf(deps.checkbox, { Checked: "false", State: "default" }), 0);
+        const content = contentRow("Sell all shares", 0);
+        adopt(cells["Sell all shares"], content, ["Checkbox"]);
+        const box = await ensureInstance(content, "Checkbox", variantOf(deps.checkbox, { Checked: "false", State: "default" }), 0);
         setProps(box, { Label: "Sell all shares" });
         if (!box.isExposedInstance) box.isExposedInstance = true;
-        prune(cells["Sell all shares"], [box]);
+        prune(content, [box]);
+        prune(cells["Sell all shares"], [content]);
       } else prune(cells["Sell all shares"], []);
 
-      // Cost basis: the label, then the method with an Edit link in active rows.
+      // Cost basis: the label, then the method with an Edit link in active rows, in its content row (built as "Method
+      // row" before: renamed in place, so it keeps its ID).
       if (inactive) prune(cells["Cost basis"], []);
       else {
         const label = await ensureText(kit, cells["Cost basis"], "Label", LABELS["Cost basis"], "Eyebrow", muted, 0);
-        const row = ensureFrame(cells["Cost basis"], "Method row", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/8"), padding: zero, radius: none }, 1);
+        const old = cells["Cost basis"].children.find((c) => c.type === "FRAME" && c.name === "Method row");
+        if (old && !cells["Cost basis"].children.some((c) => c.name === "Content")) old.name = "Content";
+        const row = contentRow("Cost basis", 1, space(kit, "space/8"));
         const method = await ensureText(kit, row, "Method", defaultText(NAME, "Method"), "Body-strong", active ? "text/primary" : "text/muted", 0);
         const keep: SceneNode[] = [method];
         if (active) {
@@ -223,12 +263,12 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
       // The gains, the tax and the impact.
       for (const [cell, property] of Object.entries(FIGURES)) {
         const layers = await labeled(cell, "Value", "Body-strong-numeric", "text/primary", defaultText(NAME, property));
-        if (layers) prune(cells[cell], layers);
+        if (layers) prune(layers.content, [layers.text]);
       }
       const impact = await labeled("Impact", "Value", "Label-strong", IMPACT_INK[p["Impact status"]], defaultText(NAME, "Impact"));
-      if (impact) prune(cells.Impact, impact);
+      if (impact) prune(impact.content, [impact.text]);
 
-      // Action: Sell (inactive) or Cancel (active).
+      // Action: Sell (inactive) or Cancel (active), right-aligned and centered in the cell.
       if (p.Mode === "automated") prune(cells.Action, []);
       else {
         const button = await ensureInstance(cells.Action, "Button", variantOf(deps.button, { Kind: "secondary", Size: "sm", State: "default" }), 0);

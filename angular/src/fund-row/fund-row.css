@@ -1,9 +1,12 @@
 /* Data/Fund row. Every value is a token. The host is a native <tbody>: it keeps its own display, and its bottom border is
    the divider under the row group (stroke/1, border/subtle), which a table draws when it collapses its borders
-   (border-collapse: collapse). The main row is row/height tall; its cells are aligned to the top under row/padding-top,
-   so their labels share one line, with row/cell-padding-x at the sides (the sell amount space/4), and the first and
-   last cells add row/padding-x, all from the Density collection. The column widths
-   are fixed sizes on the 8px grid, the same in both densities; the action column takes the rest. */
+   (border-collapse: collapse). The main row is row/height tall, with row/padding-top above its content and
+   row/cell-padding-x at each cell's sides (the sell amount space/4); the first and last cells add row/padding-x, all
+   from the Density collection. Each cell holds a stack as tall as the row less row/padding-top and row/padding-bottom,
+   so row/padding-bottom is the space left below it: its label at the top, and its value in a value row as tall as the
+   Amount input (field/height-sm), centered in it, so every value, the input's text and the checkbox share one line
+   (12 + 16 + 28 + 8 = 64; 2 + 16 + 28 + 2 = 48). The column widths are fixed sizes on the 8px grid, the same in both
+   densities; the action column takes the rest. */
 :host {
   --cu-fund-row-fund: calc(var(--cu-space-8) * 31);
   --cu-fund-row-position: calc(var(--cu-space-8) * 16);
@@ -42,6 +45,34 @@
 
 .cu-fund-row__line {
   display: block;
+  white-space: nowrap;
+}
+
+/* A cell's stack: the row's height less row/padding-top and row/padding-bottom (44 in both densities), so the space
+   below it is row/padding-bottom (a collapsed border above the row takes its half from there, and moves the labels down
+   by as much). The label is pinned to the top and the value row sits at the bottom; Sell all shares has no label, so its
+   value row sits at the bottom on the same line; the action's button is centered. */
+.cu-fund-row__stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(var(--cu-row-height) - var(--cu-row-padding-top) - var(--cu-row-padding-bottom));
+}
+
+.cu-fund-row__sell-all .cu-fund-row__stack {
+  justify-content: flex-end;
+}
+
+.cu-fund-row__action .cu-fund-row__stack {
+  justify-content: center;
+  align-items: flex-end;
+}
+
+/* A value row: as tall as the Amount input (field/height-sm, the same in both densities), its value centered in it. */
+.cu-fund-row__value {
+  display: flex;
+  align-items: center;
+  height: var(--cu-field-height-sm);
   white-space: nowrap;
 }
 
@@ -98,12 +129,13 @@
   text-align: right;
 }
 
-/* The method and its Edit link, space/8 apart; the method is muted in automated rows. */
+.cu-fund-row__figure .cu-fund-row__value {
+  justify-content: flex-end;
+}
+
+/* The method and its Edit link, space/8 apart in their value row; the method is muted in automated rows. */
 .cu-fund-row__method-line {
-  display: flex;
-  align-items: center;
   gap: var(--cu-space-8);
-  white-space: nowrap;
 }
 
 .cu-fund-row--automated .cu-fund-row__method {

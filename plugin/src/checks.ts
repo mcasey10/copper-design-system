@@ -16,9 +16,10 @@
 //      Text field and Amount input. A component that is the same in both densities is bound to its Size and Spacing steps and to no
 //      Density variable: Checkbox's box is size/16; Badge's padding is space/2 above and below and space/8 at the sides,
 //      its gap space/4 and its icon size/16. Details row: its header's minimum height and side padding
-//      (row/details-height, row/details-padding-x). Fund row: its main row's height, side padding and top padding
-//      (row/height, row/padding-x, row/padding-top), and each cell's side padding (row/cell-padding-x; the sell amount
-//      space/4 in both densities).
+//      (row/details-height, row/details-padding-x). Fund row: its main row's height, side padding, top padding and
+//      bottom padding (row/height, row/padding-x, row/padding-top, row/padding-bottom), each cell's side padding
+//      (row/cell-padding-x; the sell amount space/4 in both densities), and the height of each content row, the row
+//      that holds a cell's value, as tall as the Amount input (field/height-sm), in every cell that has a value.
 //   5. The Fund row's Sell amount in active rows: the "Sell amount" label is always shown, by no property; under it the
 //      read-only amount, hidden by default and shown by Show read-only amount, and the Amount input, shown by default by
 //      Show sell amount input.
@@ -94,24 +95,24 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Data/Details row": () => ({ "Header › Message › Details text": "Small-italic", "Header › Trigger › Label": "Label" }),
   "Data/Fund row": (p) => ({
     "Main row › Fund › Fund name": "Label",
-    "Main row › Fund › Symbol": "Body-strong",
+    "Main row › Fund › Content › Symbol": "Body-strong",
     "Main row › Position › Shares": "Eyebrow",
-    "Main row › Position › Balance": "Body-strong-numeric",
+    "Main row › Position › Content › Balance": "Body-strong-numeric",
     ...(p.Mode === "inactive"
       ? {}
       : {
           "Main row › Sell amount › Label": "Eyebrow",
-          "Main row › Sell amount › Value": "Body-strong-numeric",
+          "Main row › Sell amount › Content › Value": "Body-strong-numeric",
           "Main row › Cost basis › Label": "Eyebrow",
-          "Main row › Cost basis › Method row › Method": "Body-strong",
+          "Main row › Cost basis › Content › Method": "Body-strong",
           "Main row › Short term gains › Label": "Eyebrow",
-          "Main row › Short term gains › Value": "Body-strong-numeric",
+          "Main row › Short term gains › Content › Value": "Body-strong-numeric",
           "Main row › Long term gains › Label": "Eyebrow",
-          "Main row › Long term gains › Value": "Body-strong-numeric",
+          "Main row › Long term gains › Content › Value": "Body-strong-numeric",
           "Main row › Tax › Label": "Eyebrow",
-          "Main row › Tax › Value": "Body-strong-numeric",
+          "Main row › Tax › Content › Value": "Body-strong-numeric",
           "Main row › Impact › Label": "Eyebrow",
-          "Main row › Impact › Value": "Label-strong",
+          "Main row › Impact › Content › Value": "Label-strong",
         }),
   }),
 };
@@ -219,15 +220,20 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     const main = variant.findChild((n) => n.type === "FRAME" && n.name === "Main row") as FrameNode | null;
     const cells: Binding[] = [];
     for (const name of FUND_ROW_CELLS) {
-      const cell = main?.findChild((n) => n.type === "FRAME" && n.name === name) ?? null;
+      const cell = (main?.findChild((n) => n.type === "FRAME" && n.name === name) ?? null) as FrameNode | null;
       const padding = name === "Sell amount" ? sp("space/4") : d("row/cell-padding-x");
       cells.push([cell, "paddingLeft", ...padding], [cell, "paddingRight", ...padding]);
+      if (FUND_ROW_VALUES[p.Mode]?.indexOf(name) >= 0) {
+        const content = cell?.findChild((n) => n.type === "FRAME" && n.name === "Content") ?? null;
+        cells.push([content, "height", ...d("field/height-sm")]);
+      }
     }
     return [
       [main, "height", ...d("row/height")],
       [main, "paddingLeft", ...d("row/padding-x")],
       [main, "paddingRight", ...d("row/padding-x")],
       [main, "paddingTop", ...d("row/padding-top")],
+      [main, "paddingBottom", ...d("row/padding-bottom")],
       ...cells,
     ];
   }
@@ -244,6 +250,13 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
 const FUND_ROW_CELLS = [
   "Fund", "Position", "Sell amount", "Sell all shares", "Cost basis", "Short term gains", "Long term gains", "Tax", "Impact", "Action",
 ];
+
+/** The Fund row's cells that hold a value, in a content row, by Mode (Action never has one). */
+const FUND_ROW_VALUES: Record<string, string[]> = {
+  automated: ["Fund", "Position", "Sell amount", "Cost basis", "Short term gains", "Long term gains", "Tax", "Impact"],
+  active: ["Fund", "Position", "Sell amount", "Sell all shares", "Cost basis", "Short term gains", "Long term gains", "Tax", "Impact"],
+  inactive: ["Fund", "Position"],
+};
 
 /** Components that are the same in both densities: nothing in them may be bound to a Density variable. */
 const SAME_IN_BOTH_DENSITIES = ["Controls/Checkbox", "Data/Badge"];
@@ -276,8 +289,8 @@ function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
 /** Each Sell amount layer of an active Fund row: its path, whether it shows by default, and the boolean that shows it. */
 const SELL_AMOUNT_ACTIVE: [string[], boolean, string | null][] = [
   [["Main row", "Sell amount", "Label"], true, null],
-  [["Main row", "Sell amount", "Value"], false, "Show read-only amount"],
-  [["Main row", "Sell amount", "Amount input"], true, "Show sell amount input"],
+  [["Main row", "Sell amount", "Content", "Value"], false, "Show read-only amount"],
+  [["Main row", "Sell amount", "Content", "Amount input"], true, "Show sell amount input"],
 ];
 
 function sellAmountProblems(set: ComponentNode | ComponentSetNode): string[] {
