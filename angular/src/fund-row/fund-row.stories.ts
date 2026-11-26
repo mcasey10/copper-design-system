@@ -195,6 +195,29 @@ export const SellAmountLabel: Story = {
   },
 };
 
+/**
+ * Every cell is aligned to the top, row/padding-top below the row's top (12 Default, 2 Compact), so the labels share
+ * one line: the fund name, every eyebrow label, the Checkbox and the Cancel button start at the same height.
+ */
+export const LabelsOnOneLine: Story = {
+  tags: ["play-fn"],
+  render: () => ({
+    template:
+      `<table class="cu-story-table"><tbody cu-fund-row mode="active" symbol="DEF01">${details("Default.")}</tbody></table>` +
+      `<div class="cu-density-compact"><table class="cu-story-table"><tbody cu-fund-row mode="active" symbol="CMP01">${details("Compact.")}</tbody></table></div>`,
+  }),
+  play: async ({ canvas }) => {
+    for (const [symbol, inset] of [["DEF01", 12], ["CMP01", 2]] as const) {
+      const row = canvas.getByText(symbol).closest("tr") as HTMLElement;
+      const top = row.getBoundingClientRect().top;
+      const firsts = [...row.children].map((cell) => cell.firstElementChild as HTMLElement);
+      await expect(firsts.length).toBe(10);
+      const offsets = firsts.map((e) => Math.round((e.getBoundingClientRect().top - top) * 100) / 100);
+      await expect(offsets).toEqual(Array(10).fill(inset));
+    }
+  },
+};
+
 /** The main row is row/height tall: 64 at the Default density, 48 under cu-density-compact (each with its Details row). */
 export const RowHeight: Story = {
   tags: ["play-fn"],

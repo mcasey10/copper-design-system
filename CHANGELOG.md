@@ -74,9 +74,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   so it is 20px tall in both densities; the label says what it means, so it never relies on color alone. In Angular
   (`cu-badge`) the icon is hidden from assistive technology; in Figma the plugin builds it in a new Data section of
   the Components page.
-- Five row tokens in the Density collection, each an alias in both modes: `row/height` (64 / 48 in Default /
-  Compact), `row/padding-x` (12 / 8), `row/cell-padding-x` (8 / 4), `row/details-height` (32 / 28, a minimum) and
-  `row/details-padding-x` (16 / 12), for a list row's main line and its details line. A text style,
+- Six row tokens in the Density collection, each an alias in both modes: `row/height` (64 / 48 in Default /
+  Compact), `row/padding-x` (12 / 8), `row/padding-top` (12 / 2), `row/cell-padding-x` (8 / 4), `row/details-height`
+  (32 / 28, a minimum) and `row/details-padding-x` (16 / 12), for a list row's main line and its details line. A text style,
   `Body-strong-numeric` (14/20 Bold, tabular figures), for bold figures in rows.
 - Fund row (`Data/Fund row`) and Details row (`Data/Details row`), Copper's first composites. Fund row is one fund
   in a fund list: Mode (automated / active / inactive) × Impact status (neutral / toward / away), with ten text
@@ -84,7 +84,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   Show sell amount input, Show read-only amount (in Figma, one or the other; code has one input; either one under
   the "Sell amount" label, which active rows always show) and Show details row; figures bold in
   `Body-strong-numeric`, right-aligned and never truncated, the fund name truncating, the impact colored toward or
-  away from the target with its signed percent and asset class as text. Details row is the
+  away from the target with its signed percent and asset class as text; every column aligned to the top, so the
+  labels share one line. Details row is the
   line under it: Expanded (false / true) × State (default / hover / focus / disabled), with Details text, Show
   details text, Show badge and the Lot details slot, and a Lot details trigger with a new chevron glyph. Their
   heights and paddings come from the row tokens. In Angular they are native table parts: `tbody[cu-fund-row]`, one

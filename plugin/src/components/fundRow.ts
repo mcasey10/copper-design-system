@@ -4,8 +4,9 @@
 // (boolean).
 // One fund the user holds, 1375 wide: surface/raised (inactive: surface/muted) with a 1px border/subtle divider at the
 // bottom (stroke/1); then:
-//   • "Main row": row/height tall with row/padding-x at the sides (Density); ten cells, each a vertical stack centered in
-//     the row, with row/cell-padding-x at its sides (the sell amount space/4). Widths are fixed sizes on the 8px grid,
+//   • "Main row": row/height tall with row/padding-x at the sides and row/padding-top above (Density); ten cells, each a
+//     vertical stack aligned to the top, so their labels share one line, with row/cell-padding-x at its sides (the sell
+//     amount space/4). Widths are fixed sizes on the 8px grid,
 //     the same in both densities (COLUMNS); "Action" takes the rest. Figure cells (Position, Sell amount, the gains, Tax,
 //     Impact) and Action are right-aligned; the others left-aligned.
 //   • "Details row" (automated and active): a Details row, exposed, filling the width; Show details row shows it.
@@ -27,7 +28,7 @@
 // component's own layers, and booleans a nested instance whole (layers.ts), never a layer inside a nested instance.
 // Every fill, stroke, padding, gap and radius is bound to a variable, as the angular/ CSS does.
 
-import { Kit, Num, color, density, space, configureFrame, truncate, untruncate } from "@mcasey10/foundry/plugin/core/helpers";
+import { Kit, Num, color, density, space, setNum, configureFrame, truncate, untruncate } from "@mcasey10/foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureFrame, ensureInstance, ensureText, prune, defineProp, variantAxes, variantOf, setProps,
 } from "@mcasey10/foundry/plugin/core/ensure";
@@ -131,7 +132,7 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
         "Main row",
         {
           direction: "HORIZONTAL",
-          align: "CENTER",
+          align: "MIN",
           gap: zero,
           padding: { x: density(kit, "row/padding-x"), y: zero },
           height: density(kit, "row/height"),
@@ -140,6 +141,8 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
         },
         0
       );
+      // Every cell starts row/padding-top below the row's top, so the labels share one line.
+      setNum(main, "paddingTop", density(kit, "row/padding-top"));
       const cells: Record<string, FrameNode> = {};
       for (const [i, col] of COLUMNS.entries()) {
         const padding: Num = col.tight ? space(kit, "space/4") : density(kit, "row/cell-padding-x");

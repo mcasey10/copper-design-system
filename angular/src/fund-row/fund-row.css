@@ -1,7 +1,8 @@
 /* Data/Fund row. Every value is a token. The host is a native <tbody>: it keeps its own display, and its bottom border is
    the divider under the row group (stroke/1, border/subtle), which a table draws when it collapses its borders
-   (border-collapse: collapse). The main row is row/height tall; its cells have row/cell-padding-x at the sides (the sell
-   amount space/4), and the first and last cells add row/padding-x, all from the Density collection. The column widths
+   (border-collapse: collapse). The main row is row/height tall; its cells are aligned to the top under row/padding-top,
+   so their labels share one line, with row/cell-padding-x at the sides (the sell amount space/4), and the first and
+   last cells add row/padding-x, all from the Density collection. The column widths
    are fixed sizes on the 8px grid, the same in both densities; the action column takes the rest. */
 :host {
   --cu-fund-row-fund: calc(var(--cu-space-8) * 31);
@@ -18,12 +19,12 @@
 .cu-fund-row__cell {
   box-sizing: border-box;
   height: var(--cu-row-height);
-  padding: 0 var(--cu-row-cell-padding-x);
+  padding: var(--cu-row-padding-top) var(--cu-row-cell-padding-x) 0;
   background: var(--cu-color-surface-raised);
   color: var(--cu-color-text-primary);
   font-weight: inherit;
   text-align: left;
-  vertical-align: middle;
+  vertical-align: top;
 }
 
 /* Inactive rows: surface/muted, and text/muted-on-tint for muted text on it. */
@@ -69,7 +70,7 @@
 
 .cu-fund-row__sell-amount {
   width: var(--cu-fund-row-sell-amount);
-  padding: 0 var(--cu-space-4);
+  padding: var(--cu-row-padding-top) var(--cu-space-4) 0;
 }
 
 .cu-fund-row__sell-all {

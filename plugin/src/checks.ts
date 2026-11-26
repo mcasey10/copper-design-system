@@ -16,8 +16,9 @@
 //      Text field and Amount input. A component that is the same in both densities is bound to its Size and Spacing steps and to no
 //      Density variable: Checkbox's box is size/16; Badge's padding is space/2 above and below and space/8 at the sides,
 //      its gap space/4 and its icon size/16. Details row: its header's minimum height and side padding
-//      (row/details-height, row/details-padding-x). Fund row: its main row's height and side padding (row/height,
-//      row/padding-x), and each cell's side padding (row/cell-padding-x; the sell amount space/4 in both densities).
+//      (row/details-height, row/details-padding-x). Fund row: its main row's height, side padding and top padding
+//      (row/height, row/padding-x, row/padding-top), and each cell's side padding (row/cell-padding-x; the sell amount
+//      space/4 in both densities).
 //   5. The Fund row's Sell amount in active rows: the "Sell amount" label is always shown, by no property; under it the
 //      read-only amount, hidden by default and shown by Show read-only amount, and the Amount input, shown by default by
 //      Show sell amount input.
@@ -226,6 +227,7 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       [main, "height", ...d("row/height")],
       [main, "paddingLeft", ...d("row/padding-x")],
       [main, "paddingRight", ...d("row/padding-x")],
+      [main, "paddingTop", ...d("row/padding-top")],
       ...cells,
     ];
   }

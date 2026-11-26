@@ -102,8 +102,9 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "shares, the method with an Edit link, and a Cancel button; inactive shows the fund and its position with a Sell button. " +
       "Figures are bold, in tabular figures, right-aligned and never truncated; a figure not yet known shows a dash, " +
       "and per-fund tax in an IRA shows N/A. Impact is colored toward or away from the target and always carries its " +
-      "signed percent and asset class; it is neutral without a target. The fund name truncates. The row's height and " +
-      "paddings follow the Density mode. In code the row is a table row group holding its Details row.",
+      "signed percent and asset class; it is neutral without a target. The fund name truncates. Every column is aligned " +
+      "to the top, so the labels share one line. The row's height and paddings follow the Density mode. In code the row " +
+      "is a table row group holding its Details row.",
     use: "the user reviews or builds a sale fund by fund, in the fund list of an account.",
     dont:
       "the fund isn't in the account the user is selling from (show it read-only in its account's list), or the list " +
