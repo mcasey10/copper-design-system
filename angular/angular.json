@@ -14,7 +14,7 @@
           "options": {
             "configDir": ".storybook",
             "tsConfig": ".storybook/tsconfig.json",
-            "styles": ["src/tokens.css", "src/stories/stories.css"],
+            "styles": ["src/fonts.css", "src/tokens.css", "src/stories/stories.css"],
             "compodoc": false,
             "experimentalZoneless": true,
             "port": 6106
@@ -25,7 +25,7 @@
           "options": {
             "configDir": ".storybook",
             "tsConfig": ".storybook/tsconfig.json",
-            "styles": ["src/tokens.css", "src/stories/stories.css"],
+            "styles": ["src/fonts.css", "src/tokens.css", "src/stories/stories.css"],
             "compodoc": false,
             "experimentalZoneless": true,
             "outputDir": "storybook-static"

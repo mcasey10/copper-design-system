@@ -31,6 +31,7 @@
     "@storybook/addon-a11y": "10.6.1",
     "@storybook/addon-docs": "10.6.1",
     "@storybook/angular": "10.6.1",
+    "inter-ui": "3.19.3",
     "rxjs": "7.8.2",
     "storybook": "10.6.1",
     "storybook-addon-pseudo-states": "10.6.1",

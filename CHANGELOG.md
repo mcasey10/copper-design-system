@@ -94,3 +94,5 @@ and versions follow [Semantic Versioning](https://semver.org/).
   In Figma they nest instances of Checkbox, Amount input, Button, Badge and Details row (the ones a designer sets
   are exposed), and the Lot details are a slot; the Components page's Data section holds all three, and Copper's
   library checks cover both.
+- Storybook loads Inter 3.19 as a web font (`inter-ui` 3.19.3, `angular/src/fonts.css`), the version Figma renders,
+  instead of an installed Inter or the system font: text is as wide in Storybook as in the Figma library.

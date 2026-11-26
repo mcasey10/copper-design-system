@@ -1,0 +1,46 @@
+/* Inter 3.19 (inter-ui 3.19.3), the version Figma renders, so text is as wide in Storybook as in the Figma library
+   (calibrated against Figma's widths of the Fund row's longest figures). Storybook always uses these files, never an
+   installed Inter: an @font-face rule for a family wins over a local font of the same name. One face for each style
+   the text styles use (Regular, Italic, Medium, Semi Bold, Bold). If the Figma text styles ever move to another
+   Inter, change this package in the same commit. Not checked by check:css (foundry.config.json,
+   targets.angular.css.skip): a face's weight and source are the font's own, not design values. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../node_modules/inter-ui/Inter (web)/Inter-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../node_modules/inter-ui/Inter (web)/Inter-Italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../node_modules/inter-ui/Inter (web)/Inter-Medium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../node_modules/inter-ui/Inter (web)/Inter-SemiBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../node_modules/inter-ui/Inter (web)/Inter-Bold.woff2") format("woff2");
+}

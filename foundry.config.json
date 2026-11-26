@@ -98,7 +98,7 @@
         "docsTarget": "figma",
         "docsTitle": "Components/"
       },
-      "css": { "scan": "angular/src", "tokens": "angular/src/tokens.css" }
+      "css": { "scan": "angular/src", "tokens": "angular/src/tokens.css", "skip": ["angular/src/fonts.css"] }
     }
   },
   "commands": { "build-storybook": "npm run build-storybook" },

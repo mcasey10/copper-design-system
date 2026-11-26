@@ -56,7 +56,8 @@ Copper's components in Angular 22: standalone components with signal inputs (`in
 definition and contract under Foundry's Angular mapping: variant inputs typed `VariantValue<"Name", "Axis">`, no
 `state` input (hover, pressed and focus are CSS; disabled is `disabled` with `booleanAttribute`), events as
 `output()` under their own names, an input with its `<x>Change` event as one `model()`. CSS uses token custom
-properties and text classes only; heights, side paddings and gaps come from the Density tokens. Start a component
+properties and text classes only; heights, side paddings and gaps come from the Density tokens. Storybook loads Inter
+3.19 (`inter-ui`, pinned) from `src/fonts.css`, the version Figma renders, so widths match the library. Start a component
 with `npx foundry angular:stub "<Figma name>"`, then add it to `src/coded.ts` and `src/index.ts`. A story shows a
 density with the class on an element in its template, never with its own `density` global (the density loop sets
 that). Run in `angular/`, each must exit 0: `npm run typecheck`, `check:parity`, `check:css`, `build-storybook`,
