@@ -118,7 +118,9 @@ const content = {
 
   guidelines: {
     title: "Guidelines",
-    width: 1120,
+    // Wide enough for a row component's live preview: a Fund row or Details row instance is 1375 wide, its preview adds
+    // space/16 at each side, the section space/24 and the page space/40, so 1375 + 32 + 48 + 80 = 1535.
+    width: 1536,
     intro:
       "How to use Copper's components. Each component's documentation link opens its entry under Component usage, " +
       "until Copper's Storybook is published.",
