@@ -25,3 +25,13 @@ export function referenceAt(owner: ComponentNode, path: readonly string[], field
   const refs = node.componentPropertyReferences ?? {};
   if (refs[field] !== key) node.componentPropertyReferences = { ...refs, [field]: key };
 }
+
+/** Drops the layer at `path`'s reference to a component property for `field`, if it has one. */
+export function unreferenceAt(owner: ComponentNode, path: readonly string[], field: "characters" | "visible"): void {
+  const node = layerAt(owner, path);
+  const refs = node?.componentPropertyReferences;
+  if (!node || !refs || refs[field] === undefined) return;
+  const rest = { ...refs };
+  delete rest[field];
+  node.componentPropertyReferences = rest;
+}

@@ -12,10 +12,10 @@
 // What each Mode shows, cell by cell:
 //   Fund       fund name (Label, text/muted, truncates) over the symbol (Body-strong)        every mode
 //   Position   shares (Eyebrow, text/muted) over the balance (Body-strong-numeric)           every mode
-//   Sell amount  automated: "Sell amount" (Eyebrow) over Sell amount (Body-strong-numeric); active: an Amount input
-//              (dollars, sm, no label or helper), exposed, shown by Show sell amount input (default on), and beside it
-//              the label and the read-only amount, shown by Show read-only amount (default off): one or the other, as
-//              a Figma boolean can only show a layer, never hide one and show another
+//   Sell amount  "Sell amount" (Eyebrow), always, over Sell amount (Body-strong-numeric) in automated rows; in active
+//              rows over the read-only amount, shown by Show read-only amount (default off), and an Amount input
+//              (dollars, sm, no label or helper), exposed, shown by Show sell amount input (default on): one or the
+//              other, as a Figma boolean can only show a layer, never hide one and show another
 //   Sell all shares  active: a Checkbox, "Sell all shares", exposed
 //   Cost basis "Cost basis method" (Eyebrow) over the method (Body-strong; text/muted in automated), with an "Edit" link
 //              button in active                                                                  automated, active
@@ -33,7 +33,7 @@ import {
 } from "@mcasey10/foundry/plugin/core/ensure";
 import { defaultText } from "../../../definitions/components";
 import { describe } from "../docs";
-import { referenceAt } from "../layers";
+import { referenceAt, unreferenceAt } from "../layers";
 import { ROW_WIDTH } from "./detailsRow";
 
 const NAME = "Data/Fund row";
@@ -85,7 +85,7 @@ export const PATHS = {
   "Est tax": ["Main row", "Tax", "Value"],
   Impact: ["Main row", "Impact", "Value"],
   "Show sell amount input": ["Main row", "Sell amount", "Amount input"],
-  "Show read-only amount": ["Main row", "Sell amount", "Label"],
+  "Show read-only amount": ["Main row", "Sell amount", "Value"],
   "Show details row": ["Details row"],
 } as const;
 
@@ -175,10 +175,15 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
         return [label, text];
       };
 
-      // Sell amount.
+      // Sell amount: the label always shows. In active rows the read-only amount is hidden by default and the Amount
+      // input shown, each by its boolean (wire). The label used to be shown by Show read-only amount: in a file built
+      // then, that reference is dropped here, before the label is shown.
       const sell = await labeled("Sell amount", "Value", "Body-strong-numeric", "text/primary", defaultText(NAME, "Sell amount"));
       if (sell && active) {
-        for (const layer of sell) if (layer.visible) layer.visible = false;
+        const [label, value] = sell;
+        unreferenceAt(comp, ["Main row", "Sell amount", "Label"], "visible");
+        if (!label.visible) label.visible = true;
+        if (value.visible) value.visible = false;
         const input = await ensureInstance(cells["Sell amount"], "Amount input", variantOf(deps.amountInput, { Unit: "dollars", Size: "sm", State: "default" }), 2);
         setProps(input, { Label: "Sell amount", "Show label": false, "Show helper": false });
         if (!input.isExposedInstance) input.isExposedInstance = true;
@@ -248,8 +253,6 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
           const field = name.startsWith("Show ") ? "visible" : "characters";
           referenceAt(comp, path, field, keys.get(name)!);
         }
-        // Show read-only amount shows the label and the amount together (PATHS names the label).
-        if (active) referenceAt(comp, ["Main row", "Sell amount", "Value"], "visible", keys.get("Show read-only amount")!);
       }
     },
   };

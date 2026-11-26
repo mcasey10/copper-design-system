@@ -96,8 +96,9 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "Mode (automated / active / inactive) × Impact status (neutral / toward / away). Fund name, Symbol, Shares, " +
       "Balance, Sell amount, Method, Est short term gains, Est long term gains, Est tax and Impact are text " +
       "properties; Show sell amount input, Show read-only amount and Show details row are booleans. Automated shows " +
-      "every figure as read-only text; active holds an Amount input (or the amount as text, when the lots set it: in " +
-      "Figma use one or the other, Show sell amount input or Show read-only amount, never both or neither), Sell all " +
+      "every figure as read-only text; active holds the Sell amount label over an Amount input (or over the amount as " +
+      "text, when the lots set it: in Figma use one or the other, Show sell amount input or Show read-only amount, " +
+      "never both or neither), Sell all " +
       "shares, the method with an Edit link, and a Cancel button; inactive shows the fund and its position with a Sell button. " +
       "Figures are bold, in tabular figures, right-aligned and never truncated; a figure not yet known shows a dash, " +
       "and per-fund tax in an IRA shows N/A. Impact is colored toward or away from the target and always carries its " +

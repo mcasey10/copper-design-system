@@ -8,11 +8,15 @@
     <span class="cu-fund-row__line cu-text-body-strong-numeric">{{ balance() }}</span>
   </td>
   <td class="cu-fund-row__cell cu-fund-row__sell-amount cu-fund-row__figure">
-    @if (mode() === "automated" || (mode() === "active" && !showSellAmountInput())) {
-      <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">Sell amount</span>
-      <span class="cu-fund-row__line cu-text-body-strong-numeric">{{ sellAmount() || "—" }}</span>
-    } @else if (mode() === "active") {
-      <cu-amount-input unit="dollars" size="sm" [label]="amountLabel()" [showLabel]="false" [showHelper]="false" [(value)]="sellAmount" />
+    @if (mode() !== "inactive") {
+      @if (mode() === "active" && showSellAmountInput()) {
+        <!-- The label over the input; the input's own accessible name says it, so a screen reader hears it once. -->
+        <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow" aria-hidden="true">Sell amount</span>
+        <cu-amount-input unit="dollars" size="sm" [label]="amountLabel()" [showLabel]="false" [showHelper]="false" [(value)]="sellAmount" />
+      } @else {
+        <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">Sell amount</span>
+        <span class="cu-fund-row__line cu-text-body-strong-numeric">{{ sellAmount() || "—" }}</span>
+      }
     }
   </td>
   <td class="cu-fund-row__cell cu-fund-row__sell-all">

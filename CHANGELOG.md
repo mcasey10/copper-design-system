@@ -81,9 +81,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Fund row (`Data/Fund row`) and Details row (`Data/Details row`), Copper's first composites. Fund row is one fund
   in a fund list: Mode (automated / active / inactive) × Impact status (neutral / toward / away), with ten text
   properties (the fund, its position, the sell amount, the method, the estimated gains and tax, and the impact) and
-  Show sell amount input, Show read-only amount (in Figma, one or the other; code has one input) and Show details
-  row; figures bold in `Body-strong-numeric`, right-aligned and never truncated, the fund name truncating, the
-  impact colored toward or away from the target with its signed percent and asset class as text. Details row is the
+  Show sell amount input, Show read-only amount (in Figma, one or the other; code has one input; either one under
+  the "Sell amount" label, which active rows always show) and Show details row; figures bold in
+  `Body-strong-numeric`, right-aligned and never truncated, the fund name truncating, the impact colored toward or
+  away from the target with its signed percent and asset class as text. Details row is the
   line under it: Expanded (false / true) × State (default / hover / focus / disabled), with Details text, Show
   details text, Show badge and the Lot details slot, and a Lot details trigger with a new chevron glyph. Their
   heights and paddings come from the row tokens. In Angular they are native table parts: `tbody[cu-fund-row]`, one

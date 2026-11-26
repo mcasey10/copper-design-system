@@ -18,6 +18,9 @@
 //      its gap space/4 and its icon size/16. Details row: its header's minimum height and side padding
 //      (row/details-height, row/details-padding-x). Fund row: its main row's height and side padding (row/height,
 //      row/padding-x), and each cell's side padding (row/cell-padding-x; the sell amount space/4 in both densities).
+//   5. The Fund row's Sell amount in active rows: the "Sell amount" label is always shown, by no property; under it the
+//      read-only amount, hidden by default and shown by Show read-only amount, and the Amount input, shown by default by
+//      Show sell amount input.
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
@@ -266,6 +269,34 @@ function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
   return problems;
 }
 
+// ---------------------------------------------------------------- 5. The Fund row's Sell amount
+
+/** Each Sell amount layer of an active Fund row: its path, whether it shows by default, and the boolean that shows it. */
+const SELL_AMOUNT_ACTIVE: [string[], boolean, string | null][] = [
+  [["Main row", "Sell amount", "Label"], true, null],
+  [["Main row", "Sell amount", "Value"], false, "Show read-only amount"],
+  [["Main row", "Sell amount", "Amount input"], true, "Show sell amount input"],
+];
+
+function sellAmountProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    if (propsOf(variant).Mode !== "active") continue;
+    for (const [path, shown, boolean] of SELL_AMOUNT_ACTIVE) {
+      const node = layerAt(variant, path);
+      if (!node) {
+        problems.push(`${set.name} / ${variant.name}: no "${path.join(" › ")}"`);
+        continue;
+      }
+      const key = node.componentPropertyReferences?.visible;
+      const by = key ? key.split("#")[0] : null;
+      if (by !== boolean) problems.push(`${where(set, variant, node)}: shown by ${by ?? "no property"}, not by ${boolean ?? "no property (always shown)"}`);
+      if (node.visible !== shown) problems.push(`${where(set, variant, node)}: ${node.visible ? "shown" : "hidden"} by default, not ${shown ? "shown" : "hidden"}`);
+    }
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -285,6 +316,7 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Data/Badge"),
     ...rows("Data/Details row"),
     ...rows("Data/Fund row"),
+    { component: "Data/Fund row", problems: sellAmountProblems },
   ],
   linkPages: [],
 };

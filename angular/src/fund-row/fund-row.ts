@@ -5,8 +5,8 @@
 // portfolio's mix, and the action. Mode sets what each cell holds:
 //   • automated: every figure as read-only text under its eyebrow label; the method muted; no control but the Details
 //     row's trigger;
-//   • active: the Amount input (or, without showSellAmountInput, the amount as text), Sell all shares, the method with
-//     an Edit link, the figures, and a Cancel button;
+//   • active: the Amount input (or, without showSellAmountInput, the amount as text) under its "Sell amount" label,
+//     Sell all shares, the method with an Edit link, the figures, and a Cancel button;
 //   • inactive: the fund and its position on a muted surface, and a Sell button.
 // Figures are bold, in tabular figures, right-aligned and never truncated. Impact status colors the impact toward or
 // away from the target allocation; its text always carries the signed percent and the asset class, so it never relies

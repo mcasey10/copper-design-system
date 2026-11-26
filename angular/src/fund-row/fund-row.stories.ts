@@ -162,6 +162,39 @@ export const Structure: Story = {
   },
 };
 
+/**
+ * Active rows always show the "Sell amount" label, above the Amount input or the read-only amount, as every figure
+ * column shows its label; the row stays row/height tall (64 Default, 48 Compact) with the label and the input.
+ */
+export const SellAmountLabel: Story = {
+  tags: ["play-fn"],
+  render: () => ({
+    template: ["", "cu-density-compact"]
+      .map(
+        (density) =>
+          `<div class="${density}"><table class="cu-story-table">` +
+          `<tbody cu-fund-row mode="active" symbol="IN${density ? "C" : "D"}">${details("Input.")}</tbody>` +
+          `<tbody cu-fund-row mode="active" symbol="RO${density ? "C" : "D"}" sellAmount="$10,000.00" [showSellAmountInput]="false">${details("Read-only.")}</tbody>` +
+          `</table></div>`
+      )
+      .join(""),
+  }),
+  play: async ({ canvas }) => {
+    const cell = (symbol: string) => (canvas.getByText(symbol).closest("tr") as HTMLElement).querySelector(".cu-fund-row__sell-amount") as HTMLElement;
+    for (const [symbol, height] of [["IND", 64], ["ROD", 64], ["INC", 48], ["ROC", 48]] as const) {
+      const sell = cell(symbol);
+      const [label, value] = [...sell.children] as HTMLElement[];
+      await expect(label.textContent?.trim()).toBe("Sell amount");
+      await expect(label).toHaveClass("cu-text-eyebrow");
+      await expect(value.matches(symbol.startsWith("IN") ? "cu-amount-input" : ".cu-text-body-strong-numeric")).toBe(true);
+      const [l, v, c] = [label, value, sell].map((e) => e.getBoundingClientRect());
+      await expect(l.bottom <= v.top + 0.5).toBe(true);
+      await expect(l.top >= c.top && v.bottom <= c.bottom).toBe(true);
+      await expect(c.height).toBe(height);
+    }
+  },
+};
+
 /** The main row is row/height tall: 64 at the Default density, 48 under cu-density-compact (each with its Details row). */
 export const RowHeight: Story = {
   tags: ["play-fn"],
