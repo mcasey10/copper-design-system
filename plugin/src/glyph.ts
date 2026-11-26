@@ -2,7 +2,7 @@
 // radius/none, holding the glyph's shape, named "Glyph", filled with a color variable and never stroked, so Copper's
 // check rows find nothing unbound. The shape comes from figma.createNodeFromSvg, as Foundry's icon components do. It is
 // drawn once and redrawn only when the glyph's path changes (the SVG is kept in the frame's plugin data), so node IDs
-// stay stable across builds and instance overrides survive.
+// stay stable across builds and instance overrides survive. A frame under a previous name is renamed in place.
 
 import { Kit, color, size, space, setSize, bindRadius, bindFill, pluginKey } from "@mcasey10/foundry/plugin/core/helpers";
 import { GLYPHS, type GlyphName } from "../../definitions/glyphs";
@@ -11,10 +11,29 @@ import { GLYPHS, type GlyphName } from "../../definitions/glyphs";
 const svgFor = (glyph: GlyphName) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill-rule="evenodd" d="${GLYPHS[glyph]}" fill="#000"/></svg>`;
 
-/** The frame `name` at `index` in `parent`, drawing `glyph` in the color variable `ink`. */
-export function ensureGlyph(kit: Kit, parent: FrameNode | ComponentNode, name: string, glyph: GlyphName, ink: string, index: number): FrameNode {
+/** The frame `name` at `index` in `parent`, drawing `glyph` in the color variable `ink`; a frame still named one of
+ *  `previousNames` is renamed in place (it keeps its ID, so instances keep their overrides). */
+export function ensureGlyph(
+  kit: Kit,
+  parent: FrameNode | ComponentNode,
+  name: string,
+  glyph: GlyphName,
+  ink: string,
+  index: number,
+  previousNames: readonly string[] = []
+): FrameNode {
   const svg = svgFor(glyph);
-  let frame = parent.children.find((c) => c.type === "FRAME" && c.name === name) as FrameNode | undefined;
+  const frameNamed = (n: string) => parent.children.find((c) => c.type === "FRAME" && c.name === n) as FrameNode | undefined;
+  let frame = frameNamed(name);
+  if (!frame) {
+    for (const old of previousNames) {
+      frame = frameNamed(old);
+      if (frame) {
+        frame.name = name;
+        break;
+      }
+    }
+  }
   if (!frame) {
     frame = figma.createNodeFromSvg(svg);
     frame.name = name;

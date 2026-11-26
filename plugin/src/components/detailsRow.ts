@@ -4,9 +4,10 @@
 // The line under a Fund row, 1375 wide (a Fund row's width) on surface/raised:
 //   • "Header": at least row/details-height tall (a minimum: it grows with a long details text), row/details-padding-x
 //     at the sides, both from the Density collection; "Message" on the left (the details text in Small-italic,
-//     text/muted, and a Badge, space/4 apart) and "Trigger" on the right ("Lot details" in Label and the chevron glyph,
-//     space/4 apart). The trigger is text/muted, text/primary under the pointer and text/disabled when disabled; focus
-//     adds Foundry's focus ring inside the trigger (a tightly packed line). Expanded turns the chevron 180°.
+//     text/muted, and a Badge, space/4 apart) and "Trigger" on the right ("Lot details" in Label and the chevron glyph
+//     in its frame "Chevron", space/4 apart). The trigger is text/muted, text/primary under the pointer and
+//     text/disabled when disabled; focus adds Foundry's focus ring inside the trigger (a tightly packed line). Expanded
+//     turns the chevron 180°.
 //   • "Lot details" (Expanded only): a slot on surface/inset with a 1px border/subtle rule on its left (stroke/1) and
 //     space/32 of indent, its default content a placeholder text. The set has one SLOT property, "Lot details", which
 //     every expanded variant's slot references. The slots are made by ensureLotDetails once the set exists (the
@@ -147,7 +148,9 @@ export function detailsRowSpec(kit: Kit, deps: { badge: ComponentSetNode }): Com
       const ink = TRIGGER_INK[p.State];
       const trigger = ensureFrame(header, "Trigger", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/4"), padding: zero, radius: none }, 1);
       const label = await ensureText(kit, trigger, "Label", "Lot details", "Label", ink, 0);
-      const glyph = ensureGlyph(kit, trigger, "Glyph", "chevron", ink, 1);
+      // The frame was named "Glyph", as the shape inside every glyph frame is: a frame still named so is renamed in
+      // place.
+      const glyph = ensureGlyph(kit, trigger, "Chevron", "chevron", ink, 1, ["Glyph"]);
       const turn = expanded ? 180 : 0;
       if (glyph.rotation !== turn) glyph.rotation = turn;
       const ring = ensureFocusRing(kit, trigger, p.State === "focus", none, "inside");
