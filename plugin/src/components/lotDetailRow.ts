@@ -33,7 +33,7 @@ import {
 import {
   ComponentSetSpec, Props, combos, ensureFrame, ensureInstance, ensureText, prune, defineProp, variantAxes, variantOf, setProps,
 } from "@mcasey10/foundry/plugin/core/ensure";
-import { defaultText } from "../../../definitions/components";
+import { componentDef, defaultText } from "../../../definitions/components";
 import { describe } from "../docs";
 import { ensureGlyph } from "../glyph";
 import { referenceAt } from "../layers";
@@ -244,8 +244,9 @@ export function lotDetailRowSpec(kit: Kit, deps: LotDetailRowDeps): ComponentSet
     },
 
     wire(set: ComponentSetNode, variants: ComponentNode[]) {
+      // In the definitions' order, so Figma's properties panel lists them as the definitions do.
       const keys = new Map<string, string>();
-      for (const name of [...Object.keys(LOT_PATHS), "Show shares input"]) keys.set(name, defineProp(set, name));
+      for (const { name } of componentDef(NAME).properties) keys.set(name, defineProp(set, name));
       for (const comp of variants) {
         const hold = comp.variantProperties?.Notice === "hold-period";
         for (const [name, path] of Object.entries(LOT_PATHS)) {
