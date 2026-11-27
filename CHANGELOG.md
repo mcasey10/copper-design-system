@@ -116,6 +116,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   row, with `[(sharesToSell)]` and `[(all)]` (checking All fills the field). In Figma the row nests Amount input and
   Checkbox (exposed), the table nests the header, and the Details row's expanded previews hold a long-term and a
   short-term table; the Details row's lot details rule now takes its width in the layout, as in code.
+- Two row tokens in the Density collection, each an alias in both modes: `row/header-height` (36 / 32 in Default /
+  Compact), a list's column headings, and `row/totals-height` (40 / 36), a totals row under a lot table. A color
+  role, `status/neutral-icon`, for a neutral notice's information icon, with two contrast rules (text and links
+  on `status/neutral-surface`, and the icon) and the focus ring on that surface.
 - The Guidelines page is 1536 wide, enough for the Fund row's and the Details row's live previews.
 - Storybook loads Inter 3.19 as a web font (`inter-ui` 3.19.3, `angular/src/fonts.css`), the version Figma renders,
   instead of an installed Inter or the system font: text is as wide in Storybook as in the Figma library.

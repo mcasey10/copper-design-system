@@ -55,6 +55,7 @@ Every value is an alias to a primitive. Reference's value is beside it for compa
 | `status/warning-solid` | #A65400 | `amber/825` | #E07000 | `amber/600` |
 | `status/critical` | #962239 | `crimson/725` | #A8132F | `crimson/700` |
 | `status/neutral-surface` | #F4F2ED | `stone/100` | #F8F8F7 | `neutral/60` |
+| `status/neutral-icon` | #545F5D | `slate/675` | #636969 | `neutral/650` |
 | `finance/gain` | #2A7140 | `green/725` | #007A00 | `green/700` |
 | `finance/loss` | #962239 | `crimson/725` | #A8132F | `crimson/700` |
 | `finance/toward` | #2A7140 | `green/725` | #007A00 | `green/700` |
@@ -137,6 +138,7 @@ value for the same thing, Reference keeps one.
 | `status/warning-solid` | #E07000 | Warning badges |
 | `status/critical` | #A8132F | Errors and destructive actions |
 | `status/neutral-surface` | #F8F8F7 | Neutral notices |
+| `status/neutral-icon` | #636969 | The information icon of a neutral notice |
 | `finance/gain` | #007A00 | Gains, with + or an up arrow |
 | `finance/loss` | #A8132F | Losses, with − or a down arrow |
 | `finance/toward` | #007A00 | An impact toward the target allocation |
