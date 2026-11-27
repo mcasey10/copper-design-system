@@ -59,6 +59,7 @@ const content = {
           "Label-strong": "+$318.40 (+2.6%)",
           "Label-link": "View definitions",
           "Label-numeric": "1,204.551",
+          "Label-strong-numeric": "+$2,523.24",
           Caption: "As of the last close · fictional data",
           Eyebrow: "Target allocation",
           Badge: "Required",

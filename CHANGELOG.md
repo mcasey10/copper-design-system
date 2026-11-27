@@ -9,7 +9,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 - The token file, `tokens/tokens.json`: primitives; the Color collection with two light themes as its
   modes, Patina (the default) and Reference; the Spacing collection (spacing and radius); the Size
-  collection (sizes, strokes and shadow offsets); 20 text styles in Inter; and the contrast rules,
+  collection (sizes, strokes and shadow offsets); 21 text styles in Inter; and the contrast rules,
   checked in both themes.
 - `foundry.config.json`, the npm scripts and the CI workflow (on Node 24.22.2) that build the token CSS, run the
   token checks with Foundry, build the Figma plugin and run the Angular checks: typecheck, parity, CSS, the
@@ -98,6 +98,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   In Figma they nest instances of Checkbox, Amount input, Button, Badge and Details row (the ones a designer sets
   are exposed), and the Lot details are a slot; the Components page's Data section holds all three, and Copper's
   library checks cover both.
+- Two row tokens for nested tables in the Density collection, each an alias in both modes: `row/nested-height` (48 /
+  40 in Default / Compact) and `row/nested-header-height` (36 / 32), for a lot table's rows, heading and column
+  headings. A size, `stroke/accent` (4), for the bar at the start of a warning row or notice. A text style,
+  `Label-strong-numeric` (12/16 Semi Bold, tabular figures), for bold figures in nested table cells.
 - The Guidelines page is 1536 wide, enough for the Fund row's and the Details row's live previews.
 - Storybook loads Inter 3.19 as a web font (`inter-ui` 3.19.3, `angular/src/fonts.css`), the version Figma renders,
   instead of an installed Inter or the system font: text is as wide in Storybook as in the Figma library.
