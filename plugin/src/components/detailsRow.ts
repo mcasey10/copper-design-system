@@ -8,8 +8,9 @@
 //     in its frame "Chevron", space/4 apart). The trigger is text/muted, text/primary under the pointer and
 //     text/disabled when disabled; focus adds Foundry's focus ring inside the trigger (a tightly packed line). Expanded
 //     turns the chevron 180°.
-//   • "Lot details" (Expanded only): a slot on surface/inset with a 1px border/subtle rule on its left (stroke/1) and
-//     space/32 of indent, its default content a placeholder text. The set has one SLOT property, "Lot details", which
+//   • "Lot details" (Expanded only): a slot on surface/inset with a 1px border/subtle rule on its left (stroke/1, which
+//     takes its width in the layout) and space/32 of indent, its default content a placeholder text; an instance places
+//     Lot details tables there (the Components page's expanded previews hold a long-term and a short-term table). The set has one SLOT property, "Lot details", which
 //     every expanded variant's slot references. The slots are made by ensureLotDetails once the set exists (the
 //     Components page calls it right after the set is built, before its previews): the first expanded variant's
 //     createSlot() adds the property to the set and is named after it; each later slot is pointed at that property
@@ -72,6 +73,9 @@ async function styleSlot(kit: Kit, comp: ComponentNode, slot: FrameNode): Promis
     fillWidth: true,
   });
   setNum(slot, "paddingLeft", space(kit, "space/32"));
+  // The 1px rule takes its width in the layout, as the CSS border does, so a Lot details table in the slot is 1342 wide
+  // in both builds.
+  if (!slot.strokesIncludedInLayout) slot.strokesIncludedInLayout = true;
   await ensureText(kit, slot, "Placeholder", "Lot details table", "Small", "text/muted-on-tint");
   if (comp.children.indexOf(slot) !== 1) comp.insertChild(1, slot);
   return slot;

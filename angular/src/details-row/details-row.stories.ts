@@ -14,6 +14,9 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { Badge } from "../badge/badge";
+import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
+import { LotDetailsTable } from "../lot-details-table/lot-details-table";
+import { BOTH_TABLES } from "../stories/lots";
 import { DetailsRow } from "./details-row";
 
 const NAME = "Data/Details row";
@@ -22,8 +25,8 @@ const doc = docFor(NAME);
 
 /** The badge an application places in the badge slot: the clock, for a holding period. */
 const BADGE = `<cu-badge badge icon="clock" label="Wait & save $37.03"></cu-badge>`;
-/** Stand-in lot details (Copper's Lot details table comes later). */
-const LOTS = `<p class="cu-story-lots cu-text-small">12 lots: 8 long term, 4 short term.</p>`;
+/** The lot details: a long-term and a short-term Lot details table (fictional lots). */
+const LOTS = BOTH_TABLES;
 
 /** The row in a table, with the given template inside it (the badge, the lot details). */
 const inTable = (args: Record<string, unknown>, content = BADGE + LOTS) => ({
@@ -35,7 +38,7 @@ const meta: Meta<DetailsRow> = {
   title: "Components/Data/Details row",
   component: DetailsRow,
   tags: ["autodocs"],
-  decorators: [moduleMetadata({ imports: [DetailsRow, Badge] })],
+  decorators: [moduleMetadata({ imports: [DetailsRow, Badge, LotDetailsTable, LotDetailRow] })],
   parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
   argTypes: angularArgTypes(def, CONTRACT[NAME]),
   args: {
@@ -51,8 +54,39 @@ type Story = StoryObj<DetailsRow>;
 
 export const Default: Story = {};
 
-/** Expanded: the chevron turns and the lot details show below, indented on the inset surface. */
+/**
+ * Expanded: the chevron turns and the lot details show below, indented on the inset surface: a long-term and a
+ * short-term Lot details table.
+ */
 export const Expanded: Story = { args: { expanded: "true" } };
+
+/** Expanded at the Compact density. */
+export const ExpandedCompact: Story = {
+  args: { expanded: "true" },
+  render: (args) => ({
+    props: args,
+    template: `<div class="cu-density-compact"><table class="cu-story-table"><tbody><tr cu-details-row ${argsToTemplate(args)}>${BADGE + LOTS}</tr></tbody></table></div>`,
+  }),
+};
+
+/**
+ * The lot details hold the two tables, each starting inside the panel's indent and rule (space/32 and stroke/1) and
+ * filling the rest, or keeping its columns where the panel is narrower than them; both are the same width.
+ */
+export const LotTablesInside: Story = {
+  tags: ["play-fn"],
+  args: { expanded: "true" },
+  play: async ({ canvasElement }) => {
+    const panel = canvasElement.querySelector(".cu-details-row__lots") as HTMLElement;
+    const tables = [...panel.querySelectorAll("table[cu-lot-details-table]")] as HTMLTableElement[];
+    await expect(tables.map((t) => t.caption?.textContent?.trim())).toEqual(["Long-term holdings", "Short-term holdings"]);
+    const box = panel.getBoundingClientRect();
+    const [a, b] = tables.map((t) => t.getBoundingClientRect());
+    await expect([a.left - box.left, b.left - box.left]).toEqual([33, 33]);
+    await expect(a.width).toBe(b.width);
+    await expect(a.width >= box.width - 33 - 0.5).toBe(true);
+  },
+};
 
 /** Disabled: the trigger can't be used until there is something to show, such as an amount to sell. */
 export const Disabled: Story = { args: { disabled: true } };

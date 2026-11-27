@@ -114,7 +114,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   native table parts: `table[cu-lot-details-table]` with its heading as the caption, `tr[cu-lot-detail-header]`, and
   `tbody[cu-lot-detail-row]`, one row group per lot whose date is the row header and whose notice line is a second
   row, with `[(sharesToSell)]` and `[(all)]` (checking All fills the field). In Figma the row nests Amount input and
-  Checkbox (exposed), and the table nests the header and shows two lots in each preview.
+  Checkbox (exposed), the table nests the header, and the Details row's expanded previews hold a long-term and a
+  short-term table; the Details row's lot details rule now takes its width in the layout, as in code.
 - The Guidelines page is 1536 wide, enough for the Fund row's and the Details row's live previews.
 - Storybook loads Inter 3.19 as a web font (`inter-ui` 3.19.3, `angular/src/fonts.css`), the version Figma renders,
   instead of an installed Inter or the system font: text is as wide in Storybook as in the Figma library.

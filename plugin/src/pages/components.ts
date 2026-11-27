@@ -11,8 +11,9 @@
 // shows a fictional lot. A preview entry may name a "Preview" beside its variant properties: a second instance of the
 // same variant with other values (the read-only lot row). The row components (the lot table's three, Details row, Fund
 // row) stack their preview instances, as rows of a table; the others line them up side by side. Slots in previews are
-// filled: each Lot details table preview holds two lots. A composite is built after the sets it nests: the Data section
-// builds Badge, Lot detail header, Lot detail row, Lot details table, Details row, then Fund row.
+// filled: each Lot details table preview holds two lots, and each expanded Details row preview holds a
+// long-term and a short-term table. A composite is built after the sets it nests: the Data section builds Badge, Lot
+// detail header, Lot detail row, Lot details table, Details row, then Fund row.
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -163,6 +164,21 @@ const fillTable = (row: ComponentSetNode): Fill => async (table, p) => {
   if (slot) await placeLots(row, slot, PREVIEW_LOTS[p.Term]);
 };
 
+/** Places a long-term and a short-term table, each with its lots, in an expanded Details row's "Lot details" slot. */
+const fillDetails = (tableSet: ComponentSetNode, row: ComponentSetNode): Fill => async (details, p) => {
+  if (p.Expanded !== "true") return;
+  const slot = slotIn(details, "Lot details");
+  if (!slot) return;
+  const tables: InstanceNode[] = [];
+  for (const [i, term] of ["long-term", "short-term"].entries()) {
+    const table = await ensureInstance(slot, term === "long-term" ? "Long-term" : "Short-term", variantOf(tableSet, { Term: term }), i);
+    if (table.layoutSizingHorizontal !== "FILL") table.layoutSizingHorizontal = "FILL";
+    await fillTable(row)(table, { Term: term });
+    tables.push(table);
+  }
+  prune(slot, tables);
+};
+
 /** The "Previews/<name>" frame at `index` in a section: one row per PREVIEW_ROWS entry, each with its modes set. */
 async function previews(kit: Kit, section: FrameNode, index: number, main: ComponentSetNode | ComponentNode, fill?: Fill) {
   const name = `Previews/${main.name}`;
@@ -247,7 +263,11 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
     (set) => ensureLots(kit, set, { header: lotDetailHeader, row: lotDetailRow }),
     fillTable(lotDetailRow)
   );
-  const detailsRow = await component(kit, page, scaffold, data, 13, detailsRowSpec(kit, { badge }), (set) => ensureLotDetails(kit, set));
+  const detailsRow = await component(
+    kit, page, scaffold, data, 13, detailsRowSpec(kit, { badge }),
+    (set) => ensureLotDetails(kit, set),
+    fillDetails(lotDetailsTable, lotDetailRow)
+  );
   const fundRow = await component(kit, page, scaffold, data, 16, fundRowSpec(kit, { checkbox, amountInput, button, detailsRow }));
 
   return { button, checkbox, textField, amountInput, badge, lotDetailHeader, lotDetailRow, lotDetailsTable, detailsRow, fundRow };

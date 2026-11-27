@@ -37,13 +37,6 @@
   width: calc(var(--cu-space-8) * 40);
 }
 
-/* Stand-in lot details in a Details row. */
-.cu-story-lots {
-  margin: 0;
-  padding: var(--cu-space-8) 0;
-  color: var(--cu-color-text-primary);
-}
-
 .cu-story-row {
   display: flex;
   flex-wrap: wrap;
