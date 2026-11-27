@@ -14,8 +14,9 @@
 //     Components page calls it right after the set is built, before its previews): the first expanded variant's
 //     createSlot() adds the property to the set and is named after it; each later slot is pointed at that property
 //     and the property its own createSlot() added is deleted. A rebuild finds the slots and restyles them in build().
-//     Slots inside a component set are unproven in real Figma (a probe made one in a single component only): if Figma
-//     refuses a step, the run logs a warning and the library checks fail on the set's properties.
+//     Real Figma takes every step: a probe in a duplicate file made these slots in a component set's variants, and a
+//     real build of the library did too. If Figma ever refuses one, the run logs a warning and the library checks fail
+//     on the set's properties.
 // The Badge is a nested instance (Tone warning, Icon clock), exposed, so its Label and Show icon are set from a Details
 // row's instance; Show badge shows or hides it whole (a property never references a layer inside a nested instance).
 // Every fill, stroke, padding, gap and radius is bound to a variable, as the angular/ CSS does.

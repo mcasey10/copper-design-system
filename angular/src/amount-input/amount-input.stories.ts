@@ -22,16 +22,6 @@ const doc = docFor(NAME);
 /** Each Unit's sample value, as the field formats it. */
 const SAMPLE: Record<string, string> = { dollars: "$1,250.00", shares: "12.500" };
 
-/**
- * Leaves a field as a person would: Tab moves the focus on. check:interactions runs the stories in a headless page that
- * doesn't have the window's focus, where the browser fires no blur event, so this then fires the one a focused browser
- * fires. Where a real blur already ran, the second finds the value formatted and reports nothing more.
- */
-async function leave(field: HTMLElement, userEvent: { tab: () => Promise<void> }): Promise<void> {
-  await userEvent.tab();
-  field.dispatchEvent(new FocusEvent("blur"));
-}
-
 const meta: Meta<AmountInput> = {
   title: "Components/Input/Amount input",
   component: AmountInput,
@@ -87,7 +77,7 @@ export const Typing: Story = {
     await userEvent.type(field, "25000");
     await expect(field).toHaveValue("25000");
     await expect(args.valueChange).not.toHaveBeenCalled();
-    await leave(field, userEvent);
+    await userEvent.tab();
     await expect(field).toHaveValue("$25,000.00");
     await expect(args.valueChange).toHaveBeenCalledTimes(1);
     await expect(args.valueChange).toHaveBeenLastCalledWith("$25,000.00");
@@ -104,7 +94,7 @@ export const FormatOnBlur: Story = {
   play: async ({ canvas, userEvent }) => {
     const shares = canvas.getByRole("textbox", { name: "Shares" });
     await userEvent.type(shares, "1204.5514");
-    await leave(shares, userEvent);
+    await userEvent.tab();
     await expect(shares).toHaveValue("1,204.551");
     const dollars = canvas.getByRole("textbox", { name: "Dollars" });
     await userEvent.type(dollars, "150.5{Enter}");
