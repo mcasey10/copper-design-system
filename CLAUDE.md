@@ -40,7 +40,8 @@ Add a contrast rule whenever a new text or icon color goes on a new background.
 The plugin builds each component from its definition (`plugin/src/components/`, on Foundry's `ensureComponentSet`):
 every fill, stroke, padding, gap and radius bound to a variable, heights, side paddings and a field's gaps bound to the
 Density variables, and layer names kept stable ("Label", "Field", "Helper", "Box", "Check", "Icon"), since sets and layers are
-updated in place by name. A composite (Details row, Fund row) nests instances of the components built before it,
+updated in place by name. A composite (Lot detail row, Lot details table, Details row, Fund row) nests instances of the components built
+before it,
 exposes the ones a designer sets, and references properties only from its own layers or a nested instance whole, by
 layer path (`plugin/src/layers.ts`). A glyph (a checkbox's check mark, a badge's warning sign or clock, a trigger's
 chevron) is path data in `definitions/glyphs.ts`, which both builds draw: the plugin
@@ -52,7 +53,7 @@ build's notification must end "library checks: pass".
 Copper's components in Angular 22: standalone components with signal inputs (`input()`, `model()`,
 `output()`), OnPush, emulated encapsulation, one folder per component (`button/button.ts`, `.html`, `.css`,
 `.stories.ts`), and Storybook 10.6 for Angular. A component whose contract names a `host` is that native element
-(`tbody[cu-fund-row]`, `tr[cu-details-row]`), and its stories render it inside a table. Node 24.22.2 in `angular/`. Each component follows its
+(`tbody[cu-fund-row]`, `tr[cu-details-row]`, `table[cu-lot-details-table]`), and its stories render it inside a table. Node 24.22.2 in `angular/`. Each component follows its
 definition and contract under Foundry's Angular mapping: variant inputs typed `VariantValue<"Name", "Axis">`, no
 `state` input (hover, pressed and focus are CSS; disabled is `disabled` with `booleanAttribute`), events as
 `output()` under their own names, an input with its `<x>Change` event as one `model()`. CSS uses token custom

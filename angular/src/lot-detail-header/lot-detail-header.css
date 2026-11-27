@@ -1,0 +1,57 @@
+/* Data/Lot detail header. Every value is a token. The host is a native <tr>: it keeps its own display. Each heading is a
+   th on surface/inset-strong (the header row inside an inset panel), row/nested-header-height tall, in Label-strong,
+   text/muted-on-tint, with row/cell-padding-x at its sides; the first and last add row/padding-x, all from the Density
+   collection. The column widths are the Lot detail row's (lot-detail-row.css), so each heading sits over its values. */
+:host {
+  --cu-lot-shares-to-sell: calc(var(--cu-space-8) * 24);
+  --cu-lot-shares-owned: calc(var(--cu-space-8) * 27);
+  --cu-lot-total-cost: calc(var(--cu-space-8) * 26);
+  --cu-lot-gain-loss: calc(var(--cu-space-8) * 23);
+  --cu-lot-per-share: calc(var(--cu-space-8) * 15);
+  --cu-lot-proceeds: calc(var(--cu-space-8) * 24);
+}
+
+.cu-lot-detail-header__cell {
+  box-sizing: border-box;
+  height: var(--cu-row-nested-header-height);
+  padding: 0 var(--cu-row-cell-padding-x);
+  background: var(--cu-color-surface-inset-strong);
+  color: var(--cu-color-text-muted-on-tint);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Figure columns' headings are right-aligned, flush with their figures. */
+.cu-lot-detail-header__figure {
+  text-align: right;
+}
+
+.cu-lot-detail-header__shares-to-sell {
+  width: calc(var(--cu-lot-shares-to-sell) + var(--cu-row-padding-x));
+  padding-left: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x));
+}
+
+.cu-lot-detail-header__date {
+  padding-right: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x));
+}
+
+.cu-lot-detail-header__shares-owned {
+  width: var(--cu-lot-shares-owned);
+}
+
+.cu-lot-detail-header__total-cost {
+  width: var(--cu-lot-total-cost);
+}
+
+.cu-lot-detail-header__gain-loss {
+  width: var(--cu-lot-gain-loss);
+}
+
+.cu-lot-detail-header__per-share {
+  width: var(--cu-lot-per-share);
+}
+
+.cu-lot-detail-header__proceeds {
+  width: var(--cu-lot-proceeds);
+}

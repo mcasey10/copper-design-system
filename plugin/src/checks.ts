@@ -6,8 +6,11 @@
 //      Label, its value Body-numeric (tabular figures), its helper Label, or Label-strong in an error; Badge's label is
 //      Badge. Details row: the details text Small-italic, the trigger's label Label. Fund row: the fund name Label, the
 //      symbol and the method Body-strong, eyebrow labels and the shares Eyebrow, figures Body-strong-numeric, the
-//      impact Label-strong (only the cells each mode shows). A composite's layers are named by path, so a layer inside
-//      a nested instance is never mistaken for the component's own.
+//      impact Label-strong (only the cells each mode shows). Lot detail header: every heading Label-strong. Lot detail
+//      row: the read-only shares Body-strong-numeric, the figures Label-numeric, the gain or loss Label-strong-numeric,
+//      the date Label; in hold-period rows the notice's title Body-strong and its sentence Label. Lot details table: the
+//      heading Small-strong. A composite's layers are named by path, so a layer inside a nested instance is never
+//      mistaken for the component's own.
 //   3. In every component set, every fill, stroke, stroke width, padding, gap and corner radius is bound to a variable.
 //      With nothing raw, both themes and both densities resolve everywhere. A side with no stroke (width 0, such as
 //      the sides of a row's bottom divider) has nothing to bind.
@@ -19,10 +22,16 @@
 //      (row/details-height, row/details-padding-x). Fund row: its main row's height, side padding, top padding and
 //      bottom padding (row/height, row/padding-x, row/padding-top, row/padding-bottom), each cell's side padding
 //      (row/cell-padding-x; the sell amount space/4 in both densities), and the height of each content row, the row
-//      that holds a cell's value, as tall as the Amount input (field/height-sm), in every cell that has a value.
+//      that holds a cell's value, as tall as the Amount input (field/height-sm), in every cell that has a value. Lot
+//      detail header: its height (row/nested-header-height), side padding (row/padding-x) and each cell's side padding
+//      (row/cell-padding-x). Lot detail row: its main row's height (row/nested-height) and side padding, each cell's side
+//      padding and content row (field/height-sm), the read-only shares' width (size/120); in hold-period rows the
+//      notice's minimum height (row/details-height) and side paddings (row/padding-x, then row/cell-padding-x), and the
+//      bar's left stroke (stroke/accent). Lot details table: the heading's height (row/nested-header-height).
 //   5. The Fund row's Sell amount in active rows: the "Sell amount" label is always shown, by no property; under it the
 //      read-only amount, hidden by default and shown by Show read-only amount, and the Amount input, shown by default by
-//      Show sell amount input.
+//      Show sell amount input. The Lot detail row's Shares to sell, the same way: the Amount input and the All checkbox
+//      shown by default by Show shares input, the read-only shares hidden by default and shown by Show read-only shares.
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
@@ -93,6 +102,18 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Input/Amount input": (p) => ({ Label: "Label", Value: "Body-numeric", Helper: p.State.indexOf("error") >= 0 ? "Label-strong" : "Label" }),
   "Data/Badge": () => ({ Label: "Badge" }),
   "Data/Details row": () => ({ "Header › Message › Details text": "Small-italic", "Header › Trigger › Label": "Label" }),
+  "Data/Lot detail header": () => LOT_CELLS.reduce((all, cell) => ({ ...all, [`${cell} › Label`]: "Label-strong" }), {} as Record<string, string>),
+  "Data/Lot detail row": (p) => ({
+    "Main row › Shares to sell › Content › Read-only shares › Value": "Body-strong-numeric",
+    "Main row › Shares owned › Content › Value": "Label-numeric",
+    "Main row › Total cost › Content › Value": "Label-numeric",
+    "Main row › Est gain loss › Content › Value": "Label-strong-numeric",
+    "Main row › Per share › Content › Value": "Label-numeric",
+    "Main row › Est proceeds › Content › Value": "Label-numeric",
+    "Main row › Date acquired › Content › Value": "Label",
+    ...(p.Notice === "hold-period" ? { "Notice › Line › Title": "Body-strong", "Notice › Line › Text": "Label" } : {}),
+  }),
+  "Data/Lot details table": () => ({ "Heading › Label": "Small-strong" }),
   "Data/Fund row": (p) => ({
     "Main row › Fund › Fund name": "Label",
     "Main row › Fund › Content › Symbol": "Body-strong",
@@ -237,6 +258,53 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       ...cells,
     ];
   }
+  if (setName === "Data/Lot detail header") {
+    const cells: Binding[] = [];
+    for (const name of LOT_CELLS) {
+      const cell = variant.findChild((n) => n.type === "FRAME" && n.name === name);
+      cells.push([cell, "paddingLeft", ...d("row/cell-padding-x")], [cell, "paddingRight", ...d("row/cell-padding-x")]);
+    }
+    return [
+      [variant, "height", ...d("row/nested-header-height")],
+      [variant, "paddingLeft", ...d("row/padding-x")],
+      [variant, "paddingRight", ...d("row/padding-x")],
+      ...cells,
+    ];
+  }
+  if (setName === "Data/Lot detail row") {
+    const main = variant.findChild((n) => n.type === "FRAME" && n.name === "Main row") as FrameNode | null;
+    const cells: Binding[] = [];
+    for (const name of LOT_CELLS) {
+      const cell = (main?.findChild((n) => n.type === "FRAME" && n.name === name) ?? null) as FrameNode | null;
+      const content = cell?.findChild((n) => n.type === "FRAME" && n.name === "Content") ?? null;
+      cells.push([cell, "paddingLeft", ...d("row/cell-padding-x")], [cell, "paddingRight", ...d("row/cell-padding-x")], [content, "height", ...d("field/height-sm")]);
+    }
+    const hold: Binding[] = [];
+    if (p.Notice === "hold-period") {
+      const notice = variant.findChild((n) => n.type === "FRAME" && n.name === "Notice") as FrameNode | null;
+      const line = notice?.findChild((n) => n.type === "FRAME" && n.name === "Line") ?? null;
+      const bar = variant.findChild((n) => n.type === "FRAME" && n.name === "Accent");
+      hold.push(
+        [notice, "minHeight", ...d("row/details-height")],
+        [notice, "paddingLeft", ...d("row/padding-x")],
+        [notice, "paddingRight", ...d("row/padding-x")],
+        [line, "paddingLeft", ...d("row/cell-padding-x")],
+        [line, "paddingRight", ...d("row/cell-padding-x")],
+        [bar, "strokeLeftWeight", ...s("stroke/accent")]
+      );
+    }
+    return [
+      [main, "height", ...d("row/nested-height")],
+      [main, "paddingLeft", ...d("row/padding-x")],
+      [main, "paddingRight", ...d("row/padding-x")],
+      ...cells,
+      [layerAt(variant, ["Main row", "Shares to sell", "Content", "Read-only shares"]), "width", ...s("size/120")],
+      ...hold,
+    ];
+  }
+  if (setName === "Data/Lot details table") {
+    return [[variant.findChild((n) => n.type === "FRAME" && n.name === "Heading"), "height", ...d("row/nested-header-height")]];
+  }
   const field = variant.findChild((n) => n.type === "FRAME" && n.name === "Field");
   return [
     [field, "height", ...d(md ? "control/height" : "field/height-sm")],
@@ -257,6 +325,9 @@ const FUND_ROW_VALUES: Record<string, string[]> = {
   active: ["Fund", "Position", "Sell amount", "Sell all shares", "Cost basis", "Short term gains", "Long term gains", "Tax", "Impact"],
   inactive: ["Fund", "Position"],
 };
+
+/** The lot table's cells, left to right, in the Lot detail header and the Lot detail row (written here, not read from the spec). */
+const LOT_CELLS = ["Shares to sell", "Shares owned", "Total cost", "Est gain loss", "Per share", "Est proceeds", "Date acquired"];
 
 /** Components that are the same in both densities: nothing in them may be bound to a Density variable. */
 const SAME_IN_BOTH_DENSITIES = ["Controls/Checkbox", "Data/Badge"];
@@ -293,11 +364,23 @@ const SELL_AMOUNT_ACTIVE: [string[], boolean, string | null][] = [
   [["Main row", "Sell amount", "Content", "Amount input"], true, "Show sell amount input"],
 ];
 
-function sellAmountProblems(set: ComponentNode | ComponentSetNode): string[] {
+/** Each Shares to sell layer of a Lot detail row, the same way. */
+const SHARES_TO_SELL: [string[], boolean, string | null][] = [
+  [["Main row", "Shares to sell", "Content", "Amount input"], true, "Show shares input"],
+  [["Main row", "Shares to sell", "Content", "Checkbox"], true, "Show shares input"],
+  [["Main row", "Shares to sell", "Content", "Read-only shares"], false, "Show read-only shares"],
+];
+
+/** Problems with layers shown by booleans: each layer's boolean and whether it shows by default. */
+function shownByProblems(
+  set: ComponentNode | ComponentSetNode,
+  layers: [string[], boolean, string | null][],
+  applies: (props: Record<string, string>) => boolean = () => true
+): string[] {
   const problems: string[] = [];
   for (const variant of variantsOf(set)) {
-    if (propsOf(variant).Mode !== "active") continue;
-    for (const [path, shown, boolean] of SELL_AMOUNT_ACTIVE) {
+    if (!applies(propsOf(variant))) continue;
+    for (const [path, shown, boolean] of layers) {
       const node = layerAt(variant, path);
       if (!node) {
         problems.push(`${set.name} / ${variant.name}: no "${path.join(" › ")}"`);
@@ -329,9 +412,13 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Input/Text field"),
     ...rows("Input/Amount input"),
     ...rows("Data/Badge"),
+    ...rows("Data/Lot detail header"),
+    ...rows("Data/Lot detail row"),
+    { component: "Data/Lot detail row", problems: (set) => shownByProblems(set, SHARES_TO_SELL) },
+    ...rows("Data/Lot details table"),
     ...rows("Data/Details row"),
     ...rows("Data/Fund row"),
-    { component: "Data/Fund row", problems: sellAmountProblems },
+    { component: "Data/Fund row", problems: (set) => shownByProblems(set, SELL_AMOUNT_ACTIVE, (p) => p.Mode === "active") },
   ],
   linkPages: [],
 };

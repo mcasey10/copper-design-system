@@ -1,0 +1,166 @@
+/* Data/Lot detail row. Every value is a token. The host is a native <tbody>: it keeps its own display. The row has no
+   fill of its own (the inset panel shows through); a hold-period row takes status/warning-surface. The values row is
+   row/nested-height tall, row/cell-padding-x at each cell's sides, the first and last cells adding row/padding-x, all
+   from the Density collection. Each cell holds a value row as tall as the Amount input (field/height-sm), its value
+   centered in it, and the cells center their value rows, so every value, the field's text, the checkbox and the arrow
+   share one line. The divider under the row group and the hold-period bar are inset shadows, not borders, so neither
+   takes space from a row (a row stays 48 or 40 tall in any table). The column widths are fixed sizes on the 8px grid,
+   the same in both densities and the same as the Lot detail header's; the date takes the rest. */
+:host {
+  --cu-lot-shares-to-sell: calc(var(--cu-space-8) * 24);
+  --cu-lot-shares-owned: calc(var(--cu-space-8) * 27);
+  --cu-lot-total-cost: calc(var(--cu-space-8) * 26);
+  --cu-lot-gain-loss: calc(var(--cu-space-8) * 23);
+  --cu-lot-per-share: calc(var(--cu-space-8) * 15);
+  --cu-lot-proceeds: calc(var(--cu-space-8) * 24);
+  --cu-lot-divider: inset 0 calc(var(--cu-stroke-1) * -1) 0 var(--cu-color-border-subtle);
+  --cu-lot-accent: inset var(--cu-stroke-accent) 0 0 var(--cu-color-status-warning-accent);
+}
+
+.cu-lot-detail-row__cell {
+  box-sizing: border-box;
+  height: var(--cu-row-nested-height);
+  padding: 0 var(--cu-row-cell-padding-x);
+  color: var(--cu-color-text-primary);
+  font-weight: inherit;
+  text-align: left;
+  vertical-align: middle;
+  box-shadow: var(--cu-lot-divider);
+}
+
+/* A hold-period lot: the warning surface on both rows; the divider only under the notice line; the bar down the left
+   edge of both. */
+.cu-lot-detail-row--hold-period .cu-lot-detail-row__cell,
+.cu-lot-detail-row__notice {
+  background: var(--cu-color-status-warning-surface);
+}
+
+.cu-lot-detail-row--hold-period .cu-lot-detail-row__cell {
+  box-shadow: none;
+}
+
+.cu-lot-detail-row--hold-period .cu-lot-detail-row__shares-to-sell {
+  box-shadow: var(--cu-lot-accent);
+}
+
+.cu-lot-detail-row__notice {
+  box-sizing: border-box;
+  height: var(--cu-row-details-height);
+  padding: 0 var(--cu-row-padding-x);
+  color: var(--cu-color-text-primary);
+  vertical-align: middle;
+  box-shadow: var(--cu-lot-accent), var(--cu-lot-divider);
+}
+
+/* A value row: as tall as the Amount input (field/height-sm, the same in both densities), its value centered in it. */
+.cu-lot-detail-row__value {
+  display: flex;
+  align-items: center;
+  height: var(--cu-field-height-sm);
+  white-space: nowrap;
+}
+
+.cu-lot-detail-row__line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* The first and last cells hold the row's side padding too. */
+.cu-lot-detail-row__shares-to-sell {
+  width: calc(var(--cu-lot-shares-to-sell) + var(--cu-row-padding-x));
+  padding-left: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x));
+}
+
+.cu-lot-detail-row__date {
+  padding-right: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x));
+}
+
+.cu-lot-detail-row__shares-owned {
+  width: var(--cu-lot-shares-owned);
+}
+
+.cu-lot-detail-row__total-cost {
+  width: var(--cu-lot-total-cost);
+}
+
+.cu-lot-detail-row__gain-loss {
+  width: var(--cu-lot-gain-loss);
+}
+
+.cu-lot-detail-row__per-share {
+  width: var(--cu-lot-per-share);
+}
+
+.cu-lot-detail-row__proceeds {
+  width: var(--cu-lot-proceeds);
+}
+
+/* The field and All, space/8 apart. The read-only shares sit in a box the field's width, right-aligned with the field's
+   padding, so their digits sit where the field's do. */
+.cu-lot-detail-row__shares {
+  gap: var(--cu-space-8);
+}
+
+.cu-lot-detail-row__read-only {
+  box-sizing: border-box;
+  width: var(--cu-size-120);
+  padding: 0 var(--cu-field-padding-x);
+  text-align: right;
+}
+
+/* Figures are right-aligned, so digits line up across rows. */
+.cu-lot-detail-row__figure {
+  text-align: right;
+}
+
+.cu-lot-detail-row__figure .cu-lot-detail-row__value {
+  justify-content: flex-end;
+}
+
+/* The gain or loss: the arrow and the signed figure, space/4 apart, both in the direction's color. */
+.cu-lot-detail-row__direction {
+  gap: var(--cu-space-4);
+}
+
+.cu-lot-detail-row--gain .cu-lot-detail-row__direction {
+  color: var(--cu-color-finance-gain);
+}
+
+.cu-lot-detail-row--loss .cu-lot-detail-row__direction {
+  color: var(--cu-color-finance-loss);
+}
+
+.cu-lot-detail-row__arrow,
+.cu-lot-detail-row__clock {
+  flex: none;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: currentColor;
+}
+
+/* The per-share figure is muted; the row sits on a tint. */
+.cu-lot-detail-row__muted {
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+/* The notice line: the clock (status/warning-icon), the title and the sentence, space/8 apart, starting where the cells'
+   content does. The sentence wraps; the line grows. */
+.cu-lot-detail-row__notice-line {
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-8);
+  padding: 0 var(--cu-row-cell-padding-x);
+}
+
+.cu-lot-detail-row__clock {
+  color: var(--cu-color-status-warning-icon);
+}
+
+.cu-lot-detail-row__notice-title {
+  flex: none;
+  white-space: nowrap;
+}
+
+.cu-lot-detail-row__notice-text {
+  min-width: 0;
+}

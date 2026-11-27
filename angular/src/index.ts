@@ -4,5 +4,8 @@ export { Checkbox } from "./checkbox/checkbox";
 export { TextField } from "./text-field/text-field";
 export { AmountInput } from "./amount-input/amount-input";
 export { Badge } from "./badge/badge";
+export { LotDetailHeader } from "./lot-detail-header/lot-detail-header";
+export { LotDetailRow } from "./lot-detail-row/lot-detail-row";
+export { LotDetailsTable } from "./lot-details-table/lot-details-table";
 export { DetailsRow } from "./details-row/details-row";
 export { FundRow } from "./fund-row/fund-row";

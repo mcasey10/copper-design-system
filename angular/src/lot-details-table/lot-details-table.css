@@ -1,0 +1,26 @@
+/* Data/Lot details table. Every value is a token. The host is a native <table>: it fills its container, lays out its
+   columns at the header's fixed widths (table-layout: fixed), and keeps its borders separate with no spacing, so the
+   rows' dividers (inset shadows) take no space. No fill of its own: it sits on the inset panel. The caption is the
+   heading, row/nested-header-height tall, in Small-strong, text/primary, flush with the table's left edge. In a container
+   narrower than its columns it keeps them (the six fixed columns, 1104, the date at least 112, and the side paddings)
+   rather than crushing the date. */
+:host {
+  width: 100%;
+  min-width: calc(var(--cu-space-8) * 152 + var(--cu-row-padding-x) * 2);
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.cu-lot-details-table__caption {
+  padding: 0;
+  text-align: left;
+}
+
+.cu-lot-details-table__heading {
+  display: flex;
+  align-items: center;
+  height: var(--cu-row-nested-header-height);
+  color: var(--cu-color-text-primary);
+  white-space: nowrap;
+}

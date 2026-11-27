@@ -7,6 +7,9 @@ export const CODED = {
   "Input/Text field": { component: "TextField", source: "src/text-field/text-field.ts" },
   "Input/Amount input": { component: "AmountInput", source: "src/amount-input/amount-input.ts" },
   "Data/Badge": { component: "Badge", source: "src/badge/badge.ts" },
+  "Data/Lot detail header": { component: "LotDetailHeader", source: "src/lot-detail-header/lot-detail-header.ts" },
+  "Data/Lot detail row": { component: "LotDetailRow", source: "src/lot-detail-row/lot-detail-row.ts" },
+  "Data/Lot details table": { component: "LotDetailsTable", source: "src/lot-details-table/lot-details-table.ts" },
   "Data/Details row": { component: "DetailsRow", source: "src/details-row/details-row.ts" },
   "Data/Fund row": { component: "FundRow", source: "src/fund-row/fund-row.ts" },
 };

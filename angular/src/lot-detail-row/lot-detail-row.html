@@ -1,0 +1,44 @@
+<tr class="cu-lot-detail-row" [class]="classes()">
+  <td class="cu-lot-detail-row__cell cu-lot-detail-row__shares-to-sell">
+    <div class="cu-lot-detail-row__value cu-lot-detail-row__shares">
+      @if (showSharesInput()) {
+        <cu-amount-input unit="shares" size="sm" [label]="sharesLabel()" [showLabel]="false" [showHelper]="false" [(value)]="sharesToSell" />
+        <cu-checkbox label="All" [checked]="all() ? 'true' : 'false'" (checkedChange)="onAll($event)" />
+      } @else {
+        <span class="cu-lot-detail-row__read-only cu-lot-detail-row__line cu-text-body-strong-numeric">{{ sharesToSell() }}</span>
+      }
+    </div>
+  </td>
+  <td class="cu-lot-detail-row__cell cu-lot-detail-row__shares-owned cu-lot-detail-row__figure">
+    <div class="cu-lot-detail-row__value"><span class="cu-lot-detail-row__line cu-text-label-numeric">{{ sharesOwned() }}</span></div>
+  </td>
+  <td class="cu-lot-detail-row__cell cu-lot-detail-row__total-cost cu-lot-detail-row__figure">
+    <div class="cu-lot-detail-row__value"><span class="cu-lot-detail-row__line cu-text-label-numeric">{{ totalCost() }}</span></div>
+  </td>
+  <td class="cu-lot-detail-row__cell cu-lot-detail-row__gain-loss cu-lot-detail-row__figure">
+    <div class="cu-lot-detail-row__value cu-lot-detail-row__direction">
+      <svg class="cu-lot-detail-row__arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="arrow()" /></svg>
+      <span class="cu-lot-detail-row__line cu-text-label-strong-numeric">{{ estGainLoss() }}</span>
+    </div>
+  </td>
+  <td class="cu-lot-detail-row__cell cu-lot-detail-row__per-share cu-lot-detail-row__figure">
+    <div class="cu-lot-detail-row__value"><span class="cu-lot-detail-row__line cu-lot-detail-row__muted cu-text-label-numeric">{{ perShare() }}</span></div>
+  </td>
+  <td class="cu-lot-detail-row__cell cu-lot-detail-row__proceeds cu-lot-detail-row__figure">
+    <div class="cu-lot-detail-row__value"><span class="cu-lot-detail-row__line cu-text-label-numeric">{{ estProceeds() }}</span></div>
+  </td>
+  <th class="cu-lot-detail-row__cell cu-lot-detail-row__date" scope="row">
+    <div class="cu-lot-detail-row__value"><span class="cu-lot-detail-row__line cu-text-label">{{ dateAcquired() }}</span></div>
+  </th>
+</tr>
+@if (notice() === "hold-period") {
+  <tr class="cu-lot-detail-row cu-lot-detail-row__notice-row" [class]="classes()">
+    <td class="cu-lot-detail-row__notice" colspan="7">
+      <div class="cu-lot-detail-row__notice-line">
+        <svg class="cu-lot-detail-row__clock" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="clock" /></svg>
+        <span class="cu-lot-detail-row__notice-title cu-text-body-strong">{{ noticeTitle() }}</span>
+        <span class="cu-lot-detail-row__notice-text cu-text-label">{{ noticeText() }}</span>
+      </div>
+    </td>
+  </tr>
+}

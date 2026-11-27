@@ -80,6 +80,35 @@ const DEFINITIONS = {
   // 2 × 4 = 8 variants. The line under a Fund row: the details text, a badge, and the Lot details trigger, which opens
   // the lot details (a slot) below. Expanded is the disclosure's value, as Checked is the Checkbox's. The trigger is
   // disabled until there is something to show (State disabled).
+  // 1 variant (a single component, no properties). The column headings of a lot table, figure columns right-aligned.
+  "Data/Lot detail header": { variants: {}, properties: [] },
+  // 2 × 2 = 4 variants. One tax lot. Notice hold-period marks a lot that becomes long-term soon. Direction gives the gain
+  // or loss its arrow and color; its sign is in the text. Under the specific-lot method the row holds an Amount input in
+  // shares and an "All" checkbox (Show shares input); under other methods the shares the method chose show as text (Show
+  // read-only shares): one or the other, since a Figma boolean can only show a layer, not hide one and show another.
+  // Shares to sell is the read-only text; the field's value is the exposed Amount input's.
+  "Data/Lot detail row": {
+    variants: { Notice: ["none", "hold-period"], Direction: ["gain", "loss"] },
+    properties: [
+      text("Shares to sell", "0.000"),
+      text("Shares owned", "0.000"),
+      text("Total cost", "$0.00"),
+      text("Est gain loss", "$0.00"),
+      text("Per share", "$0.00"),
+      text("Est proceeds", "$0.00"),
+      text("Date acquired", "01/01/2000"),
+      text("Notice title", "Wait & save opportunity"),
+      text("Notice text", "Your estimated tax goes down by $0.00 if you wait until this lot becomes long-term, in 0 days."),
+      bool("Show shares input", true),
+      bool("Show read-only shares", false),
+    ],
+  },
+  // 2 variants. One holding period's lots, under a heading: Term sets the heading's words. The column headings are a Lot
+  // detail header inside the table; the lots are a slot of Lot detail rows. No sort controls: the columns can't be sorted.
+  "Data/Lot details table": {
+    variants: { Term: ["long-term", "short-term"] },
+    properties: [slot("Lots")],
+  },
   "Data/Details row": {
     variants: { Expanded: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
     properties: [

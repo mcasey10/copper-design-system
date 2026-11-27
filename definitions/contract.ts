@@ -73,6 +73,35 @@ export const CONTRACT: Record<string, ComponentContract> = {
       },
     ],
   },
+  "Data/Lot detail header": {
+    // One row of column headers (<tr cu-lot-detail-header>, each a th with scope col), inside the lot table's thead.
+    host: "tr",
+  },
+  "Data/Lot detail row": {
+    // One row group per lot (<tbody cu-lot-detail-row>): the lot's values, then, for a hold-period lot, the notice line
+    // as a second row. In Figma the Amount input and the Checkbox are exposed instances; in code sharesToSell is the inner
+    // Amount input's [(value)] (and the read-only text) and all the inner Checkbox's checked.
+    host: "tbody",
+    notInCode: {
+      "Show read-only shares": "In code the shares show as text whenever showSharesInput is false: one input, not two.",
+    },
+    members: [
+      {
+        event: "sharesToSellChange",
+        note:
+          "The shares to sell changed: reported, formatted to 3 decimals, when the field loses focus or on Enter (the " +
+          "inner Amount input's valueChange), or when All is checked (the lot's shares owned). With Shares to sell, one " +
+          "two-way pair.",
+      },
+      { input: "all", note: "Whether All is checked: every share of the lot is sold." },
+      { event: "allChange", note: "The user checked or unchecked All. With all, one two-way pair." },
+    ],
+  },
+  "Data/Lot details table": {
+    // A table (<table cu-lot-details-table>) whose caption is the heading. The Figma slot Lots is the default slot: one
+    // cu-lot-detail-row per lot, each a row group. The column headings are part of the table.
+    host: "table",
+  },
   "Data/Details row": {
     // One table row (<tr cu-details-row>) whose one cell spans the table. expanded (the variant property Expanded) and
     // expandedChange form a two-way pair: in Angular one model(), [(expanded)]. The Figma slot Lot details is the

@@ -4,12 +4,15 @@
 // sections, the component sets and the preview rows are matched by name and updated in place, so instances stay linked.
 // Under each component set, three preview rows of instances show it in the other three combinations of theme and
 // density (the set itself is in Patina at the Default density, the page's modes): each row is a frame with its Color
-// and Density modes set. A section holds one or more components, each as its set, its "Previews/<name>" frame and its
-// usage note; a frame still named "Previews" (from before a section held two) is renamed in place, so its instances
-// stay linked. A preview instance whose set's text default doesn't fit its variant gets its own value
-// (PREVIEW_PROPERTIES): Amount input's shares previews show 12.500, not the set's $1,250.00. The row components (Details
-// row, Fund row) stack their preview instances, as rows of a table; the others line them up side by side. A composite is
-// built after the sets it nests: the Data section builds Badge, then Details row, then Fund row.
+// and Density modes set. A section holds one or more components, each as its set (or its single component), its
+// "Previews/<name>" frame and its usage note; a frame still named "Previews" (from before a section held two) is renamed
+// in place, so its instances stay linked. A preview instance whose set's text default doesn't fit its variant gets its
+// own values (PREVIEW_PROPERTIES): Amount input's shares previews show 12.500, not the set's $1,250.00, and each lot row
+// shows a fictional lot. A preview entry may name a "Preview" beside its variant properties: a second instance of the
+// same variant with other values (the read-only lot row). The row components (the lot table's three, Details row, Fund
+// row) stack their preview instances, as rows of a table; the others line them up side by side. Slots in previews are
+// filled: each Lot details table preview holds two lots. A composite is built after the sets it nests: the Data section
+// builds Badge, Lot detail header, Lot detail row, Lot details table, Details row, then Fund row.
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -25,6 +28,9 @@ import { amountInputSpec } from "../components/amountInput";
 import { badgeSpec } from "../components/badge";
 import { detailsRowSpec, ensureLotDetails } from "../components/detailsRow";
 import { fundRowSpec } from "../components/fundRow";
+import { ensureLotDetailHeader } from "../components/lotDetailHeader";
+import { lotDetailRowSpec } from "../components/lotDetailRow";
+import { DEFAULT_LOTS, ensureLots, lotDetailsTableSpec, placeLots, type Lot } from "../components/lotDetailsTable";
 import content from "../../../content/figma";
 
 /** The component sets, for the pages built after this one (Foundations' density sample, the check rows). */
@@ -34,6 +40,9 @@ export interface Library {
   textField: ComponentSetNode;
   amountInput: ComponentSetNode;
   badge: ComponentSetNode;
+  lotDetailHeader: ComponentNode;
+  lotDetailRow: ComponentSetNode;
+  lotDetailsTable: ComponentSetNode;
   detailsRow: ComponentSetNode;
   fundRow: ComponentSetNode;
 }
@@ -45,11 +54,15 @@ export const PREVIEW_ROWS: { label: string; modes: Record<string, string> }[] = 
   { label: "Reference · Compact", modes: { color: "Reference", density: "Compact" } },
 ];
 
+/** A preview entry's extra key: a second instance of a variant, named "<variant>, <preview>". */
+const PREVIEW = "Preview";
+
 /**
  * The instances in each preview row: Button's kinds at both sizes; Checkbox unchecked and checked, at rest and disabled;
  * Text field's default, error and disabled at both sizes; Amount input in dollars at md (default, error, disabled), and at
- * sm in dollars and shares (default) and in shares with an error; Badge with each icon; Details row collapsed, expanded
- * and disabled; Fund row in each mode.
+ * sm in dollars and shares (default) and in shares with an error; Badge with each icon; the Lot detail header; Lot detail
+ * row's gain, loss and hold-period gain, and a read-only gain; Lot details table in both Terms; Details row collapsed,
+ * expanded and disabled; Fund row in each mode. A single component (no variants) has one entry with no properties.
  */
 export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   "Controls/Button": [
@@ -86,6 +99,14 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Tone: "warning", Icon: "warning" },
     { Tone: "warning", Icon: "clock" },
   ],
+  "Data/Lot detail header": [{}],
+  "Data/Lot detail row": [
+    { Notice: "none", Direction: "gain" },
+    { Notice: "none", Direction: "loss" },
+    { Notice: "hold-period", Direction: "gain" },
+    { Notice: "none", Direction: "gain", [PREVIEW]: "read-only" },
+  ],
+  "Data/Lot details table": [{ Term: "long-term" }, { Term: "short-term" }],
   "Data/Details row": [
     { Expanded: "false", State: "default" },
     { Expanded: "true", State: "default" },
@@ -99,19 +120,52 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
 };
 
 /** Sets whose preview instances stack, as rows of a table, rather than sit side by side. */
-const STACKED_PREVIEWS = ["Data/Details row", "Data/Fund row"];
+const STACKED_PREVIEWS = ["Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Details row", "Data/Fund row"];
+
+/** A lot row preview's values: the default lot of its variant, read-only when the entry says so. */
+function lotValues(p: Props): Record<string, string | boolean> {
+  const lot = DEFAULT_LOTS.find((l) => l.props.Notice === p.Notice && l.props.Direction === p.Direction) ?? DEFAULT_LOTS[0];
+  if (p[PREVIEW] !== "read-only") return lot.values;
+  return { ...lot.values, "Shares to sell": "120.000", "Show shares input": false, "Show read-only shares": true };
+}
 
 /**
- * Text property values set on preview instances, by set, where the set's one default doesn't fit the variant: Amount
- * input's Value default is in dollars, so its shares previews show a share count, formatted as code formats it.
+ * Property values set on preview instances, by set, where the set's one default doesn't fit the variant: Amount input's
+ * Value default is in dollars, so its shares previews show a share count, formatted as code formats it; each lot row
+ * shows a fictional lot.
  */
-export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string, string> | undefined> = {
+export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string, string | boolean> | undefined> = {
   "Input/Amount input": (p) => (p.Unit === "shares" ? { Value: "12.500" } : undefined),
+  "Data/Lot detail row": lotValues,
+};
+
+/** The lots each Lot details table preview holds, by Term: two each. Fictional figures. */
+export const PREVIEW_LOTS: Record<string, Lot[]> = {
+  "long-term": [DEFAULT_LOTS[0], DEFAULT_LOTS[1]],
+  "short-term": [
+    {
+      props: { Notice: "none", Direction: "gain" },
+      values: { "Shares owned": "150.000", "Total cost": "$18,240.00", "Est gain loss": "+$1,840.50", "Per share": "+$12.27", "Est proceeds": "$20,080.50", "Date acquired": "08/15/2025" },
+    },
+    DEFAULT_LOTS[2],
+  ],
+};
+
+/** Fills a preview instance's slot. */
+type Fill = (instance: InstanceNode, props: Props) => Promise<void>;
+
+/** The instance's slot named `name`, if it has one. */
+const slotIn = (instance: InstanceNode, name: string) => instance.findChild((n) => n.name === name) as FrameNode | null;
+
+/** Places a Lot details table's preview lots in its "Lots" slot. */
+const fillTable = (row: ComponentSetNode): Fill => async (table, p) => {
+  const slot = slotIn(table, "Lots");
+  if (slot) await placeLots(row, slot, PREVIEW_LOTS[p.Term]);
 };
 
 /** The "Previews/<name>" frame at `index` in a section: one row per PREVIEW_ROWS entry, each with its modes set. */
-async function previews(kit: Kit, section: FrameNode, index: number, set: ComponentSetNode) {
-  const name = `Previews/${set.name}`;
+async function previews(kit: Kit, section: FrameNode, index: number, main: ComponentSetNode | ComponentNode, fill?: Fill) {
+  const name = `Previews/${main.name}`;
   const legacy = section.children.find((c) => c.type === "FRAME" && c.name === "Previews");
   if (legacy && !section.children.some((c) => c.name === name)) legacy.name = name;
   const frame = ensureFrame(section, name, { gap: roleVar(kit, "spaceLg") }, index);
@@ -131,14 +185,16 @@ async function previews(kit: Kit, section: FrameNode, index: number, set: Compon
     );
     pinModes(kit, row, modes);
     const caption = await ensureText(kit, row, "Caption", label, roleStyle("textLabel"), roleVar(kit, "textMuted"), 0);
-    const stacked = STACKED_PREVIEWS.indexOf(set.name) >= 0;
+    const stacked = STACKED_PREVIEWS.indexOf(main.name) >= 0;
     const items = ensureFrame(row, "Instances", stacked ? { gap: roleVar(kit, "spaceMd") } : { direction: "HORIZONTAL", align: "CENTER", gap: roleVar(kit, "space2xl") }, 1);
     const instances: SceneNode[] = [];
-    for (const [j, props] of PREVIEW_VARIANTS[set.name].entries()) {
-      const variant = variantOf(set, props);
-      const instance = await ensureInstance(items, variant.name, variant, j);
-      const values = PREVIEW_PROPERTIES[set.name]?.(props);
+    for (const [j, props] of PREVIEW_VARIANTS[main.name].entries()) {
+      const { [PREVIEW]: preview, ...variantProps } = props;
+      const variant = main.type === "COMPONENT_SET" ? variantOf(main, variantProps) : main;
+      const instance = await ensureInstance(items, preview ? `${variant.name}, ${preview}` : variant.name, variant, j);
+      const values = PREVIEW_PROPERTIES[main.name]?.(props);
       if (values) setProps(instance, values);
+      await fill?.(instance, props);
       instances.push(instance);
     }
     prune(items, instances);
@@ -150,7 +206,7 @@ async function previews(kit: Kit, section: FrameNode, index: number, set: Compon
 
 /**
  * One component in a section, from `index`: its set, its preview rows, then its usage note. `after` finishes the set
- * before its previews are made (the Details row's slots).
+ * before its previews are made (the slots); `fill` fills each preview instance's slot.
  */
 async function component(
   kit: Kit,
@@ -159,11 +215,12 @@ async function component(
   section: FrameNode,
   index: number,
   spec: ComponentSetSpec,
-  after?: (set: ComponentSetNode) => Promise<void>
+  after?: (set: ComponentSetNode) => Promise<void>,
+  fill?: Fill
 ) {
   const set = await ensureComponentSet(kit, page, section, index, spec);
   await after?.(set);
-  await previews(kit, section, index + 1, set);
+  await previews(kit, section, index + 1, set, fill);
   await scaffold.usage(section, index + 2, set.name);
   return set;
 }
@@ -180,10 +237,20 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
 
   const data = await scaffold.section(3, "Data");
   const badge = await component(kit, page, scaffold, data, 1, badgeSpec(kit));
-  const detailsRow = await component(kit, page, scaffold, data, 4, detailsRowSpec(kit, { badge }), (set) => ensureLotDetails(kit, set));
-  const fundRow = await component(kit, page, scaffold, data, 7, fundRowSpec(kit, { checkbox, amountInput, button, detailsRow }));
+  // The lot table's parts, leaves first: the header (a single component), the row, the table.
+  const lotDetailHeader = await ensureLotDetailHeader(kit, page, data, 4);
+  await previews(kit, data, 5, lotDetailHeader);
+  await scaffold.usage(data, 6, lotDetailHeader.name);
+  const lotDetailRow = await component(kit, page, scaffold, data, 7, lotDetailRowSpec(kit, { amountInput, checkbox }));
+  const lotDetailsTable = await component(
+    kit, page, scaffold, data, 10, lotDetailsTableSpec(kit, { header: lotDetailHeader, row: lotDetailRow }),
+    (set) => ensureLots(kit, set, { header: lotDetailHeader, row: lotDetailRow }),
+    fillTable(lotDetailRow)
+  );
+  const detailsRow = await component(kit, page, scaffold, data, 13, detailsRowSpec(kit, { badge }), (set) => ensureLotDetails(kit, set));
+  const fundRow = await component(kit, page, scaffold, data, 16, fundRowSpec(kit, { checkbox, amountInput, button, detailsRow }));
 
-  return { button, checkbox, textField, amountInput, badge, detailsRow, fundRow };
+  return { button, checkbox, textField, amountInput, badge, lotDetailHeader, lotDetailRow, lotDetailsTable, detailsRow, fundRow };
 }
 
 /** Builds the Components page in place and returns the component sets. */

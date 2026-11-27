@@ -102,6 +102,19 @@ and versions follow [Semantic Versioning](https://semver.org/).
   40 in Default / Compact) and `row/nested-header-height` (36 / 32), for a lot table's rows, heading and column
   headings. A size, `stroke/accent` (4), for the bar at the start of a warning row or notice. A text style,
   `Label-strong-numeric` (12/16 Semi Bold, tabular figures), for bold figures in nested table cells.
+- The lot table, which opens under a fund row: Lot detail header (`Data/Lot detail header`), Lot detail row
+  (`Data/Lot detail row`) and Lot details table (`Data/Lot details table`). Lot details table is one holding period's
+  lots: Term (long-term / short-term) sets its heading; it holds the Lot detail header and a slot of Lot detail rows.
+  Lot detail header is the column headings, figure columns right-aligned, with no sort arrows. Lot detail row is one
+  tax lot: Notice (none / hold-period) × Direction (gain / loss), with seven text properties for its figures and date,
+  the notice's title and sentence, and Show shares input and Show read-only shares (in Figma, one or the other; code
+  has one input): an Amount input in shares and an All checkbox, or the shares a method chose as text. A gain or loss
+  carries an arrow (two new glyphs) and its sign as well as its color; hold-period adds the warning surface, a bar
+  and a notice line with the clock. Every value is centered in a row as tall as the Amount input. In Angular they are
+  native table parts: `table[cu-lot-details-table]` with its heading as the caption, `tr[cu-lot-detail-header]`, and
+  `tbody[cu-lot-detail-row]`, one row group per lot whose date is the row header and whose notice line is a second
+  row, with `[(sharesToSell)]` and `[(all)]` (checking All fills the field). In Figma the row nests Amount input and
+  Checkbox (exposed), and the table nests the header and shows two lots in each preview.
 - The Guidelines page is 1536 wide, enough for the Fund row's and the Details row's live previews.
 - Storybook loads Inter 3.19 as a web font (`inter-ui` 3.19.3, `angular/src/fonts.css`), the version Figma renders,
   instead of an installed Inter or the system font: text is as wide in Storybook as in the Figma library.

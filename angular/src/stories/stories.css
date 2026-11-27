@@ -23,6 +23,15 @@
   table-layout: fixed;
 }
 
+/* A table for the lot rows' stories, laid out as a Lot details table lays them out: full width, fixed columns, borders
+   separate with no spacing (the rows' dividers are inset shadows). */
+.cu-story-lot-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
 /* A narrow table, so a long details text wraps. */
 .cu-story-narrow {
   width: calc(var(--cu-space-8) * 40);

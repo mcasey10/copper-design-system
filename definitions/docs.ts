@@ -88,6 +88,46 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont: "the content isn't about the row above it, or it must always be visible (put it in the row).",
     related: [],
   },
+  "Data/Lot details table": {
+    description: "One holding period's tax lots of a fund, as a table under its heading.",
+    details:
+      "Term (long-term / short-term) sets the heading: Long-term holdings or Short-term holdings. The column headings " +
+      "are a Lot detail header; the lots are a slot of Lot detail rows, one per lot. The columns can't be sorted, so " +
+      "the headings show no sort arrows. The table fills the Details row's lot details. In code a table whose caption " +
+      "is the heading.",
+    use: "a fund's lots are shown inside its Details row: one table for the long-term lots, one for the short-term.",
+    dont: "the rows aren't one fund's tax lots, or the user needs to sort or page through them (use a data table).",
+    related: [],
+  },
+  "Data/Lot detail header": {
+    description: "The column headings of a lot table.",
+    details:
+      "No properties. Shares to sell, Shares owned, Total cost, Est. gain/loss, Per share, Est. available proceeds and " +
+      "Date acquired, in Label-strong on the inset panel's header surface, figure columns right-aligned. Its height " +
+      "follows the Density mode. In code a row of column headers.",
+    use: "a Lot details table names its columns (the table places it).",
+    dont: "the table isn't a lot table: its headings are fixed.",
+    related: [],
+  },
+  "Data/Lot detail row": {
+    description:
+      "One tax lot of a fund: its shares, cost, estimated gain or loss and proceeds, with the shares to sell from it.",
+    details:
+      "Notice (none / hold-period) × Direction (gain / loss). Shares to sell, Shares owned, Total cost, Est gain loss, " +
+      "Per share, Est proceeds, Date acquired, Notice title and Notice text are text properties; Show shares input and " +
+      "Show read-only shares are booleans: use one or the other, never both or neither. Under the specific-lot method " +
+      "the row holds an Amount input in shares and an All checkbox; under other methods the shares the method chose " +
+      "show as text. A gain carries an up arrow and a plus sign, a loss a down arrow and a minus sign, as well as their " +
+      "color. Hold-period marks a lot that becomes long-term soon: the warning surface, a bar at its start, and a line " +
+      "under the values with a clock, a title and a sentence that says what waiting saves. Figures are right-aligned in " +
+      "tabular figures and never truncated; every value sits on one line with the field's text. The row's height " +
+      "follows the Density mode. In code a table row group; the notice line is its second row.",
+    use: "the user reviews a fund's lots, or picks how many shares to sell from each under the specific-lot method.",
+    dont:
+      "the row is a fund, not a lot (use a Fund row), or the lot's notice is about something other than its holding " +
+      "period (the row has only that notice).",
+    related: [],
+  },
   "Data/Fund row": {
     description:
       "One fund the user holds, as a table row: the recommended sale in Automated mode, or the controls to choose one " +
