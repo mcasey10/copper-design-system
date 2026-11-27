@@ -125,6 +125,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
   a row of labels over a row of values) and `tr[cu-fund-table-header]` (two column headers and eight empty cells). In
   Figma the Details row's expanded previews hold the totals after the tables, and the header's previews show it over
   two Fund rows; Copper's library checks cover both.
+- Notice (`Feedback/Notice`), a message about the page or the task: Tone (warning / neutral), Title and Body, Show
+  title and Show action. Warning (the degraded-mode notice) has the warning surface, a bar at its start and the warning
+  sign; neutral (an advisory note) the neutral surface, a border and an information sign (a new `info` glyph). The icon
+  sits on the first line and is named by its tone for screen readers; the action, a link Button, is centered on the
+  text. The same in both densities. In Angular `cu-notice` with an `action` slot; in Figma a new Feedback section on
+  the Components page, the action an exposed Button; Copper's library checks cover it.
 - Two row tokens in the Density collection, each an alias in both modes: `row/header-height` (36 / 32 in Default /
   Compact), a list's column headings, and `row/totals-height` (40 / 36), a totals row under a lot table. A color
   role, `status/neutral-icon`, for a neutral notice's information icon, with two contrast rules (text and links

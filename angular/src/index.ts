@@ -11,3 +11,4 @@ export { LotDetailTotals } from "./lot-detail-totals/lot-detail-totals";
 export { DetailsRow } from "./details-row/details-row";
 export { FundTableHeader } from "./fund-table-header/fund-table-header";
 export { FundRow } from "./fund-row/fund-row";
+export { Notice } from "./notice/notice";

@@ -1,0 +1,12 @@
+<div [class]="toneClass()">
+  <span class="cu-notice__icon">
+    <svg class="cu-notice__glyph" viewBox="0 0 16 16" role="img" [attr.aria-label]="iconName()" focusable="false"><path fill-rule="evenodd" [attr.d]="glyph()" /></svg>
+  </span>
+  <div class="cu-notice__text">
+    @if (showTitle()) {
+      <p class="cu-notice__title cu-text-body-strong">{{ title() }}</p>
+    }
+    <p class="cu-notice__body cu-text-small">{{ body() }}</p>
+  </div>
+  <div class="cu-notice__action"><ng-content select="[action]" /></div>
+</div>

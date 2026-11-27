@@ -15,7 +15,9 @@
 // long-term and a short-term table and then a Lot detail totals (before any shares are chosen, as its lots show). The
 // Fund table header's preview rows also show it over two Fund rows, as a fund list. A composite is built after the sets
 // it nests: the Data section builds Badge, Lot detail header, Lot detail row, Lot details table, Lot detail totals,
-// Details row, Fund row, then Fund table header (its previews hold Fund rows).
+// Details row, Fund row, then Fund table header (its previews hold Fund rows). The Feedback section builds Notice, which
+// nests the link Button: its previews show the degraded-mode notice, an advisory note, and the notice without its title
+// and without its action.
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -36,6 +38,7 @@ import { lotDetailRowSpec } from "../components/lotDetailRow";
 import { DEFAULT_LOTS, ensureLots, lotDetailsTableSpec, placeLots, type Lot } from "../components/lotDetailsTable";
 import { lotDetailTotalsSpec } from "../components/lotDetailTotals";
 import { ensureFundTableHeader } from "../components/fundTableHeader";
+import { noticeSpec } from "../components/notice";
 import { space } from "@mcasey10/foundry/plugin/core/helpers";
 import content from "../../../content/figma";
 
@@ -53,6 +56,7 @@ export interface Library {
   detailsRow: ComponentSetNode;
   fundRow: ComponentSetNode;
   fundTableHeader: ComponentNode;
+  notice: ComponentSetNode;
 }
 
 /** The preview rows under each set: a label, and the modes of its frame by token group. */
@@ -70,8 +74,9 @@ const PREVIEW = "Preview";
  * Text field's default, error and disabled at both sizes; Amount input in dollars at md (default, error, disabled), and at
  * sm in dollars and shares (default) and in shares with an error; Badge with each icon; the Lot detail header; Lot detail
  * row's gain, loss and hold-period gain, and a read-only gain; Lot details table in both Terms; Lot detail totals in each
- * Direction; Details row collapsed, expanded and disabled; Fund row in each mode; the Fund table header. A single
- * component (no variants) has one entry with no properties.
+ * Direction; Details row collapsed, expanded and disabled; Fund row in each mode; the Fund table header; Notice in each
+ * tone, and the warning without its title and without its action. A single component (no variants) has one entry with no
+ * properties.
  */
 export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   "Controls/Button": [
@@ -128,13 +133,42 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Mode: "inactive", "Impact status": "neutral" },
   ],
   "Data/Fund table header": [{}],
+  "Feedback/Notice": [
+    { Tone: "warning" },
+    { Tone: "neutral" },
+    { Tone: "warning", [PREVIEW]: "without title" },
+    { Tone: "warning", [PREVIEW]: "without action" },
+  ],
 };
 
 /** Sets whose preview instances stack, as rows of a table, rather than sit side by side. */
 const STACKED_PREVIEWS = [
   "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals", "Data/Details row", "Data/Fund row",
-  "Data/Fund table header",
+  "Data/Fund table header", "Feedback/Notice",
 ];
+
+/** A notice preview's words and booleans: the degraded-mode notice, or an advisory note (no action). Fictional. */
+function noticeValues(p: Props): Record<string, string | boolean> {
+  if (p.Tone === "neutral") {
+    return {
+      Title: "About these estimates",
+      Body: "Estimates use federal rates only and don't include state tax. A tax professional can help with your situation.",
+      "Show action": false,
+    };
+  }
+  return {
+    Title: "Portfolio balancing is off",
+    Body: "No target allocation on file. This recommendation optimizes for tax impact only.",
+    "Show title": p[PREVIEW] !== "without title",
+    "Show action": p[PREVIEW] !== "without action",
+  };
+}
+
+/** The degraded-mode notice's action words, on its exposed Button. */
+const fillNotice: Fill = async (notice) => {
+  const button = notice.findOne((n) => n.type === "INSTANCE" && n.name === "Button") as InstanceNode | null;
+  if (button) setProps(button, { Label: "Set target allocation" });
+};
 
 /** The price note every totals preview shows (fictional). */
 const PRICE = { "Price as of": "Price as of 11/20/2026", "Price per share": "$133.87 per share" };
@@ -165,6 +199,7 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Input/Amount input": (p) => (p.Unit === "shares" ? { Value: "12.500" } : undefined),
   "Data/Lot detail row": lotValues,
   "Data/Lot detail totals": (p) => TOTALS_PREVIEW[p.Direction],
+  "Feedback/Notice": noticeValues,
 };
 
 /** The lots each Lot details table preview holds, by Term: two each. Fictional figures. */
@@ -325,9 +360,12 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   await previews(kit, data, 23, fundTableHeader, undefined, fundList(fundTableHeader, fundRow));
   await scaffold.usage(data, 24, fundTableHeader.name);
 
+  const feedback = await scaffold.section(4, "Feedback");
+  const notice = await component(kit, page, scaffold, feedback, 1, noticeSpec(kit, { button }), undefined, fillNotice);
+
   return {
     button, checkbox, textField, amountInput, badge, lotDetailHeader, lotDetailRow, lotDetailsTable, lotDetailTotals, detailsRow, fundRow,
-    fundTableHeader,
+    fundTableHeader, notice,
   };
 }
 

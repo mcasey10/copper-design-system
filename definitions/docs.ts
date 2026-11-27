@@ -180,6 +180,24 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "only reports holdings (use a plain table row).",
     related: [],
   },
+  "Feedback/Notice": {
+    description: "A message about the page or the task, with an icon by tone and an optional action.",
+    details:
+      "Tone (warning / neutral). Title and Body are text properties; Show title and Show action are booleans. Warning " +
+      "is for a condition the user should act on or know before going on, such as no target allocation: the warning " +
+      "surface, a bar at its start and the warning icon. Neutral is for advice that shouldn't alarm, such as how " +
+      "estimates are made: the neutral surface, a border and the information icon. The icon is never the only sign: the " +
+      "title or the text says what it is about. The action is a link Button. It fills the width it's given and its " +
+      "text wraps; the icon sits on the first line and the action is centered on the text. It looks the same in both " +
+      "densities. If it appears while the user works, place it in a polite live region. In code its action is a slot.",
+    use:
+      "the page or the task has a condition the user should know about, such as a recommendation made without a target " +
+      "allocation, or advice that applies to everything on the page.",
+    dont:
+      "the message is about one row or one lot (use the row's own notice or a badge), it confirms that something " +
+      "succeeded, or it is an input's error (use the field's error).",
+    related: [],
+  },
 };
 
 /** A component's default documentation target: while DOCS_TARGET is "figma", its own Component usage entry. */

@@ -154,4 +154,11 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { event: "editMethod", note: "The Edit link beside the cost basis method was activated (active rows)." },
     ],
   },
+  "Feedback/Notice": {
+    // In Figma the action is an exposed Button (link, sm); in code the application places a cu-button in the action slot.
+    notInCode: {
+      "Show action": "In code the application places a link Button in the notice's action slot, or doesn't.",
+    },
+    members: [{ slot: "action", note: "The notice's action: a cu-button of kind link, such as Set target allocation." }],
+  },
 };

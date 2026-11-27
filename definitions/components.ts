@@ -162,6 +162,15 @@ const DEFINITIONS = {
       bool("Show details row", true),
     ],
   },
+  // 2 variants. A message about the page or the task, above the content it's about. Tone sets the surface, the bar or
+  // border and the icon: warning (the warning sign, such as the degraded-mode notice) or neutral (the information sign,
+  // such as an advisory note). The icon is never the only sign: the title or the text says what the notice is about.
+  // Show action shows a link Button after the text (exposed in Figma, so its Label is set on the notice). The same in
+  // both densities.
+  "Feedback/Notice": {
+    variants: { Tone: ["warning", "neutral"] },
+    properties: [text("Title", "Notice title"), text("Body", "Notice text"), bool("Show title", true), bool("Show action", true)],
+  },
 } as const satisfies Record<string, ComponentDef>;
 
 /** Every definition, by component name. */

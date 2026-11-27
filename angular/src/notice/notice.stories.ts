@@ -1,0 +1,146 @@
+// Feedback/Notice's stories. The Docs text, controls and defaults come from the definitions, the contract and the
+// documentation registry, through Foundry's Angular story helpers. The application places the action, a link Button, in
+// the notice's action slot. The words are fictional.
+import { argsToTemplate, moduleMetadata, type Meta, type StoryObj } from "@storybook/angular";
+import { expect, userEvent } from "storybook/test";
+import {
+  angularArgTypes,
+  angularDefaultArgs,
+  angularVariantGrid,
+  docsText,
+  variantsTemplate,
+} from "@mcasey10/foundry/targets/angular/stories";
+import { COMPONENTS } from "../../../definitions/components";
+import { CONTRACT } from "../../../definitions/contract";
+import { docFor } from "../../../definitions/docs";
+import { GLYPHS } from "../../../definitions/glyphs";
+import { Button } from "../button/button";
+import { Notice } from "./notice";
+
+const NAME = "Feedback/Notice";
+const def = COMPONENTS[NAME];
+const doc = docFor(NAME);
+
+/** The degraded-mode notice's words, and its action. */
+const DEGRADED = { title: "Portfolio balancing is off", body: "No target allocation on file. This recommendation optimizes for tax impact only." };
+const ACTION = `<cu-button action kind="link" size="sm" label="Set target allocation"></cu-button>`;
+/** An advisory note's words: no action. */
+const ADVISORY = {
+  title: "About these estimates",
+  body: "Estimates use federal rates only and don't include state tax. A tax professional can help with your situation.",
+};
+
+const meta: Meta<Notice> = {
+  title: "Components/Feedback/Notice",
+  component: Notice,
+  tags: ["autodocs"],
+  decorators: [moduleMetadata({ imports: [Notice, Button] })],
+  parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
+  argTypes: angularArgTypes(def, CONTRACT[NAME]),
+  args: { ...angularDefaultArgs(def, CONTRACT[NAME]), ...DEGRADED },
+  render: (args) => ({ props: args, template: `<cu-notice ${argsToTemplate(args)}>${ACTION}</cu-notice>` }),
+};
+export default meta;
+type Story = StoryObj<Notice>;
+
+/** The degraded-mode notice: no target allocation, so the recommendation optimizes for tax only; the action sets one. */
+export const Default: Story = {};
+
+/** Neutral: an advisory note that shouldn't alarm, with no action. */
+export const Neutral: Story = {
+  args: { tone: "neutral", ...ADVISORY },
+  render: (args) => ({ props: args, template: `<cu-notice ${argsToTemplate(args)}></cu-notice>` }),
+};
+
+/** Without a title: the icon sits on the body's first line. */
+export const WithoutTitle: Story = { args: { showTitle: false } };
+
+/** Without an action: the application places none. */
+export const WithoutAction: Story = {
+  render: (args) => ({ props: args, template: `<cu-notice ${argsToTemplate(args)}></cu-notice>` }),
+};
+
+/** A narrow notice: the body wraps and the notice grows; the icon stays on the title's line. */
+export const Narrow: Story = {
+  render: (args) => ({ props: args, template: `<div class="cu-story-narrow"><cu-notice ${argsToTemplate(args)}>${ACTION}</cu-notice></div>` }),
+};
+
+/** Every variant, laid out like the Figma variant set: Tone. */
+export const AllVariants: Story = {
+  name: "All variants",
+  parameters: { controls: { disable: true } },
+  render: () =>
+    variantsTemplate({
+      grid: angularVariantGrid(def, CONTRACT[NAME]),
+      selector: "cu-notice",
+      className: "cu-variants",
+      captionClass: "cu-text-caption",
+    }),
+};
+
+/**
+ * Each tone's icon is an image named by the tone, with its own glyph: the warning sign, or the information sign. The
+ * element carries no title attribute (no tooltip).
+ */
+export const Tones: Story = {
+  tags: ["play-fn"],
+  render: () => ({
+    template:
+      `<cu-notice data-case="warning" title="${DEGRADED.title}" body="${DEGRADED.body}">${ACTION}</cu-notice>` +
+      `<cu-notice data-case="neutral" tone="neutral" title="${ADVISORY.title}" body="${ADVISORY.body}"></cu-notice>`,
+  }),
+  play: async ({ canvasElement }) => {
+    for (const [tone, name, glyph] of [["warning", "Warning", GLYPHS.warning], ["neutral", "Information", GLYPHS.info]] as const) {
+      const notice = canvasElement.querySelector(`cu-notice[data-case="${tone}"]`) as HTMLElement;
+      const icon = notice.querySelector("svg") as SVGElement;
+      await expect(icon.getAttribute("role")).toBe("img");
+      await expect(icon.getAttribute("aria-label")).toBe(name);
+      await expect(icon.querySelector("path")?.getAttribute("d")).toBe(glyph);
+      await expect(notice.hasAttribute("title")).toBe(false);
+    }
+  },
+};
+
+/**
+ * With a title the notice is 72 tall (16 + 20 + 20 + 16), without one 52, the same at both densities. The icon's center
+ * is the first line's (the title's, or the body's without one), within 0.5px; the action's center is the text's.
+ */
+export const Layout: Story = {
+  tags: ["play-fn"],
+  render: () => ({
+    template: ["", "cu-density-compact"]
+      .map(
+        (d) =>
+          `<div class="${d}">` +
+          `<cu-notice data-case="title" title="${DEGRADED.title}" body="${DEGRADED.body}">${ACTION}</cu-notice>` +
+          `<cu-notice data-case="untitled" [showTitle]="false" body="${DEGRADED.body}">${ACTION}</cu-notice>` +
+          `</div>`
+      )
+      .join(""),
+  }),
+  play: async ({ canvasElement }) => {
+    const center = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return (r.top + r.bottom) / 2;
+    };
+    const heights: number[] = [];
+    for (const notice of [...canvasElement.querySelectorAll("cu-notice")] as HTMLElement[]) {
+      heights.push(notice.getBoundingClientRect().height);
+      const first = notice.querySelector(".cu-notice__text p") as HTMLElement;
+      await expect(Math.abs(center(notice.querySelector("svg")!) - center(first))).toBeLessThanOrEqual(0.5);
+      await expect(Math.abs(center(notice.querySelector("cu-button")!) - center(notice.querySelector(".cu-notice__text")!))).toBeLessThanOrEqual(0.5);
+    }
+    await expect(heights).toEqual([72, 52, 72, 52]);
+  },
+};
+
+/** The action is the application's link Button: Tab reaches it, and it reports its press. */
+export const ActionByKeyboard: Story = {
+  tags: ["play-fn"],
+  play: async ({ canvasElement }) => {
+    await userEvent.tab();
+    const button = canvasElement.querySelector("cu-notice cu-button button") as HTMLButtonElement;
+    await expect(document.activeElement).toBe(button);
+    await expect(button.textContent?.trim()).toBe("Set target allocation");
+  },
+};

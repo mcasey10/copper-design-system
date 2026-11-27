@@ -10,7 +10,8 @@
 //      row: the read-only shares Body-strong-numeric, the figures Label-numeric, the gain or loss Label-strong-numeric,
 //      the date Label; in hold-period rows the notice's title Body-strong and its sentence Label. Lot details table: the
 //      heading Small-strong. Lot detail totals: the heading Small-strong, the labels Caption, the figures
-//      Label-strong-numeric, the price Label-numeric. Fund table header: Fund and Position Label-strong. A composite's layers are named by path, so a layer inside a nested instance is never
+//      Label-strong-numeric, the price Label-numeric. Fund table header: Fund and Position Label-strong. Notice: the title
+//      Body-strong and the body Small. A composite's layers are named by path, so a layer inside a nested instance is never
 //      mistaken for the component's own.
 //   3. In every component set, every fill, stroke, stroke width, padding, gap and corner radius is bound to a variable.
 //      With nothing raw, both themes and both densities resolve everywhere. A side with no stroke (width 0, such as
@@ -32,7 +33,9 @@
 //      totals: the heading's height (row/nested-header-height), the totals row's height (row/totals-height) and side
 //      padding (row/padding-x), each cell's side padding (row/cell-padding-x) and the gain or loss's gap (space/4). Fund
 //      table header: its height (row/header-height), side padding (row/padding-x) and each cell's side padding
-//      (row/cell-padding-x; the sell amount space/4).
+//      (row/cell-padding-x; the sell amount space/4). Notice, the same in both densities: space/16 inside on every side,
+//      space/12 between its parts, the icon's frame space/2 above and below its size/16 glyph, the warning bar's left
+//      stroke (stroke/accent).
 //   5. The Fund row's Sell amount in active rows: the "Sell amount" label is always shown, by no property; under it the
 //      read-only amount, hidden by default and shown by Show read-only amount, and the Amount input, shown by default by
 //      Show sell amount input. The Lot detail row's Shares to sell, the same way: the Amount input and the All checkbox
@@ -42,11 +45,16 @@
 //   7. Lot detail totals: each cell as wide as the Lot detail header's (read from the built header); the arrow shown in
 //      gain and loss and hidden in none; the gain or loss figure and its arrow in finance/gain, finance/loss or
 //      text/primary by Direction; the total shares left-aligned (under their label, the fields' left edge above).
+//   8. Notice: each tone's surface, glyph and icon color (warning: status/warning-surface, the warning sign in
+//      status/warning-icon, the bar in status/warning-accent and no stroke; neutral: status/neutral-surface, the information
+//      sign in status/neutral-icon, a 1px border/subtle stroke on every side and no bar); the action a link sm Button,
+//      exposed, shown by Show action; the title shown by Show title.
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
 import { Kit, color, density, size, space } from "@mcasey10/foundry/plugin/core/helpers";
 import { layerAt } from "./layers";
+import { GLYPHS } from "../../definitions/glyphs";
 
 /** The build's variables and text styles, set when the Components page is built (the checks run after it). */
 let kit: Kit | undefined;
@@ -138,6 +146,7 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
     "Totals › Date acquired › Value": "Label-numeric",
   }),
   "Data/Fund table header": () => ({ "Fund › Label": "Label-strong", "Position › Label": "Label-strong" }),
+  "Feedback/Notice": () => ({ "Text › Title": "Body-strong", "Text › Body": "Small" }),
   "Data/Fund row": (p) => ({
     "Main row › Fund › Fund name": "Label",
     "Main row › Fund › Content › Symbol": "Body-strong",
@@ -345,6 +354,23 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       [layerAt(variant, ["Totals", "Est gain loss", "Value"]), "itemSpacing", ...sp("space/4")],
     ];
   }
+  if (setName === "Feedback/Notice") {
+    const icon = variant.findChild((n) => n.type === "FRAME" && n.name === "Icon") as FrameNode | null;
+    const glyph = icon?.findChild((n) => n.type === "FRAME" && n.name === "Glyph") ?? null;
+    const bar = variant.findChild((n) => n.type === "FRAME" && n.name === "Accent");
+    return [
+      [variant, "paddingTop", ...sp("space/16")],
+      [variant, "paddingBottom", ...sp("space/16")],
+      [variant, "paddingLeft", ...sp("space/16")],
+      [variant, "paddingRight", ...sp("space/16")],
+      [variant, "itemSpacing", ...sp("space/12")],
+      [icon, "paddingTop", ...sp("space/2")],
+      [icon, "paddingBottom", ...sp("space/2")],
+      [glyph, "width", ...s("size/16")],
+      [glyph, "height", ...s("size/16")],
+      ...(p.Tone === "warning" ? ([[bar, "strokeLeftWeight", ...s("stroke/accent")]] as Binding[]) : []),
+    ];
+  }
   if (setName === "Data/Fund table header") {
     const cells: Binding[] = [];
     for (const name of FUND_ROW_CELLS) {
@@ -523,6 +549,51 @@ function totalsProblems(set: ComponentNode | ComponentSetNode): string[] {
   return problems;
 }
 
+// ---------------------------------------------------------------- 8. Notice
+
+/** Each tone's surface, glyph and icon color (written here, not read from the spec). */
+const NOTICE_LOOK: Record<string, { fill: string; glyph: keyof typeof GLYPHS; ink: string }> = {
+  warning: { fill: "status/warning-surface", glyph: "warning", ink: "status/warning-icon" },
+  neutral: { fill: "status/neutral-surface", glyph: "info", ink: "status/neutral-icon" },
+};
+
+function noticeProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const look = NOTICE_LOOK[p.Tone];
+    const at = `${set.name} / ${variant.name}`;
+    if (!look) {
+      problems.push(`${at}: no look for Tone ${p.Tone}`);
+      continue;
+    }
+    if (paintVar(variant.fills) !== color(k, look.fill).id) problems.push(`${at}: its fill isn't ${look.fill}`);
+    const glyph = layerAt(variant, ["Icon", "Glyph"]) as FrameNode | null;
+    if (!glyph || glyph.getPluginData("svg").indexOf(GLYPHS[look.glyph]) < 0) problems.push(`${at}: the icon isn't the ${look.glyph} glyph`);
+    const shape = glyph?.findChild((n) => n.name === "Glyph") as VectorNode | null;
+    if (!shape || paintVar(shape.fills) !== color(k, look.ink).id) problems.push(`${at}: the icon isn't ${look.ink}`);
+    const bar = variant.findChild((n) => n.type === "FRAME" && n.name === "Accent") as FrameNode | null;
+    if (p.Tone === "warning") {
+      if (!bar || paintVar(bar.strokes) !== color(k, "status/warning-accent").id) problems.push(`${at}: no status/warning-accent bar`);
+      if (variant.strokes.length) problems.push(`${at}: has a stroke; the warning tone has the bar only`);
+    } else {
+      if (bar) problems.push(`${at}: has a bar; only the warning tone has one`);
+      const weights = [variant.strokeTopWeight, variant.strokeRightWeight, variant.strokeBottomWeight, variant.strokeLeftWeight];
+      if (paintVar(variant.strokes) !== color(k, "border/subtle").id || weights.join(",") !== "1,1,1,1") problems.push(`${at}: its border isn't a 1px border/subtle stroke on every side`);
+    }
+    const action = layerAt(variant, ["Action"]);
+    const button = layerAt(variant, ["Action", "Button"]) as InstanceNode | null;
+    const main = button?.mainComponent;
+    if (!button || button.type !== "INSTANCE" || !button.isExposedInstance) problems.push(`${at}: the action isn't an exposed Button instance`);
+    else if (main?.parent?.name !== "Controls/Button" || main.name.indexOf("Kind=link") < 0 || main.name.indexOf("Size=sm") < 0) problems.push(`${at}: the action isn't a link sm Button`);
+    if (action?.componentPropertyReferences?.visible?.split("#")[0] !== "Show action") problems.push(`${at}: the action isn't shown by Show action`);
+    const title = layerAt(variant, ["Text", "Title"]);
+    if (title?.componentPropertyReferences?.visible?.split("#")[0] !== "Show title") problems.push(`${at}: the title isn't shown by Show title`);
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -551,6 +622,8 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Data/Fund row", problems: (set) => shownByProblems(set, SELL_AMOUNT_ACTIVE, (p) => p.Mode === "active") },
     ...rows("Data/Fund table header"),
     { component: "Data/Fund table header", problems: headerProblems },
+    ...rows("Feedback/Notice"),
+    { component: "Feedback/Notice", problems: noticeProblems },
   ],
   linkPages: [],
 };
