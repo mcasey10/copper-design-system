@@ -15,7 +15,11 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
 import { LotDetailsTable } from "../lot-details-table/lot-details-table";
+import { lotTotals, picksOf } from "../../../definitions/sample";
 import { LOT_DETAILS, TOTALS_VALUES } from "../stories/lots";
+
+/** The bond fund's part of the sample sale: a long-term loss. */
+const LOSS_TOTALS = lotTotals(picksOf("automated", "bond"));
 import { LotDetailTotals } from "./lot-detail-totals";
 
 const NAME = "Data/Lot detail totals";
@@ -29,7 +33,7 @@ const meta: Meta<LotDetailTotals> = {
   decorators: [moduleMetadata({ imports: [LotDetailTotals, LotDetailsTable, LotDetailRow] })],
   parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
   argTypes: angularArgTypes(def, CONTRACT[NAME]),
-  args: { ...angularDefaultArgs(def, CONTRACT[NAME]), direction: "gain", ...TOTALS_VALUES },
+  args: { ...angularDefaultArgs(def, CONTRACT[NAME]), ...TOTALS_VALUES },
   render: (args) => ({ props: args, template: `<table cu-lot-detail-totals ${argsToTemplate(args)}></table>` }),
 };
 export default meta;
@@ -40,7 +44,7 @@ export const Default: Story = {};
 
 /** A total loss: the down arrow, the minus sign and the loss color. */
 export const Loss: Story = {
-  args: { direction: "loss", sharesToSell: "60.000", totalCost: "$8,760.00", estGainLoss: "−$1,173.60", estProceeds: "$7,586.40" },
+  args: { ...LOSS_TOTALS },
 };
 
 /** Before any shares are chosen: dashes, no arrow and no color (Direction none). */
@@ -75,8 +79,8 @@ export const Structure: Story = {
   tags: ["play-fn"],
   render: () => ({
     template:
-      `<table cu-lot-detail-totals data-case="gain" direction="gain" estGainLoss="+$1,267.61"></table>` +
-      `<table cu-lot-detail-totals data-case="loss" direction="loss" estGainLoss="−$1,173.60"></table>` +
+      `<table cu-lot-detail-totals data-case="gain" direction="gain" estGainLoss="${TOTALS_VALUES.estGainLoss}"></table>` +
+      `<table cu-lot-detail-totals data-case="loss" direction="loss" estGainLoss="${LOSS_TOTALS.estGainLoss}"></table>` +
       `<div class="cu-density-compact"><table cu-lot-detail-totals data-case="none"></table></div>`,
   }),
   play: async ({ canvasElement }) => {

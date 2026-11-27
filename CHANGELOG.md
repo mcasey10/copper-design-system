@@ -138,3 +138,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The Guidelines page is 1536 wide, enough for the Fund row's and the Details row's live previews.
 - Storybook loads Inter 3.19 as a web font (`inter-ui` 3.19.3, `angular/src/fonts.css`), the version Figma renders,
   instead of an installed Inter or the system font: text is as wide in Storybook as in the Figma library.
+- One sample portfolio for every story, Figma preview and registry example, `definitions/sample.ts`: three accounts,
+  seven funds with fictional names and their lots, the prices and the tax rates, all as of one pinned date
+  (04/11/2026), from which every figure is computed: lots' gains and the days until a lot turns long-term (the day
+  after the anniversary), each sale's gains, tax (netted across terms) and impact, the lot totals. `npm run
+  check:sample-data` (in CI too) recomputes every figure independently and fails if a date, a day count, a tax or a
+  total disagrees, or if a sample date or figure is written anywhere else in the sources.

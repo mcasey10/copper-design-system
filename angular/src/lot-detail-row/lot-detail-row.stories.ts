@@ -1,7 +1,7 @@
 // Data/Lot detail row's stories. The Docs text, controls, defaults and the actions come from the definitions, the
 // contract and the documentation registry, through Foundry's Angular story helpers. The component is a table row group
 // (tbody[cu-lot-detail-row]), so every story renders it inside a table, as a Lot details table holds it. Every figure is
-// fictional.
+// fictional, from definitions/sample.ts.
 import { argsToTemplate, moduleMetadata, type Meta, type StoryObj } from "@storybook/angular";
 import { expect, fn } from "storybook/test";
 import {
@@ -15,18 +15,19 @@ import {
 import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
+import { attrs, GAIN_LOT, HOLD_LOT, LOSS_LOT } from "../stories/lots";
 import { LotDetailRow } from "./lot-detail-row";
 
 const NAME = "Data/Lot detail row";
 const def = COMPONENTS[NAME];
 const doc = docFor(NAME);
 
-/** Three fictional lots: a gain, a loss and a hold-period gain, as attributes. */
-const GAIN = `sharesOwned="200.000" totalCost="$6,820.00" estGainLoss="+$18,460.00" perShare="+$92.30" estProceeds="$25,280.00" dateAcquired="04/12/2011"`;
-const LOSS = `direction="loss" sharesOwned="85.000" totalCost="$12,410.00" estGainLoss="−$1,662.60" perShare="−$19.56" estProceeds="$10,747.40" dateAcquired="02/03/2022"`;
-const HOLD =
-  `notice="hold-period" sharesOwned="172.000" totalCost="$20,915.20" estGainLoss="+$964.92" perShare="+$5.61" estProceeds="$21,880.12" dateAcquired="11/20/2025" ` +
-  `noticeText="Your estimated tax goes down by $37.03 if you wait until this lot becomes long-term, in 223 days."`;
+/** Three sample lots: a gain, a loss and a hold-period gain, as attributes. */
+const GAIN = attrs(GAIN_LOT);
+const LOSS = attrs(LOSS_LOT);
+const HOLD = attrs(HOLD_LOT);
+/** The gain lot's field name, which names the lot by its date. */
+const FIELD = `Shares to sell, lot acquired ${GAIN_LOT.dateAcquired}`;
 
 /** Rows in a table laid out as a Lot details table lays them out (fixed columns, borders separate, no spacing). */
 const table = (rows: string, density = "") =>
@@ -42,12 +43,7 @@ const meta: Meta<LotDetailRow> = {
   args: {
     ...angularDefaultArgs(def, CONTRACT[NAME]),
     sharesToSell: "0.000",
-    sharesOwned: "200.000",
-    totalCost: "$6,820.00",
-    estGainLoss: "+$18,460.00",
-    perShare: "+$92.30",
-    estProceeds: "$25,280.00",
-    dateAcquired: "04/12/2011",
+    ...GAIN_LOT,
     sharesToSellChange: fn(),
     allChange: fn(),
   },
@@ -63,22 +59,13 @@ export const Default: Story = {
 /** A loss: the down arrow and the minus sign, in the loss color. */
 export const Loss: Story = {
   ...Default,
-  args: { direction: "loss", sharesOwned: "85.000", totalCost: "$12,410.00", estGainLoss: "−$1,662.60", perShare: "−$19.56", estProceeds: "$10,747.40", dateAcquired: "02/03/2022" },
+  args: { ...LOSS_LOT },
 };
 
 /** Hold-period: a lot that becomes long-term soon, on the warning surface with the bar, and the notice line under it. */
 export const HoldPeriod: Story = {
   ...Default,
-  args: {
-    notice: "hold-period",
-    sharesOwned: "172.000",
-    totalCost: "$20,915.20",
-    estGainLoss: "+$964.92",
-    perShare: "+$5.61",
-    estProceeds: "$21,880.12",
-    dateAcquired: "11/20/2025",
-    noticeText: "Your estimated tax goes down by $37.03 if you wait until this lot becomes long-term, in 223 days.",
-  },
+  args: { ...HOLD_LOT },
 };
 
 /** Read-only: a method other than specific lot chose the shares, shown as text where the field's digits would be. */
@@ -101,7 +88,7 @@ export const AllVariants: Story = {
     variantsTemplate({
       grid: angularVariantGrid(def, CONTRACT[NAME]),
       selector: "tbody[cu-lot-detail-row]",
-      inputs: (props) => ({ ...props, sharesOwned: "200.000", totalCost: "$6,820.00", estProceeds: "$25,280.00", dateAcquired: "04/12/2011" }),
+      inputs: (props) => ({ ...props, sharesOwned: GAIN_LOT.sharesOwned, totalCost: GAIN_LOT.totalCost, estProceeds: GAIN_LOT.estProceeds, dateAcquired: GAIN_LOT.dateAcquired }),
       className: "cu-variants",
       captionClass: "cu-text-caption",
     }),
@@ -113,7 +100,7 @@ export const EnterShares: Story = {
   tags: ["play-fn"],
   args: { sharesToSell: "" },
   play: async ({ canvas, args, userEvent }) => {
-    const field = canvas.getByRole("textbox", { name: "Shares to sell, lot acquired 04/12/2011" });
+    const field = canvas.getByRole("textbox", { name: FIELD });
     await userEvent.type(field, "12.5{Enter}");
     await expect(field).toHaveValue("12.500");
     await expect(args.sharesToSellChange).toHaveBeenLastCalledWith("12.500");
@@ -126,15 +113,15 @@ export const AllFillsTheField: Story = {
   tags: ["play-fn"],
   args: { sharesToSell: "" },
   play: async ({ canvas, args, userEvent }) => {
-    const field = canvas.getByRole("textbox", { name: "Shares to sell, lot acquired 04/12/2011" });
+    const field = canvas.getByRole("textbox", { name: FIELD });
     const all = canvas.getByRole("checkbox", { name: "All" });
     await userEvent.click(all);
     await expect(args.allChange).toHaveBeenLastCalledWith(true);
-    await expect(args.sharesToSellChange).toHaveBeenLastCalledWith("200.000");
-    await expect(field).toHaveValue("200.000");
+    await expect(args.sharesToSellChange).toHaveBeenLastCalledWith(GAIN_LOT.sharesOwned);
+    await expect(field).toHaveValue(GAIN_LOT.sharesOwned);
     await userEvent.click(all);
     await expect(args.allChange).toHaveBeenLastCalledWith(false);
-    await expect(field).toHaveValue("200.000");
+    await expect(field).toHaveValue(GAIN_LOT.sharesOwned);
     await expect(args.sharesToSellChange).toHaveBeenCalledTimes(1);
   },
 };
@@ -195,9 +182,9 @@ export const ValuesOnOneLine: Story = {
       .map((density) => {
         const d = density ? "C" : "D";
         return table(
-          `<tbody cu-lot-detail-row ${GAIN.replace("04/12/2011", `GAIN-${d}`)}></tbody>` +
-            `<tbody cu-lot-detail-row ${LOSS.replace("02/03/2022", `LOSS-${d}`)}></tbody>` +
-            `<tbody cu-lot-detail-row ${HOLD.replace("11/20/2025", `HOLD-${d}`)} sharesToSell="120.000" [showSharesInput]="false"></tbody>`,
+          `<tbody cu-lot-detail-row ${GAIN.replace(GAIN_LOT.dateAcquired, `GAIN-${d}`)}></tbody>` +
+            `<tbody cu-lot-detail-row ${LOSS.replace(LOSS_LOT.dateAcquired, `LOSS-${d}`)}></tbody>` +
+            `<tbody cu-lot-detail-row ${HOLD.replace(HOLD_LOT.dateAcquired, `HOLD-${d}`)} sharesToSell="120.000" [showSharesInput]="false"></tbody>`,
           density
         );
       })
@@ -232,8 +219,8 @@ export const RowHeight: Story = {
   tags: ["play-fn"],
   render: () => ({
     template:
-      table(`<tbody cu-lot-detail-row ${GAIN.replace("04/12/2011", "GAIN-D")}></tbody><tbody cu-lot-detail-row ${HOLD.replace("11/20/2025", "HOLD-D")}></tbody>`) +
-      table(`<tbody cu-lot-detail-row ${GAIN.replace("04/12/2011", "GAIN-C")}></tbody><tbody cu-lot-detail-row ${HOLD.replace("11/20/2025", "HOLD-C")}></tbody>`, "cu-density-compact"),
+      table(`<tbody cu-lot-detail-row ${GAIN.replace(GAIN_LOT.dateAcquired, "GAIN-D")}></tbody><tbody cu-lot-detail-row ${HOLD.replace(HOLD_LOT.dateAcquired, "HOLD-D")}></tbody>`) +
+      table(`<tbody cu-lot-detail-row ${GAIN.replace(GAIN_LOT.dateAcquired, "GAIN-C")}></tbody><tbody cu-lot-detail-row ${HOLD.replace(HOLD_LOT.dateAcquired, "HOLD-C")}></tbody>`, "cu-density-compact"),
   }),
   play: async ({ canvas }) => {
     const group = (label: string) => canvas.getByText(label).closest("tbody") as HTMLElement;

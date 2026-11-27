@@ -35,7 +35,8 @@ import { detailsRowSpec, ensureLotDetails } from "../components/detailsRow";
 import { fundRowSpec } from "../components/fundRow";
 import { ensureLotDetailHeader } from "../components/lotDetailHeader";
 import { lotDetailRowSpec } from "../components/lotDetailRow";
-import { DEFAULT_LOTS, ensureLots, lotDetailsTableSpec, placeLots, type Lot } from "../components/lotDetailsTable";
+import { DEFAULT_LOTS, ensureLots, lotDetailsTableSpec, placeLots, sampleLot, type Lot } from "../components/lotDetailsTable";
+import { lotTotals, picksOf, PRICE_AS_OF } from "../../../definitions/sample";
 import { lotDetailTotalsSpec } from "../components/lotDetailTotals";
 import { ensureFundTableHeader } from "../components/fundTableHeader";
 import { noticeSpec } from "../components/notice";
@@ -170,17 +171,23 @@ const fillNotice: Fill = async (notice) => {
   if (button) setProps(button, { Label: "Set target allocation" });
 };
 
-/** The price note every totals preview shows (fictional). */
-const PRICE = { "Price as of": "Price as of 11/20/2026", "Price per share": "$133.87 per share" };
+/** A sample sale's totals for one fund (definitions/sample.ts) as Lot detail totals' text property values. */
+function totalsPreview(fund: "growth" | "bond"): Record<string, string> {
+  const t = lotTotals(picksOf("automated", fund));
+  return {
+    "Shares to sell": t.sharesToSell, "Total cost": t.totalCost, "Est gain loss": t.estGainLoss, "Est proceeds": t.estProceeds,
+    "Price as of": t.priceAsOf, "Price per share": t.pricePerShare,
+  };
+}
 
 /**
- * A totals preview's values, by Direction: dashes before any shares are chosen; a gain (103.310 shares from a short-term
- * lot); a loss. Fictional figures, as the Angular stories show them.
+ * A totals preview's values, by Direction: dashes before any shares are chosen; a gain (the sample sale's 103.306
+ * shares from the growth fund's short-term lot); a loss (its bond fund lot). The stories show the same figures.
  */
 const TOTALS_PREVIEW: Record<string, Record<string, string>> = {
-  none: { ...PRICE },
-  gain: { "Shares to sell": "103.310", "Total cost": "$12,562.50", "Est gain loss": "+$1,267.61", "Est proceeds": "$13,830.11", ...PRICE },
-  loss: { "Shares to sell": "60.000", "Total cost": "$8,760.00", "Est gain loss": "−$1,173.60", "Est proceeds": "$7,586.40", ...PRICE },
+  none: { "Price as of": PRICE_AS_OF, "Price per share": totalsPreview("growth")["Price per share"] },
+  gain: totalsPreview("growth"),
+  loss: totalsPreview("bond"),
 };
 
 /** A lot row preview's values: the default lot of its variant, read-only when the entry says so. */
@@ -202,16 +209,13 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Feedback/Notice": noticeValues,
 };
 
-/** The lots each Lot details table preview holds, by Term: two each. Fictional figures. */
+/**
+ * The lots each Lot details table preview holds, by Term: two each, the growth fund's (the stories show all of them): its
+ * two oldest long-term lots; its short-term lot with the lowest gain and the one that becomes long-term soon.
+ */
 export const PREVIEW_LOTS: Record<string, Lot[]> = {
-  "long-term": [DEFAULT_LOTS[0], DEFAULT_LOTS[1]],
-  "short-term": [
-    {
-      props: { Notice: "none", Direction: "gain" },
-      values: { "Shares owned": "150.000", "Total cost": "$18,240.00", "Est gain loss": "+$1,840.50", "Per share": "+$12.27", "Est proceeds": "$20,080.50", "Date acquired": "08/15/2025" },
-    },
-    DEFAULT_LOTS[2],
-  ],
+  "long-term": [sampleLot("gain"), sampleLot("secondGain")],
+  "short-term": [sampleLot("shortTermGain"), sampleLot("holdPeriod")],
 };
 
 /** Fills a preview instance's slot. */

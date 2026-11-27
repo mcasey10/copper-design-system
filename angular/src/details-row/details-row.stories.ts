@@ -17,7 +17,7 @@ import { Badge } from "../badge/badge";
 import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
 import { LotDetailTotals } from "../lot-detail-totals/lot-detail-totals";
 import { LotDetailsTable } from "../lot-details-table/lot-details-table";
-import { LOT_DETAILS } from "../stories/lots";
+import { LOT_DETAILS, WAIT_AND_SAVE } from "../stories/lots";
 import { DetailsRow } from "./details-row";
 
 const NAME = "Data/Details row";
@@ -25,8 +25,8 @@ const def = COMPONENTS[NAME];
 const doc = docFor(NAME);
 
 /** The badge an application places in the badge slot: the clock, for a holding period. */
-const BADGE = `<cu-badge badge icon="clock" label="Wait & save $37.03"></cu-badge>`;
-/** The lot details: a long-term and a short-term Lot details table, then the totals (fictional lots). */
+const BADGE = `<cu-badge badge icon="clock" label="${WAIT_AND_SAVE}"></cu-badge>`;
+/** The lot details: a long-term and a short-term Lot details table, then the totals (the sample lots). */
 const LOTS = LOT_DETAILS;
 
 /** The row in a table, with the given template inside it (the badge, the lot details). */
@@ -179,7 +179,7 @@ export const BadgeInTheSlot: Story = {
   tags: ["play-fn"],
   play: async ({ canvas }) => {
     const text = canvas.getByText("Sells long-term lots first to keep this year's tax low.");
-    const badge = canvas.getByText("Wait & save $37.03");
+    const badge = canvas.getByText(WAIT_AND_SAVE);
     await expect(badge).toBeVisible();
     await expect(text.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   },

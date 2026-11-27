@@ -43,7 +43,7 @@ export class LotDetailRow {
   readonly perShare = input<string>("$0.00");
   /** Est proceeds (text property): the proceeds of selling the whole lot, such as "$25,280.00". */
   readonly estProceeds = input<string>("$0.00");
-  /** Date acquired (text property), such as "04/12/2011". */
+  /** Date acquired (text property), MM/DD/YYYY. */
   readonly dateAcquired = input<string>("01/01/2000");
   /** Notice title (text property): the hold-period notice's title. */
   readonly noticeTitle = input<string>("Wait & save opportunity");

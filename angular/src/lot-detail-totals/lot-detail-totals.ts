@@ -29,7 +29,7 @@ export class LotDetailTotals {
   readonly estGainLoss = input<string>("—");
   /** Est proceeds (text property): the estimated proceeds of the shares chosen, such as "$15,000.00". */
   readonly estProceeds = input<string>("—");
-  /** Price as of (text property): the price note's label, written whole, such as "Price as of 05/27/2026". */
+  /** Price as of (text property): the price note's label, written whole, the words and the date, as "Price as of" and the date. */
   readonly priceAsOf = input<string>("Price as of 01/01/2000");
   /** Price per share (text property): the price, written whole, such as "$145.20 per share". */
   readonly pricePerShare = input<string>("$0.00 per share");

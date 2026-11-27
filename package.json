@@ -17,7 +17,8 @@
     "check:tokens": "foundry check:tokens",
     "check:plugin": "foundry check:plugin",
     "check:terms": "foundry check:terms",
-    "check:paths": "foundry check:paths"
+    "check:paths": "foundry check:paths",
+    "check:sample-data": "node scripts/check-sample-data.mjs"
   },
   "devDependencies": {
     "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.9"

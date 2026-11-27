@@ -14,7 +14,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
-import { BOTH_TABLES, LONG_TERM_LOTS, SHORT_TERM_LOTS } from "../stories/lots";
+import { BOTH_TABLES, GAIN_LOT, LONG_TERM_COUNT, LONG_TERM_LOTS, SHORT_TERM_COUNT, SHORT_TERM_LOTS } from "../stories/lots";
 import { LotDetailsTable } from "./lot-details-table";
 
 const NAME = "Data/Lot details table";
@@ -43,7 +43,7 @@ const meta: Meta<LotDetailsTable> = {
 export default meta;
 type Story = StoryObj<LotDetailsTable>;
 
-/** Long-term holdings: a gain and a loss, editable (specific lot). */
+/** Long-term holdings: the growth fund's seven long-term lots, editable (specific lot). */
 export const Default: Story = {};
 
 /** Short-term holdings: a gain and a lot that becomes long-term soon. */
@@ -51,7 +51,7 @@ export const ShortTerm: Story = { args: { term: "short-term" } };
 
 /** Read-only: another method chose the shares, so every row shows them as text. */
 export const ReadOnly: Story = {
-  render: () => ({ template: `<table cu-lot-details-table>${readOnly(LONG_TERM_LOTS, ["200.000", "0.000"])}</table>` }),
+  render: () => ({ template: `<table cu-lot-details-table>${readOnly(LONG_TERM_LOTS, Array.from({ length: LONG_TERM_COUNT }, (_, i) => (i ? "0.000" : GAIN_LOT.sharesOwned)))}</table>` }),
 };
 
 /** Both holding periods, one table each, as a Details row holds them, at both densities. */
@@ -84,10 +84,10 @@ export const Structure: Story = {
   play: async ({ canvasElement }) => {
     const tables = [...canvasElement.querySelectorAll("table[cu-lot-details-table]")] as HTMLTableElement[];
     await expect(tables.map((t) => t.caption?.textContent?.trim())).toEqual(["Long-term holdings", "Short-term holdings", "Long-term holdings", "Short-term holdings"]);
-    for (const t of tables) {
+    for (const [i, t] of tables.entries()) {
       await expect(t.tHead?.querySelector("tr[cu-lot-detail-header]")).not.toBeNull();
       await expect([...t.tBodies].every((b) => b.hasAttribute("cu-lot-detail-row"))).toBe(true);
-      await expect(t.tBodies.length).toBe(2);
+      await expect(t.tBodies.length).toBe(i % 2 ? SHORT_TERM_COUNT : LONG_TERM_COUNT);
     }
     const caption = (t: HTMLTableElement) => (t.caption?.firstElementChild as HTMLElement).getBoundingClientRect().height;
     await expect([caption(tables[0]), caption(tables[2])]).toEqual([36, 32]);

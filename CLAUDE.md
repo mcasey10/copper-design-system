@@ -46,7 +46,9 @@ exposes the ones a designer sets, and references properties only from its own la
 layer path (`plugin/src/layers.ts`). A glyph (a checkbox's check mark, a badge's warning sign or clock, a trigger's
 chevron) is path data in `definitions/glyphs.ts`, which both builds draw: the plugin
 into a 16px frame whose shape is filled with a color variable, Angular as an inline SVG. Descriptions and usage come from
-`definitions/docs.ts`. Copper's own library checks are in `plugin/src/checks.ts`; a
+`definitions/docs.ts`. Every sample figure (stories, previews, registry examples) comes from `definitions/sample.ts`,
+computed from its lots as of `SAMPLE_AS_OF`; never write a sample date, day count or amount elsewhere
+(`npm run check:sample-data` fails). Copper's own library checks are in `plugin/src/checks.ts`; a
 build's notification must end "library checks: pass".
 
 ## Angular (`angular/`)

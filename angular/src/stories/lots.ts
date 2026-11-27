@@ -1,35 +1,47 @@
-// Fictional lots for the stories of the lot table, the totals and the Details row: Lot detail rows
-// (tbody[cu-lot-detail-row]) by holding period, and the totals, as templates. The Figma previews show the same lots
-// (plugin/src/components/lotDetailsTable.ts and plugin/src/pages/components.ts).
+// The sample lots for the stories of the lot table, the totals and the Details row, as templates: the growth fund's
+// Lot detail rows (tbody[cu-lot-detail-row]) by holding period, the sale's choice from them, and its totals. Every
+// figure comes from definitions/sample.ts, as the Figma previews' do (plugin/src/components/lotDetailsTable.ts and
+// plugin/src/pages/components.ts).
+import { lotRow, lotsByTerm, lotTotals, namedLot, pickFigures, picksOf, shares3, waitAndSaveOf, type FundKey } from "../../../definitions/sample";
 
-/** Long-term holdings: a gain and a loss. */
-export const LONG_TERM_LOTS =
-  `<tbody cu-lot-detail-row sharesOwned="200.000" totalCost="$6,820.00" estGainLoss="+$18,460.00" perShare="+$92.30" estProceeds="$25,280.00" dateAcquired="04/12/2011"></tbody>` +
-  `<tbody cu-lot-detail-row direction="loss" sharesOwned="85.000" totalCost="$12,410.00" estGainLoss="−$1,662.60" perShare="−$19.56" estProceeds="$10,747.40" dateAcquired="02/03/2022"></tbody>`;
+/** A component's values as template attributes, leaving out the variant defaults (gain, none). */
+export const attrs = (values: Record<string, string>) =>
+  Object.entries(values)
+    .filter(([k, v]) => !(k === "direction" && v === "gain") && !(k === "notice" && v === "none"))
+    .map(([k, v]) => `${k}="${v}"`)
+    .join(" ");
 
-/** Short-term holdings: a gain and a lot that becomes long-term soon. */
-export const SHORT_TERM_LOTS =
-  `<tbody cu-lot-detail-row sharesOwned="150.000" totalCost="$18,240.00" estGainLoss="+$1,840.50" perShare="+$12.27" estProceeds="$20,080.50" dateAcquired="08/15/2025"></tbody>` +
-  `<tbody cu-lot-detail-row notice="hold-period" sharesOwned="172.000" totalCost="$20,915.20" estGainLoss="+$964.92" perShare="+$5.61" estProceeds="$21,880.12" dateAcquired="11/20/2025" noticeText="Your estimated tax goes down by $37.03 if you wait until this lot becomes long-term, in 223 days."></tbody>`;
+/** The lot row stories' three lots: the growth fund's oldest (a gain), the bond fund's largest loss, and the growth
+ * fund's lot that becomes long-term soon. */
+export const GAIN_LOT = namedLot("gain");
+export const LOSS_LOT = namedLot("loss");
+export const HOLD_LOT = namedLot("holdPeriod");
+/** The hold-period badge's words for that lot. */
+export const WAIT_AND_SAVE = waitAndSaveOf("holdPeriod");
+
+/** The sale's choice from the growth fund: $15,000.00 from its short-term lot with the lowest gain. */
+const PICKS = picksOf("automated", "growth");
+const chosen = new Map(PICKS.map((p) => [p.lot, shares3(pickFigures(p).shares)]));
+
+const rows = (fund: FundKey, longTerm: boolean, withChoice = false) =>
+  lotsByTerm(fund, longTerm)
+    .map((d) => `<tbody cu-lot-detail-row ${withChoice && chosen.has(d) ? `sharesToSell="${chosen.get(d)}" ` : ""}${attrs(lotRow(fund, d))}></tbody>`)
+    .join("");
+
+/** The growth fund's long-term lots (7) and short-term lots (2: a gain, and the hold-period lot). */
+export const LONG_TERM_LOTS = rows("growth", true);
+export const SHORT_TERM_LOTS = rows("growth", false);
+export const LONG_TERM_COUNT = lotsByTerm("growth", true).length;
+export const SHORT_TERM_COUNT = lotsByTerm("growth", false).length;
 
 /** Both holding periods, one Lot details table each, as a Details row holds them. */
 export const BOTH_TABLES =
   `<table cu-lot-details-table>${LONG_TERM_LOTS}</table><table cu-lot-details-table term="short-term">${SHORT_TERM_LOTS}</table>`;
 
-/**
- * The totals when 103.310 shares are chosen from the short-term gain lot (150.000 shares, $121.60 a share in cost, sold
- * at $133.87): their cost, gain and proceeds, and the price.
- */
-export const TOTALS_VALUES = {
-  sharesToSell: "103.310",
-  totalCost: "$12,562.50",
-  estGainLoss: "+$1,267.61",
-  estProceeds: "$13,830.11",
-  priceAsOf: "Price as of 11/20/2026",
-  pricePerShare: "$133.87 per share",
-};
+/** The totals of the sale's choice (103.306 shares): their cost, gain and proceeds, the price, and Direction gain. */
+export const TOTALS_VALUES = lotTotals(PICKS);
 
-/** The lot details of a Details row: both tables, 103.310 shares chosen from the short-term gain lot, and the totals. */
+/** The lot details of a Details row: both tables, the sale's choice entered, and the totals. */
 export const LOT_DETAILS =
-  BOTH_TABLES.replace(`<tbody cu-lot-detail-row sharesOwned="150.000"`, `<tbody cu-lot-detail-row sharesToSell="103.310" sharesOwned="150.000"`) +
-  `<table cu-lot-detail-totals direction="gain" ${Object.entries(TOTALS_VALUES).map(([k, v]) => `${k}="${v}"`).join(" ")}></table>`;
+  `<table cu-lot-details-table>${LONG_TERM_LOTS}</table><table cu-lot-details-table term="short-term">${rows("growth", false, true)}</table>` +
+  `<table cu-lot-detail-totals direction="gain" ${attrs(TOTALS_VALUES)}></table>`;

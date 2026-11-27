@@ -29,6 +29,7 @@ import {
 } from "@mcasey10/foundry/plugin/core/ensure";
 import { warn } from "@mcasey10/foundry/plugin/core/log";
 import { defaultText } from "../../../definitions/components";
+import { waitAndSaveOf } from "../../../definitions/sample";
 import { describe } from "../docs";
 import { ensureGlyph } from "../glyph";
 import { referenceAt } from "../layers";
@@ -146,7 +147,7 @@ export function detailsRowSpec(kit: Kit, deps: { badge: ComponentSetNode }): Com
       const message = ensureFrame(header, "Message", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/4"), padding: zero, radius: none }, 0);
       const text = await ensureText(kit, message, "Details text", defaultText(NAME, "Details text"), "Small-italic", "text/muted", 0);
       const badge = await ensureInstance(message, "Badge", variantOf(deps.badge, BADGE), 1);
-      setProps(badge, { Label: "Wait & save $37.03" });
+      setProps(badge, { Label: waitAndSaveOf("holdPeriod") });
       if (!badge.isExposedInstance) badge.isExposedInstance = true;
       prune(message, [text, badge]);
 

@@ -18,6 +18,7 @@ import { Kit, space, density, configureFrame } from "@mcasey10/foundry/plugin/co
 import { ComponentSetSpec, Props, combos, ensureFrame, ensureInstance, ensureText, prune, variantAxes, variantOf, setProps } from "@mcasey10/foundry/plugin/core/ensure";
 import { warn } from "@mcasey10/foundry/plugin/core/log";
 import { describe } from "../docs";
+import { namedLot, type LotName } from "../../../definitions/sample";
 import { LOT_WIDTH } from "./lotDetailRow";
 
 const NAME = "Data/Lot details table";
@@ -39,26 +40,27 @@ type SlotRefs = { componentPropertyReferences: { slotContentId?: string } | null
 const slotOf = (comp: ComponentNode) => comp.findChild((n) => n.name === SLOT) as FrameNode | null;
 
 /**
- * A lot for the slot's default content or a preview: the row variant and its text values. Fictional figures, in the
- * formats code writes (3 decimals for shares, signed gains).
+ * A lot for the slot's default content or a preview: the row variant and its text values. The sample lots
+ * (definitions/sample.ts), in the formats code writes (3 decimals for shares, signed gains), as the stories show them.
  */
 export interface Lot {
   props: Props;
   values: Record<string, string>;
 }
 
-/** The default content of the set's slots: a gain, a loss and a hold-period gain. */
-export const DEFAULT_LOTS: Lot[] = [
-  { props: { Notice: "none", Direction: "gain" }, values: { "Shares owned": "200.000", "Total cost": "$6,820.00", "Est gain loss": "+$18,460.00", "Per share": "+$92.30", "Est proceeds": "$25,280.00", "Date acquired": "04/12/2011" } },
-  { props: { Notice: "none", Direction: "loss" }, values: { "Shares owned": "85.000", "Total cost": "$12,410.00", "Est gain loss": "−$1,662.60", "Per share": "−$19.56", "Est proceeds": "$10,747.40", "Date acquired": "02/03/2022" } },
-  {
-    props: { Notice: "hold-period", Direction: "gain" },
-    values: {
-      "Shares owned": "172.000", "Total cost": "$20,915.20", "Est gain loss": "+$964.92", "Per share": "+$5.61", "Est proceeds": "$21,880.12", "Date acquired": "11/20/2025",
-      "Notice text": "Your estimated tax goes down by $37.03 if you wait until this lot becomes long-term, in 223 days.",
-    },
-  },
-];
+/** One sample lot as a Lot detail row's variant and text property values. */
+export function sampleLot(name: LotName): Lot {
+  const l = namedLot(name);
+  const values: Record<string, string> = {
+    "Shares owned": l.sharesOwned, "Total cost": l.totalCost, "Est gain loss": l.estGainLoss, "Per share": l.perShare,
+    "Est proceeds": l.estProceeds, "Date acquired": l.dateAcquired,
+  };
+  if (l.noticeText) values["Notice text"] = l.noticeText;
+  return { props: { Notice: l.notice, Direction: l.direction }, values };
+}
+
+/** The default content of the set's slots: a gain, a loss and a hold-period gain (the stories' three lots). */
+export const DEFAULT_LOTS: Lot[] = [sampleLot("gain"), sampleLot("loss"), sampleLot("holdPeriod")];
 
 /**
  * Places `lots` in `slot`, matched by name ("Lot 1", "Lot 2", …), and removes anything else (an instance's default

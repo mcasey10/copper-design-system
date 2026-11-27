@@ -13,6 +13,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { GLYPHS } from "../../../definitions/glyphs";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
+import { WAIT_AND_SAVE } from "../stories/lots";
 import { Badge } from "./badge";
 
 const NAME = "Data/Badge";
@@ -37,7 +38,7 @@ export const Default: Story = {};
 export const WithoutIcon: Story = { args: { showIcon: false } };
 
 /** The clock icon, for a holding period. */
-export const Clock: Story = { args: { icon: "clock", label: "Wait & save $37.03" } };
+export const Clock: Story = { args: { icon: "clock", label: WAIT_AND_SAVE } };
 
 /** Every variant, laid out like the Figma variant set: so far, the warning tone with each icon. */
 export const AllVariants: Story = {
@@ -68,14 +69,14 @@ export const LabelIsTheMeaning: Story = {
 export const IconGlyphs: Story = {
   tags: ["play-fn"],
   render: () => ({
-    template: `<div class="cu-story-row"><cu-badge label="Required"></cu-badge><cu-badge icon="clock" label="Wait & save $37.03"></cu-badge></div>`,
+    template: `<div class="cu-story-row"><cu-badge label="Required"></cu-badge><cu-badge icon="clock" label="${WAIT_AND_SAVE}"></cu-badge></div>`,
   }),
   play: async ({ canvas }) => {
     const badge = (text: string) => canvas.getByText(text).closest(".cu-badge") as HTMLElement;
     const path = (text: string) => badge(text).querySelector(".cu-badge__icon path")?.getAttribute("d");
     await expect(path("Required")).toBe(GLYPHS.warning);
-    await expect(path("Wait & save $37.03")).toBe(GLYPHS.clock);
-    await expect(badge("Wait & save $37.03")).toHaveClass("cu-badge--warning");
+    await expect(path(WAIT_AND_SAVE)).toBe(GLYPHS.clock);
+    await expect(badge(WAIT_AND_SAVE)).toHaveClass("cu-badge--warning");
   },
 };
 

@@ -20,7 +20,8 @@ import { FundTableHeader } from "../fund-table-header/fund-table-header";
 import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
 import { LotDetailTotals } from "../lot-detail-totals/lot-detail-totals";
 import { LotDetailsTable } from "../lot-details-table/lot-details-table";
-import { LOT_DETAILS } from "../stories/lots";
+import { fundRow } from "../../../definitions/sample";
+import { attrs, LOT_DETAILS, WAIT_AND_SAVE } from "../stories/lots";
 import { FundRow } from "./fund-row";
 
 const NAME = "Data/Fund row";
@@ -29,6 +30,12 @@ const doc = docFor(NAME);
 
 /** A Details row for the details slot: the table has ten columns. */
 const details = (text: string, content = "") => `<tr cu-details-row details [columns]="10" detailsText="${text}">${content}</tr>`;
+
+/** The sample sale's rows: the growth fund (its short-term lot with the lowest gain), the bond fund (its long-term lot
+ * with the largest loss), and the international fund, not in the sale. */
+const GROWTH = fundRow("growth", "automated");
+const BOND = fundRow("bond", "automated");
+const INTERNATIONAL = fundRow("international");
 
 /** The fund list's header, in the table's thead. */
 const HEADER = `<thead><tr cu-fund-table-header></tr></thead>`;
@@ -42,16 +49,7 @@ const meta: Meta<FundRow> = {
   argTypes: angularArgTypes(def, CONTRACT[NAME]),
   args: {
     ...angularDefaultArgs(def, CONTRACT[NAME]),
-    fundName: "Sample Growth Fund",
-    symbol: "SGF01",
-    shares: "1,234.567 SHARES",
-    balance: "$123,456.78",
-    sellAmount: "$25,000.00",
-    estShortTermGains: "+$1,250.00",
-    estLongTermGains: "−$310.50",
-    estTax: "$215.40",
-    impact: "−1.2% US equity",
-    impactStatus: "toward",
+    ...GROWTH,
     sellAmountChange: fn(),
     sellAllChange: fn(),
     sell: fn(),
@@ -60,7 +58,7 @@ const meta: Meta<FundRow> = {
   },
   render: (args) => ({
     props: args,
-    template: `<table class="cu-story-table"><tbody cu-fund-row ${argsToTemplate(args)}>${details("Sells long-term lots first to keep this year's tax low.")}</tbody></table>`,
+    template: `<table class="cu-story-table"><tbody cu-fund-row ${argsToTemplate(args)}>${details("Sells the short-term lot with the lowest gain to keep this year's tax low.")}</tbody></table>`,
   }),
 };
 export default meta;
@@ -93,16 +91,16 @@ export const NotApplicable: Story = {
 export const FundList: Story = {
   render: () => ({
     template: `<table class="cu-story-table">${HEADER}
-<tbody cu-fund-row fundName="Sample Growth Fund" symbol="SGF01" shares="1,234.567 SHARES" balance="$123,456.78" sellAmount="$25,000.00" estShortTermGains="+$1,250.00" estLongTermGains="−$310.50" estTax="$215.40" impact="−1.2% US equity" impactStatus="toward">${details("Sells long-term lots first to keep this year's tax low.")}</tbody>
-<tbody cu-fund-row mode="active" fundName="Sample Bond Fund" symbol="SBF02" shares="8,500.000 SHARES" balance="$85,000.00" sellAmount="$10,000.00" estShortTermGains="+$40.00" estLongTermGains="+$1,020.00" estTax="$161.00" impact="+0.8% Bonds" impactStatus="away">${details("Selling now realizes short-term gains.", `<cu-badge badge icon="clock" label="Wait & save $37.03"></cu-badge>`)}</tbody>
-<tbody cu-fund-row mode="inactive" fundName="Sample International Fund With A Long Name" symbol="SIF03" shares="420.150 SHARES" balance="$9,876.54"></tbody>
+<tbody cu-fund-row ${attrs(GROWTH)}>${details("Sells the short-term lot with the lowest gain to keep this year's tax low.", `<cu-badge badge icon="clock" label="${WAIT_AND_SAVE}"></cu-badge>`)}</tbody>
+<tbody cu-fund-row mode="active" ${attrs(BOND)}>${details("Sells the long-term lot with the largest loss.")}</tbody>
+<tbody cu-fund-row mode="inactive" ${attrs(INTERNATIONAL)}></tbody>
 </table>`,
   }),
 };
 
 /**
- * A fund list with the active row's lot details open: both lot tables, 103.310 shares chosen from a short-term lot, and
- * the totals, at both densities.
+ * A fund list with the active row's lot details open: both lot tables, the sale's 103.306 shares chosen from a
+ * short-term lot (the amount read-only, set by the lots), and the totals, at both densities.
  */
 export const FundListWithLots: Story = {
   render: () => ({
@@ -110,9 +108,9 @@ export const FundListWithLots: Story = {
       .map(
         (density) =>
           `<div class="${density}"><table class="cu-story-table">${HEADER}` +
-          `<tbody cu-fund-row mode="active" fundName="Sample Bond Fund" symbol="SBF02" shares="8,500.000 SHARES" balance="$85,000.00" sellAmount="$13,830.11" [showSellAmountInput]="false" method="SpecID" estShortTermGains="+$1,267.61" estLongTermGains="—" estTax="$304.23" impact="+0.8% Bonds" impactStatus="away">` +
+          `<tbody cu-fund-row mode="active" ${attrs(GROWTH)} [showSellAmountInput]="false" method="SpecID">` +
           `<tr cu-details-row details [columns]="10" expanded="true" detailsText="Sells the short-term lot you chose.">${LOT_DETAILS}</tr></tbody>` +
-          `<tbody cu-fund-row mode="inactive" fundName="Sample International Fund" symbol="SIF03" shares="420.150 SHARES" balance="$9,876.54"></tbody>` +
+          `<tbody cu-fund-row mode="inactive" ${attrs(INTERNATIONAL)}></tbody>` +
           `</table></div>`
       )
       .join(""),
@@ -296,7 +294,7 @@ export const ValuesOnOneLine: Story = {
       .map(
         (density) =>
           `<div class="${density}"><table class="cu-story-table">` +
-          `<tbody cu-fund-row mode="active" symbol="IN${density ? "C" : "D"}" estShortTermGains="+$1,250.00" estLongTermGains="−$310.50" estTax="$215.40" impact="−1.2% US equity" impactStatus="toward">${details("Input.")}</tbody>` +
+          `<tbody cu-fund-row mode="active" symbol="IN${density ? "C" : "D"}" estShortTermGains="${GROWTH.estShortTermGains}" estLongTermGains="${GROWTH.estLongTermGains}" estTax="${GROWTH.estTax}" impact="${GROWTH.impact}" impactStatus="${GROWTH.impactStatus}">${details("Input.")}</tbody>` +
           `<tbody cu-fund-row mode="active" symbol="RO${density ? "C" : "D"}" sellAmount="$10,000.00" [showSellAmountInput]="false">${details("Read-only.")}</tbody>` +
           `</table></div>`
       )

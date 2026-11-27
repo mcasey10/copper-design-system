@@ -9,6 +9,7 @@
 // The format (the types) is Foundry's (@mcasey10/foundry/format/docs.ts), imported for its types only.
 
 import type { ComponentDoc, DocTarget, ResolvedDoc } from "@mcasey10/foundry/format/docs";
+import { dollars, FUNDS, PRICE_AS_OF } from "./sample";
 
 /**
  * Where documentation links point. "figma": each component's own entry under Guidelines › Component usage in the
@@ -138,7 +139,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "truncated, except the total shares: left, under their label, since they sit under both the field and the All " +
       "checkbox of the rows above. A gain carries an up arrow and a plus sign, a loss a down arrow and a minus sign, as " +
       "well as their color; none has no arrow, for a dash before any shares are chosen. The price note is written " +
-      "whole, such as Price as of 05/27/2026 and $145.20 per share. Its height follows the Density mode. In code a " +
+      `whole, such as ${PRICE_AS_OF} and ${dollars(FUNDS.growth.price)} per share. Its height follows the Density mode. In code a ` +
       "table whose caption is the heading.",
     use: "a fund's lot details end: after its lot tables, in the Details row's lot details, whether the lots are editable or read-only.",
     dont: "the figures aren't the shares chosen from one fund's lots (use a summary banner for the whole sale).",
