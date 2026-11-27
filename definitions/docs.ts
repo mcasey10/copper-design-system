@@ -82,7 +82,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "Expanded (false / true) × State (default / hover / focus / disabled). Details text, Show details text and Show " +
       "badge are component properties; the badge is a Badge, exposed, so its label is set on the row. The Lot details " +
       "trigger is a button that opens the lot details below, indented on the inset surface; the lot details are a " +
-      "slot. The trigger is disabled until there is something to show. The line is at least 32 tall and grows with a " +
+      "slot: a Lot details table for each holding period, then a Lot detail totals. The trigger is disabled until there is something to show. The line is at least 32 tall and grows with a " +
       "long details text.",
     use: "a fund row needs one line of explanation, a flag, or lot details the user can open.",
     dont: "the content isn't about the row above it, or it must always be visible (put it in the row).",
@@ -126,6 +126,33 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the row is a fund, not a lot (use a Fund row), or the lot's notice is about something other than its holding " +
       "period (the row has only that notice).",
+    related: [],
+  },
+  "Data/Lot detail totals": {
+    description:
+      "The totals of the shares chosen to sell from a fund's lots: shares, cost, estimated gain or loss and proceeds.",
+    details:
+      "Direction (none / gain / loss). Shares to sell, Total cost, Est gain loss, Est proceeds, Price as of and Price " +
+      "per share are text properties. Under the heading Total impact of selected shares to sell, each total sits under " +
+      "its lot table column, its label over its value. Figures are right-aligned in tabular figures and never " +
+      "truncated, except the total shares: left, under their label, since they sit under both the field and the All " +
+      "checkbox of the rows above. A gain carries an up arrow and a plus sign, a loss a down arrow and a minus sign, as " +
+      "well as their color; none has no arrow, for a dash before any shares are chosen. The price note is written " +
+      "whole, such as Price as of 05/27/2026 and $145.20 per share. Its height follows the Density mode. In code a " +
+      "table whose caption is the heading.",
+    use: "a fund's lot details end: after its lot tables, in the Details row's lot details, whether the lots are editable or read-only.",
+    dont: "the figures aren't the shares chosen from one fund's lots (use a summary banner for the whole sale).",
+    related: [],
+  },
+  "Data/Fund table header": {
+    description: "The column headings of a fund list, over its Fund rows.",
+    details:
+      "No properties. Fund and Position, in Label-strong on the table header surface, each aligned as its column; the " +
+      "other columns are labeled inside their cells, so their headings are empty. Its cells take the Fund row's " +
+      "widths. Its height follows the Density mode. A line on its top and bottom; the bottom line is the first Fund " +
+      "row's top edge, so the two never double. In code a row of column headers in the list's thead.",
+    use: "a fund list starts: once, above its first Fund row.",
+    dont: "the rows aren't Fund rows (their columns differ), or the list is a lot table (it has a Lot detail header).",
     related: [],
   },
   "Data/Fund row": {

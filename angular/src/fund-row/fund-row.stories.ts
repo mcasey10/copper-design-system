@@ -16,6 +16,11 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { Badge } from "../badge/badge";
 import { DetailsRow } from "../details-row/details-row";
+import { FundTableHeader } from "../fund-table-header/fund-table-header";
+import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
+import { LotDetailTotals } from "../lot-detail-totals/lot-detail-totals";
+import { LotDetailsTable } from "../lot-details-table/lot-details-table";
+import { LOT_DETAILS } from "../stories/lots";
 import { FundRow } from "./fund-row";
 
 const NAME = "Data/Fund row";
@@ -25,11 +30,14 @@ const doc = docFor(NAME);
 /** A Details row for the details slot: the table has ten columns. */
 const details = (text: string, content = "") => `<tr cu-details-row details [columns]="10" detailsText="${text}">${content}</tr>`;
 
+/** The fund list's header, in the table's thead. */
+const HEADER = `<thead><tr cu-fund-table-header></tr></thead>`;
+
 const meta: Meta<FundRow> = {
   title: "Components/Data/Fund row",
   component: FundRow,
   tags: ["autodocs"],
-  decorators: [moduleMetadata({ imports: [FundRow, DetailsRow, Badge] })],
+  decorators: [moduleMetadata({ imports: [FundRow, DetailsRow, Badge, FundTableHeader, LotDetailsTable, LotDetailRow, LotDetailTotals] })],
   parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
   argTypes: angularArgTypes(def, CONTRACT[NAME]),
   args: {
@@ -78,15 +86,71 @@ export const NotApplicable: Story = {
   args: { mode: "active", sellAmount: "", estShortTermGains: "—", estLongTermGains: "—", estTax: "N/A", impact: "—", impactStatus: "neutral" },
 };
 
-/** A fund list: an automated row, an active row with a hold-period badge, and an inactive row, in one table. */
+/**
+ * A fund list: the Fund table header, then an automated row, an active row with a hold-period badge, and an inactive
+ * row, in one table.
+ */
 export const FundList: Story = {
   render: () => ({
-    template: `<table class="cu-story-table">
+    template: `<table class="cu-story-table">${HEADER}
 <tbody cu-fund-row fundName="Sample Growth Fund" symbol="SGF01" shares="1,234.567 SHARES" balance="$123,456.78" sellAmount="$25,000.00" estShortTermGains="+$1,250.00" estLongTermGains="−$310.50" estTax="$215.40" impact="−1.2% US equity" impactStatus="toward">${details("Sells long-term lots first to keep this year's tax low.")}</tbody>
 <tbody cu-fund-row mode="active" fundName="Sample Bond Fund" symbol="SBF02" shares="8,500.000 SHARES" balance="$85,000.00" sellAmount="$10,000.00" estShortTermGains="+$40.00" estLongTermGains="+$1,020.00" estTax="$161.00" impact="+0.8% Bonds" impactStatus="away">${details("Selling now realizes short-term gains.", `<cu-badge badge icon="clock" label="Wait & save $37.03"></cu-badge>`)}</tbody>
 <tbody cu-fund-row mode="inactive" fundName="Sample International Fund With A Long Name" symbol="SIF03" shares="420.150 SHARES" balance="$9,876.54"></tbody>
 </table>`,
   }),
+};
+
+/**
+ * A fund list with the active row's lot details open: both lot tables, 103.310 shares chosen from a short-term lot, and
+ * the totals, at both densities.
+ */
+export const FundListWithLots: Story = {
+  render: () => ({
+    template: ["", "cu-density-compact"]
+      .map(
+        (density) =>
+          `<div class="${density}"><table class="cu-story-table">${HEADER}` +
+          `<tbody cu-fund-row mode="active" fundName="Sample Bond Fund" symbol="SBF02" shares="8,500.000 SHARES" balance="$85,000.00" sellAmount="$13,830.11" [showSellAmountInput]="false" method="SpecID" estShortTermGains="+$1,267.61" estLongTermGains="—" estTax="$304.23" impact="+0.8% Bonds" impactStatus="away">` +
+          `<tr cu-details-row details [columns]="10" expanded="true" detailsText="Sells the short-term lot you chose.">${LOT_DETAILS}</tr></tbody>` +
+          `<tbody cu-fund-row mode="inactive" fundName="Sample International Fund" symbol="SIF03" shares="420.150 SHARES" balance="$9,876.54"></tbody>` +
+          `</table></div>`
+      )
+      .join(""),
+  }),
+};
+
+/**
+ * The header's ten cells sit over the Fund row's: the same left and right edges (within 0.5px), at both densities. The
+ * header is row/header-height tall (36 Default, 32 Compact), and the first row starts on the line under it: the table
+ * collapses the header's bottom line and the row's top edge into one.
+ */
+export const HeaderLinesUp: Story = {
+  tags: ["play-fn"],
+  render: () => ({
+    template: ["", "cu-density-compact"]
+      .map(
+        (density) =>
+          `<div class="${density}"><table class="cu-story-table">${HEADER}` +
+          `<tbody cu-fund-row mode="active" symbol="${density ? "CMP" : "DEF"}01">${details("Active.")}</tbody>` +
+          `<tbody cu-fund-row mode="inactive" symbol="${density ? "CMP" : "DEF"}02"></tbody>` +
+          `</table></div>`
+      )
+      .join(""),
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    const tables = [...canvasElement.querySelectorAll("table.cu-story-table")] as HTMLTableElement[];
+    for (const [i, table] of tables.entries()) {
+      const head = [...(table.querySelector("tr[cu-fund-table-header]") as HTMLElement).children].map((c) => c.getBoundingClientRect());
+      const row = canvas.getByText(i ? "CMP01" : "DEF01").closest("tr") as HTMLElement;
+      const cells = [...row.children].map((c) => c.getBoundingClientRect());
+      await expect([head.length, cells.length]).toEqual([10, 10]);
+      const off = cells.map((c, j) => Math.max(Math.abs(c.left - head[j].left), Math.abs(c.right - head[j].right))).filter((d) => d > 0.5);
+      await expect(off).toEqual([]);
+      const headTop = head[0].top;
+      const rowTop = cells[0].top;
+      await expect(Math.abs(rowTop - headTop - (i ? 32 : 36))).toBeLessThanOrEqual(0.5);
+    }
+  },
 };
 
 /** Every variant, laid out like the Figma variant set: Mode × Impact status (inactive rows show no Impact). */

@@ -116,6 +116,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
   row, with `[(sharesToSell)]` and `[(all)]` (checking All fills the field). In Figma the row nests Amount input and
   Checkbox (exposed), the table nests the header, and the Details row's expanded previews hold a long-term and a
   short-term table; the Details row's lot details rule now takes its width in the layout, as in code.
+- Lot detail totals (`Data/Lot detail totals`) and Fund table header (`Data/Fund table header`). Lot detail totals is
+  the totals of the shares chosen from a fund's lots, under its lot tables in the Details row: Direction (none / gain /
+  loss) and six text properties; each total under its lot column, its label over its value, the total shares left
+  under their label; a gain or loss carries its arrow and sign as well as its color. Fund table header is the fund
+  list's column headings, Fund and Position (the other columns are labeled in their cells), at the Fund row's widths,
+  with a line on its top and bottom that the first Fund row shares. In Angular `table[cu-lot-detail-totals]` (caption,
+  a row of labels over a row of values) and `tr[cu-fund-table-header]` (two column headers and eight empty cells). In
+  Figma the Details row's expanded previews hold the totals after the tables, and the header's previews show it over
+  two Fund rows; Copper's library checks cover both.
 - Two row tokens in the Density collection, each an alias in both modes: `row/header-height` (36 / 32 in Default /
   Compact), a list's column headings, and `row/totals-height` (40 / 36), a totals row under a lot table. A color
   role, `status/neutral-icon`, for a neutral notice's information icon, with two contrast rules (text and links

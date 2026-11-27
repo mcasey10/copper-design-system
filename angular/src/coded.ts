@@ -10,6 +10,8 @@ export const CODED = {
   "Data/Lot detail header": { component: "LotDetailHeader", source: "src/lot-detail-header/lot-detail-header.ts" },
   "Data/Lot detail row": { component: "LotDetailRow", source: "src/lot-detail-row/lot-detail-row.ts" },
   "Data/Lot details table": { component: "LotDetailsTable", source: "src/lot-details-table/lot-details-table.ts" },
+  "Data/Lot detail totals": { component: "LotDetailTotals", source: "src/lot-detail-totals/lot-detail-totals.ts" },
   "Data/Details row": { component: "DetailsRow", source: "src/details-row/details-row.ts" },
+  "Data/Fund table header": { component: "FundTableHeader", source: "src/fund-table-header/fund-table-header.ts" },
   "Data/Fund row": { component: "FundRow", source: "src/fund-row/fund-row.ts" },
 };

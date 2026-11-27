@@ -108,13 +108,14 @@ const content = {
         "the message. Height, side padding and gaps follow the Density mode; the width doesn't. Each usage note starts " +
         "with the component's variants and properties.",
       Data:
-        "Badge, the lot table (Lot detail header, Lot detail row, Lot details table), Details row and Fund row. Badge " +
-        "(Tone × Icon) is a short uppercase label on a solid fill that flags a condition of a row or a value, 20px tall " +
-        "in both densities. Fund row (Mode × Impact status) is one fund in a fund list, with a Details row under it that " +
-        "explains the row and opens its lot details (a slot): a Lot details table for each holding period (Term), its " +
-        "Lot detail header, and a slot of Lot detail rows (Notice × Direction), one per lot. The rows' " +
-        "heights and paddings follow the Density mode; their column widths don't. Each usage note starts with the " +
-        "component's variants and properties."
+        "Badge, the lot table (Lot detail header, Lot detail row, Lot details table, Lot detail totals), Details row, " +
+        "Fund row and Fund table header. Badge (Tone × Icon) is a short uppercase label on a solid fill that flags a " +
+        "condition of a row or a value, 20px tall in both densities. Fund row (Mode × Impact status) is one fund in a " +
+        "fund list, under the list's Fund table header, with a Details row under it that explains the row and opens its " +
+        "lot details (a slot): a Lot details table for each holding period (Term), its Lot detail header, and a slot of " +
+        "Lot detail rows (Notice × Direction), one per lot, then the Lot detail totals (Direction) of the shares chosen. " +
+        "The rows' heights and paddings follow the Density mode; their column widths don't. Each usage note starts with " +
+        "the component's variants and properties."
     },
     usage: { use: "Use when", dont: "Don't use when", guidance: "Full guidance" },
   },
@@ -154,7 +155,7 @@ const content = {
           ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing, Size and Density (Default and Compact)."],
           ["Text styles", "Every text style, in one font family."],
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
-          ["Components", "Button, Checkbox, Text field, Amount input, Badge, Lot detail header, Lot detail row, Lot details table, Details row and Fund row, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
+          ["Components", "Button, Checkbox, Text field, Amount input, Badge, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row and Fund table header, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
           ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
         ],
       },

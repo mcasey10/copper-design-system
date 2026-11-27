@@ -15,8 +15,9 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { Badge } from "../badge/badge";
 import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
+import { LotDetailTotals } from "../lot-detail-totals/lot-detail-totals";
 import { LotDetailsTable } from "../lot-details-table/lot-details-table";
-import { BOTH_TABLES } from "../stories/lots";
+import { LOT_DETAILS } from "../stories/lots";
 import { DetailsRow } from "./details-row";
 
 const NAME = "Data/Details row";
@@ -25,8 +26,8 @@ const doc = docFor(NAME);
 
 /** The badge an application places in the badge slot: the clock, for a holding period. */
 const BADGE = `<cu-badge badge icon="clock" label="Wait & save $37.03"></cu-badge>`;
-/** The lot details: a long-term and a short-term Lot details table (fictional lots). */
-const LOTS = BOTH_TABLES;
+/** The lot details: a long-term and a short-term Lot details table, then the totals (fictional lots). */
+const LOTS = LOT_DETAILS;
 
 /** The row in a table, with the given template inside it (the badge, the lot details). */
 const inTable = (args: Record<string, unknown>, content = BADGE + LOTS) => ({
@@ -38,7 +39,7 @@ const meta: Meta<DetailsRow> = {
   title: "Components/Data/Details row",
   component: DetailsRow,
   tags: ["autodocs"],
-  decorators: [moduleMetadata({ imports: [DetailsRow, Badge, LotDetailsTable, LotDetailRow] })],
+  decorators: [moduleMetadata({ imports: [DetailsRow, Badge, LotDetailsTable, LotDetailRow, LotDetailTotals] })],
   parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
   argTypes: angularArgTypes(def, CONTRACT[NAME]),
   args: {
@@ -56,7 +57,7 @@ export const Default: Story = {};
 
 /**
  * Expanded: the chevron turns and the lot details show below, indented on the inset surface: a long-term and a
- * short-term Lot details table.
+ * short-term Lot details table, then the totals of the shares chosen.
  */
 export const Expanded: Story = { args: { expanded: "true" } };
 
@@ -70,8 +71,9 @@ export const ExpandedCompact: Story = {
 };
 
 /**
- * The lot details hold the two tables, each starting inside the panel's indent and rule (space/32 and stroke/1) and
- * filling the rest, or keeping its columns where the panel is narrower than them; both are the same width.
+ * The lot details hold the two tables and then the totals, each starting inside the panel's indent and rule (space/32
+ * and stroke/1) and filling the rest, or keeping its columns where the panel is narrower than them; all three are the
+ * same width.
  */
 export const LotTablesInside: Story = {
   tags: ["play-fn"],
@@ -80,10 +82,12 @@ export const LotTablesInside: Story = {
     const panel = canvasElement.querySelector(".cu-details-row__lots") as HTMLElement;
     const tables = [...panel.querySelectorAll("table[cu-lot-details-table]")] as HTMLTableElement[];
     await expect(tables.map((t) => t.caption?.textContent?.trim())).toEqual(["Long-term holdings", "Short-term holdings"]);
+    const totals = panel.querySelector("table[cu-lot-detail-totals]") as HTMLTableElement;
+    await expect(totals.previousElementSibling).toBe(tables[1]);
     const box = panel.getBoundingClientRect();
-    const [a, b] = tables.map((t) => t.getBoundingClientRect());
-    await expect([a.left - box.left, b.left - box.left]).toEqual([33, 33]);
-    await expect(a.width).toBe(b.width);
+    const [a, b, c] = [...tables, totals].map((t) => t.getBoundingClientRect());
+    await expect([a.left - box.left, b.left - box.left, c.left - box.left]).toEqual([33, 33, 33]);
+    await expect([b.width, c.width]).toEqual([a.width, a.width]);
     await expect(a.width >= box.width - 33 - 0.5).toBe(true);
   },
 };

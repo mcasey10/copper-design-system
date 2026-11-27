@@ -102,6 +102,11 @@ export const CONTRACT: Record<string, ComponentContract> = {
     // cu-lot-detail-row per lot, each a row group. The column headings are part of the table.
     host: "table",
   },
+  "Data/Lot detail totals": {
+    // A table (<table cu-lot-detail-totals>) whose caption is the heading: a row of labels (th with scope col) over a row
+    // of values (td), at the lot tables' column widths. The columns without a total have an empty td in both rows.
+    host: "table",
+  },
   "Data/Details row": {
     // One table row (<tr cu-details-row>) whose one cell spans the table. expanded (the variant property Expanded) and
     // expandedChange form a two-way pair: in Angular one model(), [(expanded)]. The Figma slot Lot details is the
@@ -119,6 +124,11 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { input: "columns", note: "How many columns the row's one cell spans: the table's column count." },
       { slot: "badge", note: "The row's badge (a cu-badge, such as a holding period's), after the details text." },
     ],
+  },
+  "Data/Fund table header": {
+    // One row of column headings (<tr cu-fund-table-header>) inside the fund list's thead: a th with scope col for Fund and
+    // for Position, and an empty td for each other column, so every column has its cell and its width.
+    host: "tr",
   },
   "Data/Fund row": {
     // One row group per fund (<tbody cu-fund-row>): the main row, then its Details row. In Figma the Amount input, the

@@ -1,0 +1,74 @@
+/* Data/Fund table header. Every value is a token. The host is a native <tr>: it keeps its own display. Each cell is on
+   surface/subtle (table header rows), row/header-height tall, with row/cell-padding-x at its sides (the sell amount
+   space/4); the first and last add row/padding-x, all from the Density collection; a 1px border/default line on the top
+   and bottom of every cell. The fund list's table collapses its borders (border-collapse: collapse), so the bottom line
+   is shared with the first Fund row, centered on the line between them, as the Fund rows' dividers are. Headings in
+   Label-strong, text/primary, on one line. The column widths are the Fund row's (fund-row.css), so each cell sits over
+   its column; the action column takes the rest. */
+:host {
+  --cu-fund-row-fund: calc(var(--cu-space-8) * 31);
+  --cu-fund-row-position: calc(var(--cu-space-8) * 16);
+  --cu-fund-row-sell-amount: calc(var(--cu-space-8) * 16);
+  --cu-fund-row-sell-all: calc(var(--cu-space-8) * 16);
+  --cu-fund-row-cost-basis: calc(var(--cu-space-8) * 18);
+  --cu-fund-row-gains: calc(var(--cu-space-8) * 15);
+  --cu-fund-row-tax: calc(var(--cu-space-8) * 14);
+  --cu-fund-row-impact: calc(var(--cu-space-8) * 14);
+}
+
+.cu-fund-table-header__cell {
+  box-sizing: border-box;
+  height: var(--cu-row-header-height);
+  padding: 0 var(--cu-row-cell-padding-x);
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  background: var(--cu-color-surface-subtle);
+  color: var(--cu-color-text-primary);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Position's heading is right-aligned, flush with its figures. */
+.cu-fund-table-header__figure {
+  text-align: right;
+}
+
+/* The first and last cells hold the row's side padding too. */
+.cu-fund-table-header__fund {
+  width: calc(var(--cu-fund-row-fund) + var(--cu-row-padding-x));
+  padding-left: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x));
+}
+
+.cu-fund-table-header__action {
+  padding-right: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x));
+}
+
+.cu-fund-table-header__position {
+  width: var(--cu-fund-row-position);
+}
+
+.cu-fund-table-header__sell-amount {
+  width: var(--cu-fund-row-sell-amount);
+  padding: 0 var(--cu-space-4);
+}
+
+.cu-fund-table-header__sell-all {
+  width: var(--cu-fund-row-sell-all);
+}
+
+.cu-fund-table-header__cost-basis {
+  width: var(--cu-fund-row-cost-basis);
+}
+
+.cu-fund-table-header__gains {
+  width: var(--cu-fund-row-gains);
+}
+
+.cu-fund-table-header__tax {
+  width: var(--cu-fund-row-tax);
+}
+
+.cu-fund-table-header__impact {
+  width: var(--cu-fund-row-impact);
+}

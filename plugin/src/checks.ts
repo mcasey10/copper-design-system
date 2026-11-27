@@ -9,7 +9,8 @@
 //      impact Label-strong (only the cells each mode shows). Lot detail header: every heading Label-strong. Lot detail
 //      row: the read-only shares Body-strong-numeric, the figures Label-numeric, the gain or loss Label-strong-numeric,
 //      the date Label; in hold-period rows the notice's title Body-strong and its sentence Label. Lot details table: the
-//      heading Small-strong. A composite's layers are named by path, so a layer inside a nested instance is never
+//      heading Small-strong. Lot detail totals: the heading Small-strong, the labels Caption, the figures
+//      Label-strong-numeric, the price Label-numeric. Fund table header: Fund and Position Label-strong. A composite's layers are named by path, so a layer inside a nested instance is never
 //      mistaken for the component's own.
 //   3. In every component set, every fill, stroke, stroke width, padding, gap and corner radius is bound to a variable.
 //      With nothing raw, both themes and both densities resolve everywhere. A side with no stroke (width 0, such as
@@ -27,15 +28,24 @@
 //      (row/cell-padding-x). Lot detail row: its main row's height (row/nested-height) and side padding, each cell's side
 //      padding and content row (field/height-sm), the read-only shares' width (size/120); in hold-period rows the
 //      notice's minimum height (row/details-height) and side paddings (row/padding-x, then row/cell-padding-x), and the
-//      bar's left stroke (stroke/accent). Lot details table: the heading's height (row/nested-header-height).
+//      bar's left stroke (stroke/accent). Lot details table: the heading's height (row/nested-header-height). Lot detail
+//      totals: the heading's height (row/nested-header-height), the totals row's height (row/totals-height) and side
+//      padding (row/padding-x), each cell's side padding (row/cell-padding-x) and the gain or loss's gap (space/4). Fund
+//      table header: its height (row/header-height), side padding (row/padding-x) and each cell's side padding
+//      (row/cell-padding-x; the sell amount space/4).
 //   5. The Fund row's Sell amount in active rows: the "Sell amount" label is always shown, by no property; under it the
 //      read-only amount, hidden by default and shown by Show read-only amount, and the Amount input, shown by default by
 //      Show sell amount input. The Lot detail row's Shares to sell, the same way: the Amount input and the All checkbox
 //      shown by default by Show shares input, the read-only shares hidden by default and shown by Show read-only shares.
+//   6. Fund table header: surface/subtle, a border/default line on its top and bottom only (1px each), headings only for
+//      Fund and Position, and each cell as wide as the Fund row's cell of the same name (read from the built Fund row).
+//   7. Lot detail totals: each cell as wide as the Lot detail header's (read from the built header); the arrow shown in
+//      gain and loss and hidden in none; the gain or loss figure and its arrow in finance/gain, finance/loss or
+//      text/primary by Direction; the total shares left-aligned (under their label, the fields' left edge above).
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
-import { Kit, density, size, space } from "@mcasey10/foundry/plugin/core/helpers";
+import { Kit, color, density, size, space } from "@mcasey10/foundry/plugin/core/helpers";
 import { layerAt } from "./layers";
 
 /** The build's variables and text styles, set when the Components page is built (the checks run after it). */
@@ -114,6 +124,20 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
     ...(p.Notice === "hold-period" ? { "Notice › Line › Title": "Body-strong", "Notice › Line › Text": "Label" } : {}),
   }),
   "Data/Lot details table": () => ({ "Heading › Label": "Small-strong" }),
+  "Data/Lot detail totals": () => ({
+    "Heading › Label": "Small-strong",
+    "Totals › Shares to sell › Label": "Caption",
+    "Totals › Shares to sell › Value": "Label-strong-numeric",
+    "Totals › Total cost › Label": "Caption",
+    "Totals › Total cost › Value": "Label-strong-numeric",
+    "Totals › Est gain loss › Label": "Caption",
+    "Totals › Est gain loss › Value › Text": "Label-strong-numeric",
+    "Totals › Est proceeds › Label": "Caption",
+    "Totals › Est proceeds › Value": "Label-strong-numeric",
+    "Totals › Date acquired › Label": "Caption",
+    "Totals › Date acquired › Value": "Label-numeric",
+  }),
+  "Data/Fund table header": () => ({ "Fund › Label": "Label-strong", "Position › Label": "Label-strong" }),
   "Data/Fund row": (p) => ({
     "Main row › Fund › Fund name": "Label",
     "Main row › Fund › Content › Symbol": "Body-strong",
@@ -305,6 +329,36 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   if (setName === "Data/Lot details table") {
     return [[variant.findChild((n) => n.type === "FRAME" && n.name === "Heading"), "height", ...d("row/nested-header-height")]];
   }
+  if (setName === "Data/Lot detail totals") {
+    const totals = variant.findChild((n) => n.type === "FRAME" && n.name === "Totals") as FrameNode | null;
+    const cells: Binding[] = [];
+    for (const name of LOT_CELLS) {
+      const cell = (totals?.findChild((n) => n.type === "FRAME" && n.name === name) ?? null) as FrameNode | null;
+      cells.push([cell, "paddingLeft", ...d("row/cell-padding-x")], [cell, "paddingRight", ...d("row/cell-padding-x")]);
+    }
+    return [
+      [variant.findChild((n) => n.type === "FRAME" && n.name === "Heading"), "height", ...d("row/nested-header-height")],
+      [totals, "height", ...d("row/totals-height")],
+      [totals, "paddingLeft", ...d("row/padding-x")],
+      [totals, "paddingRight", ...d("row/padding-x")],
+      ...cells,
+      [layerAt(variant, ["Totals", "Est gain loss", "Value"]), "itemSpacing", ...sp("space/4")],
+    ];
+  }
+  if (setName === "Data/Fund table header") {
+    const cells: Binding[] = [];
+    for (const name of FUND_ROW_CELLS) {
+      const cell = variant.findChild((n) => n.type === "FRAME" && n.name === name);
+      const padding = name === "Sell amount" ? sp("space/4") : d("row/cell-padding-x");
+      cells.push([cell, "paddingLeft", ...padding], [cell, "paddingRight", ...padding]);
+    }
+    return [
+      [variant, "height", ...d("row/header-height")],
+      [variant, "paddingLeft", ...d("row/padding-x")],
+      [variant, "paddingRight", ...d("row/padding-x")],
+      ...cells,
+    ];
+  }
   const field = variant.findChild((n) => n.type === "FRAME" && n.name === "Field");
   return [
     [field, "height", ...d(md ? "control/height" : "field/height-sm")],
@@ -395,6 +449,80 @@ function shownByProblems(
   return problems;
 }
 
+// ---------------------------------------------------------------- 6. The Fund table header
+
+/** The variable a node's first fill (or stroke) is bound to. */
+const paintVar = (paints: ReadonlyArray<Paint> | PluginAPI["mixed"] | undefined): string | undefined =>
+  Array.isArray(paints) && paints[0]?.type === "SOLID" ? (paints[0] as SolidPaint).boundVariables?.color?.id : undefined;
+
+/** A sibling component or set in the same section, by name. */
+const sibling = (set: BaseNode, name: string) =>
+  (set.parent && "children" in set.parent ? (set.parent as ChildrenMixin).children.find((n) => n.name === name) : undefined) as
+    | ComponentNode
+    | ComponentSetNode
+    | undefined;
+
+function headerProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const fundRow = sibling(set, "Data/Fund row");
+  const rowMain = fundRow ? (variantsOf(fundRow)[0].findChild((n) => n.name === "Main row") as FrameNode | null) : null;
+  if (!rowMain) problems.push(`${set.name}: no Fund row in its section to compare the columns with`);
+  for (const variant of variantsOf(set)) {
+    if (paintVar(variant.fills) !== color(k, "surface/subtle").id) problems.push(`${set.name}: its fill isn't surface/subtle`);
+    if (paintVar(variant.strokes) !== color(k, "border/default").id) problems.push(`${set.name}: its line isn't border/default`);
+    const weights = [variant.strokeTopWeight, variant.strokeRightWeight, variant.strokeBottomWeight, variant.strokeLeftWeight];
+    if (weights.join(",") !== "1,0,1,0") problems.push(`${set.name}: its lines are ${weights.join(" / ")} (top / right / bottom / left), not 1 / 0 / 1 / 0`);
+    for (const name of FUND_ROW_CELLS) {
+      const cell = variant.findChild((n) => n.type === "FRAME" && n.name === name) as FrameNode | null;
+      if (!cell) {
+        problems.push(`${set.name}: no "${name}" cell`);
+        continue;
+      }
+      const label = cell.findChild((n) => n.type === "TEXT" && n.name === "Label");
+      const headed = name === "Fund" || name === "Position";
+      if (!!label !== headed) problems.push(`${where(set, variant, cell)}: ${headed ? "has no heading" : "has a heading; only Fund and Position do"}`);
+      const rowCell = rowMain?.findChild((n) => n.name === name);
+      if (rowCell && Math.abs(rowCell.width - cell.width) > 0.01) problems.push(`${where(set, variant, cell)}: ${cell.width} wide, the Fund row's ${rowCell.width}`);
+    }
+  }
+  return problems;
+}
+
+// ---------------------------------------------------------------- 7. Lot detail totals
+
+/** The gain or loss total's color by Direction (written here, not read from the spec). */
+const TOTALS_INK: Record<string, string> = { none: "text/primary", gain: "finance/gain", loss: "finance/loss" };
+
+function totalsProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const header = sibling(set, "Data/Lot detail header");
+  if (!header) problems.push(`${set.name}: no Lot detail header in its section to compare the columns with`);
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    for (const name of LOT_CELLS) {
+      const cell = layerAt(variant, ["Totals", name]);
+      const head = header ? variantsOf(header)[0].findChild((n) => n.name === name) : null;
+      if (!cell) problems.push(`${set.name} / ${variant.name}: no "Totals › ${name}" cell`);
+      else if (head && Math.abs(head.width - cell.width) > 0.01) problems.push(`${where(set, variant, cell)}: ${cell.width} wide, the Lot detail header's ${head.width}`);
+    }
+    const arrow = layerAt(variant, ["Totals", "Est gain loss", "Value", "Arrow"]);
+    const glyph = arrow && "children" in arrow ? (arrow as FrameNode).findChild((n) => n.name === "Glyph") : null;
+    const text = layerAt(variant, ["Totals", "Est gain loss", "Value", "Text"]);
+    const ink = color(k, TOTALS_INK[p.Direction]).id;
+    if (!arrow || arrow.visible !== (p.Direction !== "none")) problems.push(`${set.name} / ${variant.name}: the arrow is ${arrow?.visible ? "shown" : "hidden"}; it shows in gain and loss only`);
+    if (!glyph || paintVar((glyph as GeometryMixin).fills) !== ink) problems.push(`${set.name} / ${variant.name}: the arrow isn't ${TOTALS_INK[p.Direction]}`);
+    if (!text || paintVar((text as TextNode).fills) !== ink) problems.push(`${set.name} / ${variant.name}: the total gain or loss isn't ${TOTALS_INK[p.Direction]}`);
+    const shares = layerAt(variant, ["Totals", "Shares to sell"]) as FrameNode | null;
+    const value = layerAt(variant, ["Totals", "Shares to sell", "Value"]) as TextNode | null;
+    if (!shares || shares.counterAxisAlignItems !== "MIN" || !value || value.textAlignHorizontal !== "LEFT") {
+      problems.push(`${set.name} / ${variant.name}: the total shares aren't left-aligned under their label`);
+    }
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -416,9 +544,13 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Data/Lot detail row"),
     { component: "Data/Lot detail row", problems: (set) => shownByProblems(set, SHARES_TO_SELL) },
     ...rows("Data/Lot details table"),
+    ...rows("Data/Lot detail totals"),
+    { component: "Data/Lot detail totals", problems: totalsProblems },
     ...rows("Data/Details row"),
     ...rows("Data/Fund row"),
     { component: "Data/Fund row", problems: (set) => shownByProblems(set, SELL_AMOUNT_ACTIVE, (p) => p.Mode === "active") },
+    ...rows("Data/Fund table header"),
+    { component: "Data/Fund table header", problems: headerProblems },
   ],
   linkPages: [],
 };

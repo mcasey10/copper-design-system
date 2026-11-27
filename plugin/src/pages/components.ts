@@ -9,11 +9,13 @@
 // in place, so its instances stay linked. A preview instance whose set's text default doesn't fit its variant gets its
 // own values (PREVIEW_PROPERTIES): Amount input's shares previews show 12.500, not the set's $1,250.00, and each lot row
 // shows a fictional lot. A preview entry may name a "Preview" beside its variant properties: a second instance of the
-// same variant with other values (the read-only lot row). The row components (the lot table's three, Details row, Fund
-// row) stack their preview instances, as rows of a table; the others line them up side by side. Slots in previews are
-// filled: each Lot details table preview holds two lots, and each expanded Details row preview holds a
-// long-term and a short-term table. A composite is built after the sets it nests: the Data section builds Badge, Lot
-// detail header, Lot detail row, Lot details table, Details row, then Fund row.
+// same variant with other values (the read-only lot row). The row components (the lot table's parts, Details row, Fund
+// row, Fund table header) stack their preview instances, as rows of a table; the others line them up side by side. Slots
+// in previews are filled: each Lot details table preview holds two lots, and each expanded Details row preview holds a
+// long-term and a short-term table and then a Lot detail totals (before any shares are chosen, as its lots show). The
+// Fund table header's preview rows also show it over two Fund rows, as a fund list. A composite is built after the sets
+// it nests: the Data section builds Badge, Lot detail header, Lot detail row, Lot details table, Lot detail totals,
+// Details row, Fund row, then Fund table header (its previews hold Fund rows).
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -32,6 +34,9 @@ import { fundRowSpec } from "../components/fundRow";
 import { ensureLotDetailHeader } from "../components/lotDetailHeader";
 import { lotDetailRowSpec } from "../components/lotDetailRow";
 import { DEFAULT_LOTS, ensureLots, lotDetailsTableSpec, placeLots, type Lot } from "../components/lotDetailsTable";
+import { lotDetailTotalsSpec } from "../components/lotDetailTotals";
+import { ensureFundTableHeader } from "../components/fundTableHeader";
+import { space } from "@mcasey10/foundry/plugin/core/helpers";
 import content from "../../../content/figma";
 
 /** The component sets, for the pages built after this one (Foundations' density sample, the check rows). */
@@ -44,8 +49,10 @@ export interface Library {
   lotDetailHeader: ComponentNode;
   lotDetailRow: ComponentSetNode;
   lotDetailsTable: ComponentSetNode;
+  lotDetailTotals: ComponentSetNode;
   detailsRow: ComponentSetNode;
   fundRow: ComponentSetNode;
+  fundTableHeader: ComponentNode;
 }
 
 /** The preview rows under each set: a label, and the modes of its frame by token group. */
@@ -62,8 +69,9 @@ const PREVIEW = "Preview";
  * The instances in each preview row: Button's kinds at both sizes; Checkbox unchecked and checked, at rest and disabled;
  * Text field's default, error and disabled at both sizes; Amount input in dollars at md (default, error, disabled), and at
  * sm in dollars and shares (default) and in shares with an error; Badge with each icon; the Lot detail header; Lot detail
- * row's gain, loss and hold-period gain, and a read-only gain; Lot details table in both Terms; Details row collapsed,
- * expanded and disabled; Fund row in each mode. A single component (no variants) has one entry with no properties.
+ * row's gain, loss and hold-period gain, and a read-only gain; Lot details table in both Terms; Lot detail totals in each
+ * Direction; Details row collapsed, expanded and disabled; Fund row in each mode; the Fund table header. A single
+ * component (no variants) has one entry with no properties.
  */
 export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   "Controls/Button": [
@@ -108,6 +116,7 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Notice: "none", Direction: "gain", [PREVIEW]: "read-only" },
   ],
   "Data/Lot details table": [{ Term: "long-term" }, { Term: "short-term" }],
+  "Data/Lot detail totals": [{ Direction: "none" }, { Direction: "gain" }, { Direction: "loss" }],
   "Data/Details row": [
     { Expanded: "false", State: "default" },
     { Expanded: "true", State: "default" },
@@ -118,10 +127,27 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Mode: "active", "Impact status": "toward" },
     { Mode: "inactive", "Impact status": "neutral" },
   ],
+  "Data/Fund table header": [{}],
 };
 
 /** Sets whose preview instances stack, as rows of a table, rather than sit side by side. */
-const STACKED_PREVIEWS = ["Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Details row", "Data/Fund row"];
+const STACKED_PREVIEWS = [
+  "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals", "Data/Details row", "Data/Fund row",
+  "Data/Fund table header",
+];
+
+/** The price note every totals preview shows (fictional). */
+const PRICE = { "Price as of": "Price as of 11/20/2026", "Price per share": "$133.87 per share" };
+
+/**
+ * A totals preview's values, by Direction: dashes before any shares are chosen; a gain (103.310 shares from a short-term
+ * lot); a loss. Fictional figures, as the Angular stories show them.
+ */
+const TOTALS_PREVIEW: Record<string, Record<string, string>> = {
+  none: { ...PRICE },
+  gain: { "Shares to sell": "103.310", "Total cost": "$12,562.50", "Est gain loss": "+$1,267.61", "Est proceeds": "$13,830.11", ...PRICE },
+  loss: { "Shares to sell": "60.000", "Total cost": "$8,760.00", "Est gain loss": "−$1,173.60", "Est proceeds": "$7,586.40", ...PRICE },
+};
 
 /** A lot row preview's values: the default lot of its variant, read-only when the entry says so. */
 function lotValues(p: Props): Record<string, string | boolean> {
@@ -138,6 +164,7 @@ function lotValues(p: Props): Record<string, string | boolean> {
 export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string, string | boolean> | undefined> = {
   "Input/Amount input": (p) => (p.Unit === "shares" ? { Value: "12.500" } : undefined),
   "Data/Lot detail row": lotValues,
+  "Data/Lot detail totals": (p) => TOTALS_PREVIEW[p.Direction],
 };
 
 /** The lots each Lot details table preview holds, by Term: two each. Fictional figures. */
@@ -164,23 +191,45 @@ const fillTable = (row: ComponentSetNode): Fill => async (table, p) => {
   if (slot) await placeLots(row, slot, PREVIEW_LOTS[p.Term]);
 };
 
-/** Places a long-term and a short-term table, each with its lots, in an expanded Details row's "Lot details" slot. */
-const fillDetails = (tableSet: ComponentSetNode, row: ComponentSetNode): Fill => async (details, p) => {
+/**
+ * Places a long-term and a short-term table, each with its lots, then the totals (before any shares are chosen, as the
+ * lots' fields show), in an expanded Details row's "Lot details" slot.
+ */
+const fillDetails = (tableSet: ComponentSetNode, row: ComponentSetNode, totalsSet: ComponentSetNode): Fill => async (details, p) => {
   if (p.Expanded !== "true") return;
   const slot = slotIn(details, "Lot details");
   if (!slot) return;
-  const tables: InstanceNode[] = [];
+  const placed: InstanceNode[] = [];
   for (const [i, term] of ["long-term", "short-term"].entries()) {
     const table = await ensureInstance(slot, term === "long-term" ? "Long-term" : "Short-term", variantOf(tableSet, { Term: term }), i);
     if (table.layoutSizingHorizontal !== "FILL") table.layoutSizingHorizontal = "FILL";
     await fillTable(row)(table, { Term: term });
-    tables.push(table);
+    placed.push(table);
   }
-  prune(slot, tables);
+  const totals = await ensureInstance(slot, "Totals", variantOf(totalsSet, { Direction: "none" }), 2);
+  if (totals.layoutSizingHorizontal !== "FILL") totals.layoutSizingHorizontal = "FILL";
+  setProps(totals, TOTALS_PREVIEW.none);
+  placed.push(totals);
+  prune(slot, placed);
+};
+
+/** More instances in a preview row after the set's own: added at `from` in the row's "Instances" frame. */
+type More = (kit: Kit, items: FrameNode, from: number) => Promise<SceneNode[]>;
+
+/** The Fund table header over an automated and an active Fund row, with no gap, as a fund list shows them. */
+const fundList = (header: ComponentNode, fundRow: ComponentSetNode): More => async (kit, items, from) => {
+  const list = ensureFrame(items, "Fund list", { gap: space(kit, "space/0") }, from);
+  const parts: SceneNode[] = [await ensureInstance(list, header.name, header, 0)];
+  for (const [i, mode] of ["automated", "active"].entries()) {
+    const variant = variantOf(fundRow, { Mode: mode, "Impact status": "neutral" });
+    parts.push(await ensureInstance(list, variant.name, variant, i + 1));
+  }
+  prune(list, parts);
+  return [list];
 };
 
 /** The "Previews/<name>" frame at `index` in a section: one row per PREVIEW_ROWS entry, each with its modes set. */
-async function previews(kit: Kit, section: FrameNode, index: number, main: ComponentSetNode | ComponentNode, fill?: Fill) {
+async function previews(kit: Kit, section: FrameNode, index: number, main: ComponentSetNode | ComponentNode, fill?: Fill, more?: More) {
   const name = `Previews/${main.name}`;
   const legacy = section.children.find((c) => c.type === "FRAME" && c.name === "Previews");
   if (legacy && !section.children.some((c) => c.name === name)) legacy.name = name;
@@ -213,6 +262,7 @@ async function previews(kit: Kit, section: FrameNode, index: number, main: Compo
       await fill?.(instance, props);
       instances.push(instance);
     }
+    if (more) instances.push(...(await more(kit, items, instances.length)));
     prune(items, instances);
     prune(row, [caption, items]);
     rows.push(row);
@@ -263,14 +313,22 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
     (set) => ensureLots(kit, set, { header: lotDetailHeader, row: lotDetailRow }),
     fillTable(lotDetailRow)
   );
+  const lotDetailTotals = await component(kit, page, scaffold, data, 13, lotDetailTotalsSpec(kit));
   const detailsRow = await component(
-    kit, page, scaffold, data, 13, detailsRowSpec(kit, { badge }),
+    kit, page, scaffold, data, 16, detailsRowSpec(kit, { badge }),
     (set) => ensureLotDetails(kit, set),
-    fillDetails(lotDetailsTable, lotDetailRow)
+    fillDetails(lotDetailsTable, lotDetailRow, lotDetailTotals)
   );
-  const fundRow = await component(kit, page, scaffold, data, 16, fundRowSpec(kit, { checkbox, amountInput, button, detailsRow }));
+  const fundRow = await component(kit, page, scaffold, data, 19, fundRowSpec(kit, { checkbox, amountInput, button, detailsRow }));
+  // The fund list's header (a single component), after the Fund row, since its previews hold Fund rows.
+  const fundTableHeader = await ensureFundTableHeader(kit, page, data, 22);
+  await previews(kit, data, 23, fundTableHeader, undefined, fundList(fundTableHeader, fundRow));
+  await scaffold.usage(data, 24, fundTableHeader.name);
 
-  return { button, checkbox, textField, amountInput, badge, lotDetailHeader, lotDetailRow, lotDetailsTable, detailsRow, fundRow };
+  return {
+    button, checkbox, textField, amountInput, badge, lotDetailHeader, lotDetailRow, lotDetailsTable, lotDetailTotals, detailsRow, fundRow,
+    fundTableHeader,
+  };
 }
 
 /** Builds the Components page in place and returns the component sets. */

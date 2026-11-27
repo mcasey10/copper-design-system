@@ -1,0 +1,32 @@
+<caption class="cu-lot-detail-totals__caption">
+  <span class="cu-lot-detail-totals__heading cu-text-small-strong">Total impact of selected shares to sell</span>
+</caption>
+<thead>
+  <tr [class]="classes()">
+    <th class="cu-lot-detail-totals__cell cu-lot-detail-totals__label cu-lot-detail-totals__shares-to-sell" scope="col"><span class="cu-lot-detail-totals__line cu-text-caption">Total shares to sell</span></th>
+    <td class="cu-lot-detail-totals__cell cu-lot-detail-totals__label cu-lot-detail-totals__shares-owned"></td>
+    <th class="cu-lot-detail-totals__cell cu-lot-detail-totals__label cu-lot-detail-totals__total-cost cu-lot-detail-totals__figure" scope="col"><span class="cu-lot-detail-totals__line cu-text-caption">Total cost</span></th>
+    <th class="cu-lot-detail-totals__cell cu-lot-detail-totals__label cu-lot-detail-totals__gain-loss cu-lot-detail-totals__figure" scope="col"><span class="cu-lot-detail-totals__line cu-text-caption">Total est. gain/loss</span></th>
+    <td class="cu-lot-detail-totals__cell cu-lot-detail-totals__label cu-lot-detail-totals__per-share"></td>
+    <th class="cu-lot-detail-totals__cell cu-lot-detail-totals__label cu-lot-detail-totals__proceeds cu-lot-detail-totals__figure" scope="col"><span class="cu-lot-detail-totals__line cu-text-caption">Total est. proceeds</span></th>
+    <th class="cu-lot-detail-totals__cell cu-lot-detail-totals__label cu-lot-detail-totals__date" scope="col"><span class="cu-lot-detail-totals__line cu-text-caption">{{ priceAsOf() }}</span></th>
+  </tr>
+</thead>
+<tbody>
+  <tr [class]="classes()">
+    <td class="cu-lot-detail-totals__cell cu-lot-detail-totals__value cu-lot-detail-totals__shares-to-sell"><span class="cu-lot-detail-totals__line cu-text-label-strong-numeric">{{ sharesToSell() }}</span></td>
+    <td class="cu-lot-detail-totals__cell cu-lot-detail-totals__value cu-lot-detail-totals__shares-owned"></td>
+    <td class="cu-lot-detail-totals__cell cu-lot-detail-totals__value cu-lot-detail-totals__total-cost cu-lot-detail-totals__figure"><span class="cu-lot-detail-totals__line cu-text-label-strong-numeric">{{ totalCost() }}</span></td>
+    <td class="cu-lot-detail-totals__cell cu-lot-detail-totals__value cu-lot-detail-totals__gain-loss cu-lot-detail-totals__figure">
+      <span class="cu-lot-detail-totals__direction">
+        @if (direction() !== "none") {
+          <svg class="cu-lot-detail-totals__arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="arrow()" /></svg>
+        }
+        <span class="cu-lot-detail-totals__line cu-text-label-strong-numeric">{{ estGainLoss() }}</span>
+      </span>
+    </td>
+    <td class="cu-lot-detail-totals__cell cu-lot-detail-totals__value cu-lot-detail-totals__per-share"></td>
+    <td class="cu-lot-detail-totals__cell cu-lot-detail-totals__value cu-lot-detail-totals__proceeds cu-lot-detail-totals__figure"><span class="cu-lot-detail-totals__line cu-text-label-strong-numeric">{{ estProceeds() }}</span></td>
+    <td class="cu-lot-detail-totals__cell cu-lot-detail-totals__value cu-lot-detail-totals__date"><span class="cu-lot-detail-totals__line cu-text-label-numeric">{{ pricePerShare() }}</span></td>
+  </tr>
+</tbody>

@@ -7,5 +7,7 @@ export { Badge } from "./badge/badge";
 export { LotDetailHeader } from "./lot-detail-header/lot-detail-header";
 export { LotDetailRow } from "./lot-detail-row/lot-detail-row";
 export { LotDetailsTable } from "./lot-details-table/lot-details-table";
+export { LotDetailTotals } from "./lot-detail-totals/lot-detail-totals";
 export { DetailsRow } from "./details-row/details-row";
+export { FundTableHeader } from "./fund-table-header/fund-table-header";
 export { FundRow } from "./fund-row/fund-row";

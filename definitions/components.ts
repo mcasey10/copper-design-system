@@ -109,6 +109,21 @@ const DEFINITIONS = {
     variants: { Term: ["long-term", "short-term"] },
     properties: [slot("Lots")],
   },
+  // 3 variants. The totals of the shares chosen to sell, under a fund's lot tables: total shares, cost, estimated gain or
+  // loss and proceeds, and the price they're estimated at. Direction gives the total gain or loss its arrow and color
+  // (none: no figure yet, or zero); its sign is in the text. The columns are the lot tables'. The price note is written
+  // whole by the application, as the lot row's notice sentence is.
+  "Data/Lot detail totals": {
+    variants: { Direction: ["none", "gain", "loss"] },
+    properties: [
+      text("Shares to sell", "—"),
+      text("Total cost", "—"),
+      text("Est gain loss", "—"),
+      text("Est proceeds", "—"),
+      text("Price as of", "Price as of 01/01/2000"),
+      text("Price per share", "$0.00 per share"),
+    ],
+  },
   "Data/Details row": {
     variants: { Expanded: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
     properties: [
@@ -118,6 +133,9 @@ const DEFINITIONS = {
       slot("Lot details"),
     ],
   },
+  // 1 variant (a single component, no properties). The column headings of a fund list, at the Fund row's column widths:
+  // Fund and Position; the other columns are labeled inside their cells.
+  "Data/Fund table header": { variants: {}, properties: [] },
   // 3 × 3 = 9 variants. One holding in the fund list of Fund Selection: automated (the system's recommended sale,
   // read-only), active (in the sale, in Manual mode), inactive (not in the sale). Mode is the row's axis; every other
   // difference is a boolean. Impact status colors the Impact value by direction against the target allocation, always

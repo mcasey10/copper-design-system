@@ -1,0 +1,116 @@
+/* Data/Lot detail totals. Every value is a token. The host is a native <table>: it fills its container, lays out its
+   columns at the lot tables' fixed widths (table-layout: fixed; the same widths as lot-detail-header.css), and keeps its
+   borders separate with no spacing. No fill of its own: it sits on the inset panel. The caption is the heading,
+   row/nested-header-height tall, in Small-strong, text/primary, flush with the table's left edge. The labels row and the
+   values row are each half of row/totals-height (40 / 36), the labels at the bottom of theirs and the values at the top,
+   so a label sits right over its value, centered in the row as in the Figma component. Each cell has row/cell-padding-x
+   at its sides, the first and last adding row/padding-x. Labels in Caption, text/muted-on-tint; figures in
+   Label-strong-numeric, the price in Label-numeric, text/primary. In a container narrower than its columns it keeps them,
+   as the lot tables do. */
+:host {
+  --cu-lot-shares-to-sell: calc(var(--cu-space-8) * 24);
+  --cu-lot-shares-owned: calc(var(--cu-space-8) * 27);
+  --cu-lot-total-cost: calc(var(--cu-space-8) * 26);
+  --cu-lot-gain-loss: calc(var(--cu-space-8) * 23);
+  --cu-lot-per-share: calc(var(--cu-space-8) * 15);
+  --cu-lot-proceeds: calc(var(--cu-space-8) * 24);
+  width: 100%;
+  min-width: calc(var(--cu-space-8) * 154 + var(--cu-row-padding-x) * 2);
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.cu-lot-detail-totals__caption {
+  padding: 0;
+  text-align: left;
+}
+
+.cu-lot-detail-totals__heading {
+  display: flex;
+  align-items: center;
+  height: var(--cu-row-nested-header-height);
+  color: var(--cu-color-text-primary);
+  white-space: nowrap;
+}
+
+.cu-lot-detail-totals__cell {
+  box-sizing: border-box;
+  height: calc(var(--cu-row-totals-height) / 2);
+  padding: 0 var(--cu-row-cell-padding-x);
+  color: var(--cu-color-text-primary);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cu-lot-detail-totals__label {
+  color: var(--cu-color-text-muted-on-tint);
+  vertical-align: bottom;
+}
+
+.cu-lot-detail-totals__value {
+  vertical-align: top;
+}
+
+.cu-lot-detail-totals__line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Figures and their labels are right-aligned, as their columns; the total shares stay left, under their label. */
+.cu-lot-detail-totals__figure {
+  text-align: right;
+}
+
+/* The total gain or loss: the arrow and the figure, space/4 apart, in the direction's color; none has no arrow. */
+.cu-lot-detail-totals__direction {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--cu-space-4);
+}
+
+.cu-lot-detail-totals__arrow {
+  flex: none;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: currentColor;
+}
+
+.cu-lot-detail-totals--gain .cu-lot-detail-totals__direction {
+  color: var(--cu-color-finance-gain);
+}
+
+.cu-lot-detail-totals--loss .cu-lot-detail-totals__direction {
+  color: var(--cu-color-finance-loss);
+}
+
+/* The first and last cells hold the row's side padding too. */
+.cu-lot-detail-totals__shares-to-sell {
+  width: calc(var(--cu-lot-shares-to-sell) + var(--cu-row-padding-x));
+  padding-left: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x));
+}
+
+.cu-lot-detail-totals__date {
+  padding-right: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x));
+}
+
+.cu-lot-detail-totals__shares-owned {
+  width: var(--cu-lot-shares-owned);
+}
+
+.cu-lot-detail-totals__total-cost {
+  width: var(--cu-lot-total-cost);
+}
+
+.cu-lot-detail-totals__gain-loss {
+  width: var(--cu-lot-gain-loss);
+}
+
+.cu-lot-detail-totals__per-share {
+  width: var(--cu-lot-per-share);
+}
+
+.cu-lot-detail-totals__proceeds {
+  width: var(--cu-lot-proceeds);
+}
