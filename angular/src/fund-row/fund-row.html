@@ -53,7 +53,7 @@
     @if (mode() !== "inactive") {
       <div class="cu-fund-row__stack">
         <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">Est. ST gains</span>
-        <div class="cu-fund-row__value"><span class="cu-fund-row__line cu-text-body-strong-numeric">{{ estShortTermGains() }}</span></div>
+        <div class="cu-fund-row__value"><cu-figure class="cu-fund-row__line" size="medium" [direction]="directionOf(estShortTermGains())" [value]="estShortTermGains()" /></div>
       </div>
     }
   </td>
@@ -61,7 +61,7 @@
     @if (mode() !== "inactive") {
       <div class="cu-fund-row__stack">
         <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">Est. LT gains</span>
-        <div class="cu-fund-row__value"><span class="cu-fund-row__line cu-text-body-strong-numeric">{{ estLongTermGains() }}</span></div>
+        <div class="cu-fund-row__value"><cu-figure class="cu-fund-row__line" size="medium" [direction]="directionOf(estLongTermGains())" [value]="estLongTermGains()" /></div>
       </div>
     }
   </td>
@@ -77,7 +77,7 @@
     @if (mode() !== "inactive") {
       <div class="cu-fund-row__stack">
         <span class="cu-fund-row__line cu-fund-row__muted cu-text-eyebrow">Impact</span>
-        <div class="cu-fund-row__value"><span class="cu-fund-row__line cu-fund-row__impact-value cu-text-label-strong">{{ impact() }}</span></div>
+        <div class="cu-fund-row__value"><cu-figure class="cu-fund-row__line" size="small" [direction]="impactDirection()" [value]="impact()" /></div>
       </div>
     }
   </td>

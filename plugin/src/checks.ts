@@ -4,9 +4,10 @@
 //      link-text rows check one layer in every variant, so they can't hold a rule that depends on the kind.)
 //   2. Each newer component's text layers use their text styles: Checkbox's label is Label; Amount input's label is
 //      Label, its value Body-numeric (tabular figures), its helper Label, or Label-strong in an error; Badge's label is
-//      Badge. Details row: the details text Small-italic, the trigger's label Label. Fund row: the fund name Label, the
-//      symbol and the method Body-strong, eyebrow labels and the shares Eyebrow, figures Body-strong-numeric, the
-//      impact Label-strong (only the cells each mode shows). Lot detail header: every heading Label-strong. Lot detail
+//      Badge. Figure: its value in its Size's style (large Heading, medium Body-strong-numeric, small Label-strong).
+//      Details row: the details text Small-italic, the trigger's label Label. Fund row: the fund name Label, the
+//      symbol and the method Body-strong, eyebrow labels and the shares Eyebrow, the sell amount and the tax
+//      Body-strong-numeric (only the cells each mode shows). Lot detail header: every heading Label-strong. Lot detail
 //      row: the read-only shares Body-strong-numeric, the figures Label-numeric, the gain or loss Label-strong-numeric,
 //      the date Label; in hold-period rows the notice's title Body-strong and its sentence Label. Lot details table: the
 //      heading Small-strong. Lot detail totals: the heading Small-strong, the labels Caption, the figures
@@ -19,7 +20,7 @@
 //   4. Sizes: heights, side paddings and the field's gaps are bound to Density variables, not straight to Size or
 //      Spacing, so both densities resolve: Button's primary and secondary kinds (the link kind hugs its label), and every
 //      Text field and Amount input. A component that is the same in both densities is bound to its Size and Spacing steps and to no
-//      Density variable: Checkbox's box is size/16; Badge's padding is space/2 above and below and space/8 at the sides,
+//      Density variable (Checkbox, Badge, Figure): Checkbox's box is size/16; Badge's padding is space/2 above and below and space/8 at the sides,
 //      its gap space/4 and its icon size/16. Details row: its header's minimum height and side padding
 //      (row/details-height, row/details-padding-x). Fund row: its main row's height, side padding, top padding and
 //      bottom padding (row/height, row/padding-x, row/padding-top, row/padding-bottom), each cell's side padding
@@ -49,6 +50,9 @@
 //      status/warning-icon, the bar in status/warning-accent and no stroke; neutral: status/neutral-surface, the information
 //      sign in status/neutral-icon, a 1px border/subtle stroke on every side and no bar); the action a link sm Button,
 //      exposed, shown by Show action; the title shown by Show title.
+//   9. Figure: its value in its Direction's color (none text/primary, gain finance/gain, loss finance/loss, toward
+//      finance/toward, away finance/away). Fund row: in automated and active rows the estimated gains and the Impact are
+//      exposed Figure instances (medium for the gains, small for the Impact), and the set has no text property for them.
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
@@ -147,6 +151,7 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   }),
   "Data/Fund table header": () => ({ "Fund › Label": "Label-strong", "Position › Label": "Label-strong" }),
   "Feedback/Notice": () => ({ "Text › Title": "Body-strong", "Text › Body": "Small" }),
+  "Data/Figure": (p) => ({ Value: FIGURE_STYLES[p.Size] }),
   "Data/Fund row": (p) => ({
     "Main row › Fund › Fund name": "Label",
     "Main row › Fund › Content › Symbol": "Body-strong",
@@ -160,16 +165,16 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
           "Main row › Cost basis › Label": "Eyebrow",
           "Main row › Cost basis › Content › Method": "Body-strong",
           "Main row › Short term gains › Label": "Eyebrow",
-          "Main row › Short term gains › Content › Value": "Body-strong-numeric",
           "Main row › Long term gains › Label": "Eyebrow",
-          "Main row › Long term gains › Content › Value": "Body-strong-numeric",
           "Main row › Tax › Label": "Eyebrow",
           "Main row › Tax › Content › Value": "Body-strong-numeric",
           "Main row › Impact › Label": "Eyebrow",
-          "Main row › Impact › Content › Value": "Label-strong",
         }),
   }),
 };
+
+/** A Figure's text style by Size (written here, not read from the spec). */
+const FIGURE_STYLES: Record<string, string> = { large: "Heading", medium: "Body-strong-numeric", small: "Label-strong" };
 
 /** A text layer by name anywhere in the variant, or by path ("Main row › Tax › Value") for a composite. */
 const textLayer = (variant: ComponentNode, layer: string): TextNode | null => {
@@ -385,6 +390,8 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       ...cells,
     ];
   }
+  // Figure hugs its text: it has no size of its own, and nothing in it is bound to a Density variable (checked below).
+  if (setName === "Data/Figure") return [];
   const field = variant.findChild((n) => n.type === "FRAME" && n.name === "Field");
   return [
     [field, "height", ...d(md ? "control/height" : "field/height-sm")],
@@ -410,7 +417,7 @@ const FUND_ROW_VALUES: Record<string, string[]> = {
 const LOT_CELLS = ["Shares to sell", "Shares owned", "Total cost", "Est gain loss", "Per share", "Est proceeds", "Date acquired"];
 
 /** Components that are the same in both densities: nothing in them may be bound to a Density variable. */
-const SAME_IN_BOTH_DENSITIES = ["Controls/Checkbox", "Data/Badge"];
+const SAME_IN_BOTH_DENSITIES = ["Controls/Checkbox", "Data/Badge", "Data/Figure"];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
   const k = theKit();
@@ -594,6 +601,49 @@ function noticeProblems(set: ComponentNode | ComponentSetNode): string[] {
   return problems;
 }
 
+// ---------------------------------------------------------------- 9. Figure, and the Fund row's Figures
+
+/** A Figure's color by Direction (written here, not read from the spec). */
+const FIGURE_INK: Record<string, string> = {
+  none: "text/primary", gain: "finance/gain", loss: "finance/loss", toward: "finance/toward", away: "finance/away",
+};
+
+function figureProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const value = variant.findChild((n) => n.type === "TEXT" && n.name === "Value") as TextNode | null;
+    if (!value || paintVar(value.fills) !== color(k, FIGURE_INK[p.Direction]).id) {
+      problems.push(`${set.name} / ${variant.name}: the value isn't ${FIGURE_INK[p.Direction]}`);
+    }
+  }
+  return problems;
+}
+
+/** The Fund row's cells that hold a Figure, and its Size (written here, not read from the spec). */
+const FUND_ROW_FIGURES: Record<string, string> = { "Short term gains": "medium", "Long term gains": "medium", Impact: "small" };
+
+function fundRowFigureProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const problems: string[] = [];
+  if (set.type === "COMPONENT_SET") {
+    for (const key of Object.keys(set.componentPropertyDefinitions)) {
+      const name = key.split("#")[0];
+      if (["Est short term gains", "Est long term gains", "Impact"].indexOf(name) >= 0) problems.push(`${set.name}: still has the text property ${name}; it is the Figure's Value`);
+    }
+  }
+  for (const variant of variantsOf(set)) {
+    if (propsOf(variant).Mode === "inactive") continue;
+    for (const [cell, size] of Object.entries(FUND_ROW_FIGURES)) {
+      const figure = layerAt(variant, ["Main row", cell, "Content", "Value"]) as InstanceNode | null;
+      const main = figure?.type === "INSTANCE" ? figure.mainComponent : null;
+      if (!figure || figure.type !== "INSTANCE" || !figure.isExposedInstance) problems.push(`${set.name} / ${variant.name}: ${cell}'s value isn't an exposed Figure instance`);
+      else if (main?.parent?.name !== "Data/Figure" || main.name.indexOf(`Size=${size}`) < 0) problems.push(`${set.name} / ${variant.name}: ${cell}'s value isn't a ${size} Figure`);
+    }
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -611,6 +661,8 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Input/Text field"),
     ...rows("Input/Amount input"),
     ...rows("Data/Badge"),
+    ...rows("Data/Figure"),
+    { component: "Data/Figure", problems: figureProblems },
     ...rows("Data/Lot detail header"),
     ...rows("Data/Lot detail row"),
     { component: "Data/Lot detail row", problems: (set) => shownByProblems(set, SHARES_TO_SELL) },
@@ -620,6 +672,7 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Data/Details row"),
     ...rows("Data/Fund row"),
     { component: "Data/Fund row", problems: (set) => shownByProblems(set, SELL_AMOUNT_ACTIVE, (p) => p.Mode === "active") },
+    { component: "Data/Fund row", problems: fundRowFigureProblems },
     ...rows("Data/Fund table header"),
     { component: "Data/Fund table header", problems: headerProblems },
     ...rows("Feedback/Notice"),

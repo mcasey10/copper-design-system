@@ -32,11 +32,12 @@ import { textFieldSpec } from "../components/textField";
 import { amountInputSpec } from "../components/amountInput";
 import { badgeSpec } from "../components/badge";
 import { detailsRowSpec, ensureLotDetails } from "../components/detailsRow";
-import { fundRowSpec } from "../components/fundRow";
+import { dropImpactStatusVariants, fundRowSpec } from "../components/fundRow";
+import { figureSpec } from "../components/figure";
 import { ensureLotDetailHeader } from "../components/lotDetailHeader";
 import { lotDetailRowSpec } from "../components/lotDetailRow";
 import { DEFAULT_LOTS, ensureLots, lotDetailsTableSpec, placeLots, sampleLot, type Lot } from "../components/lotDetailsTable";
-import { lotTotals, picksOf, PRICE_AS_OF } from "../../../definitions/sample";
+import { fundRow as sampleRow, lotTotals, picksOf, PRICE_AS_OF } from "../../../definitions/sample";
 import { lotDetailTotalsSpec } from "../components/lotDetailTotals";
 import { ensureFundTableHeader } from "../components/fundTableHeader";
 import { noticeSpec } from "../components/notice";
@@ -50,6 +51,7 @@ export interface Library {
   textField: ComponentSetNode;
   amountInput: ComponentSetNode;
   badge: ComponentSetNode;
+  figure: ComponentSetNode;
   lotDetailHeader: ComponentNode;
   lotDetailRow: ComponentSetNode;
   lotDetailsTable: ComponentSetNode;
@@ -73,7 +75,8 @@ const PREVIEW = "Preview";
 /**
  * The instances in each preview row: Button's kinds at both sizes; Checkbox unchecked and checked, at rest and disabled;
  * Text field's default, error and disabled at both sizes; Amount input in dollars at md (default, error, disabled), and at
- * sm in dollars and shares (default) and in shares with an error; Badge with each icon; the Lot detail header; Lot detail
+ * sm in dollars and shares (default) and in shares with an error; Badge with each icon; Figure in each direction at the
+ * medium size, then a large gain and a small impact; the Lot detail header; Lot detail
  * row's gain, loss and hold-period gain, and a read-only gain; Lot details table in both Terms; Lot detail totals in each
  * Direction; Details row collapsed, expanded and disabled; Fund row in each mode; the Fund table header; Notice in each
  * tone, and the warning without its title and without its action. A single component (no variants) has one entry with no
@@ -114,6 +117,15 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Tone: "warning", Icon: "warning" },
     { Tone: "warning", Icon: "clock" },
   ],
+  "Data/Figure": [
+    { Direction: "none", Size: "medium" },
+    { Direction: "gain", Size: "medium" },
+    { Direction: "loss", Size: "medium" },
+    { Direction: "toward", Size: "medium" },
+    { Direction: "away", Size: "medium" },
+    { Direction: "gain", Size: "large" },
+    { Direction: "toward", Size: "small" },
+  ],
   "Data/Lot detail header": [{}],
   "Data/Lot detail row": [
     { Notice: "none", Direction: "gain" },
@@ -128,11 +140,7 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Expanded: "true", State: "default" },
     { Expanded: "false", State: "disabled" },
   ],
-  "Data/Fund row": [
-    { Mode: "automated", "Impact status": "neutral" },
-    { Mode: "active", "Impact status": "toward" },
-    { Mode: "inactive", "Impact status": "neutral" },
-  ],
+  "Data/Fund row": [{ Mode: "automated" }, { Mode: "active" }, { Mode: "inactive" }],
   "Data/Fund table header": [{}],
   "Feedback/Notice": [
     { Tone: "warning" },
@@ -190,6 +198,54 @@ const TOTALS_PREVIEW: Record<string, Record<string, string>> = {
   loss: totalsPreview("bond"),
 };
 
+/** The sample sale's rows (definitions/sample.ts), by the preview's Mode: the growth fund, the bond fund, and the
+ * international fund, not in the sale. */
+const FUND_PREVIEW: Record<string, ReturnType<typeof sampleRow>> = {
+  automated: sampleRow("growth", "automated"),
+  active: sampleRow("bond", "automated"),
+  inactive: sampleRow("international"),
+};
+
+/** A Fund row preview's text property values. */
+function fundRowValues(p: Props): Record<string, string> {
+  const r = FUND_PREVIEW[p.Mode];
+  return { "Fund name": r.fundName, Symbol: r.symbol, Shares: r.shares, Balance: r.balance, "Sell amount": r.sellAmount || "—", "Est tax": r.estTax };
+}
+
+/** A Figure preview's value: the sample sale's figure of its direction. */
+const FIGURE_PREVIEW: Record<string, string> = {
+  none: FUND_PREVIEW.active.estTax,
+  gain: FUND_PREVIEW.automated.estShortTermGains,
+  loss: FUND_PREVIEW.active.estLongTermGains,
+  toward: FUND_PREVIEW.automated.impact,
+  away: FUND_PREVIEW.active.impact,
+};
+
+/** The direction a figure's text gives it: a gain or loss by its sign, none otherwise. */
+const signDirection = (value: string) => (value.startsWith("+") ? "gain" : /^[\u2212-]/.test(value) ? "loss" : "none");
+
+/**
+ * Sets a Fund row preview's nested instances: each Figure's value and direction (the gains by their sign, the Impact by
+ * its status), and the active row's Amount input to its sell amount.
+ */
+const fillFundRow: Fill = async (row, p) => {
+  if (p.Mode === "inactive") return;
+  const r = FUND_PREVIEW[p.Mode];
+  const nested = (cell: string, name: string) =>
+    row.findOne((n) => n.type === "INSTANCE" && n.name === name && n.parent?.parent?.name === cell) as InstanceNode | null;
+  const figures: [string, string, string][] = [
+    ["Short term gains", r.estShortTermGains, signDirection(r.estShortTermGains)],
+    ["Long term gains", r.estLongTermGains, signDirection(r.estLongTermGains)],
+    ["Impact", r.impact, r.impactStatus === "neutral" ? "none" : r.impactStatus],
+  ];
+  for (const [cell, value, direction] of figures) {
+    const figure = nested(cell, "Value");
+    if (figure) setProps(figure, { Value: value, Direction: direction });
+  }
+  const input = nested("Sell amount", "Amount input");
+  if (input) setProps(input, { Value: r.sellAmount });
+};
+
 /** A lot row preview's values: the default lot of its variant, read-only when the entry says so. */
 function lotValues(p: Props): Record<string, string | boolean> {
   const lot = DEFAULT_LOTS.find((l) => l.props.Notice === p.Notice && l.props.Direction === p.Direction) ?? DEFAULT_LOTS[0];
@@ -204,6 +260,8 @@ function lotValues(p: Props): Record<string, string | boolean> {
  */
 export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string, string | boolean> | undefined> = {
   "Input/Amount input": (p) => (p.Unit === "shares" ? { Value: "12.500" } : undefined),
+  "Data/Figure": (p) => ({ Value: FIGURE_PREVIEW[p.Direction] }),
+  "Data/Fund row": fundRowValues,
   "Data/Lot detail row": lotValues,
   "Data/Lot detail totals": (p) => TOTALS_PREVIEW[p.Direction],
   "Feedback/Notice": noticeValues,
@@ -260,8 +318,11 @@ const fundList = (header: ComponentNode, fundRow: ComponentSetNode): More => asy
   const list = ensureFrame(items, "Fund list", { gap: space(kit, "space/0") }, from);
   const parts: SceneNode[] = [await ensureInstance(list, header.name, header, 0)];
   for (const [i, mode] of ["automated", "active"].entries()) {
-    const variant = variantOf(fundRow, { Mode: mode, "Impact status": "neutral" });
-    parts.push(await ensureInstance(list, variant.name, variant, i + 1));
+    const variant = variantOf(fundRow, { Mode: mode });
+    const row = await ensureInstance(list, variant.name, variant, i + 1);
+    setProps(row, fundRowValues({ Mode: mode }));
+    await fillFundRow(row, { Mode: mode });
+    parts.push(row);
   }
   prune(list, parts);
   return [list];
@@ -342,33 +403,38 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
 
   const data = await scaffold.section(3, "Data");
   const badge = await component(kit, page, scaffold, data, 1, badgeSpec(kit));
+  // Figure, a leaf the Fund row (and the Summary banner) nest.
+  const figure = await component(kit, page, scaffold, data, 4, figureSpec(kit));
   // The lot table's parts, leaves first: the header (a single component), the row, the table.
-  const lotDetailHeader = await ensureLotDetailHeader(kit, page, data, 4);
-  await previews(kit, data, 5, lotDetailHeader);
-  await scaffold.usage(data, 6, lotDetailHeader.name);
-  const lotDetailRow = await component(kit, page, scaffold, data, 7, lotDetailRowSpec(kit, { amountInput, checkbox }));
+  const lotDetailHeader = await ensureLotDetailHeader(kit, page, data, 7);
+  await previews(kit, data, 8, lotDetailHeader);
+  await scaffold.usage(data, 9, lotDetailHeader.name);
+  const lotDetailRow = await component(kit, page, scaffold, data, 10, lotDetailRowSpec(kit, { amountInput, checkbox }));
   const lotDetailsTable = await component(
-    kit, page, scaffold, data, 10, lotDetailsTableSpec(kit, { header: lotDetailHeader, row: lotDetailRow }),
+    kit, page, scaffold, data, 13, lotDetailsTableSpec(kit, { header: lotDetailHeader, row: lotDetailRow }),
     (set) => ensureLots(kit, set, { header: lotDetailHeader, row: lotDetailRow }),
     fillTable(lotDetailRow)
   );
-  const lotDetailTotals = await component(kit, page, scaffold, data, 13, lotDetailTotalsSpec(kit));
+  const lotDetailTotals = await component(kit, page, scaffold, data, 16, lotDetailTotalsSpec(kit));
   const detailsRow = await component(
-    kit, page, scaffold, data, 16, detailsRowSpec(kit, { badge }),
+    kit, page, scaffold, data, 19, detailsRowSpec(kit, { badge }),
     (set) => ensureLotDetails(kit, set),
     fillDetails(lotDetailsTable, lotDetailRow, lotDetailTotals)
   );
-  const fundRow = await component(kit, page, scaffold, data, 19, fundRowSpec(kit, { checkbox, amountInput, button, detailsRow }));
+  dropImpactStatusVariants(page);
+  const fundRow = await component(
+    kit, page, scaffold, data, 22, fundRowSpec(kit, { checkbox, amountInput, button, detailsRow, figure }), undefined, fillFundRow
+  );
   // The fund list's header (a single component), after the Fund row, since its previews hold Fund rows.
-  const fundTableHeader = await ensureFundTableHeader(kit, page, data, 22);
-  await previews(kit, data, 23, fundTableHeader, undefined, fundList(fundTableHeader, fundRow));
-  await scaffold.usage(data, 24, fundTableHeader.name);
+  const fundTableHeader = await ensureFundTableHeader(kit, page, data, 25);
+  await previews(kit, data, 26, fundTableHeader, undefined, fundList(fundTableHeader, fundRow));
+  await scaffold.usage(data, 27, fundTableHeader.name);
 
   const feedback = await scaffold.section(4, "Feedback");
   const notice = await component(kit, page, scaffold, feedback, 1, noticeSpec(kit, { button }), undefined, fillNotice);
 
   return {
-    button, checkbox, textField, amountInput, badge, lotDetailHeader, lotDetailRow, lotDetailsTable, lotDetailTotals, detailsRow, fundRow,
+    button, checkbox, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow, lotDetailsTable, lotDetailTotals, detailsRow, fundRow,
     fundTableHeader, notice,
   };
 }

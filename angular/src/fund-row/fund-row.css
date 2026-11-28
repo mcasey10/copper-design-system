@@ -142,11 +142,5 @@
   color: var(--cu-color-text-muted);
 }
 
-/* Impact: toward or away from the target allocation; text/primary without a target. */
-.cu-fund-row--impact-toward .cu-fund-row__impact-value {
-  color: var(--cu-color-finance-toward);
-}
-
-.cu-fund-row--impact-away .cu-fund-row__impact-value {
-  color: var(--cu-color-finance-away);
-}
+/* The gains and the Impact are Figures (figure/figure.css): a gain colored by its sign, the Impact toward or away from
+   the target allocation. */

@@ -77,6 +77,15 @@ const DEFINITIONS = {
     variants: { Tone: ["warning"], Icon: ["warning", "clock"] },
     properties: [text("Label", "Badge"), bool("Show icon", true)],
   },
+  // 5 × 3 = 15 variants. One figure whose color follows its direction, nested and exposed in the Summary banner and the
+  // Fund row, so a designer sets each figure's value and direction on its instance: none (a dash, zero, or no
+  // direction), gain and loss (by its sign), toward and away (an impact, against the target allocation). The value
+  // always carries its sign, so the color is never the only sign. Size is the text style: large (the banner's figures),
+  // medium (a row's), small (impact lines). The same in both densities.
+  "Data/Figure": {
+    variants: { Direction: ["none", "gain", "loss", "toward", "away"], Size: ["large", "medium", "small"] },
+    properties: [text("Value", "—")],
+  },
   // 2 × 4 = 8 variants. The line under a Fund row: the details text, a badge, and the Lot details trigger, which opens
   // the lot details (a slot) below. Expanded is the disclosure's value, as Checked is the Checkbox's. The trigger is
   // disabled until there is something to show (State disabled).
@@ -136,16 +145,16 @@ const DEFINITIONS = {
   // 1 variant (a single component, no properties). The column headings of a fund list, at the Fund row's column widths:
   // Fund and Position; the other columns are labeled inside their cells.
   "Data/Fund table header": { variants: {}, properties: [] },
-  // 3 × 3 = 9 variants. One holding in the fund list of Fund Selection: automated (the system's recommended sale,
-  // read-only), active (in the sale, in Manual mode), inactive (not in the sale). Mode is the row's axis; every other
-  // difference is a boolean. Impact status colors the Impact value by direction against the target allocation, always
-  // with the signed percent and the asset class as text; inactive rows show no Impact, so their three are drawn alike.
-  // A figure not yet known is "—". In active rows the sell amount is either the Amount input (Show sell amount input) or
+  // 3 variants. One holding in the fund list of Fund Selection: automated (the system's recommended sale, read-only),
+  // active (in the sale, in Manual mode), inactive (not in the sale). Mode is the row's axis; every other difference is
+  // a boolean. The estimated gains and the Impact are nested Figures, exposed, each with its own value and direction:
+  // the gains by their sign, the Impact toward or away from the target allocation, always with the signed percent and
+  // the asset class as text. A figure not yet known is "—". In active rows the sell amount is either the Amount input (Show sell amount input) or
   // the amount as text (Show read-only amount, when the lots set it), always under its "Sell amount" label: one or the
   // other, since a Figma boolean can only show a layer, not hide one and show another. The row isn't interactive; its
   // controls are.
   "Data/Fund row": {
-    variants: { Mode: ["automated", "active", "inactive"], "Impact status": ["neutral", "toward", "away"] },
+    variants: { Mode: ["automated", "active", "inactive"] },
     properties: [
       text("Fund name", "Fund name"),
       text("Symbol", "SYMBL"),
@@ -153,10 +162,7 @@ const DEFINITIONS = {
       text("Balance", "$0.00"),
       text("Sell amount", "—"),
       text("Method", "MinTax"),
-      text("Est short term gains", "—"),
-      text("Est long term gains", "—"),
       text("Est tax", "—"),
-      text("Impact", "—"),
       bool("Show sell amount input", true),
       bool("Show read-only amount", false),
       bool("Show details row", true),

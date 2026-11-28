@@ -144,3 +144,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
   after the anniversary), each sale's gains, tax (netted across terms) and impact, the lot totals. `npm run
   check:sample-data` (in CI too) recomputes every figure independently and fails if a date, a day count, a tax or a
   total disagrees, or if a sample date or figure is written anywhere else in the sources.
+- Figure (Data): one figure colored by its direction, Direction (none / gain / loss / toward / away) × Size (large /
+  medium / small) and Value: a gain or loss by its sign, an impact on the mix toward or away from the target
+  allocation, always with its sign (and an impact its asset class), never color alone. Nested and exposed in the rows,
+  so each figure's value and direction are set on its instance; in Angular `cu-figure`, a gain's direction following
+  its sign.
+- The Fund row's estimated gains are colored by their sign, and its Impact by direction against the target, each a
+  Figure: the row has one variant per Mode (3, from 9: the Impact status axis is the Figure's direction now) and no
+  Est short term gains, Est long term gains or Impact text property in Figma; in code they stay inputs, with
+  `impactStatus`. A file built before has its toward and away variants and those three properties removed, each
+  logged, and its neutral variants renamed in place.

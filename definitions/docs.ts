@@ -77,6 +77,21 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont: "the message needs a sentence or an action (use a notice), or the label would be more than a few words.",
     related: [],
   },
+  "Data/Figure": {
+    description: "A figure whose color follows its direction: a gain or loss by its sign, an impact against the target.",
+    details:
+      "Direction (none / gain / loss / toward / away) × Size (large / medium / small). Value is a text property. Gain " +
+      "and loss follow the figure's sign (finance/gain, finance/loss); toward and away an impact on the portfolio's mix " +
+      "against the target allocation (finance/toward, finance/away); none is text/primary, for a dash, zero, or a figure " +
+      "without a direction. The value always carries its sign, and an impact its asset class, so the color is never the " +
+      "only sign. Size is the text style: large (Heading, the Summary banner's figures), medium (Body-strong-numeric, a " +
+      "Fund row's), small (Label-strong, impact lines). Never truncated; the same in both densities. Nested and " +
+      "exposed in the Summary banner and the Fund row, so each figure's value and direction are set on its instance; in " +
+      "code a gain's direction follows its sign.",
+    use: "a figure inside a component is colored by what it means: a gain or loss, or an impact on the mix.",
+    dont: "the figure has no direction (use the component's own text), or the meaning isn't in its text too.",
+    related: [],
+  },
   "Data/Details row": {
     description: "The line under a fund row that explains it and opens the fund's lot details.",
     details:
@@ -161,16 +176,17 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "One fund the user holds, as a table row: the recommended sale in Automated mode, or the controls to choose one " +
       "in Manual mode.",
     details:
-      "Mode (automated / active / inactive) × Impact status (neutral / toward / away). Fund name, Symbol, Shares, " +
-      "Balance, Sell amount, Method, Est short term gains, Est long term gains, Est tax and Impact are text " +
-      "properties; Show sell amount input, Show read-only amount and Show details row are booleans. Automated shows " +
+      "Mode (automated / active / inactive). Fund name, Symbol, Shares, Balance, Sell amount, Method and Est tax are " +
+      "text properties; Show sell amount input, Show read-only amount and Show details row are booleans. The estimated " +
+      "gains and the Impact are Figures, exposed: set each one's value and direction on it. Automated shows " +
       "every figure as read-only text; active holds the Sell amount label over an Amount input (or over the amount as " +
       "text, when the lots set it: in Figma use one or the other, Show sell amount input or Show read-only amount, " +
       "never both or neither), Sell all " +
       "shares, the method with an Edit link, and a Cancel button; inactive shows the fund and its position with a Sell button. " +
       "Figures are bold, in tabular figures, right-aligned and never truncated; a figure not yet known shows a dash, " +
-      "and per-fund tax in an IRA shows N/A. Impact is colored toward or away from the target and always carries its " +
-      "signed percent and asset class; it is neutral without a target. The fund name truncates. Every label is pinned " +
+      "and per-fund tax in an IRA shows N/A. A gain is colored by its sign (none for zero or a dash), the Impact toward " +
+      "or away from the target, always with its signed percent and asset class (none without a target). The fund name " +
+      "truncates. Every label is pinned " +
       "to the top of its cell, so the labels share one line, and every value is centered in a row as tall as the Amount " +
       "input, so the values, the input's text and the Sell all shares checkbox share one line too; the action is " +
       "centered. The row's height and paddings follow the Density mode. In code the row is a table row group holding " +

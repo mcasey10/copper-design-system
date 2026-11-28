@@ -1,0 +1,26 @@
+/* Data/Figure. Every value is a token. The figure's color by Direction; its text style by Size (the class). It hugs its
+   text and never wraps or truncates. Nothing here comes from the Density collection. */
+:host {
+  display: inline-flex;
+}
+
+.cu-figure {
+  white-space: nowrap;
+  color: var(--cu-color-text-primary);
+}
+
+.cu-figure--gain {
+  color: var(--cu-color-finance-gain);
+}
+
+.cu-figure--loss {
+  color: var(--cu-color-finance-loss);
+}
+
+.cu-figure--toward {
+  color: var(--cu-color-finance-toward);
+}
+
+.cu-figure--away {
+  color: var(--cu-color-finance-away);
+}

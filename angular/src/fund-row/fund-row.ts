@@ -8,9 +8,9 @@
 //   • active: the Amount input (or, without showSellAmountInput, the amount as text) under its "Sell amount" label,
 //     Sell all shares, the method with an Edit link, the figures, and a Cancel button;
 //   • inactive: the fund and its position on a muted surface, and a Sell button.
-// Figures are bold, in tabular figures, right-aligned and never truncated. Impact status colors the impact toward or
-// away from the target allocation; its text always carries the signed percent and the asset class, so it never relies
-// on color alone. sellAmount is the inner Amount input's value and, with sellAmountChange, one model(), bound as
+// Figures are bold, in tabular figures, right-aligned and never truncated. The gains and the impact are Figures: a gain
+// colored by its sign (none for zero or a dash), the impact toward or away from the target allocation (impactStatus);
+// its text always carries the signed percent and the asset class, so nothing relies on color alone. sellAmount is the inner Amount input's value and, with sellAmountChange, one model(), bound as
 // [(sellAmount)]; sellAll is the inner Checkbox's checked, with sellAllChange, [(sellAll)]. In every cell the label is
 // pinned to the top and the value is centered in a row as tall as the Amount input, so the values, the input's text
 // and the checkbox share one line. The row's height and paddings follow the Density mode; the column widths don't
@@ -21,10 +21,11 @@ import type { VariantValue } from "../../../definitions/components";
 import { AmountInput } from "../amount-input/amount-input";
 import { Button } from "../button/button";
 import { Checkbox } from "../checkbox/checkbox";
+import { Figure, directionOf } from "../figure/figure";
 
 @Component({
   selector: "tbody[cu-fund-row]",
-  imports: [AmountInput, Button, Checkbox],
+  imports: [AmountInput, Button, Checkbox, Figure],
   templateUrl: "./fund-row.html",
   styleUrl: "./fund-row.css",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,8 +34,8 @@ import { Checkbox } from "../checkbox/checkbox";
 export class FundRow {
   /** Mode: automated | active | inactive. */
   readonly mode = input<VariantValue<"Data/Fund row", "Mode">>("automated");
-  /** Impact status: neutral | toward | away. The Impact value's color, by direction against the target allocation. */
-  readonly impactStatus = input<VariantValue<"Data/Fund row", "Impact status">>("neutral");
+  /** Impact status: neutral | toward | away. The impact's color, by direction against the target allocation. */
+  readonly impactStatus = input<"neutral" | "toward" | "away">("neutral");
   /** Fund name (text property). Truncates with an ellipsis. */
   readonly fundName = input<string>("Fund name");
   /** Symbol (text property): plain bold text. */
@@ -50,13 +51,13 @@ export class FundRow {
   readonly sellAmount = model<string>("");
   /** Method (text property): the cost basis method. */
   readonly method = input<string>("MinTax");
-  /** Est short term gains (text property): signed dollars, or "—" before an amount. */
+  /** Est short term gains: signed dollars, or "—" before an amount; colored by its sign. */
   readonly estShortTermGains = input<string>("—");
-  /** Est long term gains (text property): signed dollars, or "—" before an amount. */
+  /** Est long term gains: signed dollars, or "—" before an amount; colored by its sign. */
   readonly estLongTermGains = input<string>("—");
   /** Est tax (text property): dollars, "—" before an amount, or "N/A" in an IRA. */
   readonly estTax = input<string>("—");
-  /** Impact (text property): the signed percent and the asset class, such as "−1.2% US equity", or "—". */
+  /** Impact: the signed percent and the asset class, such as "−1.0% US equity", or "—". */
   readonly impact = input<string>("—");
   /** Show sell amount input (boolean property): false shows the amount as text, when the lots set it. */
   readonly showSellAmountInput = input<boolean>(true);
@@ -69,8 +70,15 @@ export class FundRow {
   /** The Edit link beside the cost basis method was activated (active rows). */
   readonly editMethod = output<void>();
 
-  /** The mode's and the impact status's classes. */
-  protected readonly classes = computed(() => `cu-fund-row--${this.mode()} cu-fund-row--impact-${this.impactStatus()}`);
+  /** The mode's class. */
+  protected readonly classes = computed(() => `cu-fund-row--${this.mode()}`);
+  /** A gain's direction, by its sign. */
+  protected readonly directionOf = directionOf;
+  /** The impact's direction, by its status. */
+  protected readonly impactDirection = computed((): VariantValue<"Data/Figure", "Direction"> => {
+    const status = this.impactStatus();
+    return status === "neutral" ? "none" : status;
+  });
   /** The Amount input's accessible name, with the fund's symbol, since the same label repeats on every row. */
   protected readonly amountLabel = computed(() => `Sell amount, ${this.symbol()}`);
 

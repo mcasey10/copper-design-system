@@ -132,8 +132,9 @@ export const CONTRACT: Record<string, ComponentContract> = {
   },
   "Data/Fund row": {
     // One row group per fund (<tbody cu-fund-row>): the main row, then its Details row. In Figma the Amount input, the
-    // Checkbox and the Details row are exposed instances; in code sellAmount is the inner Amount input's [(value)] and
-    // sellAll the inner Checkbox's checked.
+    // Checkbox, the Details row and the Figures (the gains, the Impact) are exposed instances; in code sellAmount is the
+    // inner Amount input's [(value)], sellAll the inner Checkbox's checked, and each Figure's value and direction an input
+    // of the row (a gain's direction follows its sign).
     host: "tbody",
     notInCode: {
       "Show details row": "In code the application places a Details row in the row's details slot, or doesn't.",
@@ -147,6 +148,10 @@ export const CONTRACT: Record<string, ComponentContract> = {
           "The amount changed: reported, formatted, when the field loses focus or on Enter (the inner Amount input's " +
           "valueChange). With Sell amount, one two-way pair.",
       },
+      { input: "estShortTermGains", note: "The estimated short-term gains: signed dollars, or a dash. In Figma the exposed Figure's Value; its color follows the sign." },
+      { input: "estLongTermGains", note: "The estimated long-term gains, as estShortTermGains." },
+      { input: "impact", note: "The impact: the signed percent and the asset class, such as −1.0% US equity, or a dash. In Figma the exposed Figure's Value." },
+      { input: "impactStatus", note: "neutral | toward | away: the impact's direction against the target allocation, its color. In Figma the exposed Figure's Direction." },
       { input: "sellAll", note: "Whether Sell all shares is checked." },
       { event: "sellAllChange", note: "The user checked or unchecked Sell all shares. With sellAll, one two-way pair." },
       { event: "sell", note: "The Sell button was activated (inactive rows)." },

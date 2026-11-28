@@ -151,7 +151,7 @@ export const HeaderLinesUp: Story = {
   },
 };
 
-/** Every variant, laid out like the Figma variant set: Mode × Impact status (inactive rows show no Impact). */
+/** Every variant, laid out like the Figma variant set: Mode. */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
@@ -159,7 +159,7 @@ export const AllVariants: Story = {
     variantsTemplate({
       grid: angularVariantGrid(def, CONTRACT[NAME]),
       selector: "tbody[cu-fund-row]",
-      inputs: (props) => ({ ...props, impact: "−1.2% US equity" }),
+      inputs: (props) => ({ ...props, ...GROWTH, mode: props["mode"] }),
       className: "cu-variants",
       captionClass: "cu-text-caption",
     }),
@@ -316,7 +316,8 @@ export const ValuesOnOneLine: Story = {
       const kinds = (selector: string) => parts.filter(([, e]) => e.matches(selector)).length;
       await expect(kinds(".cu-amount-input__input")).toBe(symbol.startsWith("IN") ? 1 : 0);
       await expect(kinds(".cu-checkbox__input")).toBe(1);
-      await expect(kinds(".cu-text-body-strong-numeric")).toBe(symbol.startsWith("IN") ? 4 : 5);
+      await expect(kinds(".cu-text-body-strong-numeric")).toBe(symbol.startsWith("IN") ? 2 : 3);
+      await expect(kinds("cu-figure")).toBe(3);
       const off = parts.map(([name, e]) => [name, Math.round((center(e) - top) * 100) / 100] as const).filter(([, c]) => Math.abs(c - 30) > 0.5);
       await expect(off).toEqual([]);
     }

@@ -1,7 +1,7 @@
-// Data/Fund row: Mode (automated / active / inactive) × Impact status (neutral / toward / away), 9 variants, from
-// definitions/components.ts. Properties: Fund name, Symbol, Shares, Balance, Sell amount, Method, Est short term gains,
-// Est long term gains, Est tax, Impact (text), Show sell amount input, Show read-only amount and Show details row
-// (boolean).
+// Data/Fund row: Mode (automated / active / inactive), 3 variants, from definitions/components.ts. Properties: Fund
+// name, Symbol, Shares, Balance, Sell amount, Method, Est tax (text), Show sell amount input, Show read-only amount and
+// Show details row (boolean). The estimated gains and the Impact are Figures, nested and exposed: each one's value and
+// direction are set on its instance.
 // One fund the user holds, 1375 wide: surface/raised (inactive: surface/muted) with a 1px border/subtle divider at the
 // bottom (stroke/1); then:
 //   • "Main row": row/height tall with row/padding-x at the sides, row/padding-top above and row/padding-bottom below
@@ -23,10 +23,15 @@
 //   Sell all shares  active: a Checkbox, "Sell all shares", exposed
 //   Cost basis "Cost basis method" (Eyebrow) over the method (Body-strong; text/muted in automated), with an "Edit" link
 //              button in active                                                                  automated, active
-//   Short term gains, Long term gains, Tax  a label (Eyebrow) over the figure (Body-strong-numeric)  automated, active
-//   Impact     "Impact" (Eyebrow) over the impact (Label-strong) in finance/toward, finance/away or text/primary by
-//              Impact status                                                                     automated, active
+//   Short term gains, Long term gains  a label (Eyebrow) over a Figure (medium: Body-strong-numeric), exposed, its
+//              direction gain or loss by the figure's sign (none by default)                     automated, active
+//   Tax        a label (Eyebrow) over the tax (Body-strong-numeric)                              automated, active
+//   Impact     "Impact" (Eyebrow) over a Figure (small: Label-strong), exposed, its direction toward or away from the
+//              target allocation (none by default)                                               automated, active
 //   Action     a secondary sm Button: "Sell" (inactive) or "Cancel" (active)
+// The set had an Impact status axis (neutral / toward / away) before the Figures: its neutral variants are renamed in
+// place ("Mode=automated, Impact status=neutral" → "Mode=automated"), its toward and away variants and the three text
+// properties the Figures replaced (Est short term gains, Est long term gains, Impact) are removed, each logged.
 // In inactive rows muted text is text/muted-on-tint. Figures are never truncated. Text properties reference only the
 // component's own layers, and booleans a nested instance whole (layers.ts), never a layer inside a nested instance.
 // Every fill, stroke, padding, gap and radius is bound to a variable, as the angular/ CSS does.
@@ -38,6 +43,7 @@ import {
 import { defaultText } from "../../../definitions/components";
 import { describe } from "../docs";
 import { referenceAt, unreferenceAt } from "../layers";
+import { updated } from "@mcasey10/foundry/plugin/core/log";
 import { ROW_WIDTH } from "./detailsRow";
 
 const NAME = "Data/Fund row";
@@ -66,15 +72,25 @@ const LABELS: Record<string, string> = {
   Impact: "Impact",
 };
 
-/** Each figure cell's text property. */
-const FIGURES: Record<string, string> = {
-  "Short term gains": "Est short term gains",
-  "Long term gains": "Est long term gains",
-  Tax: "Est tax",
-};
+/** The cells that hold a Figure, and its Size. */
+export const FIGURE_CELLS: Record<string, string> = { "Short term gains": "medium", "Long term gains": "medium", Impact: "small" };
 
-/** The Impact value's color by Impact status. The same tokens as angular/src/fund-row/fund-row.css. */
-const IMPACT_INK: Record<string, string> = { neutral: "text/primary", toward: "finance/toward", away: "finance/away" };
+/** The text properties the Figures replaced, removed from a set built before them. */
+const REMOVED_PROPERTIES = ["Est short term gains", "Est long term gains", "Impact"];
+
+/**
+ * Removes the variants of the Impact status axis that has no place in the spec any more (toward and away; the neutral
+ * ones are renamed in place by legacyVariantName). Called before the set is updated. Logged, as each is removed.
+ */
+export function dropImpactStatusVariants(page: PageNode) {
+  const set = page.findOne((n) => n.type === "COMPONENT_SET" && n.name === NAME) as ComponentSetNode | null;
+  for (const variant of set ? [...set.children] : []) {
+    if (/Impact status=(toward|away)/.test(variant.name)) {
+      updated(`Removed variant ${NAME} / ${variant.name} (the Impact status axis is now the Impact Figure's direction)`);
+      variant.remove();
+    }
+  }
+}
 
 /** Where each text property and boolean is referenced, as layer paths (layers.ts). */
 export const PATHS = {
@@ -84,10 +100,7 @@ export const PATHS = {
   Balance: ["Main row", "Position", "Content", "Balance"],
   "Sell amount": ["Main row", "Sell amount", "Content", "Value"],
   Method: ["Main row", "Cost basis", "Content", "Method"],
-  "Est short term gains": ["Main row", "Short term gains", "Content", "Value"],
-  "Est long term gains": ["Main row", "Long term gains", "Content", "Value"],
   "Est tax": ["Main row", "Tax", "Content", "Value"],
-  Impact: ["Main row", "Impact", "Content", "Value"],
   "Show sell amount input": ["Main row", "Sell amount", "Content", "Amount input"],
   "Show read-only amount": ["Main row", "Sell amount", "Content", "Value"],
   "Show details row": ["Details row"],
@@ -99,6 +112,7 @@ export interface FundRowDeps {
   amountInput: ComponentSetNode;
   button: ComponentSetNode;
   detailsRow: ComponentSetNode;
+  figure: ComponentSetNode;
 }
 
 /**
@@ -121,7 +135,9 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
     name: NAME,
     description: describe(NAME),
     variants: combos(variantAxes(NAME)),
-    columnProp: "Impact status",
+    // Before the Figures: Mode × Impact status; the neutral variants become the three.
+    legacyVariantName: (p: Props) => `Mode=${p.Mode}, Impact status=neutral`,
+    columnProp: "Mode",
 
     async build(comp: ComponentNode, p: Props) {
       const zero = space(kit, "space/0");
@@ -260,13 +276,22 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
         prune(cells["Cost basis"], [label, row]);
       }
 
-      // The gains, the tax and the impact.
-      for (const [cell, property] of Object.entries(FIGURES)) {
-        const layers = await labeled(cell, "Value", "Body-strong-numeric", "text/primary", defaultText(NAME, property));
-        if (layers) prune(layers.content, [layers.text]);
+      // The tax, a text property; the gains and the impact, Figures, exposed (direction none by default).
+      const tax = await labeled("Tax", "Value", "Body-strong-numeric", "text/primary", defaultText(NAME, "Est tax"));
+      if (tax) prune(tax.content, [tax.text]);
+      for (const [cell, size] of Object.entries(FIGURE_CELLS)) {
+        if (inactive) {
+          prune(cells[cell], []);
+          continue;
+        }
+        const label = await ensureText(kit, cells[cell], "Label", LABELS[cell], "Eyebrow", muted, 0);
+        figure(label);
+        const content = contentRow(cell, 1);
+        const value = await ensureInstance(content, "Value", variantOf(deps.figure, { Direction: "none", Size: size }), 0);
+        if (!value.isExposedInstance) value.isExposedInstance = true;
+        prune(content, [value]);
+        prune(cells[cell], [label, content]);
       }
-      const impact = await labeled("Impact", "Value", "Label-strong", IMPACT_INK[p["Impact status"]], defaultText(NAME, "Impact"));
-      if (impact) prune(impact.content, [impact.text]);
 
       // Action: Sell (inactive) or Cancel (active), right-aligned and centered in the cell.
       if (p.Mode === "automated") prune(cells.Action, []);
@@ -286,6 +311,12 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
     },
 
     wire(set: ComponentSetNode, variants: ComponentNode[]) {
+      for (const key of Object.keys(set.componentPropertyDefinitions)) {
+        if (REMOVED_PROPERTIES.indexOf(key.split("#")[0]) >= 0) {
+          set.deleteComponentProperty(key);
+          updated(`Removed property ${NAME} / ${key.split("#")[0]} (now the Figure's Value)`);
+        }
+      }
       const keys = new Map<string, string>();
       for (const name of Object.keys(PATHS)) keys.set(name, defineProp(set, name));
       for (const comp of variants) {
