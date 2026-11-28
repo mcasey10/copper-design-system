@@ -20,8 +20,11 @@ export class TextField {
   readonly size = input<VariantValue<"Input/Text field", "Size">>("md");
   /** Label (text property). Without Show label, it is still the field's accessible name. */
   readonly label = input<string>("Label");
-  /** Value (text property); reports each change as valueChange. */
-  readonly value = model<string>("Value");
+  /**
+   * Value (text property); reports each change as valueChange. Empty by default in code, as Amount input's: a new field
+   * has no value, so it shows its placeholder.
+   */
+  readonly value = model<string>("");
   /** Placeholder (text property): shown while the value is empty. */
   readonly placeholder = input<string>("Enter a value");
   /** Helper (text property): the helper text, or the error message while invalid. */

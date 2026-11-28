@@ -164,3 +164,5 @@ and versions follow [Semantic Versioning](https://semver.org/).
   `status/info-surface` with `border/summary` dividers, no new token. In Angular `cu-summary-banner`, a group with a
   description list whose links and triggers are buttons it reports; the columns are `definitions/banner.ts`, which
   both builds read; the sample sales' banners come from `definitions/sample.ts`.
+- Text field's value is empty by default in code, as Amount input's: a new field has no value, so it shows its
+  placeholder. Value's default in Figma is still "Value".
