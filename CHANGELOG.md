@@ -170,3 +170,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   Figma: Figma's plugin sandbox has no Intl, so `toLocaleString` there dropped the commas and the cents ("$15000",
   "$0"). `npm run check:sample-data` now fails on any locale call in code the plugin bundles, and compares `grouped()`
   with Intl over 32,000 values.
+- Notice in Figma is 52 tall without a title and 72 with one, in both tones, as in code: its link Button sits on a line
+  0 tall inside the Action frame, so it sets no height and keeps its width beside the text, and the neutral border isn't
+  counted in the layout (real Figma had made them 56 and 74). The Components page gains a narrow Notice preview, 448
+  wide, whose body wraps to three lines.

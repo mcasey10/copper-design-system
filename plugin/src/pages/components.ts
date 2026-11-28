@@ -156,8 +156,12 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Tone: "neutral" },
     { Tone: "warning", [PREVIEW]: "without title" },
     { Tone: "warning", [PREVIEW]: "without action" },
+    { Tone: "warning", [PREVIEW]: "narrow, three lines" },
   ],
 };
+
+/** The narrow notice preview's width (size/448's value): its body wraps to three lines beside the icon and the link. */
+const NARROW_NOTICE = 448;
 
 /** Sets whose preview instances stack, as rows of a table, rather than sit side by side. */
 const STACKED_PREVIEWS = [
@@ -176,16 +180,20 @@ function noticeValues(p: Props): Record<string, string | boolean> {
   }
   return {
     Title: "Portfolio balancing is off",
-    Body: "No target allocation on file. This recommendation optimizes for tax impact only.",
+    Body:
+      p[PREVIEW] === "narrow, three lines"
+        ? "No target allocation on file. This recommendation optimizes for tax impact only, not for your mix."
+        : "No target allocation on file. This recommendation optimizes for tax impact only.",
     "Show title": p[PREVIEW] !== "without title",
     "Show action": p[PREVIEW] !== "without action",
   };
 }
 
-/** The degraded-mode notice's action words, on its exposed Button. */
-const fillNotice: Fill = async (notice) => {
+/** The degraded-mode notice's action words, on its exposed Button; the narrow preview's width. */
+const fillNotice: Fill = async (notice, props) => {
   const button = notice.findOne((n) => n.type === "INSTANCE" && n.name === "Button") as InstanceNode | null;
   if (button) setProps(button, { Label: "Set target allocation" });
+  if (props[PREVIEW] === "narrow, three lines" && notice.width !== NARROW_NOTICE) notice.resize(NARROW_NOTICE, notice.height);
 };
 
 /** A sample sale's totals for one fund (definitions/sample.ts) as Lot detail totals' text property values. */

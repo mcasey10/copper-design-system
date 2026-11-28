@@ -48,8 +48,9 @@
 //      text/primary by Direction; the total shares left-aligned (under their label, the fields' left edge above).
 //   8. Notice: each tone's surface, glyph and icon color (warning: status/warning-surface, the warning sign in
 //      status/warning-icon, the bar in status/warning-accent and no stroke; neutral: status/neutral-surface, the information
-//      sign in status/neutral-icon, a 1px border/subtle stroke on every side and no bar); the action a link sm Button,
-//      exposed, shown by Show action; the title shown by Show title.
+//      sign in status/neutral-icon, a 1px border/subtle stroke on every side, not counted in the layout, and no bar); the
+//      action a link sm Button, exposed, on a line 0 tall that hugs its width (so the link sets no height), shown by Show
+//      action; the title shown by Show title.
 //  10. Summary banner: each account type's columns, in order, with their labels (written here, not read from
 //      definitions/banner.ts); status/info-surface; a border/summary divider on the left of every column but the first;
 //      its padding (space/16 above and below, space/24 at the sides), each column's side padding (space/12) and gap
@@ -669,8 +670,13 @@ function noticeProblems(set: ComponentNode | ComponentSetNode): string[] {
       const weights = [variant.strokeTopWeight, variant.strokeRightWeight, variant.strokeBottomWeight, variant.strokeLeftWeight];
       if (paintVar(variant.strokes) !== color(k, "border/subtle").id || weights.join(",") !== "1,1,1,1") problems.push(`${at}: its border isn't a 1px border/subtle stroke on every side`);
     }
+    if (variant.strokesIncludedInLayout) problems.push(`${at}: its border counts in the layout (the notice would grow by 2)`);
     const action = layerAt(variant, ["Action"]);
-    const button = layerAt(variant, ["Action", "Button"]) as InstanceNode | null;
+    const line = layerAt(variant, ["Action", "Line"]) as FrameNode | null;
+    if (!line || line.height !== 0 || line.layoutSizingVertical !== "FIXED" || line.layoutSizingHorizontal !== "HUG") {
+      problems.push(`${at}: the action's line isn't 0 tall and hugging its width (the link would set the notice's height)`);
+    }
+    const button = layerAt(variant, ["Action", "Line", "Button"]) as InstanceNode | null;
     const main = button?.type === "INSTANCE" ? mainOf(button) : null;
     if (!button || button.type !== "INSTANCE" || !button.isExposedInstance) problems.push(`${at}: the action isn't an exposed Button instance`);
     else if (typeof main === "string") problems.push(`${at}: the action's Button: ${main}`);

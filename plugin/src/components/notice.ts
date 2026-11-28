@@ -7,12 +7,16 @@
 //     neutral: "info" in status/neutral-icon.
 //   • "Text": filling the rest, no gap: "Title" (Body-strong, text/primary), shown by Show title; "Body" (Small,
 //     text/primary), which wraps.
-//   • "Action": a frame filling the height the icon and the text give, centering its "Button", a Controls/Button (link,
-//     sm), exposed, so its Label is set on the notice; Show action shows the frame. The link (24 tall) never makes the
-//     notice taller than its text: a notice without a title stays 52.
+//   • "Action": a vertical frame filling the height the icon and the text give, centering a "Line" frame that is 0 tall
+//     and hugs its width, which centers its "Button", a Controls/Button (link, sm), exposed, so its Label is set on the
+//     notice; Show action shows the frame. The link (24 tall) overflows the 0-tall line, so it never makes the notice
+//     taller than its text (a notice without a title stays 52), and it keeps its width in the row, so it never overlaps
+//     the text: as angular/'s action has no height of its own. (A probe in real Figma: a link in the filling frame
+//     itself made a notice without a title 56.)
 // Warning: status/warning-surface and an "Accent" bar down the left edge, an absolutely positioned layer (it never moves
 // the content) whose left stroke is stroke/accent wide in status/warning-accent. Neutral: status/neutral-surface and a
-// stroke/1 border/subtle stroke on every side (inside). With a title a notice is 16 + 20 + 20 + 16 = 72 tall. Nothing
+// stroke/1 border/subtle stroke on every side (inside), not counted in the layout (counted, real Figma made a neutral
+// notice 2 taller). With a title a notice is 16 + 20 + 20 + 16 = 72 tall, in both tones. Nothing
 // follows the Density mode. Every fill, stroke, padding, gap and radius is bound to a variable, as the angular/ CSS does.
 
 import { Kit, color, space, bindStroke, bindRadius, configureFrame, pluginKey } from "@mcasey10/foundry/plugin/core/helpers";
@@ -97,6 +101,7 @@ export function noticeSpec(kit: Kit, deps: NoticeDeps): ComponentSetSpec {
         fill: color(kit, tone.fill),
         ...(warning ? {} : { stroke: color(kit, "border/subtle"), strokeSides: { top: 1, right: 1, bottom: 1, left: 1 } }),
       });
+      if (comp.strokesIncludedInLayout) comp.strokesIncludedInLayout = false;
 
       const icon = ensureFrame(comp, "Icon", { direction: "HORIZONTAL", align: "CENTER", gap: zero, padding: { x: zero, y: space(kit, "space/2") }, radius: none }, 0);
       const glyph = ensureGlyph(kit, icon, "Glyph", tone.glyph, tone.ink, 0);
@@ -111,13 +116,23 @@ export function noticeSpec(kit: Kit, deps: NoticeDeps): ComponentSetSpec {
       }
       prune(text, [title, body]);
 
-      // The action: centered top to bottom in a frame as tall as the notice's content.
-      const action = ensureFrame(comp, "Action", { justify: "CENTER", gap: zero, padding: zero, radius: none }, 2);
+      // The action: centered top to bottom in a frame as tall as the notice's content, on a 0-tall line it overflows.
+      const action = ensureFrame(comp, "Action", { justify: "CENTER", align: "CENTER", gap: zero, padding: zero, radius: none }, 2);
       if (action.layoutSizingVertical !== "FILL") action.layoutSizingVertical = "FILL";
-      const button = await ensureInstance(action, "Button", variantOf(deps.button, { Kind: "link", Size: "sm", State: "default" }), 0);
+      if (action.layoutSizingHorizontal !== "HUG") action.layoutSizingHorizontal = "HUG";
+      const line = ensureFrame(action, "Line", { direction: "HORIZONTAL", align: "CENTER", gap: zero, padding: zero, radius: none }, 0);
+      // A file built before has the Button straight in the Action frame: move it (its id, and the previews' overrides on
+      // it, stay).
+      const earlier = action.findChild((n) => n.type === "INSTANCE" && n.name === "Button");
+      if (earlier) line.appendChild(earlier);
+      const button = await ensureInstance(line, "Button", variantOf(deps.button, { Kind: "link", Size: "sm", State: "default" }), 0);
       setProps(button, { Label: "Action" });
       if (!button.isExposedInstance) button.isExposedInstance = true;
-      prune(action, [button]);
+      prune(line, [button]);
+      if (line.height !== 0) line.resize(line.width, 0);
+      if (line.layoutSizingVertical !== "FIXED") line.layoutSizingVertical = "FIXED";
+      if (line.layoutSizingHorizontal !== "HUG") line.layoutSizingHorizontal = "HUG";
+      prune(action, [line]);
 
       const keep: SceneNode[] = [icon, text, action];
       if (warning) keep.push(ensureAccent(kit, comp));
