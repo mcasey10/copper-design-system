@@ -78,6 +78,34 @@ const theKit = (): Kit => {
   return kit;
 };
 
+/**
+ * Each instance's main component inside the component sets, read from the built file with getMainComponentAsync() by
+ * readMainComponents, the plugin's last step before Foundry runs these rows. The rows are synchronous, and under
+ * documentAccess "dynamic-page" Figma refuses the synchronous instance.mainComponent. Filled by real reads, never from
+ * what a builder meant to create, so the rows still test the file as it is.
+ */
+const MAINS = new Map<string, ComponentNode | null>();
+export async function readMainComponents(sets: readonly (ComponentNode | ComponentSetNode)[]): Promise<void> {
+  MAINS.clear();
+  for (const set of sets) {
+    for (const instance of set.findAllWithCriteria({ types: ["INSTANCE"] })) {
+      let main: ComponentNode | null = null;
+      try {
+        main = await instance.getMainComponentAsync();
+      } catch {
+        main = null;
+      }
+      MAINS.set(instance.id, main);
+    }
+  }
+}
+
+/** An instance's main component as read before the checks, or why it can't be checked (a failure, never a throw). */
+function mainOf(instance: InstanceNode): ComponentNode | string {
+  if (!MAINS.has(instance.id)) return "its main component wasn't read before the checks";
+  return MAINS.get(instance.id) ?? "its main component can't be read";
+}
+
 type Bound = SceneNode & { boundVariables?: Record<string, unknown> };
 const boundId = (node: SceneNode, field: string): string | undefined =>
   ((node as Bound).boundVariables?.[field] as VariableAlias | undefined)?.id;
@@ -643,8 +671,9 @@ function noticeProblems(set: ComponentNode | ComponentSetNode): string[] {
     }
     const action = layerAt(variant, ["Action"]);
     const button = layerAt(variant, ["Action", "Button"]) as InstanceNode | null;
-    const main = button?.mainComponent;
+    const main = button?.type === "INSTANCE" ? mainOf(button) : null;
     if (!button || button.type !== "INSTANCE" || !button.isExposedInstance) problems.push(`${at}: the action isn't an exposed Button instance`);
+    else if (typeof main === "string") problems.push(`${at}: the action's Button: ${main}`);
     else if (main?.parent?.name !== "Controls/Button" || main.name.indexOf("Kind=link") < 0 || main.name.indexOf("Size=sm") < 0) problems.push(`${at}: the action isn't a link sm Button`);
     if (action?.componentPropertyReferences?.visible?.split("#")[0] !== "Show action") problems.push(`${at}: the action isn't shown by Show action`);
     const title = layerAt(variant, ["Text", "Title"]);
@@ -688,8 +717,9 @@ function fundRowFigureProblems(set: ComponentNode | ComponentSetNode): string[] 
     if (propsOf(variant).Mode === "inactive") continue;
     for (const [cell, size] of Object.entries(FUND_ROW_FIGURES)) {
       const figure = layerAt(variant, ["Main row", cell, "Content", "Value"]) as InstanceNode | null;
-      const main = figure?.type === "INSTANCE" ? figure.mainComponent : null;
+      const main = figure?.type === "INSTANCE" ? mainOf(figure) : null;
       if (!figure || figure.type !== "INSTANCE" || !figure.isExposedInstance) problems.push(`${set.name} / ${variant.name}: ${cell}'s value isn't an exposed Figure instance`);
+      else if (typeof main === "string") problems.push(`${set.name} / ${variant.name}: ${cell}'s value: ${main}`);
       else if (main?.parent?.name !== "Data/Figure" || main.name.indexOf(`Size=${size}`) < 0) problems.push(`${set.name} / ${variant.name}: ${cell}'s value isn't a ${size} Figure`);
     }
   }
@@ -710,8 +740,9 @@ function bannerProblems(set: ComponentNode | ComponentSetNode): string[] {
   const problems: string[] = [];
   const figureAt = (variant: ComponentNode, path: string[], size: string) => {
     const f = layerAt(variant, path) as InstanceNode | null;
-    const main = f?.type === "INSTANCE" ? f.mainComponent : null;
-    if (!f || f.type !== "INSTANCE" || !f.isExposedInstance || main?.parent?.name !== "Data/Figure" || main.name.indexOf(`Size=${size}`) < 0) {
+    const main = f?.type === "INSTANCE" ? mainOf(f) : null;
+    if (typeof main === "string") problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")}: ${main}`);
+    else if (!f || f.type !== "INSTANCE" || !f.isExposedInstance || main?.parent?.name !== "Data/Figure" || main.name.indexOf(`Size=${size}`) < 0) {
       problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} isn't an exposed ${size} Figure`);
     }
   };

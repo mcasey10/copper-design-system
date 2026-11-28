@@ -25,7 +25,7 @@ import { COMPONENTS, componentDef, propertyDef, variantCount } from "../../defin
 import { COMPONENT_DOCS, docFor } from "../../definitions/docs";
 import { buildComponents, type Library } from "./pages/components";
 import { buildFoundations } from "./pages/foundations";
-import { LIBRARY_CHECKS, useKit } from "./checks";
+import { LIBRARY_CHECKS, readMainComponents, useKit } from "./checks";
 import { describe } from "./docs";
 
 /** The component sets, which the Components page builds and the pages after it show. */
@@ -44,7 +44,17 @@ const LIBRARY_PAGES: LibraryPage[] = [
   // published.
   { page: "Guidelines", build: (kit, page) => buildGuidelines(kit, page, content.guidelines, { icons: new Map(), sections: async () => {} }) },
   { page: "Read me", build: (kit, page) => buildReadme(kit, page, content.readme) },
-  { page: "Cover", focus: true, build: (kit, page) => buildCover(kit, page, content.cover) },
+  // The last page built, so its step also reads every instance's main component in the component sets
+  // (getMainComponentAsync) for the check rows, which Foundry runs next and which can't await.
+  {
+    page: "Cover",
+    focus: true,
+    build: async (kit, page) => {
+      const cover = await buildCover(kit, page, content.cover);
+      await readMainComponents(Object.values(lib));
+      return cover;
+    },
+  },
 ];
 
 runPlugin({
