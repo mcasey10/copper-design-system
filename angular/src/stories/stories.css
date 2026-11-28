@@ -37,6 +37,13 @@
   width: calc(var(--cu-space-8) * 40);
 }
 
+/* Components one above the other, space/24 apart, such as a banner over a fund list. */
+.cu-story-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-24);
+}
+
 .cu-story-row {
   display: flex;
   flex-wrap: wrap;

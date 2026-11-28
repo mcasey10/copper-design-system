@@ -15,5 +15,6 @@ export const CODED = {
   "Data/Details row": { component: "DetailsRow", source: "src/details-row/details-row.ts" },
   "Data/Fund table header": { component: "FundTableHeader", source: "src/fund-table-header/fund-table-header.ts" },
   "Data/Fund row": { component: "FundRow", source: "src/fund-row/fund-row.ts" },
+  "Data/Summary banner": { component: "SummaryBanner", source: "src/summary-banner/summary-banner.ts" },
   "Feedback/Notice": { component: "Notice", source: "src/notice/notice.ts" },
 };

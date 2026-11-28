@@ -197,6 +197,26 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "only reports holdings (use a plain table row).",
     related: [],
   },
+  "Data/Summary banner": {
+    description:
+      "The sale's totals in one band above the fund list: the sale total, the tax assumptions, the estimated gains and " +
+      "tax, and the impact on the portfolio's mix.",
+    details:
+      "Account type (taxable / traditional IRA / Roth IRA) sets the columns: a taxable account shows the tax bracket, " +
+      "what's realized this year and the short- and long-term gains; a traditional IRA the ordinary income rate, one " +
+      "gain or loss with no tax impact, the ordinary income tax and the early withdrawal penalty; a Roth IRA its " +
+      "tax-free status, with no Change link. Sale total, Sale share, Tax bracket, Income tax rate, YTD short term, YTD " +
+      "long term, Est tax and Penalty are text properties; Show change, Show breakdown and Show why show the Change " +
+      "link and the Breakdown and Why? triggers where the account type has them. The gains and the two impact lines " +
+      "are Figures, exposed: a gain colored by its sign, an impact line toward or away from the target, always with " +
+      "its sign and asset class. A figure not yet known is a dash; before an amount turn Show breakdown off. Labels " +
+      "share one line, values start on one line under them, aligned at their tops, and the details share a line. It " +
+      "fills the width it's given (at least the fund list's) and looks the same in both densities. In code a group " +
+      "with a description list; its links and triggers are buttons it reports.",
+    use: "a sale has an amount: once, above the fund list, from the moment an amount is entered.",
+    dont: "before any amount is entered (show nothing: the page starts with the amount alone), or for the totals of one fund's lots (use Lot detail totals).",
+    related: [],
+  },
   "Feedback/Notice": {
     description: "A message about the page or the task, with an icon by tone and an optional action.",
     details:

@@ -44,6 +44,7 @@ import { defaultText } from "../../../definitions/components";
 import { describe } from "../docs";
 import { referenceAt, unreferenceAt } from "../layers";
 import { updated } from "@mcasey10/foundry/plugin/core/log";
+import { logPrefix } from "@mcasey10/foundry/plugin/core/setup";
 import { ROW_WIDTH } from "./detailsRow";
 
 const NAME = "Data/Fund row";
@@ -80,13 +81,16 @@ const REMOVED_PROPERTIES = ["Est short term gains", "Est long term gains", "Impa
 
 /**
  * Removes the variants of the Impact status axis that has no place in the spec any more (toward and away; the neutral
- * ones are renamed in place by legacyVariantName). Called before the set is updated. Logged, as each is removed.
+ * ones are renamed in place by legacyVariantName). Called before the set is updated. Each removal is counted as an
+ * update and printed on the console (the run report lists only what it created).
  */
 export function dropImpactStatusVariants(page: PageNode) {
   const set = page.findOne((n) => n.type === "COMPONENT_SET" && n.name === NAME) as ComponentSetNode | null;
   for (const variant of set ? [...set.children] : []) {
     if (/Impact status=(toward|away)/.test(variant.name)) {
-      updated(`Removed variant ${NAME} / ${variant.name} (the Impact status axis is now the Impact Figure's direction)`);
+      const what = `Removed variant ${NAME} / ${variant.name} (the Impact status axis is now the Impact Figure's direction)`;
+      updated(what);
+      console.log(`${logPrefix()} ${what}`);
       variant.remove();
     }
   }
@@ -314,7 +318,9 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
       for (const key of Object.keys(set.componentPropertyDefinitions)) {
         if (REMOVED_PROPERTIES.indexOf(key.split("#")[0]) >= 0) {
           set.deleteComponentProperty(key);
-          updated(`Removed property ${NAME} / ${key.split("#")[0]} (now the Figure's Value)`);
+          const what = `Removed property ${NAME} / ${key.split("#")[0]} (now the Figure's Value)`;
+          updated(what);
+          console.log(`${logPrefix()} ${what}`);
         }
       }
       const keys = new Map<string, string>();

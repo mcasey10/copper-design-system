@@ -168,6 +168,30 @@ const DEFINITIONS = {
       bool("Show details row", true),
     ],
   },
+  // 3 variants. The sale's totals in one band above the fund list, once an amount is entered. Account type sets the
+  // columns (definitions/banner.ts): taxable (the tax bracket, what's realized this year, the short- and long-term
+  // gains), traditional IRA (the ordinary income rate, one gain or loss with no tax impact, the ordinary income tax, the
+  // early withdrawal penalty) or Roth IRA (its tax-free status, no Change link). The gains and the impact lines are
+  // nested Figures, exposed, each with its own value and direction. A figure not yet known is "—", the default; before
+  // an amount the application also turns Show breakdown off. A property with no layer in a variant does nothing there
+  // (Show change in a Roth IRA; Show why, Penalty and Income tax rate in a taxable account; Tax bracket and the YTD
+  // lines in an IRA). The same in both densities.
+  "Data/Summary banner": {
+    variants: { "Account type": ["taxable", "traditional IRA", "Roth IRA"] },
+    properties: [
+      text("Sale total", "—"),
+      text("Sale share", "0.0% of portfolio"),
+      text("Tax bracket", "24% ST / 15% LT"),
+      text("Income tax rate", "24%"),
+      text("YTD short term", "ST $0.00"),
+      text("YTD long term", "LT $0.00"),
+      text("Est tax", "—"),
+      text("Penalty", "N/A"),
+      bool("Show change", true),
+      bool("Show breakdown", true),
+      bool("Show why", true),
+    ],
+  },
   // 2 variants. A message about the page or the task, above the content it's about. Tone sets the surface, the bar or
   // border and the icon: warning (the warning sign, such as the degraded-mode notice) or neutral (the information sign,
   // such as an advisory note). The icon is never the only sign: the title or the text says what the notice is about.

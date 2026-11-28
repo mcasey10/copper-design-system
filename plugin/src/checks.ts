@@ -50,6 +50,14 @@
 //      status/warning-icon, the bar in status/warning-accent and no stroke; neutral: status/neutral-surface, the information
 //      sign in status/neutral-icon, a 1px border/subtle stroke on every side and no bar); the action a link sm Button,
 //      exposed, shown by Show action; the title shown by Show title.
+//  10. Summary banner: each account type's columns, in order, with their labels (written here, not read from
+//      definitions/banner.ts); status/info-surface; a border/summary divider on the left of every column but the first;
+//      its padding (space/16 above and below, space/24 at the sides), each column's side padding (space/12) and gap
+//      (space/4), the value row's height (size/32) and the detail line's (size/16), nothing bound to a Density variable;
+//      text styles (labels Eyebrow, the sale total Title, the rate Body-strong, the YTD lines and the share Label, the tax
+//      and the penalty Heading, the links Label-link, the triggers' labels Label); the gains and the impact lines exposed
+//      Figures (large, small); Change shown by Show change and absent in a Roth IRA, Breakdown by Show breakdown, Why? by
+//      Show why and absent in a taxable account.
 //   9. Figure: its value in its Direction's color (none text/primary, gain finance/gain, loss finance/loss, toward
 //      finance/toward, away finance/away). Fund row: in automated and active rows the estimated gains and the Impact are
 //      exposed Figure instances (medium for the gains, small for the Impact), and the set has no text property for them.
@@ -152,6 +160,28 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Data/Fund table header": () => ({ "Fund › Label": "Label-strong", "Position › Label": "Label-strong" }),
   "Feedback/Notice": () => ({ "Text › Title": "Body-strong", "Text › Body": "Small" }),
   "Data/Figure": (p) => ({ Value: FIGURE_STYLES[p.Size] }),
+  "Data/Summary banner": (p) => {
+    const type = p["Account type"];
+    const styles: Record<string, string> = {
+      "Sale total › Label": "Eyebrow",
+      "Sale total › Value › Text": "Title",
+      "Sale total › Detail › Text": "Label",
+      "Tax rate › Label": "Eyebrow",
+      "Tax rate › Value › Text": "Body-strong",
+      "Tax › Label": "Eyebrow",
+      "Tax › Value › Text": "Heading",
+      "Tax › Detail › Trigger › Label": "Label",
+      "Impact › Label": "Eyebrow",
+      "Impact › Detail › Link": "Label-link",
+    };
+    if (type !== "Roth IRA") styles["Tax rate › Detail › Link"] = "Label-link";
+    if (type === "taxable") {
+      Object.assign(styles, { "YTD realized › Label": "Eyebrow", "YTD realized › Value › Line 1": "Label", "YTD realized › Value › Line 2": "Label", "Short term gains › Label": "Eyebrow", "Long term gains › Label": "Eyebrow" });
+    } else {
+      Object.assign(styles, { "Gain loss › Label": "Eyebrow", "Penalty › Label": "Eyebrow", "Penalty › Value › Text": "Heading", "Penalty › Detail › Trigger › Label": "Label" });
+    }
+    return styles;
+  },
   "Data/Fund row": (p) => ({
     "Main row › Fund › Fund name": "Label",
     "Main row › Fund › Content › Symbol": "Body-strong",
@@ -392,6 +422,28 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   }
   // Figure hugs its text: it has no size of its own, and nothing in it is bound to a Density variable (checked below).
   if (setName === "Data/Figure") return [];
+  if (setName === "Data/Summary banner") {
+    const columns = variant.children.filter((n) => n.type === "FRAME") as FrameNode[];
+    const each: Binding[] = [];
+    for (const c of columns) {
+      const value = c.findChild((n) => n.name === "Value");
+      const detail = c.findChild((n) => n.name === "Detail");
+      each.push(
+        [c, "paddingLeft", ...sp("space/12")],
+        [c, "paddingRight", ...sp("space/12")],
+        [c, "itemSpacing", ...sp("space/4")],
+        [value, "height", ...s("size/32")],
+        [detail, "height", ...s("size/16")]
+      );
+    }
+    return [
+      [variant, "paddingTop", ...sp("space/16")],
+      [variant, "paddingBottom", ...sp("space/16")],
+      [variant, "paddingLeft", ...sp("space/24")],
+      [variant, "paddingRight", ...sp("space/24")],
+      ...each,
+    ];
+  }
   const field = variant.findChild((n) => n.type === "FRAME" && n.name === "Field");
   return [
     [field, "height", ...d(md ? "control/height" : "field/height-sm")],
@@ -417,7 +469,7 @@ const FUND_ROW_VALUES: Record<string, string[]> = {
 const LOT_CELLS = ["Shares to sell", "Shares owned", "Total cost", "Est gain loss", "Per share", "Est proceeds", "Date acquired"];
 
 /** Components that are the same in both densities: nothing in them may be bound to a Density variable. */
-const SAME_IN_BOTH_DENSITIES = ["Controls/Checkbox", "Data/Badge", "Data/Figure"];
+const SAME_IN_BOTH_DENSITIES = ["Controls/Checkbox", "Data/Badge", "Data/Figure", "Data/Summary banner"];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
   const k = theKit();
@@ -644,6 +696,68 @@ function fundRowFigureProblems(set: ComponentNode | ComponentSetNode): string[] 
   return problems;
 }
 
+// ---------------------------------------------------------------- 10. Summary banner
+
+/** Each account type's columns and labels (written here, not read from definitions/banner.ts). */
+const BANNER: Record<string, [string, string][]> = {
+  taxable: [["Sale total", "Sale total"], ["Tax rate", "Tax bracket"], ["YTD realized", "YTD realized"], ["Short term gains", "Est. ST gains"], ["Long term gains", "Est. LT gains"], ["Tax", "Est. net tax"], ["Impact", "Impact"]],
+  "traditional IRA": [["Sale total", "Sale total"], ["Tax rate", "Ordinary income rate"], ["Gain loss", "Est. gain/loss (no tax impact)"], ["Tax", "Est. ordinary income tax"], ["Penalty", "Early withdrawal penalty"], ["Impact", "Impact"]],
+  "Roth IRA": [["Sale total", "Sale total"], ["Tax rate", "Tax status"], ["Gain loss", "Est. gain/loss (no tax impact)"], ["Tax", "Est. net tax"], ["Penalty", "Early withdrawal penalty"], ["Impact", "Impact"]],
+};
+
+function bannerProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const figureAt = (variant: ComponentNode, path: string[], size: string) => {
+    const f = layerAt(variant, path) as InstanceNode | null;
+    const main = f?.type === "INSTANCE" ? f.mainComponent : null;
+    if (!f || f.type !== "INSTANCE" || !f.isExposedInstance || main?.parent?.name !== "Data/Figure" || main.name.indexOf(`Size=${size}`) < 0) {
+      problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} isn't an exposed ${size} Figure`);
+    }
+  };
+  const shownBy = (variant: ComponentNode, path: string[], prop: string) => {
+    const node = layerAt(variant, path);
+    if (!node) problems.push(`${set.name} / ${variant.name}: no ${path.join(" › ")}`);
+    else if (node.componentPropertyReferences?.visible?.split("#")[0] !== prop) problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} isn't shown by ${prop}`);
+  };
+  for (const variant of variantsOf(set)) {
+    const type = propsOf(variant)["Account type"];
+    const at = `${set.name} / ${variant.name}`;
+    const want = BANNER[type];
+    const columns = variant.children.filter((n) => n.type === "FRAME") as FrameNode[];
+    if (!want) {
+      problems.push(`${at}: no columns for Account type ${type}`);
+      continue;
+    }
+    if (columns.map((c) => c.name).join(",") !== want.map(([n]) => n).join(",")) problems.push(`${at}: its columns aren't ${want.map(([n]) => n).join(", ")}`);
+    for (const [name, label] of want) {
+      const text = layerAt(variant, [name, "Label"]) as TextNode | null;
+      if (!text || text.characters !== label) problems.push(`${at}: ${name}'s label isn't "${label}"`);
+    }
+    if (paintVar(variant.fills) !== color(k, "status/info-surface").id) problems.push(`${at}: its fill isn't status/info-surface`);
+    for (const [i, c] of columns.entries()) {
+      const divider = paintVar(c.strokes) === color(k, "border/summary").id && c.strokeLeftWeight === 1 && c.strokeTopWeight === 0 && c.strokeRightWeight === 0 && c.strokeBottomWeight === 0;
+      if (i === 0 && c.strokes.length) problems.push(`${at}: the first column has a divider`);
+      if (i > 0 && !divider) problems.push(`${at}: ${c.name} has no 1px border/summary divider on its left`);
+    }
+    if (type === "taxable") {
+      figureAt(variant, ["Short term gains", "Value", "Figure"], "large");
+      figureAt(variant, ["Long term gains", "Value", "Figure"], "large");
+      if (layerAt(variant, ["Penalty"])) problems.push(`${at}: a taxable account has no penalty (no Why?)`);
+    } else {
+      figureAt(variant, ["Gain loss", "Value", "Figure"], "large");
+      shownBy(variant, ["Penalty", "Detail", "Trigger"], "Show why");
+    }
+    figureAt(variant, ["Impact", "Value", "Line 1"], "small");
+    figureAt(variant, ["Impact", "Value", "Line 2"], "small");
+    shownBy(variant, ["Tax", "Detail", "Trigger"], "Show breakdown");
+    if (type === "Roth IRA") {
+      if (layerAt(variant, ["Tax rate", "Detail", "Link"])) problems.push(`${at}: a Roth IRA has no Change link`);
+    } else shownBy(variant, ["Tax rate", "Detail", "Link"], "Show change");
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -675,6 +789,8 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Data/Fund row", problems: fundRowFigureProblems },
     ...rows("Data/Fund table header"),
     { component: "Data/Fund table header", problems: headerProblems },
+    ...rows("Data/Summary banner"),
+    { component: "Data/Summary banner", problems: bannerProblems },
     ...rows("Feedback/Notice"),
     { component: "Feedback/Notice", problems: noticeProblems },
   ],

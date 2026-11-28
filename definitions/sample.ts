@@ -289,5 +289,72 @@ export function lotTotals(picks: readonly Pick[]) {
     pricePerShare: `${dollars(FUNDS[picks[0].fund].price)} per share`,
   };
 }
+/** The banner's impact lines: all stocks (US and international) and bonds. */
+export const BANNER_CLASSES: Record<string, readonly AssetClass[]> = { Stocks: ["US equity", "International equity"], Bonds: ["Bonds"] };
+
+/** A Summary banner's input values; the ones its account type doesn't show are left out. */
+export interface BannerValues {
+  accountType: Account;
+  saleTotal: string;
+  saleShare: string;
+  estTax: string;
+  impact1: string;
+  impact1Status: "neutral" | "toward" | "away";
+  impact2: string;
+  impact2Status: "neutral" | "toward" | "away";
+  showBreakdown: boolean;
+  taxBracket?: string;
+  ytdShortTerm?: string;
+  ytdLongTerm?: string;
+  estShortTermGains?: string;
+  estLongTermGains?: string;
+  incomeTaxRate?: string;
+  estGainLoss?: string;
+  penalty?: string;
+}
+
+/**
+ * A Summary banner's values for a sale (Account type included): the sale total and its share of the portfolio, the
+ * rate, the year's realized gains (taxable), the gains or the one gain or loss, the tax by account, the penalty (IRAs,
+ * none at the sample investor's age: N/A), and the impact lines. beforeAnAmount: the taxable banner before any amount,
+ * dashes and no Breakdown.
+ */
+export function bannerValues(sale: SaleKey, options: { beforeAnAmount?: boolean } = {}): BannerValues {
+  const picks = SALES[sale] as readonly Pick[];
+  const account = FUNDS[picks[0].fund].account;
+  const s = saleFigures(picks);
+  const pct = (r: number) => `${Math.round(r * 100)}%`;
+  const [stocks, bonds] = impact(picks, BANNER_CLASSES);
+  const before = Boolean(options.beforeAnAmount);
+  const dash = "\u2014";
+  const base: BannerValues = {
+    accountType: account,
+    saleTotal: before ? dash : dollars(s.amount),
+    saleShare: before ? "0.0% of portfolio" : shareOfPortfolio(s.amount),
+    estTax: before ? dash : dollars(saleTax(account, s.amount, s.shortTerm, s.longTerm)),
+    impact1: before ? dash : `${points(stocks.change)} ${stocks.label}`,
+    impact1Status: before ? "neutral" : stocks.status,
+    impact2: before ? dash : `${points(bonds.change)} ${bonds.label}`,
+    impact2Status: before ? "neutral" : bonds.status,
+    showBreakdown: !before,
+  };
+  if (account === "taxable") {
+    return {
+      ...base,
+      taxBracket: `${pct(TAX_RATES.shortTerm)} ST / ${pct(TAX_RATES.longTerm)} LT`,
+      ytdShortTerm: `ST ${dollars(YTD_REALIZED.shortTerm)}`,
+      ytdLongTerm: `LT ${dollars(YTD_REALIZED.longTerm)}`,
+      estShortTermGains: before ? dash : dollars(s.shortTerm, true),
+      estLongTermGains: before ? dash : dollars(s.longTerm, true),
+    };
+  }
+  return {
+    ...base,
+    ...(account === "traditional IRA" ? { incomeTaxRate: pct(TAX_RATES.shortTerm) } : {}),
+    estGainLoss: before ? dash : dollars(s.gain, true),
+    penalty: "N/A",
+  };
+}
+
 /** The picks of one fund in a sale. */
 export const picksOf = (sale: SaleKey, fund: FundKey) => (SALES[sale] as readonly Pick[]).filter((p) => p.fund === fund);

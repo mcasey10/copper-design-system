@@ -34,10 +34,11 @@ import { badgeSpec } from "../components/badge";
 import { detailsRowSpec, ensureLotDetails } from "../components/detailsRow";
 import { dropImpactStatusVariants, fundRowSpec } from "../components/fundRow";
 import { figureSpec } from "../components/figure";
+import { summaryBannerSpec } from "../components/summaryBanner";
 import { ensureLotDetailHeader } from "../components/lotDetailHeader";
 import { lotDetailRowSpec } from "../components/lotDetailRow";
 import { DEFAULT_LOTS, ensureLots, lotDetailsTableSpec, placeLots, sampleLot, type Lot } from "../components/lotDetailsTable";
-import { fundRow as sampleRow, lotTotals, picksOf, PRICE_AS_OF } from "../../../definitions/sample";
+import { bannerValues, fundRow as sampleRow, lotTotals, picksOf, PRICE_AS_OF } from "../../../definitions/sample";
 import { lotDetailTotalsSpec } from "../components/lotDetailTotals";
 import { ensureFundTableHeader } from "../components/fundTableHeader";
 import { noticeSpec } from "../components/notice";
@@ -59,6 +60,7 @@ export interface Library {
   detailsRow: ComponentSetNode;
   fundRow: ComponentSetNode;
   fundTableHeader: ComponentNode;
+  summaryBanner: ComponentSetNode;
   notice: ComponentSetNode;
 }
 
@@ -78,7 +80,8 @@ const PREVIEW = "Preview";
  * sm in dollars and shares (default) and in shares with an error; Badge with each icon; Figure in each direction at the
  * medium size, then a large gain and a small impact; the Lot detail header; Lot detail
  * row's gain, loss and hold-period gain, and a read-only gain; Lot details table in both Terms; Lot detail totals in each
- * Direction; Details row collapsed, expanded and disabled; Fund row in each mode; the Fund table header; Notice in each
+ * Direction; Details row collapsed, expanded and disabled; Fund row in each mode; the Fund table header; the Summary
+ * banner for each account type with the sample sales, and the taxable one before an amount; Notice in each
  * tone, and the warning without its title and without its action. A single component (no variants) has one entry with no
  * properties.
  */
@@ -142,6 +145,12 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   ],
   "Data/Fund row": [{ Mode: "automated" }, { Mode: "active" }, { Mode: "inactive" }],
   "Data/Fund table header": [{}],
+  "Data/Summary banner": [
+    { "Account type": "taxable" },
+    { "Account type": "traditional IRA" },
+    { "Account type": "Roth IRA" },
+    { "Account type": "taxable", [PREVIEW]: "before an amount" },
+  ],
   "Feedback/Notice": [
     { Tone: "warning" },
     { Tone: "neutral" },
@@ -153,7 +162,7 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
 /** Sets whose preview instances stack, as rows of a table, rather than sit side by side. */
 const STACKED_PREVIEWS = [
   "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals", "Data/Details row", "Data/Fund row",
-  "Data/Fund table header", "Feedback/Notice",
+  "Data/Fund table header", "Data/Summary banner", "Feedback/Notice",
 ];
 
 /** A notice preview's words and booleans: the degraded-mode notice, or an advisory note (no action). Fictional. */
@@ -246,6 +255,38 @@ const fillFundRow: Fill = async (row, p) => {
   if (input) setProps(input, { Value: r.sellAmount });
 };
 
+/** A Summary banner preview's sample values (definitions/sample.ts), by account type, or before an amount. */
+function bannerSample(p: Props) {
+  const sale = p["Account type"] === "traditional IRA" ? "traditionalIra" : p["Account type"] === "Roth IRA" ? "rothIra" : "automated";
+  return bannerValues(sale, { beforeAnAmount: p[PREVIEW] === "before an amount" });
+}
+
+/** A Summary banner preview's text and boolean property values. */
+function bannerPreviewValues(p: Props): Record<string, string | boolean> {
+  const v = bannerSample(p);
+  const props: Record<string, string | boolean> = { "Sale total": v.saleTotal, "Sale share": v.saleShare, "Est tax": v.estTax, "Show breakdown": v.showBreakdown };
+  if (v.taxBracket) props["Tax bracket"] = v.taxBracket;
+  if (v.ytdShortTerm) props["YTD short term"] = v.ytdShortTerm;
+  if (v.ytdLongTerm) props["YTD long term"] = v.ytdLongTerm;
+  if (v.incomeTaxRate) props["Income tax rate"] = v.incomeTaxRate;
+  if (v.penalty) props.Penalty = v.penalty;
+  return props;
+}
+
+/** Sets a Summary banner preview's Figures: each gain by its sign, each impact line by its status. */
+const fillBanner: Fill = async (banner, p) => {
+  const v = bannerSample(p);
+  const set = (column: string, name: string, value: string | undefined, direction: string) => {
+    const figure = banner.findOne((n) => n.type === "INSTANCE" && n.name === name && n.parent?.parent?.name === column) as InstanceNode | null;
+    if (figure && value !== undefined) setProps(figure, { Value: value, Direction: direction });
+  };
+  set("Short term gains", "Figure", v.estShortTermGains, signDirection(v.estShortTermGains ?? ""));
+  set("Long term gains", "Figure", v.estLongTermGains, signDirection(v.estLongTermGains ?? ""));
+  set("Gain loss", "Figure", v.estGainLoss, signDirection(v.estGainLoss ?? ""));
+  set("Impact", "Line 1", v.impact1, v.impact1Status === "neutral" ? "none" : v.impact1Status);
+  set("Impact", "Line 2", v.impact2, v.impact2Status === "neutral" ? "none" : v.impact2Status);
+};
+
 /** A lot row preview's values: the default lot of its variant, read-only when the entry says so. */
 function lotValues(p: Props): Record<string, string | boolean> {
   const lot = DEFAULT_LOTS.find((l) => l.props.Notice === p.Notice && l.props.Direction === p.Direction) ?? DEFAULT_LOTS[0];
@@ -262,6 +303,7 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Input/Amount input": (p) => (p.Unit === "shares" ? { Value: "12.500" } : undefined),
   "Data/Figure": (p) => ({ Value: FIGURE_PREVIEW[p.Direction] }),
   "Data/Fund row": fundRowValues,
+  "Data/Summary banner": bannerPreviewValues,
   "Data/Lot detail row": lotValues,
   "Data/Lot detail totals": (p) => TOTALS_PREVIEW[p.Direction],
   "Feedback/Notice": noticeValues,
@@ -429,13 +471,15 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const fundTableHeader = await ensureFundTableHeader(kit, page, data, 25);
   await previews(kit, data, 26, fundTableHeader, undefined, fundList(fundTableHeader, fundRow));
   await scaffold.usage(data, 27, fundTableHeader.name);
+  // The Summary banner, which nests Figures, after the fund list's parts.
+  const summaryBanner = await component(kit, page, scaffold, data, 28, summaryBannerSpec(kit, { figure }), undefined, fillBanner);
 
   const feedback = await scaffold.section(4, "Feedback");
   const notice = await component(kit, page, scaffold, feedback, 1, noticeSpec(kit, { button }), undefined, fillNotice);
 
   return {
     button, checkbox, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow, lotDetailsTable, lotDetailTotals, detailsRow, fundRow,
-    fundTableHeader, notice,
+    fundTableHeader, summaryBanner, notice,
   };
 }
 

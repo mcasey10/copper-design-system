@@ -1,0 +1,77 @@
+<div class="cu-summary-banner" role="group" aria-label="Sale summary">
+  <dl class="cu-summary-banner__columns">
+    @for (column of columns(); track column.key) {
+      <div class="cu-summary-banner__column" [attr.data-column]="column.key">
+        <dt class="cu-summary-banner__label cu-text-eyebrow">{{ column.label }}</dt>
+        <dd class="cu-summary-banner__value">
+          @switch (column.key) {
+            @case ("Sale total") {
+              <span class="cu-summary-banner__line cu-text-title">{{ saleTotal() }}</span>
+            }
+            @case ("Tax rate") {
+              <span class="cu-summary-banner__line cu-text-body-strong">{{ rate() }}</span>
+            }
+            @case ("YTD realized") {
+              <span class="cu-summary-banner__line cu-text-label">{{ ytdShortTerm() }}</span>
+              <span class="cu-summary-banner__line cu-text-label">{{ ytdLongTerm() }}</span>
+            }
+            @case ("Short term gains") {
+              <cu-figure class="cu-summary-banner__line" size="large" [direction]="directionOf(estShortTermGains())" [value]="estShortTermGains()" />
+            }
+            @case ("Long term gains") {
+              <cu-figure class="cu-summary-banner__line" size="large" [direction]="directionOf(estLongTermGains())" [value]="estLongTermGains()" />
+            }
+            @case ("Gain loss") {
+              <cu-figure class="cu-summary-banner__line" size="large" [direction]="directionOf(estGainLoss())" [value]="estGainLoss()" />
+            }
+            @case ("Tax") {
+              <span class="cu-summary-banner__line cu-text-heading">{{ estTax() }}</span>
+            }
+            @case ("Penalty") {
+              <span class="cu-summary-banner__line cu-text-heading">{{ penalty() }}</span>
+            }
+            @case ("Impact") {
+              <cu-figure class="cu-summary-banner__line" size="small" [direction]="impactDirection(impact1Status())" [value]="impact1()" />
+              <cu-figure class="cu-summary-banner__line" size="small" [direction]="impactDirection(impact2Status())" [value]="impact2()" />
+            }
+          }
+        </dd>
+        @switch (column.key) {
+          @case ("Sale total") {
+            <dd class="cu-summary-banner__detail cu-summary-banner__share cu-text-label">{{ saleShare() }}</dd>
+          }
+          @case ("Tax rate") {
+            @if (changeShown()) {
+              <dd class="cu-summary-banner__detail">
+                <button class="cu-summary-banner__link cu-text-label-link" type="button" (click)="change.emit()">Change</button>
+              </dd>
+            }
+          }
+          @case ("Tax") {
+            @if (showBreakdown()) {
+              <dd class="cu-summary-banner__detail">
+                <button class="cu-summary-banner__trigger cu-text-label" type="button" (click)="breakdown.emit()">
+                  Breakdown<svg class="cu-summary-banner__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
+                </button>
+              </dd>
+            }
+          }
+          @case ("Penalty") {
+            @if (showWhy()) {
+              <dd class="cu-summary-banner__detail">
+                <button class="cu-summary-banner__trigger cu-text-label" type="button" (click)="why.emit()">
+                  Why?<svg class="cu-summary-banner__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
+                </button>
+              </dd>
+            }
+          }
+          @case ("Impact") {
+            <dd class="cu-summary-banner__detail">
+              <button class="cu-summary-banner__link cu-text-label-link" type="button" (click)="targetAllocation.emit()">Target allocation</button>
+            </dd>
+          }
+        }
+      </div>
+    }
+  </dl>
+</div>

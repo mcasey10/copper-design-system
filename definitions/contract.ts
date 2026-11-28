@@ -159,6 +159,25 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { event: "editMethod", note: "The Edit link beside the cost basis method was activated (active rows)." },
     ],
   },
+  "Data/Summary banner": {
+    // A group named "Sale summary" (<cu-summary-banner>; not a landmark) holding a description list: each column a term (its label)
+    // and its value, then its detail line. In Figma the gains and the impact lines are exposed Figures; in code each
+    // figure's value (and an impact line's status) is an input, a gain's direction following its sign. Change,
+    // Breakdown, Why? and Target allocation are buttons the banner reports.
+    members: [
+      { input: "estShortTermGains", note: "The estimated short-term gains (taxable): signed dollars, or a dash. In Figma the exposed Figure's Value." },
+      { input: "estLongTermGains", note: "The estimated long-term gains (taxable), as estShortTermGains." },
+      { input: "estGainLoss", note: "The sale's one gain or loss (IRAs), with no tax impact: signed dollars, or a dash." },
+      { input: "impact1", note: "The first impact line: the signed change and the asset class, such as −0.1% Stocks, or a dash." },
+      { input: "impact1Status", note: "neutral | toward | away: the first line's direction against the target allocation. In Figma its Figure's Direction." },
+      { input: "impact2", note: "The second impact line." },
+      { input: "impact2Status", note: "neutral | toward | away: the second line's direction." },
+      { event: "change", note: "Change was activated: the application opens the tax-bracket dialog." },
+      { event: "breakdown", note: "Breakdown was activated: the application shows how the tax is estimated." },
+      { event: "why", note: "Why? was activated: the application explains the penalty." },
+      { event: "targetAllocation", note: "Target allocation was activated: the application opens the target allocation dialog." },
+    ],
+  },
   "Feedback/Notice": {
     // In Figma the action is an exposed Button (link, sm); in code the application places a cu-button in the action slot.
     notInCode: {

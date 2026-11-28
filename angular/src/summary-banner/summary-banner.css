@@ -1,0 +1,107 @@
+/* Data/Summary banner. Every value is a token. A band on status/info-surface, space/16 above and below and space/24 at
+   the sides; its columns share the width equally, each with space/12 at its sides and a 1px border/summary divider
+   before it from the second on (decorative). Each column is three rows, space/4 apart: the label (16), the value row
+   (size/32: two 16 lines, the tallest value), its content aligned at the top, and the detail line (16), so labels,
+   values and details each share a line: 16 + 4 + 32 + 4 + 16 = 72, and the band 104. Nothing here comes from the
+   Density collection: the banner is the same in both densities. */
+:host {
+  display: block;
+}
+
+/* At least the fund list's width (1375 = 172 × space/8 − stroke/1), which its columns are drawn for: narrower
+   containers are the application's to lay out. */
+.cu-summary-banner {
+  box-sizing: border-box;
+  min-width: calc(var(--cu-space-8) * 172 - var(--cu-stroke-1));
+  padding: var(--cu-space-16) var(--cu-space-24);
+  background: var(--cu-color-status-info-surface);
+  color: var(--cu-color-text-primary);
+}
+
+.cu-summary-banner__columns {
+  display: flex;
+  margin: 0;
+}
+
+.cu-summary-banner__column {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: var(--cu-size-16) var(--cu-size-32) var(--cu-size-16);
+  row-gap: var(--cu-space-4);
+  min-width: 0;
+  padding: 0 var(--cu-space-12);
+}
+
+.cu-summary-banner__column + .cu-summary-banner__column {
+  border-left: var(--cu-stroke-1) solid var(--cu-color-border-summary);
+}
+
+.cu-summary-banner__label,
+.cu-summary-banner__value,
+.cu-summary-banner__detail {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.cu-summary-banner__label,
+.cu-summary-banner__share {
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+/* The value row: its content from the top, one value or two lines. */
+.cu-summary-banner__value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.cu-summary-banner__detail {
+  display: flex;
+  grid-row: 3;
+  align-items: flex-start;
+}
+
+/* Change and Target allocation: links (Label-link, underlined), buttons in code since they open dialogs. */
+.cu-summary-banner__link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cu-color-text-link);
+  cursor: pointer;
+}
+
+.cu-summary-banner__link:hover {
+  color: var(--cu-color-text-link-hover);
+}
+
+/* Breakdown and Why?: the label and the 16px chevron, space/4 apart, as the Details row's trigger; text/primary under
+   the pointer. */
+.cu-summary-banner__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cu-space-4);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cu-color-text-muted-on-tint);
+  cursor: pointer;
+}
+
+.cu-summary-banner__trigger:hover {
+  color: var(--cu-color-text-primary);
+}
+
+/* The focus ring sits inside each link and trigger (2px focus/ring on its edge), as in a tightly packed line. */
+.cu-summary-banner__link:focus-visible,
+.cu-summary-banner__trigger:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) * -1);
+}
+
+.cu-summary-banner__glyph {
+  flex: none;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: currentColor;
+}

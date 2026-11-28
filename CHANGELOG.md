@@ -154,3 +154,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
   Est short term gains, Est long term gains or Impact text property in Figma; in code they stay inputs, with
   `impactStatus`. A file built before has its toward and away variants and those three properties removed, each
   logged, and its neutral variants renamed in place.
+- Summary banner (Data): the sale's totals in one band above the fund list, Account type (taxable / traditional IRA /
+  Roth IRA): a taxable account shows the sale total and its share of the portfolio, the tax bracket with a Change
+  link, the gains realized this year, the estimated short- and long-term gains, the net tax with a Breakdown trigger
+  and the impact on the mix with a Target allocation link; a traditional IRA the ordinary income rate, one gain or
+  loss with no tax impact, the ordinary income tax and the early withdrawal penalty with Why?; a Roth IRA its
+  tax-free status, without Change. The gains and the impact lines are Figures. Text properties for the other values,
+  Show change, Show breakdown and Show why; dashes before an amount. 104 tall, the same in both densities;
+  `status/info-surface` with `border/summary` dividers, no new token. In Angular `cu-summary-banner`, a group with a
+  description list whose links and triggers are buttons it reports; the columns are `definitions/banner.ts`, which
+  both builds read; the sample sales' banners come from `definitions/sample.ts`.
