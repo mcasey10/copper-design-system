@@ -206,7 +206,34 @@ export function impact(picks: readonly Pick[], classes: Classes) {
 // ---- formats (as the components show them) ----
 
 const MINUS = "−";
-const grouped = (x: number, decimals: number) => x.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+/**
+ * A number with `decimals` decimals and commas between thousands ("1,322.31"), formatted by hand: Figma's plugin sandbox
+ * has no Intl, and its toLocaleString ignores the locale and the options ("1322.31", "0"), so nothing the plugin runs
+ * may use them. It rounds as Intl does: the shortest decimal form of the number (what String(x) prints, so 12345.675
+ * stays 12345.675, not the binary 12345.67499…) rounded half away from zero; check:sample-data compares it with
+ * toLocaleString("en-US", …) in Node over a wide range of values. For |x| below 1e21.
+ */
+export function grouped(x: number, decimals: number): string {
+  const negative = x < 0 || Object.is(x, -0);
+  let s = String(Math.abs(x));
+  if (s.includes("e")) s = Math.abs(x) < 1 ? "0" : s; // below 1e-6 rounds to zero at these decimals; 1e21 and up aren't amounts
+  const [intIn, fracIn = ""] = s.split(".");
+  const frac = fracIn.padEnd(decimals + 1, "0");
+  let digits = intIn + frac.slice(0, decimals);
+  if (frac.charCodeAt(decimals) >= 53) {
+    // Add one to the last kept digit, carrying (a tie, "5" and nothing after, also goes up: away from zero).
+    const d = digits.split("");
+    let i = d.length - 1;
+    while (i >= 0 && d[i] === "9") d[i--] = "0";
+    if (i >= 0) d[i] = String(Number(d[i]) + 1);
+    else d.unshift("1");
+    digits = d.join("");
+  }
+  const int = decimals ? digits.slice(0, digits.length - decimals) : digits;
+  const fracOut = decimals ? digits.slice(digits.length - decimals) : "";
+  const withCommas = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return (negative ? "-" : "") + (decimals ? `${withCommas}.${fracOut}` : withCommas);
+}
 /** Dollars with cents: "$1,322.31"; signed: "+$1,322.31", "−$1,052.12", and zero always "$0.00". */
 export function dollars(x: number, signed = false): string {
   const v = cents(x);

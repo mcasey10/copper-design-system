@@ -138,6 +138,41 @@ for (const file of DIRS.flatMap(walk)) {
 }
 say(`sources: ${found.data} dates and day counts in definitions/sample.ts (the data), ${found.placeholder} placeholders, ${found.failed} elsewhere`);
 
+// ---- 3. formatting that the plugin can run: no Intl, and the hand formatter agrees with Intl ----
+// Figma's plugin sandbox has no Intl, and its toLocaleString ignores the locale and the options. So nothing the plugin
+// bundles (plugin/src, definitions, content) may call toLocaleString, toLocaleDateString, toLocaleTimeString,
+// localeCompare or Intl; and sample.ts's grouped() must give what Intl gives in Node, over a wide range of values.
+let localeCalls = 0;
+for (const file of ["plugin/src", "definitions", "content"].flatMap(walk)) {
+  const rel = relative(root, join(root, file)).replace(/\\/g, "/");
+  readFileSync(join(root, file), "utf8").split("\n").forEach((text, i) => {
+    const code = text.replace(/\/\/.*$/, "").replace(/^\s*\*.*$/, "");
+    for (const m of code.matchAll(/\b(toLocaleString|toLocaleDateString|toLocaleTimeString|localeCompare|Intl)\b/g)) {
+      localeCalls++;
+      fail(`${rel}:${i + 1}`, `${m[1]} in code the plugin bundles: Figma's plugin sandbox has no Intl (format by hand, as sample.ts's grouped())`);
+    }
+  });
+}
+const intl = (x, d) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const values = [0, -0, 0.004, 0.005, 0.0049, -0.004, -0.005, 0.015, 0.025, 1.005, 1.255, 2.675, 10.235, 999.995, 999.9995, 1000, -1000,
+  1234.5, 12345.675, 123456.785, 999999.995, 1e6, -1e6, 1234567.891, 9876543.21, 12345678.9, 123456789.012, 1e9 + 0.5, 5e11 + 0.125, 0.1 + 0.2];
+let seed = 20261128;
+const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+for (let i = 0; i < 4000; i++) {
+  const magnitude = 10 ** Math.floor(rand() * 13 - 3);
+  const v = Math.round(rand() * magnitude * 1e4) / 1e4;
+  values.push(rand() < 0.3 ? -v : v);
+  values.push(Math.round(rand() * 1e6) / 100 + 0.005 * (rand() < 0.5 ? 1 : -1)); // near ties at 2 decimals
+}
+let compared = 0, disagree = 0;
+for (const x of values) for (const d of [0, 1, 2, 3]) {
+  compared++;
+  const a = S.grouped(x, d), b = intl(x, d);
+  if (a !== b && disagree++ < 10) fail("definitions/sample.ts grouped()", `${x} with ${d} decimals: "${a}", Intl "${b}"`);
+}
+if (disagree > 10) fail("definitions/sample.ts grouped()", `${disagree - 10} more disagreements`);
+say(`formatting: ${localeCalls} locale calls in code the plugin bundles; grouped() against Intl: ${compared} values, ${disagree} disagreements`);
+
 console.log(lines.join("\n"));
 if (failures.length) {
   console.log(`\ncheck:sample-data: ${failures.length} FAILED`);

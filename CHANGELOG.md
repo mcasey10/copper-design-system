@@ -166,3 +166,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   both builds read; the sample sales' banners come from `definitions/sample.ts`.
 - Text field's value is empty by default in code, as Amount input's: a new field has no value, so it shows its
   placeholder. Value's default in Figma is still "Value".
+- The sample's amounts are formatted by hand (`grouped()` in `definitions/sample.ts`), the same in Node, browsers and
+  Figma: Figma's plugin sandbox has no Intl, so `toLocaleString` there dropped the commas and the cents ("$15000",
+  "$0"). `npm run check:sample-data` now fails on any locale call in code the plugin bundles, and compares `grouped()`
+  with Intl over 32,000 values.
