@@ -174,3 +174,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
   0 tall inside the Action frame, so it sets no height and keeps its width beside the text, and the neutral border isn't
   counted in the layout (real Figma had made them 56 and 74). The Components page gains a narrow Notice preview, 448
   wide, whose body wraps to three lines.
+- The plugin's check of Notice's line accepts the height Figma gives a frame resized to 0 (0.0001: Figma can't make a
+  dimension 0), so it no longer fails on a correct notice; any line under 0.01 tall is flat, and the plugin resizes the
+  line only when it is 0.01 or taller.

@@ -129,7 +129,9 @@ export function noticeSpec(kit: Kit, deps: NoticeDeps): ComponentSetSpec {
       setProps(button, { Label: "Action" });
       if (!button.isExposedInstance) button.isExposedInstance = true;
       prune(line, [button]);
-      if (line.height !== 0) line.resize(line.width, 0);
+      // Figma can't make a dimension 0: resize(width, 0) leaves the line at its least height (0.0001). So a line under
+      // 0.01 tall counts as flat, and only a taller one is resized (else every run would resize it again).
+      if (line.height >= 0.01) line.resize(line.width, 0);
       if (line.layoutSizingVertical !== "FIXED") line.layoutSizingVertical = "FIXED";
       if (line.layoutSizingHorizontal !== "HUG") line.layoutSizingHorizontal = "HUG";
       prune(action, [line]);

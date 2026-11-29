@@ -673,8 +673,9 @@ function noticeProblems(set: ComponentNode | ComponentSetNode): string[] {
     if (variant.strokesIncludedInLayout) problems.push(`${at}: its border counts in the layout (the notice would grow by 2)`);
     const action = layerAt(variant, ["Action"]);
     const line = layerAt(variant, ["Action", "Line"]) as FrameNode | null;
-    if (!line || line.height !== 0 || line.layoutSizingVertical !== "FIXED" || line.layoutSizingHorizontal !== "HUG") {
-      problems.push(`${at}: the action's line isn't 0 tall and hugging its width (the link would set the notice's height)`);
+    // Figma keeps a line resized to 0 at its least height (0.0001), so "flat" is under 0.01 tall.
+    if (!line || line.height >= 0.01 || line.layoutSizingVertical !== "FIXED" || line.layoutSizingHorizontal !== "HUG") {
+      problems.push(`${at}: the action's line isn't flat (under 0.01 tall) and hugging its width (the link would set the notice's height)`);
     }
     const button = layerAt(variant, ["Action", "Line", "Button"]) as InstanceNode | null;
     const main = button?.type === "INSTANCE" ? mainOf(button) : null;
