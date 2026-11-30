@@ -4,9 +4,10 @@
 // fund, the tax rates and the target allocation, all as of one pinned date (SAMPLE_AS_OF): a lot is long-term when
 // held more than one year, so it turns long-term the day after its acquisition's anniversary.
 // The figures the components show are computed here: a lot's value, cost, gain and the days until it turns long-term;
-// a sale's gains, tax and impact on the portfolio's mix; the totals of the shares chosen. Amounts are kept unrounded
-// until they're shown, then rounded to cents. scripts/check-sample-data.mjs checks every figure again, independently,
-// and fails if a date, a day count, a tax or a total disagrees. Plain data and arithmetic: this file imports nothing.
+// a sale's gains, tax and impact on the portfolio's mix; the totals of the shares chosen; the accounts, the three
+// scenarios, the order and its outcome, and the history. Amounts are kept unrounded until they're shown, then rounded
+// to cents. scripts/check-sample-data.mjs checks every figure again, independently, and fails if a date, a day count, a
+// tax or a total disagrees. Plain data and arithmetic: this file imports nothing.
 
 /** The date every sample figure is computed as of: prices, holding periods and day counts. */
 export const SAMPLE_AS_OF = "04/11/2026";
@@ -385,3 +386,256 @@ export function bannerValues(sale: SaleKey, options: { beforeAnAmount?: boolean 
 
 /** The picks of one fund in a sale. */
 export const picksOf = (sale: SaleKey, fund: FundKey) => (SALES[sale] as readonly Pick[]).filter((p) => p.fund === fund);
+
+// ---- the later screens: the accounts, the scenarios, the order and its outcome, the history ----
+
+/** The asset classes as the mix shows them (all stocks together). */
+export const MIX_CLASSES: Record<"Stocks" | "Bonds" | "Reserves", readonly AssetClass[]> = {
+  Stocks: ["US equity", "International equity"],
+  Bonds: ["Bonds"],
+  Reserves: ["Reserves"],
+};
+export type MixClass = keyof typeof MIX_CLASSES;
+const MIX_ORDER = Object.keys(MIX_CLASSES) as MixClass[];
+/** A value for each mix class (the plugin's library is ES2017: no Object.fromEntries). */
+function byMix<V>(f: (c: MixClass) => V): Record<MixClass, V> {
+  const out = {} as Record<MixClass, V>;
+  for (const c of MIX_ORDER) out[c] = f(c);
+  return out;
+}
+/** The target mix, from TARGET. */
+export const mixTarget = (): Record<MixClass, number> =>
+  byMix((c) => MIX_CLASSES[c].reduce((s, a) => s + TARGET[a], 0));
+
+/**
+ * The accounts: their names and the last four digits of their numbers, and the traditional IRA's required minimum
+ * distribution record for the year (the prior year-end balance, the life expectancy factor for the sample investor's
+ * age, 73, and what has been taken so far). Their balances and mixes are computed from the lots.
+ */
+export const ACCOUNTS = {
+  taxable: { name: "Taxable brokerage", lastFour: "4782" },
+  "traditional IRA": { name: "Traditional IRA", lastFour: "2973", rmd: { priorYearEnd: 208500, factor: 26.5, taken: 4200 } },
+  "Roth IRA": { name: "Roth IRA", lastFour: "8148" },
+} as const satisfies Record<Account, { name: string; lastFour: string; rmd?: { priorYearEnd: number; factor: number; taken: number } }>;
+/** An account's masked number: "...4782". */
+export const maskedNumber = (account: Account) => `...${ACCOUNTS[account].lastFour}`;
+const fundsIn = (account: Account) => (Object.keys(FUNDS) as FundKey[]).filter((f) => FUNDS[f].account === account);
+export const accountBalance = (account: Account) => fundsIn(account).reduce((s, f) => s + fundBalance(f), 0);
+/** The tax year: the pinned date's year. */
+export const TAX_YEAR = SAMPLE_AS_OF.slice(6);
+/** The traditional IRA's required minimum distribution for the year, and what remains of it. */
+export function rmd() {
+  const r = ACCOUNTS["traditional IRA"].rmd;
+  const required = cents(r.priorYearEnd / r.factor);
+  return { required, taken: r.taken, remaining: cents(required - r.taken) };
+}
+/** Each mix class's share (percent, unrounded) of a set of funds, after `sold` dollars are taken out of each. */
+function mix(funds: readonly FundKey[], sold: Partial<Record<FundKey, number>> = {}): Record<MixClass, number> {
+  const value = (f: FundKey) => fundBalance(f) - (sold[f] ?? 0);
+  const total = funds.reduce((s, f) => s + value(f), 0);
+  const share = (c: MixClass) => (funds.filter((f) => MIX_CLASSES[c].includes(FUNDS[f].assetClass)).reduce((s, f) => s + value(f), 0) / total) * 100;
+  return byMix(share);
+}
+/** A mix in whole percents, each rounded on its own (so they may sum to 99 or 101): "72% Stocks / 11% Bonds / 16% Reserves". */
+export const mixLine = (m: Record<MixClass, number>) => MIX_ORDER.map((c) => `${Math.round(m[c])}% ${c}`).join(" / ");
+/** A share in one decimal: "57.8%". */
+export const percent1 = (x: number) => `${(Math.round(x * 10) / 10).toFixed(1)}%`;
+
+/** An Account group's text values for an account. */
+export function accountValues(account: Account) {
+  return {
+    accountName: ACCOUNTS[account].name,
+    accountNumber: maskedNumber(account),
+    allocation: mixLine(mix(fundsIn(account))),
+    balance: dollars(accountBalance(account)),
+    ...(account === "traditional IRA" ? { badge: `Remaining ${TAX_YEAR} RMD: ${dollars(rmd().remaining)}` } : {}),
+  };
+}
+
+export type Method = "MinTax" | "Spec ID";
+export interface Scenario {
+  /** The card's name. */
+  name: string;
+  /** "System recommendation" for the method's own choice, "Custom" for one built by hand. */
+  kind: "System recommendation" | "Custom";
+  /**
+   * The cost-basis method each fund is sold by. MinTax: the lots with the lowest tax per dollar of proceeds first
+   * (losses first; long-term before short-term at an equal tax); check:sample-data confirms each MinTax fund's picks
+   * are those lots. Spec ID: lots chosen by hand.
+   */
+  methods: Partial<Record<FundKey, Method>>;
+  picks: readonly Pick[];
+}
+/**
+ * The three sample scenarios: three ways to raise the same $25,000.00 from the taxable account. recommended: the
+ * system's recommendation, the automated sale itself (its order is the sample order). stocksOnly: the growth fund's two
+ * newest long-term lots and the international fund's lowest-cost long-term lot, chosen by hand: no short-term gain, the
+ * most tax, the mix closest to the target. withReserves: the growth fund and the reserves fund, both by MinTax, the
+ * reserves fund's loss offsetting part of the gain: the tax in between, the reserves below their target.
+ */
+export const SCENARIOS = {
+  recommended: { name: "Scenario 1", kind: "System recommendation", methods: { growth: "MinTax", bond: "MinTax" }, picks: SALES.automated },
+  stocksOnly: {
+    name: "Scenario 2", kind: "Custom", methods: { growth: "Spec ID", international: "Spec ID" },
+    picks: [
+      { fund: "growth", lot: "11/10/2024", amount: 10890 },
+      { fund: "growth", lot: "07/15/2023", amount: 4110 },
+      { fund: "international", lot: "09/05/2024", amount: 10000 },
+    ],
+  },
+  withReserves: {
+    name: "Scenario 3", kind: "Custom", methods: { growth: "MinTax", reserves: "MinTax" },
+    picks: [
+      { fund: "growth", lot: "08/15/2025", amount: 15000 },
+      { fund: "reserves", lot: "02/15/2023", amount: 10000 },
+    ],
+  },
+} as const satisfies Record<string, Scenario>;
+export type ScenarioKey = keyof typeof SCENARIOS;
+
+/** The funds a set of picks sells from, in the order they first appear. */
+const fundsOf = (picks: readonly Pick[]) => [...new Set(picks.map((p) => p.fund))] as FundKey[];
+/** A sale's gains split as an order shows them: gains by term (positive only), the losses, and the net, each by fund row. */
+function gainsAndLosses(picks: readonly Pick[]) {
+  const rows = fundsOf(picks).map((f) => saleFigures(picks.filter((p) => p.fund === f)));
+  const sum = (x: (r: (typeof rows)[number]) => number) => rows.reduce((s, r) => s + x(r), 0);
+  return {
+    shortTerm: cents(sum((r) => r.shortTerm)), longTerm: cents(sum((r) => r.longTerm)),
+    shortTermGains: cents(sum((r) => Math.max(0, r.shortTerm))), longTermGains: cents(sum((r) => Math.max(0, r.longTerm))),
+    losses: cents(sum((r) => Math.min(0, r.shortTerm) + Math.min(0, r.longTerm))), net: cents(sum((r) => r.shortTerm + r.longTerm)),
+  };
+}
+/** A sale's federal tax (saleTax): in a taxable account, its rows' gains netted within the sale. */
+function picksTax(picks: readonly Pick[]) {
+  const g = gainsAndLosses(picks);
+  return saleTax(FUNDS[picks[0].fund].account, picks.reduce((s, p) => s + p.amount, 0), g.shortTerm, g.longTerm);
+}
+/** What a set of picks takes out of each fund. */
+const soldByFund = (picks: readonly Pick[]) => {
+  const m: Partial<Record<FundKey, number>> = {};
+  for (const p of picks) m[p.fund] = (m[p.fund] ?? 0) + p.amount;
+  return m;
+};
+/** The portfolio's mix now, the target, and after a sale (percent, unrounded), and the gap from after to the target. */
+export function mixes(picks: readonly Pick[]) {
+  const all = Object.keys(FUNDS) as FundKey[];
+  const current = mix(all), after = mix(all, soldByFund(picks)), target = mixTarget();
+  const gap = byMix((c) => target[c] - after[c]);
+  return { current, target, after, gap };
+}
+/** A gain or loss with its term: "+$1,322.31 ST", "−$1,052.12 LT". */
+function withTerm(st: number, lt: number) {
+  if (st !== 0 && lt !== 0) return `${dollars(st, true)} ST, ${dollars(lt, true)} LT`;
+  return lt !== 0 ? `${dollars(lt, true)} LT` : st !== 0 ? `${dollars(st, true)} ST` : dollars(0);
+}
+/** A sale's rows: each fund's symbol, name, method, amount, gains by term, and tax (its own gains netted, as a Fund row's). */
+function saleRows(picks: readonly Pick[], methods: Partial<Record<FundKey, Method>>) {
+  return fundsOf(picks).map((f) => {
+    const s = saleFigures(picks.filter((p) => p.fund === f));
+    return {
+      symbol: FUNDS[f].symbol, fundName: FUNDS[f].name, method: methods[f] ?? "MinTax", amount: dollars(s.amount),
+      shortTerm: dollars(s.shortTerm, true), longTerm: dollars(s.longTerm, true), gainLoss: withTerm(s.shortTerm, s.longTerm),
+      estTax: dollars(saleTax(FUNDS[f].account, s.amount, s.shortTerm, s.longTerm)),
+    };
+  });
+}
+/** A sale's tax summary: the gains, the losses, the net taxable gain, the federal tax on it (state tax isn't included). */
+function taxSummary(picks: readonly Pick[]) {
+  const g = gainsAndLosses(picks), tax = picksTax(picks);
+  const amount = picks.reduce((s, p) => s + p.amount, 0);
+  return {
+    shortTermGains: dollars(g.shortTermGains, true), longTermGains: dollars(g.longTermGains, true), lossesHarvested: dollars(g.losses, true),
+    netTaxableGain: dollars(g.net), federalTax: dollars(tax), stateTax: "not included", totalTax: dollars(tax),
+    effectiveRate: `${(Math.round((tax / amount) * 10000) / 100).toFixed(2)}%`,
+  };
+}
+const byClass = (m: Record<MixClass, number>, f: (x: number) => string) => byMix((c) => f(m[c]));
+const whole = (x: number) => `${Math.round(x)}%`;
+const RATES_LINE = `${Math.round(TAX_RATES.shortTerm * 100)}% ST / ${Math.round(TAX_RATES.longTerm * 100)}% LT`;
+
+/** A Scenario card's values: name, kind, account, rows, tax summary, and the mix now, the target, after the sale and the gap. */
+export function scenarioValues(key: ScenarioKey) {
+  const sc: Scenario = SCENARIOS[key];
+  const account = FUNDS[sc.picks[0].fund].account;
+  const m = mixes(sc.picks);
+  return {
+    name: sc.name, kind: sc.kind, account: `${ACCOUNTS[account].name} ${maskedNumber(account)}`,
+    taxBracket: RATES_LINE, ytdRealized: `ST ${dollars(YTD_REALIZED.shortTerm)} / LT ${dollars(YTD_REALIZED.longTerm)}`,
+    total: dollars(sc.picks.reduce((s, p) => s + p.amount, 0)),
+    rows: saleRows(sc.picks, sc.methods),
+    ...taxSummary(sc.picks),
+    current: byClass(m.current, percent1), target: byClass(m.target, percent1), after: byClass(m.after, percent1),
+    currentLabels: byClass(m.current, whole), targetLabels: byClass(m.target, whole), afterLabels: byClass(m.after, whole),
+    gap: byClass(m.gap, points),
+  };
+}
+
+/** An order's steps, in order (the Processing timeline). */
+export const ORDER_STEPS = ["submitted", "executed", "settled", "lots updated"] as const;
+/** An order's status by how many of its steps are done: processing until the last is done. */
+export const orderStatus = (progress: number) => (progress >= ORDER_STEPS.length ? "Completed" : "Processing");
+/**
+ * The sample order: the recommended scenario, placed on the pinned date. That date is a Saturday, so the order executes
+ * at the next price, on Monday, and settles 1–2 business days later; no screen shows an execution or settlement date.
+ * One step is done (submitted).
+ */
+export const ORDER = { reference: "TXN-000123", placed: SAMPLE_AS_OF, scenario: "recommended", progress: 1 } as const satisfies { reference: string; placed: string; scenario: ScenarioKey; progress: number };
+/** How long settlement takes, as every screen says it. */
+export const SETTLEMENT = "1–2 business days";
+
+/** The picks FIFO would take for the same amounts from the same funds (oldest lots first): the sale "without optimization". */
+export function fifoPicks(picks: readonly Pick[]): Pick[] {
+  const out: Pick[] = [];
+  for (const [fund, amount] of Object.entries(soldByFund(picks)) as [FundKey, number][]) {
+    let left = amount;
+    for (const l of [...FUNDS[fund].lots].sort((a, b) => parseDate(a.acquired) - parseDate(b.acquired))) {
+      if (left <= 0.005) break;
+      const take = Math.min(left, l.shares * FUNDS[fund].price);
+      out.push({ fund, lot: l.acquired, amount: take });
+      left -= take;
+    }
+  }
+  return out;
+}
+
+/** The order's values and its outcome (Order Confirmation, Execution Summary, the Success notice, the Processing timeline). */
+export function orderValues() {
+  const sc: Scenario = SCENARIOS[ORDER.scenario];
+  const picks = sc.picks;
+  const account = FUNDS[picks[0].fund].account;
+  const amount = picks.reduce((s, p) => s + p.amount, 0);
+  const tax = picksTax(picks), fifoTax = picksTax(fifoPicks(picks));
+  const g = gainsAndLosses(picks);
+  const m = mixes(picks);
+  return {
+    reference: ORDER.reference, placed: ORDER.placed, taxYear: TAX_YEAR,
+    account: `${ACCOUNTS[account].name} ${maskedNumber(account)}`,
+    total: dollars(amount),
+    rows: saleRows(picks, sc.methods),
+    ...taxSummary(picks),
+    grossProceeds: dollars(amount), netProceeds: dollars(amount - tax),
+    settlement: SETTLEMENT, progress: ORDER.progress, status: orderStatus(ORDER.progress),
+    portfolioAfter: dollars(portfolioBalance() - amount),
+    mixBefore: byClass(m.current, percent1), mixAfter: byClass(m.after, percent1), mixTarget: byClass(m.target, percent1),
+    ytdShortTermAfter: dollars(YTD_REALIZED.shortTerm + g.shortTerm), ytdLongTermAfter: dollars(YTD_REALIZED.longTerm + g.longTerm),
+    /** The same funds and amounts sold FIFO, their gains netted as this sale's, and what the method saves against it. */
+    fifoTax: dollars(fifoTax), savedVsFifo: dollars(fifoTax - tax),
+  };
+}
+
+/** The history: the orders placed, newest first. The sample has one, the order. */
+export const HISTORY = [ORDER] as const;
+/** The Transaction rows' values, and the history's summary: the year's realized gains and the tax on the sales listed. */
+export function historyValues() {
+  const o = orderValues();
+  return {
+    rows: HISTORY.map(() => ({
+      date: o.placed, reference: o.reference, account: o.account,
+      funds: o.rows.map((r) => r.symbol).join(", "), amount: o.total, estTax: o.totalTax, status: o.status,
+    })),
+    taxYear: TAX_YEAR, taxBracket: RATES_LINE,
+    ytdShortTerm: o.ytdShortTermAfter, ytdLongTerm: o.ytdLongTermAfter,
+    /** "Est. total tax YTD": the tax on the sales listed. */
+    estTotalTaxYtd: o.totalTax,
+  };
+}

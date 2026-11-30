@@ -1,10 +1,15 @@
 // Checks Copper's sample figures (definitions/sample.ts) and lists every sample date and day count in the sources.
 //   1. Recomputes every figure from the lots, independently of sample.ts's own arithmetic: each lot's value, cost, gain,
 //      term and days until long-term (long-term the day after the acquisition's anniversary, as of SAMPLE_AS_OF); each
-//      fund's shares and balance; each sale's gains and tax (the taxable rates, netted; a traditional IRA's ordinary
-//      income; a Roth IRA's none); each sale's totals and its share of the portfolio; the hold-period saving. Compares
-//      them with what sample.ts gives the components (fundRow, lotRow, lotTotals, waitAndSave) and with each other: a
-//      sale's total is the sum of its rows.
+//      fund's shares and balance; each sale's gains and tax (the taxable rates, netted within the sale, and each fund
+//      row's its own gains netted; a traditional IRA's ordinary income; a Roth IRA's none); each sale's totals and its
+//      share of the portfolio; the hold-period saving. Compares them with what sample.ts gives the components (fundRow,
+//      lotRow, lotTotals, waitAndSave, bannerValues) and with each other: a sale's total is the sum of its rows.
+//   1b. The later screens: each account's balance, mix line, masked number and RMD; each scenario's shares (within
+//      each lot), its MinTax rows (on the lots MinTax chooses), its rows, tax summary and mix, the same total in each,
+//      and the system recommendation being the automated sale; the order (on the pinned date, its status from its
+//      progress, its figures its scenario's, its net proceeds, the portfolio and the year's realized gains after it, the
+//      FIFO comparison netted the same way); the history (its rows the order's, the tax it totals theirs).
 //   2. Scans angular/src, plugin/src, definitions and content for dates (MM/DD/YYYY), day counts ("N days"), the price
 //      note and the hold-period figures. Outside definitions/sample.ts only the definitions' placeholders are allowed
 //      (01/01/2000, 0 days, $0.00): every other sample date and figure comes from sample.ts, so nothing can disagree.
@@ -67,32 +72,44 @@ for (const [key, f] of Object.entries(S.FUNDS)) {
 }
 say(`funds: ${Object.keys(S.FUNDS).length}, lots: ${Object.values(S.FUNDS).reduce((n, f) => n + f.lots.length, 0)}; portfolio ${money(portfolio)} = the sum of every lot at its fund's price`);
 
+// A taxable sale's tax nets its gains within the sale: a loss in one term offsets a gain in the other, what's left is
+// taxed at the rate of the term that's left, a net loss is taxed nothing. Each fund row's tax nets its own gains.
 const netted = (st, lt) => {
   if (st >= 0 && lt >= 0) return r2(st * rate.shortTerm + lt * rate.longTerm);
   const n = st + lt;
   return n <= 0 ? 0 : r2(n * (st > 0 ? rate.shortTerm : rate.longTerm));
 };
-for (const [sale, picks] of Object.entries(S.SALES)) {
-  let amount = 0, st = 0, lt = 0;
+const parseMoney = (s) => (s.startsWith("−") ? -1 : 1) * Number(s.replace(/[−+$,]/g, ""));
+/** Recomputes a set of picks fund by fund (in the order the funds first appear): amounts, shares, cost, gains by term
+ * (rounded to cents as shown), each row's tax (its own gains netted) and the sale's (its gains netted within the sale). */
+function recompute(picks, where) {
   const byFund = {};
+  let amount = 0, st = 0, lt = 0;
   for (const p of picks) {
     const f = S.FUNDS[p.fund], l = f.lots.find((x) => x.acquired === p.lot);
-    if (!l) { fail(`${sale}`, `no lot ${p.lot} in ${p.fund}`); continue; }
+    if (!l) { fail(where, `no lot ${p.lot} in ${p.fund}`); continue; }
     const shares = p.amount / f.price;
-    if (shares > l.shares + 1e-9) fail(`${sale} ${p.fund} ${p.lot}`, `sells ${sh3(shares)} of ${sh3(l.shares)} shares`);
+    if (shares > l.shares + 1e-9) fail(`${where} ${p.fund} ${p.lot}`, `sells ${sh3(shares)} of ${sh3(l.shares)} shares`);
     const gain = p.amount - shares * l.costPerShare;
     const long = asOf >= ltFrom(p.lot);
-    (byFund[p.fund] ??= { amount: 0, st: 0, lt: 0, shares: 0, cost: 0 });
-    byFund[p.fund].amount += p.amount; byFund[p.fund].shares += shares; byFund[p.fund].cost += shares * l.costPerShare;
-    byFund[p.fund][long ? "lt" : "st"] += gain;
+    const x = (byFund[p.fund] ??= { amount: 0, st: 0, lt: 0, shares: 0, cost: 0 });
+    x.amount += p.amount; x.shares += shares; x.cost += shares * l.costPerShare; x[long ? "lt" : "st"] += gain;
     amount += p.amount; if (long) lt += gain; else st += gain;
   }
   const account = S.FUNDS[picks[0].fund].account;
+  for (const x of Object.values(byFund)) {
+    x.st = r2(x.st); x.lt = r2(x.lt);
+    x.tax = account === "taxable" ? netted(x.st, x.lt) : null;
+  }
   const tax = account === "taxable" ? netted(r2(st), r2(lt)) : account === "traditional IRA" ? r2(amount * rate.shortTerm) : 0;
+  return { byFund, account, amount, st: r2(st), lt: r2(lt), tax };
+}
+for (const [sale, picks] of Object.entries(S.SALES)) {
+  const { byFund, account, amount, st, lt, tax } = recompute(picks, sale);
   let rowsAmount = 0, rowsSt = 0, rowsLt = 0, rowsTax = 0;
   for (const [fund, x] of Object.entries(byFund)) {
     const row = S.fundRow(fund, sale);
-    const want = { sellAmount: money(x.amount), estShortTermGains: money(x.st, true), estLongTermGains: money(x.lt, true), estTax: account === "taxable" ? money(netted(r2(x.st), r2(x.lt))) : "N/A" };
+    const want = { sellAmount: money(x.amount), estShortTermGains: money(x.st, true), estLongTermGains: money(x.lt, true), estTax: account === "taxable" ? money(x.tax) : "N/A" };
     for (const [k, v] of Object.entries(want)) if (row[k] !== v) fail(`${sale} ${fund}`, `fundRow ${k} "${row[k]}", recomputed "${v}"`);
     const t = S.lotTotals(S.picksOf(sale, fund));
     const totals = { sharesToSell: sh3(x.shares), totalCost: money(x.cost), estGainLoss: money(x.st + x.lt, true), estProceeds: money(x.amount), priceAsOf: `Price as of ${S.SAMPLE_AS_OF}`, pricePerShare: `${money(S.FUNDS[fund].price)} per share` };
@@ -100,15 +117,148 @@ for (const [sale, picks] of Object.entries(S.SALES)) {
     // The shares are shown rounded (3 decimals); their value at the price may differ from the proceeds by at most half
     // a thousandth of a share.
     if (Math.abs(Number(t.sharesToSell.replace(/,/g, "")) * S.FUNDS[fund].price - x.amount) > 0.0005 * S.FUNDS[fund].price + 1e-9) fail(`${sale} ${fund}`, "rounded shares × price is off the proceeds by more than the rounding");
-    rowsAmount += x.amount; rowsSt += r2(x.st); rowsLt += r2(x.lt); rowsTax += account === "taxable" ? netted(r2(x.st), r2(x.lt)) : 0;
+    rowsAmount += x.amount; rowsSt += x.st; rowsLt += x.lt; rowsTax += account === "taxable" ? x.tax : 0;
     say(`  ${sale} ${S.FUNDS[fund].symbol}: ${money(x.amount)}, ST ${money(x.st, true)}, LT ${money(x.lt, true)}, tax ${want.estTax}; ${sh3(x.shares)} shares, cost ${money(x.cost)}`);
   }
-  if (r2(rowsAmount) !== r2(amount) || r2(rowsSt) !== r2(st) || r2(rowsLt) !== r2(lt)) fail(sale, "the sale's totals aren't the sums of its rows");
+  if (r2(rowsAmount) !== r2(amount) || r2(rowsSt) !== st || r2(rowsLt) !== lt) fail(sale, "the sale's totals aren't the sums of its rows");
+  const banner = S.bannerValues(sale);
+  if (banner.estTax !== money(tax)) fail(sale, `the banner's tax "${banner.estTax}", recomputed ${money(tax)} (netted within the sale)`);
   say(`  ${sale} (${account}): total ${money(amount)} (${(Math.round((amount / portfolio) * 1000) / 10).toFixed(1)}% of ${money(portfolio)}), ST ${money(st, true)}, LT ${money(lt, true)}, tax ${money(tax)}` +
     (account === "taxable" && r2(rowsTax) !== tax ? ` (the rows' taxes sum to ${money(rowsTax)}; the sale's is netted across funds)` : ""));
 }
 const ytd = S.YTD_REALIZED;
 if (!(ytd.shortTerm >= 0 && ytd.longTerm >= 0)) fail("YTD_REALIZED", "negative");
+
+// ---- 1b. the later screens: the accounts, the scenarios, the order and its outcome, the history ----
+const CLASSES = { Stocks: ["US equity", "International equity"], Bonds: ["Bonds"], Reserves: ["Reserves"] };
+const pct1 = (x) => `${(Math.round(x * 10) / 10).toFixed(1)}%`;
+const pts = (x) => { const v = Math.round(x * 10) / 10; return `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`; };
+const bal = (key) => S.FUNDS[key].lots.reduce((s, l) => s + l.shares * S.FUNDS[key].price, 0);
+const keys = Object.keys(S.FUNDS);
+function mixOf(funds, sold = {}) {
+  const value = (k) => bal(k) - (sold[k] ?? 0);
+  const total = funds.reduce((s, k) => s + value(k), 0);
+  return Object.fromEntries(Object.entries(CLASSES).map(([c, m]) => [c, (funds.filter((k) => m.includes(S.FUNDS[k].assetClass)).reduce((s, k) => s + value(k), 0) / total) * 100]));
+}
+const same = (where, what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fail(where, `${what} ${JSON.stringify(got)}, recomputed ${JSON.stringify(want)}`); };
+// The accounts: balances and mixes from the lots, the masked numbers, the traditional IRA's RMD.
+const year = S.SAMPLE_AS_OF.slice(6);
+const lastFours = new Set();
+for (const [account, a] of Object.entries(S.ACCOUNTS)) {
+  const funds = keys.filter((k) => S.FUNDS[k].account === account);
+  const m = mixOf(funds);
+  const want = {
+    accountName: a.name, accountNumber: `...${a.lastFour}`,
+    allocation: Object.keys(CLASSES).map((c) => `${Math.round(m[c])}% ${c}`).join(" / "),
+    balance: money(funds.reduce((s, k) => s + bal(k), 0)),
+  };
+  if (a.rmd) want.badge = `Remaining ${year} RMD: ${money(r2(r2(a.rmd.priorYearEnd / a.rmd.factor) - a.rmd.taken))}`;
+  same(`account ${account}`, "values", S.accountValues(account), want);
+  if (!/^\d{4}$/.test(a.lastFour) || lastFours.has(a.lastFour)) fail(`account ${account}`, `last four digits "${a.lastFour}" not four digits, or not unique`);
+  lastFours.add(a.lastFour);
+  say(`  account ${a.name} ${want.accountNumber}: ${want.balance}, ${want.allocation}${want.badge ? `; ${want.badge}` : ""}`);
+}
+// MinTax as a scenario's rows label it: the lots with the lowest tax per dollar of proceeds first (losses first,
+// long-term before short-term at an equal tax), each lot taken whole until the amount is met.
+function minTax(fund, amount) {
+  const f = S.FUNDS[fund];
+  const taxPerDollar = (l) => ((f.price - l.costPerShare) / f.price) * (asOf >= ltFrom(l.acquired) ? rate.longTerm : rate.shortTerm);
+  const lots = [...f.lots].sort((a, b) => taxPerDollar(a) - taxPerDollar(b) || (asOf >= ltFrom(b.acquired)) - (asOf >= ltFrom(a.acquired)));
+  const out = []; let left = amount;
+  for (const l of lots) { if (left <= 0.005) break; const take = Math.min(left, l.shares * f.price); out.push({ lot: l.acquired, amount: r2(take) }); left -= take; }
+  return out;
+}
+/** A sale's values as the late screens show them, recomputed. */
+function screenValues(picks, methods, where) {
+  const { byFund, amount, st, lt, tax } = recompute(picks, where);
+  const rows = Object.entries(byFund).map(([fund, x]) => ({
+    symbol: S.FUNDS[fund].symbol, method: methods[fund], amount: money(x.amount), shortTerm: money(x.st, true), longTerm: money(x.lt, true), estTax: money(x.tax),
+  }));
+  const xs = Object.values(byFund);
+  const sold = {}; for (const p of picks) sold[p.fund] = (sold[p.fund] ?? 0) + p.amount;
+  const current = mixOf(keys), after = mixOf(keys, sold);
+  const target = Object.fromEntries(Object.entries(CLASSES).map(([c, m]) => [c, m.reduce((s, a) => s + S.TARGET[a], 0)]));
+  const by = (o, f) => Object.fromEntries(Object.keys(CLASSES).map((c) => [c, f(o[c], c)]));
+  return {
+    amount, st, lt, tax, rows,
+    summary: {
+      shortTermGains: money(r2(xs.reduce((s, x) => s + Math.max(0, x.st), 0)), true), longTermGains: money(r2(xs.reduce((s, x) => s + Math.max(0, x.lt), 0)), true),
+      lossesHarvested: money(r2(xs.reduce((s, x) => s + Math.min(0, x.st) + Math.min(0, x.lt), 0)), true), netTaxableGain: money(r2(st + lt)),
+      federalTax: money(tax), totalTax: money(tax), effectiveRate: `${(Math.round((tax / amount) * 10000) / 100).toFixed(2)}%`,
+    },
+    current: by(current, pct1), target: by(target, pct1), after: by(after, pct1), afterLabels: by(after, (x) => `${Math.round(x)}%`),
+    gap: by(after, (x, c) => pts(target[c] - x)),
+  };
+}
+const pickRows = (rows) => rows.map(({ symbol, method, amount, shortTerm, longTerm, estTax }) => ({ symbol, method, amount, shortTerm, longTerm, estTax }));
+const summaryOf = (v) => ({ shortTermGains: v.shortTermGains, longTermGains: v.longTermGains, lossesHarvested: v.lossesHarvested, netTaxableGain: v.netTaxableGain, federalTax: v.federalTax, totalTax: v.totalTax, effectiveRate: v.effectiveRate });
+// The scenarios: shares within each lot, MinTax rows on MinTax's lots, the same total in each, the figures recomputed.
+const totals = new Set();
+const scenarioFigures = {};
+for (const [key, sc] of Object.entries(S.SCENARIOS)) {
+  const where = `scenario ${key}`;
+  const r = screenValues(sc.picks, sc.methods, where);
+  scenarioFigures[key] = r;
+  totals.add(r2(r.amount));
+  for (const fund of new Set(sc.picks.map((p) => p.fund))) {
+    const method = sc.methods[fund];
+    if (method !== "MinTax" && method !== "Spec ID") fail(where, `${fund} has no method (MinTax or Spec ID)`);
+    if (method === "MinTax") {
+      const picks = sc.picks.filter((p) => p.fund === fund).map((p) => ({ lot: p.lot, amount: r2(p.amount) }));
+      const want = minTax(fund, picks.reduce((s, p) => s + p.amount, 0));
+      if (JSON.stringify(picks) !== JSON.stringify(want)) fail(where, `${fund} is labeled MinTax but sells ${JSON.stringify(picks)}; MinTax sells ${JSON.stringify(want)}`);
+    }
+  }
+  const v = S.scenarioValues(key);
+  same(where, "rows", pickRows(v.rows), r.rows);
+  same(where, "tax summary", summaryOf(v), r.summary);
+  same(where, "mix", { current: v.current, target: v.target, after: v.after, afterLabels: v.afterLabels, gap: v.gap }, { current: r.current, target: r.target, after: r.after, afterLabels: r.afterLabels, gap: r.gap });
+  if (v.total !== money(r.amount)) fail(where, `total "${v.total}", recomputed ${money(r.amount)}`);
+  say(`  ${where} (${sc.name}, ${sc.kind}): ${r.rows.map((x) => `${x.symbol} ${x.method} ${x.amount} ST ${x.shortTerm} LT ${x.longTerm} tax ${x.estTax}`).join("; ")}; tax ${money(r.tax)}; after ${Object.values(r.after).join(" / ")}`);
+}
+if (totals.size !== 1) fail("scenarios", `they don't raise the same amount: ${[...totals].map((x) => money(x)).join(", ")}`);
+const rec = Object.entries(S.SCENARIOS).filter(([, sc]) => sc.kind === "System recommendation");
+if (rec.length !== 1) fail("scenarios", `${rec.length} system recommendations, want 1`);
+else if (JSON.stringify(rec[0][1].picks) !== JSON.stringify(S.SALES.automated)) fail(`scenario ${rec[0][0]}`, "the system recommendation isn't the automated sale (the Fund Selection recommendation)");
+// The order: on the pinned date, its status from its progress, its figures its scenario's, its outcome.
+const O = S.ORDER, ov = S.orderValues();
+if (O.placed !== S.SAMPLE_AS_OF) fail("order", `placed ${O.placed}, not on the pinned date ${S.SAMPLE_AS_OF}`);
+if (!/^TXN-\d{6}$/.test(O.reference)) fail("order", `reference "${O.reference}" isn't TXN- and six digits`);
+if (!(Number.isInteger(O.progress) && O.progress >= 1 && O.progress <= S.ORDER_STEPS.length)) fail("order", `progress ${O.progress} isn't 1 to ${S.ORDER_STEPS.length}`);
+const wantStatus = O.progress === S.ORDER_STEPS.length ? "Completed" : "Processing";
+if (ov.status !== wantStatus) fail("order", `status "${ov.status}" with ${O.progress} of ${S.ORDER_STEPS.length} steps done; want "${wantStatus}"`);
+const sc = S.SCENARIOS[O.scenario], r = scenarioFigures[O.scenario];
+if (!sc) fail("order", `no scenario ${O.scenario}`);
+else {
+  same("order", "rows", pickRows(ov.rows), r.rows);
+  same("order", "tax summary", summaryOf(ov), r.summary);
+  same("order", "mix", { before: ov.mixBefore, after: ov.mixAfter, target: ov.mixTarget }, { before: r.current, after: r.after, target: r.target });
+  const fifo = [];
+  const sold = {}; for (const p of sc.picks) sold[p.fund] = (sold[p.fund] ?? 0) + p.amount;
+  for (const [fund, amount] of Object.entries(sold)) {
+    let left = amount;
+    for (const l of [...S.FUNDS[fund].lots].sort((a, b) => utc(ymd(a.acquired)) - utc(ymd(b.acquired)))) {
+      if (left <= 0.005) break; const take = Math.min(left, l.shares * S.FUNDS[fund].price); fifo.push({ fund, lot: l.acquired, amount: take }); left -= take;
+    }
+  }
+  const fifoTax = recompute(fifo, "order FIFO").tax;
+  const want = {
+    reference: O.reference, placed: S.SAMPLE_AS_OF, taxYear: year, total: money(r.amount), grossProceeds: money(r.amount), netProceeds: money(r.amount - r.tax),
+    progress: O.progress, portfolioAfter: money(portfolio - r.amount),
+    ytdShortTermAfter: money(ytd.shortTerm + r.st), ytdLongTermAfter: money(ytd.longTerm + r.lt),
+    fifoTax: money(fifoTax), savedVsFifo: money(fifoTax - r.tax),
+  };
+  same("order", "outcome", Object.fromEntries(Object.keys(want).map((k) => [k, ov[k]])), want);
+  say(`  order ${O.reference} ${O.placed} (${O.scenario}): ${money(r.amount)}, tax ${money(r.tax)}, net proceeds ${want.netProceeds}, ${ov.status} (${O.progress} of ${S.ORDER_STEPS.length}); after ${want.portfolioAfter}; YTD ST ${want.ytdShortTermAfter}, LT ${want.ytdLongTermAfter}; FIFO ${want.fifoTax} netted the same way, saved ${want.savedVsFifo}`);
+  // The history: its rows are the orders placed, each with the order's figures; the tax it totals is theirs.
+  const hv = S.historyValues();
+  if (S.HISTORY.length !== hv.rows.length) fail("history", `${hv.rows.length} rows for ${S.HISTORY.length} orders`);
+  const wantRow = { date: O.placed, reference: O.reference, account: ov.account, funds: r.rows.map((x) => x.symbol).join(", "), amount: money(r.amount), estTax: money(r.tax), status: wantStatus };
+  hv.rows.forEach((row, i) => same(`history row ${i + 1}`, "values", row, wantRow));
+  same("history", "summary", { ytdShortTerm: hv.ytdShortTerm, ytdLongTerm: hv.ytdLongTerm, estTotalTaxYtd: hv.estTotalTaxYtd },
+    { ytdShortTerm: want.ytdShortTermAfter, ytdLongTerm: want.ytdLongTermAfter, estTotalTaxYtd: money(r2(hv.rows.reduce((s, x) => s + parseMoney(x.estTax), 0))) });
+  say(`  history: ${hv.rows.length} row(s); "Est. total tax YTD" ${hv.estTotalTaxYtd} (the sales listed); the year's realized gains ST ${hv.ytdShortTerm}, LT ${hv.ytdLongTerm}`);
+}
 
 // ---- 2. the sources: dates, day counts, the price note, the hold-period figures ----
 const DIRS = ["angular/src", "plugin/src", "definitions", "content"];

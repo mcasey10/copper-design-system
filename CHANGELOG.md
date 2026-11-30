@@ -141,9 +141,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - One sample portfolio for every story, Figma preview and registry example, `definitions/sample.ts`: three accounts,
   seven funds with fictional names and their lots, the prices and the tax rates, all as of one pinned date
   (04/11/2026), from which every figure is computed: lots' gains and the days until a lot turns long-term (the day
-  after the anniversary), each sale's gains, tax (netted across terms) and impact, the lot totals. `npm run
-  check:sample-data` (in CI too) recomputes every figure independently and fails if a date, a day count, a tax or a
-  total disagrees, or if a sample date or figure is written anywhere else in the sources.
+  after the anniversary), each sale's gains, tax (netted across terms) and impact, the lot totals. The later screens'
+  data too: each account's name, masked number, balance and mix, and the traditional IRA's required minimum
+  distribution; three scenarios, three ways to raise the same amount (the system recommendation and two built by
+  hand), each with its net taxable gain and tax; the order placed from the recommendation and its outcome (net
+  proceeds, the portfolio and the year's realized gains after it, the saving against FIFO, both sales netted); and the
+  history. `npm run check:sample-data` (in CI too) recomputes every figure independently and fails if a date, a day
+  count, a tax or a total disagrees (a lot sold beyond its shares, a fund labeled MinTax on lots MinTax doesn't choose,
+  scenarios of different totals, an order not on the pinned date or whose status disagrees with its steps, a history
+  row that isn't the order), or if a sample date or figure is written anywhere else in the sources.
 - Figure (Data): one figure colored by its direction, Direction (none / gain / loss / toward / away) × Size (large /
   medium / small) and Value: a gain or loss by its sign, an impact on the mix toward or away from the target
   allocation, always with its sign (and an impact its asset class), never color alone. Nested and exposed in the rows,
