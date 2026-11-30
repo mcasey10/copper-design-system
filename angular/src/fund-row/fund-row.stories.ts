@@ -179,7 +179,8 @@ export const AllVariants: Story = {
  * automatically) and in the fund list (fixed layout), on the canvas of a 1440 and of a 1600 frame (1408 and 1568 wide,
  * whatever the viewport), every column but Action is its designed width, within 0.5px, and Action takes the rest of its
  * table (less any border spacing). The stacked variants' columns line up, and each stacked table is at least its cell's
- * width, so the spare width goes to Action, never to another column.
+ * width, so the spare width goes to Action, never to another column. Measured in Inter only: every Inter face is loaded
+ * first (the preview's loader loads them; a fallback font is wider and would widen the Impact column).
  */
 export const ColumnWidths: Story = {
   name: "Column widths",
@@ -192,6 +193,11 @@ export const ColumnWidths: Story = {
     return { props: variants.props, template: canvas(1440, 1408) + canvas(1600, 1568) };
   },
   play: async ({ canvasElement }) => {
+    const inter: string[] = [];
+    document.fonts.forEach((face) => {
+      if (face.family.replace(/["']/g, "") === "Inter") inter.push(`${face.weight} ${face.style} ${face.status}`);
+    });
+    await expect(inter).toEqual(["400 normal loaded", "400 italic loaded", "500 normal loaded", "600 normal loaded", "700 normal loaded"]);
     const frames = [...canvasElement.querySelectorAll("[data-canvas]")] as HTMLElement[];
     await expect(frames.map((f) => f.getBoundingClientRect().width)).toEqual([1408, 1568]);
     for (const frame of frames) {
