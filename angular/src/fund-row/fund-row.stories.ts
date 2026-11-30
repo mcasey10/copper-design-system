@@ -41,6 +41,27 @@ const INTERNATIONAL = fundRow("international");
 /** The fund list's header, in the table's thead. */
 const HEADER = `<thead><tr cu-fund-table-header></tr></thead>`;
 
+/** A fund list: the header, an automated row with a hold-period badge, an active row and an inactive row. */
+const fundList = () =>
+  `<table class="cu-story-table">${HEADER}
+<tbody cu-fund-row ${attrs(GROWTH)}>${details("Sells the short-term lot with the lowest gain to keep this year's tax low.", `<cu-badge badge icon="clock" label="${WAIT_AND_SAVE}"></cu-badge>`)}</tbody>
+<tbody cu-fund-row mode="active" ${attrs(BOND)}>${details("Sells the long-term lot with the largest loss.")}</tbody>
+<tbody cu-fund-row mode="inactive" ${attrs(INTERNATIONAL)}></tbody>
+</table>`;
+
+/** Every variant, one per row, each in the plain table Foundry's hostTemplate writes (laid out automatically). */
+const allVariants = () =>
+  variantsTemplate({
+    grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Fund row"),
+    selector: "tbody[cu-fund-row]",
+    inputs: (props) => ({ ...props, ...GROWTH, mode: props["mode"] }),
+    className: "cu-variants cu-variants--stacked",
+    captionClass: "cu-text-caption",
+  });
+
+/** The designed column widths, as in Figma (Fund adds row/padding-x); the action column takes the rest. */
+const DESIGNED = [248, 128, 128, 128, 144, 120, 120, 112, 112];
+
 const meta: Meta<FundRow> = {
   title: "Components/Data/Fund row",
   component: FundRow,
@@ -90,13 +111,7 @@ export const NotApplicable: Story = {
  * row, in one table.
  */
 export const FundList: Story = {
-  render: () => ({
-    template: `<table class="cu-story-table">${HEADER}
-<tbody cu-fund-row ${attrs(GROWTH)}>${details("Sells the short-term lot with the lowest gain to keep this year's tax low.", `<cu-badge badge icon="clock" label="${WAIT_AND_SAVE}"></cu-badge>`)}</tbody>
-<tbody cu-fund-row mode="active" ${attrs(BOND)}>${details("Sells the long-term lot with the largest loss.")}</tbody>
-<tbody cu-fund-row mode="inactive" ${attrs(INTERNATIONAL)}></tbody>
-</table>`,
-  }),
+  render: () => ({ template: fundList() }),
 };
 
 /**
@@ -156,14 +171,63 @@ export const HeaderLinesUp: Story = {
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
-  render: () =>
-    variantsTemplate({
-      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Fund row"),
-      selector: "tbody[cu-fund-row]",
-      inputs: (props) => ({ ...props, ...GROWTH, mode: props["mode"] }),
-      className: "cu-variants cu-variants--stacked",
-      captionClass: "cu-text-caption",
-    }),
+  render: () => allVariants(),
+};
+
+/**
+ * The row holds its designed column widths in any table: in the stacked "All variants" (each variant in a table laid out
+ * automatically) and in the fund list (fixed layout), on the canvas of a 1440 and of a 1600 frame (1408 and 1568 wide,
+ * whatever the viewport), every column but Action is its designed width, within 0.5px, and Action takes the rest of its
+ * table (less any border spacing). The stacked variants' columns line up, and each stacked table is at least its cell's
+ * width, so the spare width goes to Action, never to another column.
+ */
+export const ColumnWidths: Story = {
+  name: "Column widths",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const variants = allVariants();
+    const canvas = (frame: number, width: number) =>
+      `<div class="cu-story-canvas-${frame}" data-canvas="${width}"><p class="cu-text-caption">The canvas of a ${frame} frame</p>${variants.template}${fundList()}</div>`;
+    return { props: variants.props, template: canvas(1440, 1408) + canvas(1600, 1568) };
+  },
+  play: async ({ canvasElement }) => {
+    const frames = [...canvasElement.querySelectorAll("[data-canvas]")] as HTMLElement[];
+    await expect(frames.map((f) => f.getBoundingClientRect().width)).toEqual([1408, 1568]);
+    for (const frame of frames) {
+      for (const [container, selector] of [
+        ["stacked", ".cu-variants--stacked tbody[cu-fund-row] > tr.cu-fund-row"],
+        ["list", "table.cu-story-table tbody[cu-fund-row] > tr.cu-fund-row"],
+      ] as const) {
+        const rows = [...frame.querySelectorAll(selector)] as HTMLElement[];
+        await expect(rows.map((r) => r.className.match(/cu-fund-row--(\w+)/)?.[1])).toEqual(["automated", "active", "inactive"]);
+        const off: string[] = [];
+        const lefts: number[][] = [];
+        for (const row of rows) {
+          const cells = [...row.children].map((c) => c.getBoundingClientRect());
+          const table = row.closest("table") as HTMLTableElement;
+          const style = getComputedStyle(table);
+          const spacing = style.borderCollapse === "collapse" ? 0 : parseFloat(style.borderSpacing) * (cells.length + 1);
+          const want = [DESIGNED[0] + parseFloat(getComputedStyle(row).getPropertyValue("--cu-row-padding-x")), ...DESIGNED.slice(1)];
+          const tableWidth = table.getBoundingClientRect().width;
+          want.push(tableWidth - spacing - want.reduce((a, b) => a + b, 0));
+          cells.forEach((c, i) => {
+            if (Math.abs(c.width - want[i]) > 0.5) off.push(`${frame.dataset["canvas"]} ${container} ${row.className} column ${i + 1}: ${c.width}, want ${want[i]}`);
+          });
+          lefts.push(cells.map((c) => c.left));
+          if (container === "stacked") {
+            const cell = table.parentElement as HTMLElement;
+            const cs = getComputedStyle(cell);
+            const inside = cell.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            if (tableWidth < inside - 0.5) off.push(`${frame.dataset["canvas"]} stacked ${row.className}: table ${tableWidth} narrower than its cell ${inside}`);
+          }
+        }
+        const apart = lefts.slice(1).flatMap((l, r) => l.map((x, i) => Math.abs(x - lefts[0][i])).filter((d) => d > 0.5).map((d) => `${container} row ${r + 2}: ${d}`));
+        await expect(off).toEqual([]);
+        await expect(apart).toEqual([]);
+      }
+    }
+  },
 };
 
 /** Sell (inactive) and Cancel (active) report their events. */

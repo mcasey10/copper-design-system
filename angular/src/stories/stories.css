@@ -49,6 +49,16 @@
   table-layout: fixed;
 }
 
+/* The canvas of a 1440 and of a 1600 frame (less Storybook's 16px padding on each side), for a story that measures a
+   layout at those widths whatever the viewport. */
+.cu-story-canvas-1440 {
+  width: calc(var(--cu-space-8) * 176);
+}
+
+.cu-story-canvas-1600 {
+  width: calc(var(--cu-space-8) * 196);
+}
+
 /* A narrow table, so a long details text wraps. */
 .cu-story-narrow {
   width: calc(var(--cu-space-8) * 40);

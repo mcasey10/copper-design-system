@@ -6,7 +6,9 @@
    so row/padding-bottom is the space left below it: its label at the top, and its value in a value row as tall as the
    Amount input (field/height-sm), centered in it, so every value, the input's text and the checkbox share one line
    (12 + 16 + 28 + 8 = 64; 2 + 16 + 28 + 2 = 48). The column widths are fixed sizes on the 8px grid, the same in both
-   densities; the action column takes the rest. */
+   densities; the action column takes the rest. The row holds them in any table: each designed cell's min-width is its
+   width, so a table laid out automatically can't narrow a column, and the action cell, the only one without a width,
+   takes whatever width is left. A container narrower than the columns scrolls; it never squeezes them. */
 :host {
   --cu-fund-row-fund: calc(var(--cu-space-8) * 31);
   --cu-fund-row-position: calc(var(--cu-space-8) * 16);
@@ -79,6 +81,7 @@
 /* The first and last cells hold the row's side padding too. */
 .cu-fund-row__fund {
   width: calc(var(--cu-fund-row-fund) + var(--cu-row-padding-x));
+  min-width: calc(var(--cu-fund-row-fund) + var(--cu-row-padding-x));
   padding-left: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x));
 }
 
@@ -97,31 +100,38 @@
 
 .cu-fund-row__position {
   width: var(--cu-fund-row-position);
+  min-width: var(--cu-fund-row-position);
 }
 
 .cu-fund-row__sell-amount {
   width: var(--cu-fund-row-sell-amount);
+  min-width: var(--cu-fund-row-sell-amount);
   padding: var(--cu-row-padding-top) var(--cu-space-4) 0;
 }
 
 .cu-fund-row__sell-all {
   width: var(--cu-fund-row-sell-all);
+  min-width: var(--cu-fund-row-sell-all);
 }
 
 .cu-fund-row__cost-basis {
   width: var(--cu-fund-row-cost-basis);
+  min-width: var(--cu-fund-row-cost-basis);
 }
 
 .cu-fund-row__gains {
   width: var(--cu-fund-row-gains);
+  min-width: var(--cu-fund-row-gains);
 }
 
 .cu-fund-row__tax {
   width: var(--cu-fund-row-tax);
+  min-width: var(--cu-fund-row-tax);
 }
 
 .cu-fund-row__impact {
   width: var(--cu-fund-row-impact);
+  min-width: var(--cu-fund-row-impact);
 }
 
 /* Figures and their labels are right-aligned, so digits line up across rows. */
