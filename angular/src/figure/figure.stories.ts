@@ -42,8 +42,11 @@ const meta: Meta<Figure> = {
 export default meta;
 type Story = StoryObj<Figure>;
 
+/** None, the definitions' defaults: the dash, large, in text/primary. */
+export const None: Story = { name: "None (default)", args: angularDefaultArgs(def, CONTRACT[NAME]) };
+
 /** A gain: its plus sign, in the gain color. */
-export const Default: Story = {};
+export const Default: Story = { name: "Gain" };
 
 /** Each direction at the medium size, as a Fund row shows them. */
 export const Directions: Story = {

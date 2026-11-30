@@ -54,6 +54,7 @@ type Story = StoryObj<LotDetailRow>;
 
 /** A <tbody> means what it means only inside a <table>: the story renders it there, as "All variants" does. */
 export const Default: Story = {
+  name: "Gain (default)",
   render: (args) => ({ props: args, template: hostTemplate("tbody[cu-lot-detail-row]", argsToTemplate(args)) }),
 };
 
@@ -70,7 +71,7 @@ export const HoldPeriod: Story = {
 };
 
 /** Read-only: a method other than specific lot chose the shares, shown as text where the field's digits would be. */
-export const ReadOnly: Story = { ...Default, args: { showSharesInput: false, sharesToSell: "120.000" } };
+export const ReadOnly: Story = { ...Default, name: "Read-only shares", args: { showSharesInput: false, sharesToSell: "120.000" } };
 
 /** A gain, a loss and a hold-period gain, in one table, at both densities. */
 export const Lots: Story = {

@@ -31,7 +31,8 @@ const meta: Meta<Checkbox> = {
 export default meta;
 type Story = StoryObj<Checkbox>;
 
-export const Default: Story = {};
+/** Unchecked, the definitions' defaults. */
+export const Default: Story = { name: "Unchecked (default)" };
 
 /** Checked: the box fills and shows a check mark, so it never relies on color alone. */
 export const Checked: Story = { args: { checked: "true" } };

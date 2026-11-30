@@ -66,13 +66,13 @@ export default meta;
 type Story = StoryObj<FundRow>;
 
 /** Automated: the recommended sale, every figure read-only, with its Details row. */
-export const Default: Story = {};
+export const Default: Story = { name: "Automated (default)" };
 
 /** Active: in the sale, in Manual mode, with the Amount input, Sell all shares, the method's Edit link and Cancel. */
 export const Active: Story = { args: { mode: "active", sellAmount: "" } };
 
 /** Active with the amount set by the lots (Specific ID): the amount is read-only text. */
-export const ReadOnlyAmount: Story = { args: { mode: "active", showSellAmountInput: false } };
+export const ReadOnlyAmount: Story = { name: "Read-only amount", args: { mode: "active", showSellAmountInput: false } };
 
 /** Inactive: not in the sale, on a muted surface, with a Sell button and no Details row. */
 export const Inactive: Story = {

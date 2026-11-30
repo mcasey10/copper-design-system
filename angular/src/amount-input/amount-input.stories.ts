@@ -34,7 +34,8 @@ const meta: Meta<AmountInput> = {
 export default meta;
 type Story = StoryObj<AmountInput>;
 
-export const Default: Story = {};
+/** In dollars, the definitions' defaults. */
+export const Default: Story = { name: "Dollars (default)" };
 
 /** Unit "shares": three decimals. */
 export const Shares: Story = { args: { unit: "shares", label: "Shares", value: SAMPLE["shares"] } };

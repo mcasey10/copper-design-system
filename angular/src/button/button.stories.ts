@@ -31,9 +31,8 @@ const meta: Meta<Button> = {
 export default meta;
 type Story = StoryObj<Button>;
 
-export const Default: Story = {};
-
-export const Primary: Story = { args: { kind: "primary", label: "Continue" } };
+/** Primary, the definitions' defaults (md, its default label). */
+export const Default: Story = { name: "Primary (default)" };
 
 export const Secondary: Story = { args: { kind: "secondary", label: "Cancel" } };
 

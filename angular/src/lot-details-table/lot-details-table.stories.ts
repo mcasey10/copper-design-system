@@ -45,10 +45,10 @@ export default meta;
 type Story = StoryObj<LotDetailsTable>;
 
 /** Long-term holdings: the growth fund's seven long-term lots, editable (specific lot). */
-export const Default: Story = {};
+export const Default: Story = { name: "Long-term (default)" };
 
 /** Short-term holdings: a gain and a lot that becomes long-term soon. */
-export const ShortTerm: Story = { args: { term: "short-term" } };
+export const ShortTerm: Story = { name: "Short-term", args: { term: "short-term" } };
 
 /** Read-only: another method chose the shares, so every row shows them as text. */
 export const ReadOnly: Story = {

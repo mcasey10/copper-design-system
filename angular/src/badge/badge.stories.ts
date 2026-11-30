@@ -32,10 +32,11 @@ const meta: Meta<Badge> = {
 export default meta;
 type Story = StoryObj<Badge>;
 
-export const Default: Story = {};
+/** The warning icon, the definitions' defaults. */
+export const Default: Story = { name: "Warning (default)" };
 
 /** Without the icon: the label still says what the badge means. */
-export const WithoutIcon: Story = { args: { showIcon: false } };
+export const WithoutIcon: Story = { name: "Without icon", args: { showIcon: false } };
 
 /** The clock icon, for a holding period. */
 export const Clock: Story = { args: { icon: "clock", label: WAIT_AND_SAVE } };

@@ -191,3 +191,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   Details row, Lot detail row, Lot details table and Lot detail totals) shows its variants one per row, each headed by
   its values, across the canvas's width, so nothing scrolls sideways (`angular/src/stories/stacked.ts`). Figma's
   variant sets don't change.
+- Story names follow one rule: a story showing one value of a setting is named after it, and the story showing the
+  definitions' defaults says "(default)" ("Primary (default)", "Automated (default)", "Taxable (default)", "Warning
+  (default)"); a boolean's story is named after what it means ("Without title", "Read-only amount"); stories showing
+  several values keep their names ("Sizes", "All variants"). Button's Default and Primary stories are one,
+  "Primary (default)"; Figure gains "None (default)", the dash. Story ids don't change, except Button's Primary, gone.

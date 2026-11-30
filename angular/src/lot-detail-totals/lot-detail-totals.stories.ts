@@ -41,15 +41,16 @@ export default meta;
 type Story = StoryObj<LotDetailTotals>;
 
 /** A total gain: the shares chosen from a fund's lots, their cost, gain and proceeds, and the price. */
-export const Default: Story = {};
+export const Default: Story = { name: "Gain" };
 
 /** A total loss: the down arrow, the minus sign and the loss color. */
 export const Loss: Story = {
   args: { ...LOSS_TOTALS },
 };
 
-/** Before any shares are chosen: dashes, no arrow and no color (Direction none). */
+/** Before any shares are chosen: dashes, no arrow and no color (Direction none, the definitions' defaults). */
 export const BeforeAChoice: Story = {
+  name: "None (default)",
   args: { direction: "none", sharesToSell: "—", totalCost: "—", estGainLoss: "—", estProceeds: "—" },
 };
 

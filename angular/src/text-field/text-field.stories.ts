@@ -31,7 +31,8 @@ const meta: Meta<TextField> = {
 export default meta;
 type Story = StoryObj<TextField>;
 
-export const Default: Story = {};
+/** With a value (Content value), the definitions' defaults. */
+export const Default: Story = { name: "Value (default)" };
 
 /** Content "placeholder": in code, the placeholder shows whenever the value is empty. */
 export const Placeholder: Story = { args: { value: "" } };

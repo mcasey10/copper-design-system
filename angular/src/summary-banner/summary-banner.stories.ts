@@ -58,14 +58,14 @@ export default meta;
 type Story = StoryObj<SummaryBanner>;
 
 /** Taxable: the sample sale, its short- and long-term gains colored by sign, its tax netted, its impact on the mix. */
-export const Default: Story = {};
+export const Default: Story = { name: "Taxable (default)" };
 
 /** Traditional IRA: the ordinary income rate (with Change), one gain or loss with no tax impact, the ordinary income
  * tax, the early withdrawal penalty with Why?. */
-export const TraditionalIra: Story = { args: { ...TRADITIONAL } };
+export const TraditionalIra: Story = { name: "Traditional IRA", args: { ...TRADITIONAL } };
 
 /** Roth IRA: tax-free, with no Change link; a net tax of $0.00. */
-export const RothIra: Story = { args: { ...ROTH } };
+export const RothIra: Story = { name: "Roth IRA", args: { ...ROTH } };
 
 /** Before an amount (Manual mode): dashes for every figure, and no Breakdown. */
 export const BeforeAnAmount: Story = { args: { ...BEFORE } };

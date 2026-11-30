@@ -45,7 +45,7 @@ export default meta;
 type Story = StoryObj<Notice>;
 
 /** The degraded-mode notice: no target allocation, so the recommendation optimizes for tax only; the action sets one. */
-export const Default: Story = {};
+export const Default: Story = { name: "Warning (default)" };
 
 /** Neutral: an advisory note that shouldn't alarm, with no action. */
 export const Neutral: Story = {
@@ -53,11 +53,12 @@ export const Neutral: Story = {
   render: (args) => ({ props: args, template: `<cu-notice ${argsToTemplate(args)}></cu-notice>` }),
 };
 
-/** Without a title: the icon sits on the body's first line. */
-export const WithoutTitle: Story = { args: { showTitle: false } };
+/** Without a title: the icon and the action sit on the body's first line. */
+export const WithoutTitle: Story = { name: "Without title", args: { showTitle: false } };
 
 /** Without an action: the application places none. */
 export const WithoutAction: Story = {
+  name: "Without action",
   render: (args) => ({ props: args, template: `<cu-notice ${argsToTemplate(args)}></cu-notice>` }),
 };
 
