@@ -33,6 +33,7 @@ Every value is an alias to a primitive. Reference's value is beside it for compa
 | `border/strong` | #3A4645 | `slate/750` | #040505 | `neutral/950` |
 | `border/summary` | #B3CDD2 | `verdigris/300` | #C8D8D4 | `green/150` |
 | `border/disabled` | #A29D94 | `stone/500` | #9B9B9B | `neutral/500` |
+| `border/transparent` | #000000 at 0% | `alpha/black-0` | #000000 at 0% | `alpha/black-0` |
 | `text/primary` | #1A2423 | `slate/875` | #040505 | `neutral/950` |
 | `text/muted` | #5E6967 | `slate/650` | #717777 | `neutral/600` |
 | `text/muted-on-tint` | #545F5D | `slate/675` | #636969 | `neutral/650` |
@@ -116,6 +117,7 @@ value for the same thing, Reference keeps one.
 | `border/strong` | #040505 | Input fields, secondary buttons, toggles |
 | `border/summary` | #C8D8D4 | Dividers in a summary banner (decorative) |
 | `border/disabled` | #9B9B9B | A disabled secondary button |
+| `border/transparent` | #000000 at 0% | Primary and link buttons' borders, which keep their width but aren't drawn (decorative) |
 | `text/primary` | #040505 | Body text, values, button labels |
 | `text/muted` | #717777 | Labels on white only |
 | `text/muted-on-tint` | #636969 | Labels on any surface |

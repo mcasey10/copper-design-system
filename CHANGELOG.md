@@ -177,3 +177,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The plugin's check of Notice's line accepts the height Figma gives a frame resized to 0 (0.0001: Figma can't make a
   dimension 0), so it no longer fails on a correct notice; any line under 0.01 tall is flat, and the plugin resizes the
   line only when it is 0.01 or taller.
+- A color role for a border that keeps its width but isn't drawn, `border/transparent`, with a new primitive,
+  `alpha/black-0` (`#00000000`); decorative, so it has no contrast pair. Primary and link Buttons' 1.5px borders use
+  it, in Figma and in code. In Figma they were bound to the button's own fill or text color at opacity 0, but Figma
+  draws a bound paint in an instance with its variable's color and alpha, not the paint's opacity, so every primary
+  and link instance drew a 1.5px outline (the main components didn't). A new library check fails if any Button
+  instance, on any page, draws a stroke its main component doesn't.

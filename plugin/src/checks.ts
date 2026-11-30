@@ -59,6 +59,8 @@
 //      and the penalty Heading, the links Label-link, the triggers' labels Label); the gains and the impact lines exposed
 //      Figures (large, small); Change shown by Show change and absent in a Roth IRA, Breakdown by Show breakdown, Why? by
 //      Show why and absent in a taxable account.
+//  11. No Button instance, on any page and nested ones included, draws a stroke its main component doesn't (primary's and
+//      the link kind's strokes are border/transparent; a paint's own opacity doesn't reach instances).
 //   9. Figure: its value in its Direction's color (none text/primary, gain finance/gain, loss finance/loss, toward
 //      finance/toward, away finance/away). Fund row: in automated and active rows the estimated gains and the Impact are
 //      exposed Figure instances (medium for the gains, small for the Impact), and the set has no text property for them.
@@ -86,7 +88,7 @@ const theKit = (): Kit => {
  * what a builder meant to create, so the rows still test the file as it is.
  */
 const MAINS = new Map<string, ComponentNode | null>();
-export async function readMainComponents(sets: readonly (ComponentNode | ComponentSetNode)[]): Promise<void> {
+export async function readMainComponents(sets: readonly (ComponentNode | ComponentSetNode)[], pages: readonly PageNode[]): Promise<void> {
   MAINS.clear();
   for (const set of sets) {
     for (const instance of set.findAllWithCriteria({ types: ["INSTANCE"] })) {
@@ -99,6 +101,67 @@ export async function readMainComponents(sets: readonly (ComponentNode | Compone
       MAINS.set(instance.id, main);
     }
   }
+  await readButtonStrokes(pages);
+}
+
+// ---------------------------------------------------------------- 11. Button instances' strokes
+
+/**
+ * Every Button instance on the library's pages, nested ones included, with whether it draws a stroke and whether its
+ * main component means to. Figma draws a bound paint in an instance with its variable's color and alpha, not the
+ * paint's own opacity, so a main can mean "no stroke" (opacity 0) while its instances draw one. What a main means is
+ * read from the paint and its variable's value in every mode (aliases followed), since a main's paint read just after
+ * a plugin writes it is the paint as written. Read here because the variable reads are asynchronous.
+ */
+const BUTTON_STROKES: { where: string; draws: boolean; means: boolean; main: string }[] = [];
+
+const weighted = (n: IndividualStrokesMixin) => n.strokeTopWeight + n.strokeRightWeight + n.strokeBottomWeight + n.strokeLeftWeight > 0;
+const firstPaint = (n: MinimalStrokesMixin) => (n.strokes.length ? (n.strokes[0] as Paint) : null);
+
+/** A color variable's alpha in each mode, aliases followed (an alias to a missing variable counts as opaque). */
+async function alphas(id: string, depth = 0): Promise<number[]> {
+  const v = await figma.variables.getVariableByIdAsync(id);
+  if (!v || depth > 8) return [1];
+  const out: number[] = [];
+  for (const value of Object.values(v.valuesByMode)) {
+    if (value && typeof value === "object" && "type" in value && value.type === "VARIABLE_ALIAS") out.push(...(await alphas(value.id, depth + 1)));
+    else if (value && typeof value === "object" && "r" in value) out.push("a" in value ? (value as RGBA).a : 1);
+  }
+  return out;
+}
+
+async function readButtonStrokes(pages: readonly PageNode[]): Promise<void> {
+  BUTTON_STROKES.length = 0;
+  const means = new Map<string, boolean>();
+  for (const page of pages) {
+    await page.loadAsync();
+    for (const instance of page.findAllWithCriteria({ types: ["INSTANCE"] })) {
+      let main: ComponentNode | null = null;
+      try {
+        main = await instance.getMainComponentAsync();
+      } catch {
+        main = null;
+      }
+      if (!main || main.parent?.type !== "COMPONENT_SET" || main.parent.name !== "Controls/Button") continue;
+      if (!means.has(main.id)) {
+        const p = firstPaint(main);
+        let m = !!p && p.visible !== false && (p.opacity ?? 1) > 0 && weighted(main);
+        const id = p?.type === "SOLID" ? p.boundVariables?.color?.id : undefined;
+        if (m && id) m = (await alphas(id)).some((a) => a > 0);
+        means.set(main.id, m);
+      }
+      const p = firstPaint(instance);
+      const draws = !!p && p.visible !== false && (p.opacity ?? 1) > 0 && weighted(instance);
+      const path: string[] = [];
+      for (let n: BaseNode | null = instance; n && n.type !== "PAGE"; n = n.parent) path.unshift(n.name);
+      BUTTON_STROKES.push({ where: `${page.name} › ${path.join(" › ")}`, draws, means: means.get(main.id)!, main: main.name });
+    }
+  }
+}
+
+/** Row 11: no Button instance draws a stroke its main component doesn't. */
+function buttonStrokeProblems(): string[] {
+  return BUTTON_STROKES.filter((b) => b.draws && !b.means).map((b) => `Controls/Button: ${b.where} draws a stroke its main component (${b.main}) doesn't`);
 }
 
 /** An instance's main component as read before the checks, or why it can't be checked (a failure, never a throw). */
@@ -808,6 +871,7 @@ export const LIBRARY_CHECKS: LibraryChecks = {
   linkText: [],
   components: [
     { component: "Controls/Button", problems: linkProblems },
+    { component: "Controls/Button", problems: buttonStrokeProblems },
     ...rows("Controls/Button"),
     ...rows("Controls/Checkbox"),
     ...rows("Input/Text field"),

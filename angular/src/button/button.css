@@ -1,5 +1,6 @@
 /* Controls/Button. Every value is a token. Height and side padding come from the Density collection
-   (control/height, control/padding-x and their -sm forms), so the Compact density applies through its class. */
+   (control/height, control/padding-x and their -sm forms), so the Compact density applies through its class. Every kind
+   has a stroke/control border, so every kind is as wide; primary's and the link kind's are border/transparent. */
 :host {
   display: inline-flex;
 }
@@ -12,7 +13,7 @@
   height: var(--cu-control-height);
   margin: 0;
   padding: 0 var(--cu-control-padding-x);
-  border: var(--cu-stroke-control) solid transparent;
+  border: var(--cu-stroke-control) solid var(--cu-color-border-transparent);
   border-radius: var(--cu-radius-pill);
   white-space: nowrap;
   cursor: pointer;
@@ -57,7 +58,7 @@
   height: auto;
   min-height: var(--cu-size-24);
   padding: 0;
-  border-color: transparent;
+  border-color: var(--cu-color-border-transparent);
   border-radius: var(--cu-radius-sm);
   background: transparent;
   color: var(--cu-color-text-link);

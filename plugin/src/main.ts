@@ -45,13 +45,14 @@ const LIBRARY_PAGES: LibraryPage[] = [
   { page: "Guidelines", build: (kit, page) => buildGuidelines(kit, page, content.guidelines, { icons: new Map(), sections: async () => {} }) },
   { page: "Read me", build: (kit, page) => buildReadme(kit, page, content.readme) },
   // The last page built, so its step also reads every instance's main component in the component sets
-  // (getMainComponentAsync) for the check rows, which Foundry runs next and which can't await.
+  // (getMainComponentAsync) for the check rows, which Foundry runs next and which can't await, and every Button
+  // instance's stroke on every page (check row 11).
   {
     page: "Cover",
     focus: true,
     build: async (kit, page) => {
       const cover = await buildCover(kit, page, content.cover);
-      await readMainComponents(Object.values(lib));
+      await readMainComponents(Object.values(lib), figma.root.children);
       return cover;
     },
   },

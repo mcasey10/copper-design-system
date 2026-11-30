@@ -7,8 +7,9 @@
 // stroke, padding, gap and radius is bound to a variable (zeros to space/0 and radius/none), as the angular/ CSS does.
 // Every kind has a 1.5px stroke (stroke/control) included in the layout, as code's border is, so each button is as wide
 // as in code (label + 2 × side padding + 2 × 1.5): secondary's is border/strong (border/disabled when disabled); primary's
-// and the link kind's are transparent (code's `border-color: transparent`), bound to the variant's own fill or text
-// color at opacity 0, so nothing in them is raw.
+// and the link kind's are border/transparent, as code's are. (A paint's own opacity doesn't reach instances: Figma draws
+// a bound paint with its variable's color and alpha, so the transparency must be the variable's. A hidden paint would
+// leave the layout. Both found by a probe in real Figma.)
 
 import { Kit, color, density, space, size, configureFrame, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import {
@@ -21,17 +22,17 @@ const NAME = "Controls/Button";
 
 interface Look {
   fill?: string;
-  stroke?: string;
+  stroke: string;
   text: string;
 }
 
 /** Each kind's colors by State; focus uses default. The same tokens as angular/src/button/button.css. */
 const LOOKS: Record<string, Record<string, Look>> = {
   primary: {
-    default: { fill: "accent/default", text: "text/on-solid" },
-    hover: { fill: "accent/hover", text: "text/on-solid" },
-    pressed: { fill: "accent/pressed", text: "text/on-solid" },
-    disabled: { fill: "surface/disabled", text: "text/on-solid" },
+    default: { fill: "accent/default", stroke: "border/transparent", text: "text/on-solid" },
+    hover: { fill: "accent/hover", stroke: "border/transparent", text: "text/on-solid" },
+    pressed: { fill: "accent/pressed", stroke: "border/transparent", text: "text/on-solid" },
+    disabled: { fill: "surface/disabled", stroke: "border/transparent", text: "text/on-solid" },
   },
   secondary: {
     default: { fill: "surface/raised", stroke: "border/strong", text: "text/primary" },
@@ -40,10 +41,10 @@ const LOOKS: Record<string, Record<string, Look>> = {
     disabled: { fill: "surface/raised", stroke: "border/disabled", text: "text/disabled" },
   },
   link: {
-    default: { text: "text/link" },
-    hover: { text: "text/link-hover" },
-    pressed: { text: "text/link-hover" },
-    disabled: { text: "text/disabled" },
+    default: { stroke: "border/transparent", text: "text/link" },
+    hover: { stroke: "border/transparent", text: "text/link-hover" },
+    pressed: { stroke: "border/transparent", text: "text/link-hover" },
+    disabled: { stroke: "border/transparent", text: "text/disabled" },
   },
 };
 
@@ -75,14 +76,9 @@ export function buttonSpec(kit: Kit): ComponentSetSpec {
         height: link ? undefined : density(kit, md ? "control/height" : "control/height-sm"),
         radius,
         fill: look.fill ? color(kit, look.fill) : undefined,
-        stroke: color(kit, look.stroke ?? look.fill ?? look.text),
+        stroke: color(kit, look.stroke),
         strokeSides: { top: BORDER, right: BORDER, bottom: BORDER, left: BORDER },
       });
-      // Primary's and the link kind's borders are transparent in code: the same stroke, at opacity 0.
-      if (!look.stroke) {
-        const paint = comp.strokes[0] as SolidPaint;
-        if ((paint.opacity ?? 1) !== 0) comp.strokes = [{ ...paint, opacity: 0 }];
-      }
       // The stroke takes space, as code's border does (box-sizing: border-box).
       if (!comp.strokesIncludedInLayout) comp.strokesIncludedInLayout = true;
       // The link kind hugs its label but keeps a 24px target, as min-height does in code.
