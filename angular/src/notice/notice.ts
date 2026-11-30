@@ -3,8 +3,8 @@
 // target allocation) or neutral (the information sign, such as an advisory note). The icon is an image named by its tone
 // ("Warning", "Information"), so a screen reader hears the tone before the title, even without one; it is never the only
 // sign: the title or the text says what the notice is about. The title (showTitle) and the body are paragraphs; the
-// application places a link Button in the action slot, or doesn't. Its icon sits on the first line (the title's, or the
-// body's first without a title); the action is centered on the text. It fills the width it's given and its body wraps.
+// application places a link Button in the action slot, or doesn't. Its icon and its action sit on the first line (the
+// title's, or the body's first without a title). It fills the width it's given and its body wraps.
 // The same in both densities (notice.css). A notice that appears while the user works belongs in a polite live region,
 // which the application provides.
 import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from "@angular/core";

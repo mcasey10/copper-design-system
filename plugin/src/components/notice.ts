@@ -7,19 +7,19 @@
 //     neutral: "info" in status/neutral-icon.
 //   • "Text": filling the rest, no gap: "Title" (Body-strong, text/primary), shown by Show title; "Body" (Small,
 //     text/primary), which wraps.
-//   • "Action": a vertical frame filling the height the icon and the text give, centering a "Line" frame that is 0 tall
-//     and hugs its width, which centers its "Button", a Controls/Button (link, sm), exposed, so its Label is set on the
-//     notice; Show action shows the frame. The link (24 tall) overflows the 0-tall line, so it never makes the notice
-//     taller than its text (a notice without a title stays 52), and it keeps its width in the row, so it never overlaps
-//     the text: as angular/'s action has no height of its own. (A probe in real Figma: a link in the filling frame
-//     itself made a notice without a title 56.)
+//   • "Action": a vertical frame one line tall at the top, as the icon's is (space/2 above and below a "Line" frame
+//     size/16 tall that hugs its width: 20, the first line's), so its link sits on the first line of text: the title's,
+//     or the body's without a title. The Line centers its "Button", a Controls/Button (link, sm), exposed, so its Label is
+//     set on the notice; Show action shows the frame. The link (24 tall) overflows the 16-tall line by 4 above and
+//     below, so it never makes the notice taller than its text (a notice without a title stays 52), and it keeps its
+//     width in the row, so it never overlaps the text: as angular/'s action, one line tall, does.
 // Warning: status/warning-surface and an "Accent" bar down the left edge, an absolutely positioned layer (it never moves
 // the content) whose left stroke is stroke/accent wide in status/warning-accent. Neutral: status/neutral-surface and a
 // stroke/1 border/subtle stroke on every side (inside), not counted in the layout (counted, real Figma made a neutral
 // notice 2 taller). With a title a notice is 16 + 20 + 20 + 16 = 72 tall, in both tones. Nothing
 // follows the Density mode. Every fill, stroke, padding, gap and radius is bound to a variable, as the angular/ CSS does.
 
-import { Kit, color, space, bindStroke, bindRadius, configureFrame, pluginKey } from "@mcasey10/foundry/plugin/core/helpers";
+import { Kit, color, space, size, setNum, bindStroke, bindRadius, configureFrame, pluginKey } from "@mcasey10/foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureFrame, ensureInstance, ensureText, prune, defineProp, variantAxes, variantOf, setProps,
 } from "@mcasey10/foundry/plugin/core/ensure";
@@ -116,9 +116,9 @@ export function noticeSpec(kit: Kit, deps: NoticeDeps): ComponentSetSpec {
       }
       prune(text, [title, body]);
 
-      // The action: centered top to bottom in a frame as tall as the notice's content, on a 0-tall line it overflows.
-      const action = ensureFrame(comp, "Action", { justify: "CENTER", align: "CENTER", gap: zero, padding: zero, radius: none }, 2);
-      if (action.layoutSizingVertical !== "FILL") action.layoutSizingVertical = "FILL";
+      // The action: on the first line of text, in a frame one line tall (as the icon's), on a 16-tall line it overflows.
+      const action = ensureFrame(comp, "Action", { justify: "MIN", align: "CENTER", gap: zero, padding: { x: zero, y: space(kit, "space/2") }, radius: none }, 2);
+      if (action.layoutSizingVertical !== "HUG") action.layoutSizingVertical = "HUG";
       if (action.layoutSizingHorizontal !== "HUG") action.layoutSizingHorizontal = "HUG";
       const line = ensureFrame(action, "Line", { direction: "HORIZONTAL", align: "CENTER", gap: zero, padding: zero, radius: none }, 0);
       // A file built before has the Button straight in the Action frame: move it (its id, and the previews' overrides on
@@ -129,10 +129,8 @@ export function noticeSpec(kit: Kit, deps: NoticeDeps): ComponentSetSpec {
       setProps(button, { Label: "Action" });
       if (!button.isExposedInstance) button.isExposedInstance = true;
       prune(line, [button]);
-      // Figma can't make a dimension 0: resize(width, 0) leaves the line at its least height (0.0001). So a line under
-      // 0.01 tall counts as flat, and only a taller one is resized (else every run would resize it again).
-      if (line.height >= 0.01) line.resize(line.width, 0);
       if (line.layoutSizingVertical !== "FIXED") line.layoutSizingVertical = "FIXED";
+      setNum(line, "height", size(kit, "size/16"));
       if (line.layoutSizingHorizontal !== "HUG") line.layoutSizingHorizontal = "HUG";
       prune(action, [line]);
 

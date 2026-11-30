@@ -35,8 +35,8 @@
 //      padding (row/padding-x), each cell's side padding (row/cell-padding-x) and the gain or loss's gap (space/4). Fund
 //      table header: its height (row/header-height), side padding (row/padding-x) and each cell's side padding
 //      (row/cell-padding-x; the sell amount space/4). Notice, the same in both densities: space/16 inside on every side,
-//      space/12 between its parts, the icon's frame space/2 above and below its size/16 glyph, the warning bar's left
-//      stroke (stroke/accent).
+//      space/12 between its parts, the icon's frame space/2 above and below its size/16 glyph, the action's frame space/2
+//      above and below its size/16 line, the warning bar's left stroke (stroke/accent).
 //   5. The Fund row's Sell amount in active rows: the "Sell amount" label is always shown, by no property; under it the
 //      read-only amount, hidden by default and shown by Show read-only amount, and the Amount input, shown by default by
 //      Show sell amount input. The Lot detail row's Shares to sell, the same way: the Amount input and the All checkbox
@@ -49,8 +49,9 @@
 //   8. Notice: each tone's surface, glyph and icon color (warning: status/warning-surface, the warning sign in
 //      status/warning-icon, the bar in status/warning-accent and no stroke; neutral: status/neutral-surface, the information
 //      sign in status/neutral-icon, a 1px border/subtle stroke on every side, not counted in the layout, and no bar); the
-//      action a link sm Button, exposed, on a line 0 tall that hugs its width (so the link sets no height), shown by Show
-//      action; the title shown by Show title.
+//      action a link sm Button, exposed, on the first line of text: a vertical frame hugging a line 16 tall at the top
+//      (one line, 20, with its padding), the line fixed, hugging its width and centering the link (so the link sets no
+//      height), shown by Show action; the title shown by Show title.
 //  10. Summary banner: each account type's columns, in order, with their labels (written here, not read from
 //      definitions/banner.ts); status/info-surface; a border/summary divider on the left of every column but the first;
 //      its padding (space/16 above and below, space/24 at the sides), each column's side padding (space/12) and gap
@@ -485,6 +486,8 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     const icon = variant.findChild((n) => n.type === "FRAME" && n.name === "Icon") as FrameNode | null;
     const glyph = icon?.findChild((n) => n.type === "FRAME" && n.name === "Glyph") ?? null;
     const bar = variant.findChild((n) => n.type === "FRAME" && n.name === "Accent");
+    const action = variant.findChild((n) => n.type === "FRAME" && n.name === "Action") as FrameNode | null;
+    const line = action?.findChild((n) => n.type === "FRAME" && n.name === "Line") ?? null;
     return [
       [variant, "paddingTop", ...sp("space/16")],
       [variant, "paddingBottom", ...sp("space/16")],
@@ -495,6 +498,9 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       [icon, "paddingBottom", ...sp("space/2")],
       [glyph, "width", ...s("size/16")],
       [glyph, "height", ...s("size/16")],
+      [action, "paddingTop", ...sp("space/2")],
+      [action, "paddingBottom", ...sp("space/2")],
+      [line, "height", ...s("size/16")],
       ...(p.Tone === "warning" ? ([[bar, "strokeLeftWeight", ...s("stroke/accent")]] as Binding[]) : []),
     ];
   }
@@ -734,11 +740,14 @@ function noticeProblems(set: ComponentNode | ComponentSetNode): string[] {
       if (paintVar(variant.strokes) !== color(k, "border/subtle").id || weights.join(",") !== "1,1,1,1") problems.push(`${at}: its border isn't a 1px border/subtle stroke on every side`);
     }
     if (variant.strokesIncludedInLayout) problems.push(`${at}: its border counts in the layout (the notice would grow by 2)`);
-    const action = layerAt(variant, ["Action"]);
+    const action = layerAt(variant, ["Action"]) as FrameNode | null;
     const line = layerAt(variant, ["Action", "Line"]) as FrameNode | null;
-    // Figma keeps a line resized to 0 at its least height (0.0001), so "flat" is under 0.01 tall.
-    if (!line || line.height >= 0.01 || line.layoutSizingVertical !== "FIXED" || line.layoutSizingHorizontal !== "HUG") {
-      problems.push(`${at}: the action's line isn't flat (under 0.01 tall) and hugging its width (the link would set the notice's height)`);
+    // The link sits on the first line of text: the action is one line tall (20) at the top, so it sets no height.
+    if (!action || action.layoutMode !== "VERTICAL" || action.layoutSizingVertical !== "HUG" || action.layoutSizingHorizontal !== "HUG" || action.primaryAxisAlignItems !== "MIN" || action.counterAxisAlignItems !== "CENTER") {
+      problems.push(`${at}: the action isn't a vertical frame hugging its line at the top (the link would leave the first line)`);
+    }
+    if (!line || Math.abs(line.height - 16) > 0.01 || line.layoutSizingVertical !== "FIXED" || line.layoutSizingHorizontal !== "HUG" || line.counterAxisAlignItems !== "CENTER") {
+      problems.push(`${at}: the action's line isn't 16 tall, fixed, hugging its width and centering the link (the link would set the notice's height or leave the first line)`);
     }
     const button = layerAt(variant, ["Action", "Line", "Button"]) as InstanceNode | null;
     const main = button?.type === "INSTANCE" ? mainOf(button) : null;

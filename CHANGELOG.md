@@ -183,3 +183,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   draws a bound paint in an instance with its variable's color and alpha, not the paint's opacity, so every primary
   and link instance drew a 1.5px outline (the main components didn't). A new library check fails if any Button
   instance, on any page, draws a stroke its main component doesn't.
+- Notice's action sits on the first line of text (the title's, or the body's without a title), as its icon does, in
+  Figma and in code; it was centered on the text. Its frame is one line tall at the top (`space/2` above and below a
+  `size/16` line that the 24px link overflows), so a notice is still 52 or 72 tall. Copper's library check of Notice
+  and its Layout story check the new place, the story also in a narrow notice whose body wraps.

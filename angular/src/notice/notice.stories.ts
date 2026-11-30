@@ -60,7 +60,7 @@ export const WithoutAction: Story = {
   render: (args) => ({ props: args, template: `<cu-notice ${argsToTemplate(args)}></cu-notice>` }),
 };
 
-/** A narrow notice: the body wraps and the notice grows; the icon stays on the title's line. */
+/** A narrow notice: the body wraps and the notice grows; the icon and the action stay on the title's line. */
 export const Narrow: Story = {
   render: (args) => ({ props: args, template: `<div class="cu-story-narrow"><cu-notice ${argsToTemplate(args)}>${ACTION}</cu-notice></div>` }),
 };
@@ -102,8 +102,9 @@ export const Tones: Story = {
 };
 
 /**
- * With a title the notice is 72 tall (16 + 20 + 20 + 16), without one 52, the same at both densities. The icon's center
- * is the first line's (the title's, or the body's without one), within 0.5px; the action's center is the text's.
+ * With a title the notice is 72 tall (16 + 20 + 20 + 16), without one 52, the same at both densities. The icon's and
+ * the action's centers are the first line's (the title's, or the body's without one), within 0.5px, also in a narrow
+ * notice whose body wraps.
  */
 export const Layout: Story = {
   tags: ["play-fn"],
@@ -114,6 +115,8 @@ export const Layout: Story = {
           `<div class="${d}">` +
           `<cu-notice data-case="title" title="${DEGRADED.title}" body="${DEGRADED.body}">${ACTION}</cu-notice>` +
           `<cu-notice data-case="untitled" [showTitle]="false" body="${DEGRADED.body}">${ACTION}</cu-notice>` +
+          `<div class="cu-story-narrow"><cu-notice data-case="narrow" title="${DEGRADED.title}" body="${DEGRADED.body}">${ACTION}</cu-notice></div>` +
+          `<div class="cu-story-narrow"><cu-notice data-case="narrow" [showTitle]="false" body="${DEGRADED.body}">${ACTION}</cu-notice></div>` +
           `</div>`
       )
       .join(""),
@@ -123,12 +126,14 @@ export const Layout: Story = {
       const r = e.getBoundingClientRect();
       return (r.top + r.bottom) / 2;
     };
+    /** The center of an element's first line: its top plus half its line height. */
+    const firstLine = (e: HTMLElement) => e.getBoundingClientRect().top + parseFloat(getComputedStyle(e).lineHeight) / 2;
     const heights: number[] = [];
     for (const notice of [...canvasElement.querySelectorAll("cu-notice")] as HTMLElement[]) {
-      heights.push(notice.getBoundingClientRect().height);
+      if (notice.dataset["case"] !== "narrow") heights.push(notice.getBoundingClientRect().height);
       const first = notice.querySelector(".cu-notice__text p") as HTMLElement;
-      await expect(Math.abs(center(notice.querySelector("svg")!) - center(first))).toBeLessThanOrEqual(0.5);
-      await expect(Math.abs(center(notice.querySelector("cu-button")!) - center(notice.querySelector(".cu-notice__text")!))).toBeLessThanOrEqual(0.5);
+      await expect(Math.abs(center(notice.querySelector("svg")!) - firstLine(first))).toBeLessThanOrEqual(0.5);
+      await expect(Math.abs(center(notice.querySelector("cu-button")!) - firstLine(first))).toBeLessThanOrEqual(0.5);
     }
     await expect(heights).toEqual([72, 52, 72, 52]);
   },

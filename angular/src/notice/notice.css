@@ -2,8 +2,9 @@
    space/12 between the icon, the text and the action. The icon (16, size/16) sits in a frame one line tall (space/2
    above and below it: 20, the title's and the body's line height), at the top, so it sits on the first line. The text
    fills the rest and wraps: the title in Body-strong, the body in Small, both text/primary. The action (a link Button the
-   application places) is centered on the text: its frame has no height of its own, so the link (24 tall) never makes the
-   notice taller than its text (a notice without a title stays 52); it takes no room when there is none. Warning:
+   application places) sits on the first line of text, as the icon does: its frame is one line tall at the top (space/2
+   above and below a size/16 line), and the link (24 tall) overflows that line by 4 above and below, so it never makes
+   the notice taller than its text (a notice without a title stays 52); it takes no room when there is none. Warning:
    status/warning-surface, the warning icon in status/warning-icon, and a stroke/accent bar in status/warning-accent down
    the left edge. Neutral:
    status/neutral-surface, the information icon in status/neutral-icon, and a stroke/1 border/subtle border. The bar and
@@ -64,10 +65,11 @@
 
 .cu-notice__action {
   flex: none;
-  align-self: center;
+  box-sizing: content-box;
   display: flex;
   align-items: center;
-  height: 0;
+  height: var(--cu-size-16);
+  padding: var(--cu-space-2) 0;
 }
 
 .cu-notice__action:empty {

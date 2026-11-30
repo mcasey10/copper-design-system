@@ -225,7 +225,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "surface, a bar at its start and the warning icon. Neutral is for advice that shouldn't alarm, such as how " +
       "estimates are made: the neutral surface, a border and the information icon. The icon is never the only sign: the " +
       "title or the text says what it is about. The action is a link Button. It fills the width it's given and its " +
-      "text wraps; the icon sits on the first line and the action is centered on the text. It looks the same in both " +
+      "text wraps; the icon and the action sit on the first line of text. It looks the same in both " +
       "densities. If it appears while the user works, place it in a polite live region. In code its action is a slot.",
     use:
       "the page or the task has a condition the user should know about, such as a recommendation made without a target " +
