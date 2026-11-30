@@ -15,6 +15,7 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { GLYPHS } from "../../../definitions/glyphs";
 import { Button } from "../button/button";
+import { stacked } from "../stories/stacked";
 import { Notice } from "./notice";
 
 const NAME = "Feedback/Notice";
@@ -65,15 +66,15 @@ export const Narrow: Story = {
   render: (args) => ({ props: args, template: `<div class="cu-story-narrow"><cu-notice ${argsToTemplate(args)}>${ACTION}</cu-notice></div>` }),
 };
 
-/** Every variant, laid out like the Figma variant set: Tone. */
+/** Every variant, one per row (a notice is as wide as a fund list; the Figma variant set puts them side by side): Tone. */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
+      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Notice"),
       selector: "cu-notice",
-      className: "cu-variants",
+      className: "cu-variants cu-variants--stacked",
       captionClass: "cu-text-caption",
     }),
 };

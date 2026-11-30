@@ -17,6 +17,7 @@ import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
 import { LotDetailsTable } from "../lot-details-table/lot-details-table";
 import { lotTotals, picksOf } from "../../../definitions/sample";
 import { LOT_DETAILS, TOTALS_VALUES } from "../stories/lots";
+import { stacked } from "../stories/stacked";
 
 /** The bond fund's part of the sample sale: a long-term loss. */
 const LOSS_TOTALS = lotTotals(picksOf("automated", "bond"));
@@ -57,15 +58,15 @@ export const UnderTheLotTables: Story = {
   render: () => ({ template: ["", "cu-density-compact"].map((d) => `<div class="${d}">${LOT_DETAILS}</div>`).join("") }),
 };
 
-/** Every variant, laid out like the Figma variant set: Direction. */
+/** Every variant, one per row (the totals are too wide to sit beside another; the Figma variant set puts them side by side): Direction. */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
+      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Lot detail totals"),
       selector: "table[cu-lot-detail-totals]",
-      className: "cu-variants",
+      className: "cu-variants cu-variants--stacked",
       captionClass: "cu-text-caption",
     }),
 };

@@ -18,6 +18,7 @@ import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
 import { LotDetailTotals } from "../lot-detail-totals/lot-detail-totals";
 import { LotDetailsTable } from "../lot-details-table/lot-details-table";
 import { LOT_DETAILS, WAIT_AND_SAVE } from "../stories/lots";
+import { stacked } from "../stories/stacked";
 import { DetailsRow } from "./details-row";
 
 const NAME = "Data/Details row";
@@ -99,8 +100,8 @@ export const Disabled: Story = { args: { disabled: true } };
 export const WithoutBadge: Story = { render: (args) => inTable(args, LOTS) };
 
 /**
- * Every variant, laid out like the Figma variant set, with hover and focus forced on the trigger (the element that takes
- * them: the row's first child is its cell).
+ * Every variant, one per row (a row is too wide to sit beside another; the Figma variant set puts them side by side),
+ * with hover and focus forced on the trigger (the element that takes them: the row's first child is its cell).
  */
 export const AllVariants: Story = {
   name: "All variants",
@@ -110,10 +111,10 @@ export const AllVariants: Story = {
   },
   render: () =>
     variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
+      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Details row"),
       selector: "tr[cu-details-row]",
       inputs: (props) => ({ ...props, detailsText: "Details message" }),
-      className: "cu-variants",
+      className: "cu-variants cu-variants--stacked",
       captionClass: "cu-text-caption",
     }),
 };

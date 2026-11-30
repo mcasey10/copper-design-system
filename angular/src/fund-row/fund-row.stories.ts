@@ -22,6 +22,7 @@ import { LotDetailTotals } from "../lot-detail-totals/lot-detail-totals";
 import { LotDetailsTable } from "../lot-details-table/lot-details-table";
 import { fundRow } from "../../../definitions/sample";
 import { attrs, LOT_DETAILS, WAIT_AND_SAVE } from "../stories/lots";
+import { stacked } from "../stories/stacked";
 import { FundRow } from "./fund-row";
 
 const NAME = "Data/Fund row";
@@ -151,16 +152,16 @@ export const HeaderLinesUp: Story = {
   },
 };
 
-/** Every variant, laid out like the Figma variant set: Mode. */
+/** Every variant, one per row (a row is too wide to sit beside another; the Figma variant set puts them side by side): Mode. */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
+      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Fund row"),
       selector: "tbody[cu-fund-row]",
       inputs: (props) => ({ ...props, ...GROWTH, mode: props["mode"] }),
-      className: "cu-variants",
+      className: "cu-variants cu-variants--stacked",
       captionClass: "cu-text-caption",
     }),
 };

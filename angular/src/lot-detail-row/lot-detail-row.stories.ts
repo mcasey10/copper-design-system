@@ -16,6 +16,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { attrs, GAIN_LOT, HOLD_LOT, LOSS_LOT } from "../stories/lots";
+import { stacked } from "../stories/stacked";
 import { LotDetailRow } from "./lot-detail-row";
 
 const NAME = "Data/Lot detail row";
@@ -80,16 +81,16 @@ export const Lots: Story = {
   }),
 };
 
-/** Every variant, laid out like the Figma variant set: Notice × Direction. */
+/** Every variant, one per row (a row is too wide to sit beside another; the Figma variant set puts them side by side): Notice × Direction. */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
+      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Lot detail row"),
       selector: "tbody[cu-lot-detail-row]",
       inputs: (props) => ({ ...props, sharesOwned: GAIN_LOT.sharesOwned, totalCost: GAIN_LOT.totalCost, estProceeds: GAIN_LOT.estProceeds, dateAcquired: GAIN_LOT.dateAcquired }),
-      className: "cu-variants",
+      className: "cu-variants cu-variants--stacked",
       captionClass: "cu-text-caption",
     }),
 };

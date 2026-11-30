@@ -16,6 +16,16 @@
   vertical-align: top;
 }
 
+/* A wide component's variants, one per row (stories/stacked.ts): the table takes the canvas's width, and each variant
+   the width beside its row heading, so nothing scrolls sideways. */
+.cu-variants--stacked {
+  width: 100%;
+}
+
+.cu-variants--stacked td {
+  width: 100%;
+}
+
 /* A table for the row components' stories: full width, fixed columns, borders collapsed (a Fund row's divider). */
 .cu-story-table {
   width: 100%;

@@ -187,3 +187,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   Figma and in code; it was centered on the text. Its frame is one line tall at the top (`space/2` above and below a
   `size/16` line that the 24px link overflows), so a notice is still 52 or 72 tall. Copper's library check of Notice
   and its Layout story check the new place, the story also in a narrow notice whose body wraps.
+- In Storybook, the "All variants" story of each component as wide as a fund list (Fund row, Summary banner, Notice,
+  Details row, Lot detail row, Lot details table and Lot detail totals) shows its variants one per row, each headed by
+  its values, across the canvas's width, so nothing scrolls sideways (`angular/src/stories/stacked.ts`). Figma's
+  variant sets don't change.

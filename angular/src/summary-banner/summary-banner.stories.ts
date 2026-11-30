@@ -19,6 +19,7 @@ import { Figure } from "../figure/figure";
 import { FundRow } from "../fund-row/fund-row";
 import { FundTableHeader } from "../fund-table-header/fund-table-header";
 import { attrs } from "../stories/lots";
+import { stacked } from "../stories/stacked";
 import { SummaryBanner } from "./summary-banner";
 
 const NAME = "Data/Summary banner";
@@ -81,16 +82,16 @@ export const EachTypeBeforeAnAmount: Story = {
   }),
 };
 
-/** Every variant, laid out like the Figma variant set: Account type. */
+/** Every variant, one per row (a banner is too wide to sit beside another; the Figma variant set puts them side by side): Account type. */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
+      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Summary banner"),
       selector: "cu-summary-banner",
       inputs: (props) => ({ ...props }),
-      className: "cu-variants",
+      className: "cu-variants cu-variants--stacked",
       captionClass: "cu-text-caption",
     }),
 };

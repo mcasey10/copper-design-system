@@ -15,6 +15,7 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
 import { BOTH_TABLES, GAIN_LOT, LONG_TERM_COUNT, LONG_TERM_LOTS, SHORT_TERM_COUNT, SHORT_TERM_LOTS } from "../stories/lots";
+import { stacked } from "../stories/stacked";
 import { LotDetailsTable } from "./lot-details-table";
 
 const NAME = "Data/Lot details table";
@@ -61,15 +62,15 @@ export const BothTerms: Story = {
   }),
 };
 
-/** Every variant, laid out like the Figma variant set: Term. */
+/** Every variant, one per row (a table is too wide to sit beside another; the Figma variant set puts them side by side): Term. */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
+      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Lot details table"),
       selector: "table[cu-lot-details-table]",
-      className: "cu-variants",
+      className: "cu-variants cu-variants--stacked",
       captionClass: "cu-text-caption",
     }),
 };
