@@ -9,6 +9,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { mixes, SCENARIOS } from "../../../definitions/sample";
+import { inkOf, middleOf, rowsGrid, withExtraRows } from "../stories/measure";
 import { AllocationStackedBar } from "./allocation-stacked-bar";
 
 const NAME = "Data/Allocation stacked bar";
@@ -56,18 +57,60 @@ export const Sm: Story = { args: { size: "sm" } };
 /** With its legend above, naming the colors. */
 export const WithLegend: Story = { name: "With legend", args: { showLegend: true } };
 
-/** Every variant, laid out like the Figma variant set, each with its kind's sample mix. */
+/** Every variant, laid out like the Figma variant set, each with its kind's sample mix; then each kind with its legend. */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
-  render: () =>
-    variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
-      selector: "cu-allocation-stacked-bar",
-      inputs: (props) => ({ ...props, ...MIX_BY_KIND[props["kind"] as Kind] }),
-      className: "cu-variants",
-      captionClass: "cu-text-caption",
-    }),
+  render: () => {
+    const grid = angularVariantGrid(def, CONTRACT[NAME]);
+    const draw = (g: typeof grid) =>
+      variantsTemplate({
+        grid: g,
+        selector: "cu-allocation-stacked-bar",
+        inputs: (props) => ({ ...props, ...MIX_BY_KIND[props["kind"] as Kind] }),
+        className: "cu-variants",
+        captionClass: "cu-text-caption",
+      });
+    const legend = rowsGrid(grid.columns, [{ label: "md · With legend", cells: grid.columns.map((kind) => ({ kind, size: "md", showLegend: true })) }]);
+    return withExtraRows(draw(grid), draw(legend));
+  },
+};
+
+/** "All variants" holds every Kind at both sizes, and each kind with its legend: 9 bars, 3 legends. */
+export const AllVariantsHoldsTheLegend: Story = {
+  name: "All variants holds the legend",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: AllVariants.render,
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelectorAll("cu-allocation-stacked-bar").length).toBe(9);
+    const legends = [...canvasElement.querySelectorAll(".cu-allocation-bar__legend")];
+    await expect(legends.length).toBe(3);
+    for (const l of legends) await expect(l).toHaveTextContent("StocksBondsReserves");
+  },
+};
+
+/**
+ * Each figure's glyphs are centered in their segment, in every kind and both densities: the middle of the digits and %
+ * as the loaded font draws them (not their box) within half a pixel of the segment's middle.
+ */
+export const FiguresCentered: Story = {
+  name: "Figures centered",
+  tags: ["play-fn"],
+  render: () => ({
+    template:
+      `<div class="cu-story-bar cu-story-bars">${bar("current")}${bar("target")}${bar("after")}` +
+      `<div class="cu-density-compact cu-story-bars">${bar("current")}${bar("target")}${bar("after")}</div></div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const values = [...canvasElement.querySelectorAll(".cu-allocation-bar__value")];
+    await expect(values.length).toBe(18);
+    for (const value of values) {
+      const ink = await inkOf(value);
+      const off = Math.round((ink.middle - middleOf(value.parentElement as Element)) * 100) / 100;
+      await expect({ figure: value.textContent, off: Math.abs(off) <= 0.5 ? "centered" : off }).toEqual({ figure: value.textContent, off: "centered" });
+    }
+  },
 };
 
 /**

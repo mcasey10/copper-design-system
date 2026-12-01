@@ -1,7 +1,8 @@
 // Feedback/Coach mark's stories. The Docs text, controls, defaults and the expandedChange action come from the
 // definitions, the contract and the documentation registry, through Foundry's Angular story helpers. Each coach mark sits
 // at the end of a line, as beside a page title's toggle, with room below for its tip. The tips' words come from
-// definitions/tips.ts, as the Figma previews' do.
+// definitions/tips.ts, as the Figma previews' do. Two inputs hold words: tip, which the open tip shows, and label, the
+// beacon's name for screen readers, which is never shown on screen (the beacon is a dot with no words of its own).
 import { argsToTemplate, moduleMetadata, type Meta, type StoryObj } from "@storybook/angular";
 import { expect, fn, waitFor } from "storybook/test";
 import {
@@ -26,13 +27,22 @@ const doc = docFor(NAME);
 const tipOf = (beacon: HTMLElement) => document.getElementById(beacon.getAttribute("aria-controls") ?? "") as HTMLElement;
 const isOpen = (beacon: HTMLElement) => tipOf(beacon).matches(":popover-open");
 
+/** The Docs page's words for the two inputs that hold words: the contract's notes. */
+const noteOf = (input: string) => CONTRACT[NAME].members?.find((m) => "input" in m && m.input === input)?.note ?? "";
+const TIP_NOTE = noteOf("tip");
+const LABEL_NOTE = noteOf("label");
+
 const meta: Meta<CoachMark> = {
   title: "Components/Feedback/Coach mark",
   component: CoachMark,
   tags: ["autodocs"],
   decorators: [moduleMetadata({ imports: [CoachMark] })],
   parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
-  argTypes: angularArgTypes(def, CONTRACT[NAME]),
+  argTypes: {
+    ...angularArgTypes(def, CONTRACT[NAME]),
+    tip: { control: "text", description: TIP_NOTE, table: { type: { summary: "string" } } },
+    label: { control: "text", description: LABEL_NOTE, table: { type: { summary: "string" } } },
+  },
   args: { ...angularDefaultArgs(def, CONTRACT[NAME]), tip: TIPS.modes.words, label: TIPS.modes.label, expandedChange: fn() },
   render: (args) => ({
     props: args,
@@ -48,7 +58,10 @@ export const Default: Story = {};
 /** Open: the tip below the beacon, its right edge on the beacon's, with its accent bar, the words and Got it. */
 export const Open: Story = { args: { expanded: "true" } };
 
-/** Every variant, laid out like the Figma variant set, with hover and focus forced on the beacon. */
+/**
+ * Every variant, laid out like the Figma variant set, with hover and focus forced on the beacon; each with the Open
+ * story's tip and label.
+ */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { pseudo: FORCED_STATES, controls: { disable: true } },
@@ -56,9 +69,45 @@ export const AllVariants: Story = {
     variantsTemplate({
       grid: angularVariantGrid(def, CONTRACT[NAME]),
       selector: "cu-coach-mark",
+      inputs: (props) => ({ ...props, tip: TIPS.modes.words, label: TIPS.modes.label }),
       className: "cu-variants cu-story-coach-grid",
       captionClass: "cu-text-caption",
     }),
+};
+
+/**
+ * The tip's words start at its left edge and wrap within it wherever the coach mark sits: in the Open story, and in "All
+ * variants", whose cells align right (the beacon at the end of a line). Each open tip shows the Open story's words.
+ */
+export const TipWordsStartAtTheLeft: Story = {
+  name: "Tip words start at the left",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const grid = AllVariants.render!({} as never, {} as never) as { template: string; props: object };
+    return { props: grid.props, template: `<div class="cu-story-coach-line"><cu-coach-mark label="Open" expanded="true" tip="${TIPS.modes.words}"></cu-coach-mark></div>${grid.template}` };
+  },
+  play: async ({ canvasElement }) => {
+    const beacons = [...canvasElement.querySelectorAll(".cu-coach-mark__beacon")] as HTMLElement[];
+    const open = beacons.filter((b) => b.getAttribute("aria-expanded") === "true");
+    await expect(open.length).toBe(1 + (beacons.length - 1) / 2);
+    for (const beacon of open) {
+      await waitFor(() => expect(isOpen(beacon)).toBe(true));
+      const tip = tipOf(beacon);
+      const words = tip.querySelector(".cu-coach-mark__words") as HTMLElement;
+      await expect(words).toHaveTextContent(TIPS.modes.words);
+      const range = document.createRange();
+      range.selectNodeContents(words);
+      const lines = [...range.getClientRects()];
+      // 16 inside and the 1px edge: every line starts there, and the words wrap onto several lines.
+      const start = tip.getBoundingClientRect().left + 16 + 1;
+      await expect(lines.length).toBeGreaterThan(1);
+      await expect(lines.map((l) => Math.round(l.left - start))).toEqual(lines.map(() => 0));
+      // In the grid, the open tip stays inside its own row.
+      const cell = beacon.closest("td");
+      if (cell) await expect(tip.getBoundingClientRect().bottom).toBeLessThanOrEqual(cell.getBoundingClientRect().bottom);
+    }
+  },
 };
 
 /** A click opens the tip and reports expandedChange; a second click closes it. */

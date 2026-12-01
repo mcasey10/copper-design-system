@@ -96,10 +96,11 @@
 }
 
 /* The coach mark's "All variants": each cell as wide as a tip and the beacon at its right, so an open tip (its right
-   edge on its beacon's) stays inside its own column; each row as tall as a tip, so it doesn't cover the next row. */
+   edge on its beacon's) stays inside its own column; each row as tall as the beacon, the gap and a tip with the Open
+   story's words, so it doesn't cover the next row. */
 .cu-story-coach-grid td {
   width: calc(var(--cu-size-320) + var(--cu-space-16));
-  height: calc(var(--cu-size-24) + var(--cu-space-8) * 25);
+  height: calc(var(--cu-size-24) + var(--cu-space-8) * 27);
   text-align: right;
 }
 
@@ -131,11 +132,12 @@
   padding-bottom: calc(var(--cu-space-8) * 16);
 }
 
-/* The expandable detail's "All variants": each cell as wide as a panel, the trigger at its left; each row as tall as a
-   panel with a line of words. */
+/* The expandable detail's "All variants": each cell as wide as a panel, the trigger at its left; each row as tall as the
+   trigger (on its line, a few pixels down), the gap and a panel holding the breakdown's four lines, so an open panel
+   doesn't cover the next row. */
 .cu-story-detail-grid td {
   width: calc(var(--cu-size-320) + var(--cu-space-16));
-  height: calc(var(--cu-size-16) + var(--cu-space-8) * 12);
+  height: calc(var(--cu-size-16) + var(--cu-space-8) * 18);
   text-align: left;
 }
 

@@ -15,6 +15,7 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { STATUS_BADGES } from "../../../definitions/words";
 import { WAIT_AND_SAVE } from "../stories/lots";
+import { inkOf, middleOf, rowsGrid, withExtraRows } from "../stories/measure";
 import { Badge } from "./badge";
 
 const NAME = "Data/Badge";
@@ -53,18 +54,52 @@ export const Statuses: Story = {
   }),
 };
 
-/** Every variant, laid out like the Figma variant set: each tone (rows) with each icon (columns). */
+/**
+ * Every variant, laid out like the Figma variant set: each tone (columns) with each icon (rows). Then each tone without
+ * its icon, and every variant again under the class cu-density-compact (a badge is the same in both densities).
+ */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
-  render: () =>
-    variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
-      selector: "cu-badge",
-      inputs: (props) => ({ ...props, label: "Required" }),
-      className: "cu-variants",
-      captionClass: "cu-text-caption",
-    }),
+  render: () => {
+    const grid = angularVariantGrid(def, CONTRACT[NAME]);
+    const draw = (g: typeof grid) =>
+      variantsTemplate({ grid: g, selector: "cu-badge", inputs: (props) => ({ ...props, label: "Required" }), className: "cu-variants", captionClass: "cu-text-caption" });
+    const extra = rowsGrid(grid.columns, [
+      { label: "No icon", cells: grid.columns.map((tone) => ({ tone, showIcon: false })) },
+      ...grid.rows.map((row) => ({ label: `${row.label} · Compact`, cells: row.cells.map((c) => c.props) })),
+    ]);
+    return withExtraRows(draw(grid), draw(extra), (label) => (label.endsWith("Compact") ? "cu-density-compact" : ""));
+  },
+};
+
+/**
+ * "All variants" holds every tone with every icon, each tone without its icon, and every variant at Compact; in each
+ * badge the label's glyphs (as the loaded font draws them, uppercase) and the icon are centered on the badge's middle,
+ * within half a pixel, and every badge is 20 tall.
+ */
+export const LabelAndIconCentered: Story = {
+  name: "Label and icon centered",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: AllVariants.render,
+  play: async ({ canvasElement }) => {
+    const badges = [...canvasElement.querySelectorAll(".cu-badge")] as HTMLElement[];
+    await expect(badges.length).toBe(16 + 4 + 16);
+    await expect(badges.filter((b) => !b.querySelector(".cu-badge__icon")).length).toBe(4);
+    await expect(badges.filter((b) => b.closest(".cu-density-compact")).length).toBe(16);
+    const off = (a: number, b: number) => (Math.abs(a - b) <= 0.5 ? "centered" : Math.round((a - b) * 100) / 100);
+    for (const badge of badges) {
+      const middle = middleOf(badge);
+      const icon = badge.querySelector(".cu-badge__icon");
+      const label = await inkOf(badge.querySelector(".cu-badge__label") as Element);
+      await expect({
+        height: badge.getBoundingClientRect().height,
+        label: off(label.middle, middle),
+        icon: icon ? off(middleOf(icon), middle) : "none",
+      }).toEqual({ height: 20, label: "centered", icon: icon ? "centered" : "none" });
+    }
+  },
 };
 
 /** The label is the meaning: it is text (shown uppercase by the Badge style), and the icon is hidden from assistive technology. */

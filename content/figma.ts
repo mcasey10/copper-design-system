@@ -212,13 +212,27 @@ const content = {
         ],
       },
       {
+        kind: "definitions",
+        title: "Where Copper comes from",
+        rows: [
+          ["The source", "Copper's repository is the source: tokens/tokens.json and the component definitions. This file is an output: the plugin draws it from the repository, and anything edited here by hand is replaced at the next build."],
+          ["Two outputs", "The plugin builds this Figma library from one set of definitions, and Copper's Angular components follow the same definitions; the checks fail if the two drift apart. Foundry, the toolkit Copper is built with, supplies the plugin and the checks."],
+        ],
+      },
+      {
         kind: "steps",
         title: "Changing Copper",
         items: [
-          "Change tokens/tokens.json, or a component's definition in definitions/components.ts.",
-          "Run the checks: npm run contrast and npm run check:tokens.",
-          "Build the plugin: npm run build in plugin/.",
-          "Run Build library again. The Cover, this page, Foundations and Guidelines are drawn again where they were; the components are updated in place, so their instances stay linked.",
+          "Change the source in the repository: tokens/tokens.json, a component's definition in definitions/components.ts, or its documentation in definitions/docs.ts. When a component changes, change its Angular component in angular/ in the same change.",
+          "Run the full check set, as CI runs it on every push; every check must pass. The list is in the repository's README.",
+          "Build the plugin (npm run build in plugin/) and run Build library again. The Cover, this page, Foundations and Guidelines are drawn again where they were; the components are updated in place, so their instances stay linked.",
+        ],
+      },
+      {
+        kind: "definitions",
+        title: "Proposing a change from Figma",
+        rows: [
+          ["If you work in Figma", "Don't change the library's components, variables or styles in this file: the next build replaces the edits. Draw the change in a frame or a copy of your own, and send it to Copper's maintainer with what it should change and why. The maintainer changes the source; both the library and the Angular components follow, and the next build brings the change here."],
         ],
       },
     ],

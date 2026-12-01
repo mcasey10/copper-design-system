@@ -342,9 +342,11 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "its box, so an open coach mark never moves the layout: a Popover with its accent bar, the tip's words, then Got " +
       "it. In Figma the words are a text layer in the tip's slot: edit them on the instance (an instance whose tip is " +
       "edited keeps its own words and button; the Popover's surface still follows the library). It looks the same in " +
-      "both densities. In code the beacon is a button named for its tip; Got it, Escape or a click outside closes the " +
-      "tip, and focus returns to the beacon after Got it or Escape. Pop-ups open one at a time: opening a tip, a menu or " +
-      "an expandable detail, by mouse or keyboard, closes any other.",
+      "both densities. In code the beacon is a button with two inputs that hold words: tip, the words the open tip " +
+      "shows, and label, the beacon's name for screen readers (such as \"Tip: automated and manual modes\"), which " +
+      "isn't shown on screen. Got it, Escape or a click outside closes the tip, and focus returns to the beacon after " +
+      "Got it or Escape. Pop-ups open one at a time: opening a tip, a menu or an expandable detail, by mouse or " +
+      "keyboard, closes any other.",
     use: "a control needs a word of explanation the first time someone meets it, such as the automated and manual modes.",
     dont:
       "the words are needed to use the control (write them on the page), the message is about the page or the task (use " +

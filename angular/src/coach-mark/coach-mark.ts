@@ -33,9 +33,12 @@ let nextId = 0;
 export class CoachMark implements PopUpOwner {
   /** Expanded: false | true. Reports each change as expandedChange: bind it as [(expanded)]. */
   readonly expanded = model<VariantValue<"Feedback/Coach mark", "Expanded">>("false");
-  /** The tip's words: one or two sentences about the control beside the beacon. */
+  /** The tip's words, shown in the open tip: one or two sentences about the control beside the beacon. */
   readonly tip = input<string>("Tip text");
-  /** The beacon's accessible name, such as "Tip: automated and manual modes". Each beacon on a page gets its own. */
+  /**
+   * The beacon's name for screen readers, such as "Tip: automated and manual modes" (its aria-label). It isn't shown on
+   * screen: the beacon is a dot with no words of its own. Each beacon on a page gets its own.
+   */
   readonly label = input<string>("Show tip");
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

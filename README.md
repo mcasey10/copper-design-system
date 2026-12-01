@@ -21,19 +21,30 @@ Design mode's properties panel.
 
 ## Run the checks
 
-You need Node 24.22.2, the version CI uses (the root checks alone also run on Node 20.19 or later), and read access
+This is the full check set, in the order CI runs it on every push. Every check must pass.
+
+You need Node 24.22.2, the version CI uses (the root checks alone also run on Node 22.18 or later), and read access
 to Foundry's repository.
 
 ```bash
 npm ci
-npm run check:config      # foundry.config.json is valid
-npm run tokens:css        # writes dist/tokens.css
-npm run contrast          # every contrast pair, in both themes
-npm run check:tokens      # every published token has a description; the versions agree
+npm run check:config       # foundry.config.json is valid
+npm run tokens:css         # writes dist/tokens.css
+npm run tokens:dtcg        # writes dist/tokens.dtcg.json
+npm run contrast           # every contrast pair, in both themes
+npm run check:tokens       # every published token has a description; the versions agree
+npm run check:sample-data  # the sample figures add up, and come only from definitions/sample.ts
+npm run check:plugin       # the plugin's manifest agrees with foundry.config.json
 ```
 
-`check:terms` and `check:paths` run on the maintainer's computer only: they read lists kept outside
-the repository.
+The Figma plugin:
+
+```bash
+cd plugin
+npm ci
+npm run typecheck          # tsc: the plugin's source
+npm run build              # writes dist/code.js, the plugin Figma runs
+```
 
 The Angular components need Node 24.22.2 (Angular 22 needs 24.15 or later) and Chrome for the last three checks:
 
@@ -48,6 +59,10 @@ npm run check:a11y          # axe on every story, in both themes and both densit
 npm run check:interactions  # every play function
 npm run check:docs          # every component has its Docs page
 ```
+
+CI also checks that the installed Foundry is the tagged commit, and that the checks leave the committed files
+unchanged. `check:terms` and `check:paths` run on the maintainer's computer only: they read lists kept outside
+the repository.
 
 In CSS, Patina is on `:root`. To choose a theme, set `data-theme="patina"` or `data-theme="reference"`
 on the root element. Every token's CSS name starts with `--cu-`, and every text style's class with

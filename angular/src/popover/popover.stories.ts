@@ -14,6 +14,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { TIPS } from "../../../definitions/tips";
+import { withContent } from "../stories/measure";
 import { Popover } from "./popover";
 
 const NAME = "Overlay/Popover";
@@ -42,17 +43,34 @@ export const Default: Story = {};
 /** Show accent: the beacon-colored bar across the top, as a coach mark's tip. */
 export const WithAccent: Story = { name: "With accent", args: { showAccent: true } };
 
-/** The one variant (a single component), as the Figma component. */
+/** The one variant (a single component), as the Figma component, with the stories' example content. */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
   render: () =>
-    variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
-      selector: "cu-popover",
-      className: "cu-variants",
-      captionClass: "cu-text-caption",
-    }),
+    withContent(
+      variantsTemplate({
+        grid: angularVariantGrid(def, CONTRACT[NAME]),
+        selector: "cu-popover",
+        className: "cu-variants",
+        captionClass: "cu-text-caption",
+      }),
+      "cu-popover",
+      CONTENT
+    ),
+};
+
+/** "All variants" shows the popover with its example content, not an empty surface. */
+export const AllVariantsShowTheContent: Story = {
+  name: "All variants show the content",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: AllVariants.render,
+  play: async ({ canvasElement }) => {
+    const popovers = [...canvasElement.querySelectorAll("cu-popover")];
+    await expect(popovers.length).toBeGreaterThan(0);
+    for (const p of popovers) await expect(p).toHaveTextContent(TIPS.priority.words);
+  },
 };
 
 /**

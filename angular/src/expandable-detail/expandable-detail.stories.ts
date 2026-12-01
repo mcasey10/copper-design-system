@@ -20,6 +20,7 @@ import { TIPS } from "../../../definitions/tips";
 import { breakdownLines, SCENARIO_MENU } from "../../../definitions/words";
 import { CoachMark } from "../coach-mark/coach-mark";
 import { KebabMenu } from "../kebab-menu/kebab-menu";
+import { withContent } from "../stories/measure";
 import { ExpandableDetail } from "./expandable-detail";
 
 const NAME = "Data/Expandable detail";
@@ -55,18 +56,53 @@ export const Default: Story = {};
 /** Open: the breakdown below the trigger, left edges aligned, the chevron turned over. */
 export const Open: Story = { args: { expanded: "true" } };
 
-/** Every variant, laid out like the Figma variant set, with hover and focus forced on the trigger. */
+/**
+ * Every variant, laid out like the Figma variant set, with hover and focus forced on the trigger; each holds the
+ * breakdown, so the expanded ones show it below their trigger.
+ */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { pseudo: FORCED_STATES, controls: { disable: true } },
   render: () =>
-    variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
-      selector: "cu-expandable-detail",
-      inputs: (props) => ({ ...props, label: "Breakdown" }),
-      className: "cu-variants cu-story-detail-grid",
-      captionClass: "cu-text-caption",
-    }),
+    withContent(
+      variantsTemplate({
+        grid: angularVariantGrid(def, CONTRACT[NAME]),
+        selector: "cu-expandable-detail",
+        inputs: (props) => ({ ...props, label: "Breakdown" }),
+        className: "cu-variants cu-story-detail-grid",
+        captionClass: "cu-text-caption",
+      }),
+      "cu-expandable-detail",
+      BREAKDOWN
+    ),
+};
+
+/**
+ * In "All variants" every expanded detail shows the breakdown, below its own trigger and within its own cell, so no panel
+ * covers another row; the closed ones show nothing.
+ */
+export const AllVariantsShowTheContent: Story = {
+  name: "All variants show the content",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: AllVariants.render,
+  play: async ({ canvasElement }) => {
+    const triggers = [...canvasElement.querySelectorAll(".cu-expandable__trigger")] as HTMLElement[];
+    const expanded = triggers.filter((t) => t.getAttribute("aria-expanded") === "true");
+    await expect(expanded.length).toBe(triggers.length / 2);
+    for (const trigger of triggers) {
+      const panel = panelOf(trigger);
+      if (trigger.getAttribute("aria-expanded") !== "true") {
+        await expect(panel.matches(":popover-open")).toBe(false);
+        continue;
+      }
+      await waitFor(() => expect(panel.matches(":popover-open")).toBe(true));
+      await expect(panel).toHaveTextContent(breakdownLines()[3].figure);
+      const cell = (trigger.closest("td") as HTMLElement).getBoundingClientRect();
+      const p = panel.getBoundingClientRect();
+      await expect([Math.round(p.top - trigger.getBoundingClientRect().bottom), p.bottom <= cell.bottom]).toEqual([8, true]);
+    }
+  },
 };
 
 /** A click opens the breakdown and reports expandedChange; a second click closes it. The chevron turns over. */

@@ -20,6 +20,7 @@ import { Figure } from "../figure/figure";
 import { FundRow } from "../fund-row/fund-row";
 import { FundTableHeader } from "../fund-table-header/fund-table-header";
 import { attrs } from "../stories/lots";
+import { withContent } from "../stories/measure";
 import { stacked } from "../stories/stacked";
 import { SummaryBanner } from "./summary-banner";
 
@@ -32,6 +33,9 @@ const TRADITIONAL = bannerValues("traditionalIra");
 const ROTH = bannerValues("rothIra");
 const BEFORE = bannerValues("automated", { beforeAnAmount: true });
 
+/** Why an IRA's penalty is N/A: what Why? opens. */
+const WHY = "No early withdrawal penalty applies at the account owner's age.";
+
 /**
  * What Breakdown and Why? open, placed in the banner's breakdown and why slots: the automated sale's breakdown (the
  * gains, the losses, the net taxable gain, the federal tax), and why an IRA's penalty is N/A. Words from
@@ -39,7 +43,7 @@ const BEFORE = bannerValues("automated", { beforeAnAmount: true });
  */
 const DETAILS =
   `<div breakdown class="cu-story-breakdown">${breakdownLines().map((l) => `<span class="${l.total ? "cu-text-body-strong" : "cu-text-body"}">${l.label}: ${l.figure}</span>`).join("")}</div>` +
-  `<div why class="cu-story-breakdown"><span class="cu-text-body">No early withdrawal penalty applies at the account owner's age.</span></div>`;
+  `<div why class="cu-story-breakdown"><span class="cu-text-body">${WHY}</span></div>`;
 
 /** A banner's values as template attributes (booleans bound). */
 const bound = (values: object) =>
@@ -90,18 +94,84 @@ export const EachTypeBeforeAnAmount: Story = {
   }),
 };
 
-/** Every variant, one per row (a banner is too wide to sit beside another; the Figma variant set puts them side by side): Account type. */
+/**
+ * Every variant, one per row (a banner is too wide to sit beside another; the Figma variant set puts them side by side):
+ * Account type. Each holds what Breakdown and Why? open.
+ */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
   render: () =>
-    variantsTemplate({
-      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Summary banner"),
-      selector: "cu-summary-banner",
-      inputs: (props) => ({ ...props }),
-      className: "cu-variants cu-variants--stacked",
-      captionClass: "cu-text-caption",
-    }),
+    withContent(
+      variantsTemplate({
+        grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Summary banner"),
+        selector: "cu-summary-banner",
+        inputs: (props) => ({ ...props }),
+        className: "cu-variants cu-variants--stacked",
+        captionClass: "cu-text-caption",
+      }),
+      "cu-summary-banner",
+      DETAILS
+    ),
+};
+
+/** The panel a Breakdown or Why? trigger opens. */
+const panelOf = (trigger: Element) => document.getElementById(trigger.getAttribute("aria-controls") ?? "") as HTMLElement;
+
+/** In "All variants", each banner's Breakdown opens the breakdown and each Why? the reason, not an empty pop-up. */
+export const AllVariantsShowTheContent: Story = {
+  name: "All variants show the content",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: AllVariants.render,
+  play: async ({ canvasElement, userEvent }) => {
+    const banners = [...canvasElement.querySelectorAll("cu-summary-banner")];
+    await expect(banners.length).toBe(3);
+    for (const banner of banners) {
+      for (const trigger of banner.querySelectorAll(".cu-expandable__trigger")) {
+        const want = trigger.textContent?.trim() === "Why?" ? WHY : breakdownLines()[3].figure;
+        await userEvent.click(trigger);
+        await waitFor(() => expect(panelOf(trigger).matches(":popover-open")).toBe(true));
+        await expect(panelOf(trigger)).toHaveTextContent(want);
+        await userEvent.click(trigger);
+        await waitFor(() => expect(panelOf(trigger).matches(":popover-open")).toBe(false));
+      }
+    }
+  },
+};
+
+/**
+ * Why? never crops its words: in the traditional and Roth IRA banners, at both densities, the open pop-up wraps the
+ * reason onto lines that all end inside it, as it would anywhere else (the banner's detail line doesn't wrap).
+ */
+export const WhyWrapsItsWords: Story = {
+  name: "Why? wraps its words",
+  tags: ["play-fn"],
+  render: () => ({
+    template: ["", "cu-density-compact"]
+      .map((density) => `<div class="${density} cu-story-stack">${[TRADITIONAL, ROTH].map((v) => `<cu-summary-banner ${bound(v)}>${DETAILS}</cu-summary-banner>`).join("")}</div>`)
+      .join(""),
+  }),
+  play: async ({ canvas, userEvent }) => {
+    const whys = canvas.getAllByRole("button", { name: "Why?" });
+    await expect(whys.length).toBe(4);
+    for (const why of whys) {
+      await userEvent.click(why);
+      const panel = panelOf(why);
+      await waitFor(() => expect(panel.matches(":popover-open")).toBe(true));
+      const words = [...panel.querySelectorAll("span")].find((s) => s.textContent === WHY) as HTMLElement;
+      const range = document.createRange();
+      range.selectNodeContents(words);
+      const lines = [...range.getClientRects()];
+      const p = panel.getBoundingClientRect();
+      const inside = p.right - 16 - 1 + 0.5;
+      await expect(lines.length).toBeGreaterThan(1);
+      await expect(lines.filter((l) => l.right > inside).length).toBe(0);
+      await expect(lines[lines.length - 1].bottom).toBeLessThanOrEqual(p.bottom - 16 - 1 + 0.5);
+      await userEvent.click(why);
+      await waitFor(() => expect(panel.matches(":popover-open")).toBe(false));
+    }
+  },
 };
 
 /** Above the fund list, as Fund Selection shows it: the banner's figures are the rows' totals. Both densities. */

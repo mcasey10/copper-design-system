@@ -283,10 +283,13 @@ export const CONTRACT: Record<string, ComponentContract> = {
           "opening another pop-up (a tip, a menu, an expandable detail) closes it. Focus returns to the beacon after Got it " +
           "or Escape.",
       },
-      { input: "tip", note: "The tip's words: one or two sentences about the control beside the beacon." },
+      { input: "tip", note: "The tip's words, shown in the open tip: one or two sentences about the control beside the beacon." },
       {
         input: "label",
-        note: "The beacon's accessible name, such as \"Tip: automated and manual modes\". Each beacon on a page gets its own.",
+        note:
+          "The beacon's name for screen readers, such as \"Tip: automated and manual modes\". It isn't shown on screen: the " +
+          "beacon is a dot with no words of its own, and screen readers announce this name when it is reached. Each beacon " +
+          "on a page gets its own.",
       },
     ],
   },
