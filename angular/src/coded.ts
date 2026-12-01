@@ -20,4 +20,6 @@ export const CODED = {
   "Data/Summary banner": { component: "SummaryBanner", source: "src/summary-banner/summary-banner.ts" },
   "Data/Allocation stacked bar": { component: "AllocationStackedBar", source: "src/allocation-stacked-bar/allocation-stacked-bar.ts" },
   "Feedback/Notice": { component: "Notice", source: "src/notice/notice.ts" },
+  "Feedback/Coach mark": { component: "CoachMark", source: "src/coach-mark/coach-mark.ts" },
+  "Overlay/Popover": { component: "Popover", source: "src/popover/popover.ts" },
 };

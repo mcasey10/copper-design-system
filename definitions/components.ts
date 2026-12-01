@@ -227,6 +227,22 @@ const DEFINITIONS = {
     variants: { Tone: ["warning", "neutral"] },
     properties: [text("Title", "Notice title"), text("Body", "Notice text"), bool("Show title", true), bool("Show action", true)],
   },
+  // 2 × 3 = 6 variants. A beacon that marks a control with a tip: a 12px dot in the beacon color, centered in a 24px
+  // target. Expanded is the tip's value, as the Details row's: open, it shows the tip below the beacon, right edges
+  // aligned, outside the beacon's box, so an open coach mark never moves the layout. The tip is a Popover with its accent
+  // bar: the tip's words, then Got it. No properties: in Figma the tip's words are a text layer in the Popover's slot,
+  // edited in place on each instance (Figma can't point a property at a slot's content). The same in both densities.
+  "Feedback/Coach mark": {
+    variants: { Expanded: ["false", "true"], State: ["default", "hover", "focus"] },
+    properties: [],
+  },
+  // 1 variant (a single component). The one surface that pops up from a control: the coach mark's tip, and what a
+  // trigger or a menu opens. 320 wide and as tall as its content (a slot), with an edge and the popover shadow. Show
+  // accent draws a bar in the beacon color across its top (the coach mark's tip). The same in both densities.
+  "Overlay/Popover": {
+    variants: {},
+    properties: [bool("Show accent", false), slot("Content")],
+  },
 } as const satisfies Record<string, ComponentDef>;
 
 /** Every definition, by component name. */

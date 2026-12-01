@@ -228,3 +228,22 @@ and versions follow [Semantic Versioning](https://semver.org/).
   "Disabled controls" (exempt: a disabled control's border, as WCAG 1.4.11 allows).
 - The Fund row's documentation says its columns keep their widths in any table, Action taking the rest, and a narrower
   container scrolls. Button's says to use a Link for words in a sentence or a small label line.
+- Popover (Overlay, a new Figma section): the surface that pops up from a control, a single component, 320 wide and as
+  tall as its content (the slot Content), `surface/raised`, `radius/md`, a `border/subtle` edge and the popover shadow
+  (`shadow/popover`, `elevation/popover-y`, `elevation/popover-blur`, bound in the main component; every instance draws
+  it in its own theme). Show accent (off by default) draws a 4px `accent/beacon` bar across its top. In Angular
+  `cu-popover`, the surface with its content projected; the component that opens it makes it a native pop-up. A library
+  check reads every Popover instance, nested ones included: its surface, edge, shadow bindings and accent.
+- Coach mark (Feedback): a beacon beside a control that opens a tip about it, Expanded (false / true) × State (default /
+  hover / focus): a 12px `accent/beacon` dot in a 24px target, which tints under the pointer; open, a Popover with its
+  accent below the beacon, right edges aligned, outside the beacon's box, holding the tip's words and Got it (a primary
+  sm Button across its width). In Figma the words are a text layer in the tip's slot, edited on the instance (Figma
+  can't point a property at a slot's content). In Angular `cu-coach-mark`: the beacon is a button with `aria-expanded`,
+  named by `label`; `tip` sets the words; `[(expanded)]`; Got it, Escape or a click outside closes the tip, focus
+  returning to the beacon after Got it or Escape; the tip is placed with CSS anchor positioning. No pulse yet: Copper
+  has no time token. A library check reads every Coach mark instance: the beacon, and the tip exactly when expanded.
+- Button's inner button grows with its host, so a parent can make it full width; a Button that hugs its label is
+  unchanged.
+- The "Beacon" contrast rule gains `surface/hover`, `status/info-surface` and `surface/subtle`. Token descriptions name
+  the new uses (`accent/beacon`, `border/subtle`, `size/12`, `size/24`, `stroke/accent`). `definitions/tips.ts` holds
+  the coach marks' words that the previews and stories show.

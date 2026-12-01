@@ -123,11 +123,17 @@ const content = {
         "The rows' heights and paddings follow the Density mode; their column widths don't. Each usage note starts with " +
         "the component's variants and properties.",
       Feedback:
-        "Notice, a message about the page or the task. Tone (warning / neutral) sets the surface, the bar or border and " +
-        "the icon, the warning sign or the information sign, never color alone: the title or the text says what it is " +
-        "about. The action is a link Button, exposed, so its words are set on the notice. It fills the width it's given, " +
-        "its text wraps, and it is the same in both densities. Each usage note starts with the component's variants and " +
-        "properties."
+        "Notice and Coach mark. Notice is a message about the page or the task. Tone (warning / neutral) sets the " +
+        "surface, the bar or border and the icon, the warning sign or the information sign, never color alone: the title " +
+        "or the text says what it is about. The action is a link Button, exposed, so its words are set on the notice. It " +
+        "fills the width it's given and its text wraps. Coach mark (Expanded × State) is a beacon beside a control that " +
+        "opens a tip about it: a Popover below the beacon, outside its 24px box, with the tip's words and Got it; edit " +
+        "the words in the tip's slot on the instance. Both are the same in both densities. Each usage note starts with " +
+        "the component's variants and properties.",
+      Overlay:
+        "Popover, the surface that pops up from a control: 320 wide, with an edge and the popover shadow, its content a " +
+        "slot. Show accent draws the beacon-colored bar across its top, as the coach mark's tip does. It is the same in " +
+        "both densities."
     },
     usage: { use: "Use when", dont: "Don't use when", guidance: "Full guidance" },
   },
@@ -167,7 +173,7 @@ const content = {
           ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing, Size and Density (Default and Compact)."],
           ["Text styles", "Every text style, in one font family."],
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
-          ["Components", "Button, Checkbox, Link, Radio, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar and Notice, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
+          ["Components", "Button, Checkbox, Link, Radio, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Notice, Coach mark and Popover, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
           ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
         ],
       },

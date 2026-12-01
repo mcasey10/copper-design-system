@@ -5,7 +5,10 @@
   display: inline-flex;
 }
 
+/* The inner button grows with its host, so a parent can make a Button full width (a coach mark's Got it); a Button that
+   hugs its label, as everywhere else, is unchanged. */
 .cu-button {
+  flex: 1 1 auto;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;

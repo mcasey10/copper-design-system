@@ -90,6 +90,29 @@
   gap: var(--cu-space-16);
 }
 
+/* A paragraph placed in a popover: no margins of its own (the popover sets the spacing). */
+.cu-story-flush {
+  margin: 0;
+}
+
+/* The coach mark's "All variants": each cell as wide as a tip and the beacon at its right, so an open tip (its right
+   edge on its beacon's) stays inside its own column; each row as tall as a tip, so it doesn't cover the next row. */
+.cu-story-coach-grid td {
+  width: calc(var(--cu-size-320) + var(--cu-space-16));
+  height: calc(var(--cu-size-24) + var(--cu-space-8) * 25);
+  text-align: right;
+}
+
+/* A coach mark at the end of a line, as beside a page title's toggle, with room below for its tip. */
+.cu-story-coach-line {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--cu-space-8);
+  width: calc(var(--cu-size-320) + var(--cu-space-40));
+  padding-bottom: calc(var(--cu-space-8) * 30);
+}
+
 body {
   background: var(--cu-color-surface-page);
   color: var(--cu-color-text-primary);

@@ -20,7 +20,11 @@
 // shows its bars). The Feedback section builds Notice, which nests the link Button: its previews show the degraded-mode
 // notice, an advisory note, and the notice without its title and without its action. Link and Radio follow Checkbox in
 // the Controls section, and the bar follows the banner, each added at the end of its section so the earlier ones keep
-// their places.
+// their places. The Overlay section, last, holds the Popover (a single component with a slot; previews without and with
+// its accent); it is built before the Coach mark, which nests it and follows Notice in the Feedback section. The coach
+// mark's set sits in a frame of its own that leaves room on the left for its variants' tips, which lie outside the
+// beacon (each tip's right edge is its beacon's), and its previews show the closed beacon at rest, hovered and focused,
+// then an open coach mark in a frame of its own, its tip with the automated and manual modes' words.
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -48,7 +52,10 @@ import { bannerValues, fundRow as sampleRow, lotTotals, picksOf, PRICE_AS_OF } f
 import { lotDetailTotalsSpec } from "../components/lotDetailTotals";
 import { ensureFundTableHeader } from "../components/fundTableHeader";
 import { noticeSpec } from "../components/notice";
-import { space } from "@mcasey10/foundry/plugin/core/helpers";
+import { ensurePopover, slotOf as popoverSlot } from "../components/popover";
+import { coachMarkSpec, TIP_X, TIP_Y } from "../components/coachMark";
+import { TIPS } from "../../../definitions/tips";
+import { space, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import content from "../../../content/figma";
 
 /** The component sets, for the pages built after this one (Foundations' density sample, the check rows). */
@@ -71,6 +78,8 @@ export interface Library {
   summaryBanner: ComponentSetNode;
   allocationBar: ComponentSetNode;
   notice: ComponentSetNode;
+  coachMark: ComponentSetNode;
+  popover: ComponentNode;
 }
 
 /** The preview rows under each set: a label, and the modes of its frame by token group. */
@@ -188,6 +197,13 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Tone: "warning", [PREVIEW]: "without action" },
     { Tone: "warning", [PREVIEW]: "narrow, three lines" },
   ],
+  // The open coach mark is added after these, in a frame of its own (openTip), so its tip covers nothing.
+  "Feedback/Coach mark": [
+    { Expanded: "false", State: "default" },
+    { Expanded: "false", State: "hover" },
+    { Expanded: "false", State: "focus" },
+  ],
+  "Overlay/Popover": [{}, { [PREVIEW]: "with accent" }],
 };
 
 /** The narrow notice preview's width (size/448's value): its body wraps to three lines beside the icon and the link. */
@@ -348,6 +364,7 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Data/Lot detail row": lotValues,
   "Data/Lot detail totals": (p) => TOTALS_PREVIEW[p.Direction],
   "Feedback/Notice": noticeValues,
+  "Overlay/Popover": (p) => (p[PREVIEW] === "with accent" ? { "Show accent": true } : undefined),
 };
 
 /**
@@ -409,6 +426,27 @@ const fundList = (header: ComponentNode, fundRow: ComponentSetNode): More => asy
   }
   prune(list, parts);
   return [list];
+};
+
+/**
+ * The open coach mark: an expanded instance in a frame of its own that leaves room for its tip, on the left (the tip's
+ * right edge is the beacon's) and below, so the tip covers nothing in the row. Its tip shows the automated and manual
+ * modes' words (definitions/tips.ts), edited in place in the tip's slot, as a designer does.
+ */
+const openTip = (coachMark: ComponentSetNode): More => async (kit, items, from) => {
+  const zero = space(kit, "space/0");
+  const frame = ensureFrame(items, "Open tip", { direction: "HORIZONTAL", align: "MIN", gap: zero, padding: zero }, from);
+  const variant = variantOf(coachMark, { Expanded: "true", State: "default" });
+  const instance = await ensureInstance(frame, variant.name, variant, 0);
+  prune(frame, [instance]);
+  const tip = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Tip") as InstanceNode | null;
+  const slot = tip ? popoverSlot(tip) : null;
+  const words = slot?.findChild((n) => n.type === "TEXT" && n.name === "Tip text") as TextNode | null;
+  if (words && words.characters !== TIPS.modes.words) words.characters = TIPS.modes.words;
+  // Positions, not design values: the room the tip takes left of and below the 24px beacon.
+  setNum(frame, "paddingLeft", -TIP_X);
+  setNum(frame, "paddingBottom", Math.max(0, TIP_Y + (tip ? tip.height : 0) - instance.height));
+  return [frame];
 };
 
 /** The "Previews/<name>" frame at `index` in a section: one row per PREVIEW_ROWS entry, each with its modes set. */
@@ -522,9 +560,24 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const feedback = await scaffold.section(4, "Feedback");
   const notice = await component(kit, page, scaffold, feedback, 1, noticeSpec(kit, { button }), undefined, fillNotice);
 
+  // The Overlay section, a new last section, built before the coach mark, which nests the Popover (a single component).
+  const overlay = await scaffold.section(5, "Overlay");
+  const popover = await ensurePopover(kit, page, overlay, 1);
+  await previews(kit, overlay, 2, popover);
+  await scaffold.usage(overlay, 3, popover.name);
+
+  // The coach mark after Notice, in a frame of its own that leaves room on the left for its variants' tips (each tip's
+  // right edge is its beacon's), the set not clipping them.
+  const holder = ensureFrame(feedback, "Set/Feedback/Coach mark", { direction: "HORIZONTAL", align: "MIN", gap: space(kit, "space/0"), padding: space(kit, "space/0") }, 4);
+  setNum(holder, "paddingLeft", -TIP_X);
+  const coachMark = await ensureComponentSet(kit, page, holder, 0, coachMarkSpec(kit, { popover, button }));
+  if (coachMark.clipsContent) coachMark.clipsContent = false;
+  await previews(kit, feedback, 5, coachMark, undefined, openTip(coachMark));
+  await scaffold.usage(feedback, 6, coachMark.name);
+
   return {
     button, checkbox, link, radio, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow, lotDetailsTable, lotDetailTotals, detailsRow,
-    fundRow, fundTableHeader, summaryBanner, allocationBar, notice,
+    fundRow, fundTableHeader, summaryBanner, allocationBar, notice, coachMark, popover,
   };
 }
 

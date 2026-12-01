@@ -76,6 +76,19 @@
 //      target's chart/label-target), at sm none. Every kind has at least one instance to read. Its sizes (row 4): the
 //      track size/320 wide and size/24 or size/12 tall, as are its segments, the row label size/64, the legend's dots
 //      size/8.
+//  15. Popover: its placeholder in Body (row 2); its width size/320, space/16 inside and space/12 between items (its
+//      slot's too), the accent bar's top stroke stroke/accent (row 4), nothing bound to a Density variable. Every Popover
+//      instance on any page, nested ones included (each coach mark's tip): exactly one drop shadow, its color, offset y
+//      and blur bound to shadow/popover, elevation/popover-y and elevation/popover-blur and drawn from them in the
+//      instance's theme (a main's stored shadow color isn't what it draws, so instances are read); surface/raised; a
+//      1px (stroke/1) border/subtle edge on every side; radius/md; its Content slot; the accent bar, an
+//      accent/beacon stroke/accent line on its top, shown exactly when Show accent is on. At least one instance with
+//      the accent and one without.
+//  16. Coach mark: its target and beacon size/24, its dot size/12 (row 4). Every Coach mark instance on any page: a
+//      size/12 accent/beacon dot in a size/24 target, surface/hover only when hovered, a focus ring only when focused;
+//      closed, no tip; expanded, a visible Popover instance "Tip", absolute at (−296, 32) (right edges aligned, 8 below
+//      the beacon), its accent on, its slot's "Tip text" in Body and text/primary with words in it, and "Got it" a
+//      primary sm Button filling the tip, labeled Got it. At least one open and one closed instance.
 //   9. Figure: its value in its Direction's color (none text/primary, gain finance/gain, loss finance/loss, toward
 //      finance/toward, away finance/away). Fund row: in automated and active rows the estimated gains and the Impact are
 //      exposed Figure instances (medium for the gains, small for the Impact), and the set has no text property for them.
@@ -154,7 +167,9 @@ interface PlacedInstance {
   instance: InstanceNode;
   props: Record<string, string>;
 }
-const PLACED: Record<string, PlacedInstance[]> = { "Controls/Link": [], "Controls/Radio": [], "Data/Allocation stacked bar": [] };
+const PLACED: Record<string, PlacedInstance[]> = {
+  "Controls/Link": [], "Controls/Radio": [], "Data/Allocation stacked bar": [], "Overlay/Popover": [], "Feedback/Coach mark": [],
+};
 
 async function readInstances(pages: readonly PageNode[]): Promise<void> {
   BUTTON_STROKES.length = 0;
@@ -169,12 +184,17 @@ async function readInstances(pages: readonly PageNode[]): Promise<void> {
       } catch {
         main = null;
       }
-      if (!main || main.parent?.type !== "COMPONENT_SET") continue;
+      // Every instance's main, for the rows that check what an instance nests (row 16's tip and Got it).
+      if (!MAINS.has(instance.id)) MAINS.set(instance.id, main);
+      // A single component (Popover) is placed under its own name; a variant under its set's.
+      const single = !!main && main.parent?.type !== "COMPONENT_SET";
+      if (!main || (single && !PLACED[main.name])) continue;
+      const setName = single ? main.name : (main.parent as ComponentSetNode).name;
       const path: string[] = [];
       for (let n: BaseNode | null = instance; n && n.type !== "PAGE"; n = n.parent) path.unshift(n.name);
-      const placed = PLACED[main.parent.name];
-      if (placed) placed.push({ where: `${page.name} › ${path.join(" › ")}`, instance, props: propsOf(main) });
-      if (main.parent.name !== "Controls/Button") continue;
+      const placed = PLACED[setName];
+      if (placed) placed.push({ where: `${page.name} › ${path.join(" › ")}`, instance, props: single ? {} : propsOf(main) });
+      if (setName !== "Controls/Button") continue;
       if (!means.has(main.id)) {
         const p = firstPaint(main);
         let m = !!p && p.visible !== false && (p.opacity ?? 1) > 0 && weighted(main);
@@ -292,6 +312,8 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   }),
   "Data/Fund table header": () => ({ "Fund › Label": "Label-strong", "Position › Label": "Label-strong" }),
   "Feedback/Notice": () => ({ "Text › Title": "Body-strong", "Text › Body": "Small" }),
+  // The slot's placeholder; what a use places there is checked where it's placed (the coach mark's tip, row 16).
+  "Overlay/Popover": () => ({ "Content › Text": "Body" }),
   "Data/Figure": (p) => ({ Value: FIGURE_STYLES[p.Size] }),
   "Data/Summary banner": (p) => {
     const type = p["Account type"];
@@ -418,6 +440,32 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   }
   // Link hugs its line: no size of its own; nothing in it is bound to a Density variable (checked below).
   if (setName === "Controls/Link") return [];
+  if (setName === "Overlay/Popover") {
+    const accent = variant.findChild((n) => n.type === "FRAME" && n.name === "Accent");
+    const content = variant.findChild((n) => n.name === "Content");
+    return [
+      [variant, "width", ...s("size/320")],
+      [variant, "paddingTop", ...sp("space/16")],
+      [variant, "paddingBottom", ...sp("space/16")],
+      [variant, "paddingLeft", ...sp("space/16")],
+      [variant, "paddingRight", ...sp("space/16")],
+      [variant, "itemSpacing", ...sp("space/12")],
+      [content, "itemSpacing", ...sp("space/12")],
+      [accent, "strokeTopWeight", ...s("stroke/accent")],
+    ];
+  }
+  if (setName === "Feedback/Coach mark") {
+    const beacon = variant.findChild((n) => n.type === "FRAME" && n.name === "Beacon");
+    const dot = (beacon && "findChild" in beacon ? beacon.findChild((n) => n.type === "FRAME" && n.name === "Dot") : null) as FrameNode | null;
+    return [
+      [variant, "width", ...s("size/24")],
+      [variant, "height", ...s("size/24")],
+      [beacon, "width", ...s("size/24")],
+      [beacon, "height", ...s("size/24")],
+      [dot, "width", ...s("size/12")],
+      [dot, "height", ...s("size/12")],
+    ];
+  }
   if (setName === "Controls/Radio") {
     const circle = variant.findChild((n) => n.type === "FRAME" && n.name === "Circle") as FrameNode | null;
     const dot = (circle?.findChild((n) => n.type === "FRAME" && n.name === "Dot") ?? null) as FrameNode | null;
@@ -638,6 +686,7 @@ const LOT_CELLS = ["Shares to sell", "Shares owned", "Total cost", "Est gain los
 /** Components that are the same in both densities: nothing in them may be bound to a Density variable. */
 const SAME_IN_BOTH_DENSITIES = [
   "Controls/Checkbox", "Controls/Link", "Controls/Radio", "Data/Badge", "Data/Figure", "Data/Summary banner", "Data/Allocation stacked bar",
+  "Overlay/Popover",
 ];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -1041,6 +1090,153 @@ function barProblems(): string[] {
   return problems;
 }
 
+// ---------------------------------------------------------------- 15. What Popover instances draw
+
+type BoundEffect = Effect & { boundVariables?: Record<string, VariableAlias | undefined> };
+
+/** A variable among the build's, by id. */
+const varById = (k: Kit, id: string): Variable | undefined => {
+  for (const v of k.vars.values()) if (v.id === id) return v;
+  return undefined;
+};
+
+/** A variable's value in the node's modes (resolvedVariableModes; a collection not listed takes its first mode), aliases
+ * followed through the build's variables. */
+function valueIn(k: Kit, variable: Variable, modes: Record<string, string>, depth = 0): VariableValue | undefined {
+  const mode = modes[variable.variableCollectionId] ?? Object.keys(variable.valuesByMode)[0];
+  const value = variable.valuesByMode[mode] ?? Object.values(variable.valuesByMode)[0];
+  if (value && typeof value === "object" && "type" in value && value.type === "VARIABLE_ALIAS") {
+    const target = depth < 8 ? varById(k, value.id) : undefined;
+    return target ? valueIn(k, target, modes, depth + 1) : undefined;
+  }
+  return value;
+}
+
+const near = (a: number, b: number, tolerance = 0.004) => Math.abs(a - b) <= tolerance;
+
+/** What's wrong with a node's shadow: exactly the popover shadow, bound to its three tokens, drawn from them in its modes. */
+function shadowProblems(k: Kit, node: SceneNode & BlendMixin): string[] {
+  const effects = node.effects.filter((e) => e.visible !== false);
+  if (effects.length !== 1 || effects[0].type !== "DROP_SHADOW") return ["it doesn't draw exactly one drop shadow"];
+  const e = effects[0] as DropShadowEffect & BoundEffect;
+  const problems: string[] = [];
+  const want: [string, string][] = [["color", "shadow/popover"], ["offsetY", "elevation/popover-y"], ["radius", "elevation/popover-blur"]];
+  for (const [field, token] of want) {
+    const variable = field === "color" ? color(k, token) : size(k, token);
+    if (e.boundVariables?.[field]?.id !== variable.id) problems.push(`its shadow's ${field} isn't bound to ${token}`);
+  }
+  if (e.offset.x !== 0 || e.spread !== 0) problems.push("its shadow has a side offset or a spread");
+  const modes = ((node as unknown as { resolvedVariableModes?: Record<string, string> }).resolvedVariableModes ?? {}) as Record<string, string>;
+  const c = valueIn(k, color(k, "shadow/popover"), modes) as RGBA | undefined;
+  if (!c || !near(e.color.r, c.r) || !near(e.color.g, c.g) || !near(e.color.b, c.b) || !near(e.color.a, "a" in c ? c.a : 1)) {
+    problems.push("its shadow's color isn't shadow/popover's in its theme");
+  }
+  if (e.offset.y !== valueIn(k, size(k, "elevation/popover-y"), modes)) problems.push("its shadow's offset isn't elevation/popover-y's");
+  if (e.radius !== valueIn(k, size(k, "elevation/popover-blur"), modes)) problems.push("its shadow's blur isn't elevation/popover-blur's");
+  return problems;
+}
+
+/** A boolean component property's value on an instance, by name ("Show accent"). */
+const boolProp = (instance: InstanceNode, name: string): boolean | undefined => {
+  const props = instance.componentProperties;
+  const key = Object.keys(props).find((k) => k.split("#")[0] === name);
+  return key === undefined ? undefined : props[key].value === true;
+};
+
+/** Row 15: every Popover instance on any page, nested ones included (the coach mark's tips), draws the surface. */
+function popoverProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  let withAccent = 0;
+  let without = 0;
+  for (const { where, instance } of PLACED["Overlay/Popover"]) {
+    const at = `Overlay/Popover: ${where}`;
+    for (const problem of shadowProblems(k, instance)) problems.push(`${at}: ${problem}`);
+    if (paintVar(instance.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
+    const oneEach = STROKE_WIDTHS.every((f) => boundId(instance, f) === size(k, "stroke/1").id);
+    if (paintVar(instance.strokes) !== color(k, "border/subtle").id || !oneEach) problems.push(`${at}: its edge isn't a 1px (stroke/1) border/subtle stroke on every side`);
+    if (RADII.some((f) => boundId(instance, f) !== space(k, "radius/md").id)) problems.push(`${at}: its corners aren't radius/md`);
+    if (boundId(instance, "width") !== size(k, "size/320").id) problems.push(`${at}: its width isn't size/320`);
+    if (!instance.findChild((n) => n.name === "Content")) problems.push(`${at}: it has no Content slot`);
+    const accent = instance.findChild((n) => n.type === "FRAME" && n.name === "Accent") as FrameNode | null;
+    const shown = boolProp(instance, "Show accent");
+    if (!accent) problems.push(`${at}: it has no accent bar`);
+    else {
+      if (accent.visible !== (shown === true)) problems.push(`${at}: its accent bar is ${accent.visible ? "shown" : "hidden"}, but Show accent is ${shown === true ? "on" : "off"}`);
+      if (paintVar(accent.strokes) !== color(k, "accent/beacon").id || boundId(accent, "strokeTopWeight") !== size(k, "stroke/accent").id) {
+        problems.push(`${at}: its accent bar isn't a stroke/accent accent/beacon line on its top`);
+      }
+    }
+    if (shown) withAccent++;
+    else without++;
+  }
+  if (!withAccent || !without) problems.push("Overlay/Popover: no instance with its accent and one without on any page to read");
+  return problems;
+}
+
+// ---------------------------------------------------------------- 16. What Coach mark instances draw
+
+/** The tip's place: its right edge on the 24px beacon's, space/8 below it (written here, not read from the spec). */
+const TIP_AT = { x: 24 - 320, y: 24 + 8 };
+
+/** Row 16: every Coach mark instance on any page draws its beacon, and its tip exactly when expanded. */
+function coachMarkProblems(): string[] {
+  const k = theKit();
+  const styles = k.styles;
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const { where, instance, props } of PLACED["Feedback/Coach mark"]) {
+    const at = `Feedback/Coach mark: ${where}`;
+    seen.add(props.Expanded);
+    const beacon = instance.findChild((n) => n.type === "FRAME" && n.name === "Beacon") as FrameNode | null;
+    const dot = beacon?.findChild((n) => n.type === "FRAME" && n.name === "Dot") as FrameNode | null;
+    if (!beacon || !dot) {
+      problems.push(`${at}: no beacon to read`);
+      continue;
+    }
+    if (paintVar(dot.fills) !== color(k, "accent/beacon").id || boundId(dot, "width") !== size(k, "size/12").id) problems.push(`${at}: its dot isn't a size/12 accent/beacon dot`);
+    if (boundId(beacon, "width") !== size(k, "size/24").id || boundId(beacon, "height") !== size(k, "size/24").id) problems.push(`${at}: its target isn't size/24`);
+    const filled = Array.isArray(beacon.fills) && beacon.fills.some((f: Paint) => f.visible !== false);
+    if (props.State === "hover" && paintVar(beacon.fills) !== color(k, "surface/hover").id) problems.push(`${at}: hovered, but its target isn't surface/hover`);
+    if (props.State !== "hover" && filled) problems.push(`${at}: its target has a fill at rest`);
+    if (!!beacon.findChild((n) => n.name === "Focus ring") !== (props.State === "focus")) problems.push(`${at}: its focus ring doesn't follow its State`);
+    const tip = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Tip") as InstanceNode | null;
+    if (props.Expanded !== "true") {
+      if (tip) problems.push(`${at}: closed, but it has a tip`);
+      continue;
+    }
+    if (!tip || !tip.visible) {
+      problems.push(`${at}: expanded, but it shows no tip`);
+      continue;
+    }
+    const main = mainOf(tip);
+    if (typeof main === "string") problems.push(`${at}: its tip: ${main}`);
+    else if (!main || main.name !== "Overlay/Popover" || main.parent?.type === "COMPONENT_SET") problems.push(`${at}: its tip isn't a Popover instance`);
+    if (tip.layoutPositioning !== "ABSOLUTE" || tip.x !== TIP_AT.x || tip.y !== TIP_AT.y) {
+      problems.push(`${at}: its tip isn't placed below the beacon, right edges aligned (absolute at ${TIP_AT.x}, ${TIP_AT.y})`);
+    }
+    if (boolProp(tip, "Show accent") !== true) problems.push(`${at}: its tip doesn't show its accent`);
+    const slot = tip.findChild((n) => n.name === "Content") as FrameNode | null;
+    const words = slot?.findChild((n) => n.type === "TEXT" && n.name === "Tip text") as TextNode | null;
+    if (!words || !words.characters) problems.push(`${at}: its tip has no words ("Tip text" in its slot)`);
+    else {
+      if (words.textStyleId !== styles.get("Body")?.id) problems.push(`${at}: its tip's words don't use the Body text style`);
+      if (paintVar(words.fills) !== color(k, "text/primary").id) problems.push(`${at}: its tip's words aren't text/primary`);
+    }
+    const got = slot?.findChild((n) => n.type === "INSTANCE" && n.name === "Got it") as InstanceNode | null;
+    const gotMain = got ? mainOf(got) : null;
+    const label = got ? got.componentProperties[Object.keys(got.componentProperties).find((key) => key.split("#")[0] === "Label") ?? ""]?.value : undefined;
+    if (!got || typeof gotMain === "string" || gotMain?.parent?.name !== "Controls/Button" || gotMain.name.indexOf("Kind=primary") < 0 || gotMain.name.indexOf("Size=sm") < 0) {
+      problems.push(`${at}: its tip's Got it isn't a primary sm Button`);
+    } else {
+      if (got.layoutSizingHorizontal !== "FILL") problems.push(`${at}: its tip's Got it doesn't fill the tip's width`);
+      if (label !== "Got it") problems.push(`${at}: its tip's button doesn't say Got it`);
+    }
+  }
+  if (!seen.has("true") || !seen.has("false")) problems.push("Feedback/Coach mark: no open and closed instances on any page to read");
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -1083,6 +1279,10 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Data/Allocation stacked bar", problems: barProblems },
     ...rows("Feedback/Notice"),
     { component: "Feedback/Notice", problems: noticeProblems },
+    ...rows("Feedback/Coach mark"),
+    { component: "Feedback/Coach mark", problems: coachMarkProblems },
+    ...rows("Overlay/Popover"),
+    { component: "Overlay/Popover", problems: popoverProblems },
   ],
   linkPages: [],
 };

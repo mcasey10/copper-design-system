@@ -216,4 +216,30 @@ export const CONTRACT: Record<string, ComponentContract> = {
     },
     members: [{ slot: "action", note: "The notice's action: a cu-button of kind link, such as Set target allocation." }],
   },
+  "Feedback/Coach mark": {
+    // The beacon is a native button with aria-expanded and aria-controls (the tip). expanded (the variant property
+    // Expanded) and expandedChange form a two-way pair: in Angular one model(), [(expanded)]. The tip is a cu-popover
+    // shown as a native pop-up below the beacon (right edges aligned, moving above when there's no room below), its
+    // accent bar on: the tip's words, then a Got it Button (primary, sm, full width). In Figma the words are a text
+    // layer in the tip's slot, so code's tip input has no Figma property.
+    members: [
+      {
+        event: "expandedChange",
+        note:
+          "The user opened or closed the tip: a click, Enter or Space on the beacon; Got it, Escape or a click outside " +
+          "closes it. Focus returns to the beacon after Got it or Escape.",
+      },
+      { input: "tip", note: "The tip's words: one or two sentences about the control beside the beacon." },
+      {
+        input: "label",
+        note: "The beacon's accessible name, such as \"Tip: automated and manual modes\". Each beacon on a page gets its own.",
+      },
+    ],
+  },
+  "Overlay/Popover": {
+    // The surface alone (<cu-popover>), its content projected. The component that opens it makes it a native pop-up
+    // (the popover attribute on cu-popover) and places it below its control; on its own it shows as a plain surface.
+    // The Figma slot Content is the default slot: what the popover shows (a coach mark's words and Got it, a breakdown,
+    // a menu).
+  },
 };

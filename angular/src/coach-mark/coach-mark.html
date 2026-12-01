@@ -1,0 +1,16 @@
+<button
+  #beacon
+  class="cu-coach-mark__beacon"
+  type="button"
+  [attr.aria-label]="label()"
+  [attr.aria-expanded]="open() ? 'true' : 'false'"
+  [attr.aria-controls]="tipId"
+  [style.anchor-name]="anchor"
+  (click)="toggle()"
+>
+  <span class="cu-coach-mark__dot"></span>
+</button>
+<cu-popover class="cu-coach-mark__tip" popover="manual" [id]="tipId" [showAccent]="true" [style.position-anchor]="anchor">
+  <p class="cu-coach-mark__words cu-text-body">{{ tip() }}</p>
+  <cu-button class="cu-coach-mark__got-it" kind="primary" size="sm" label="Got it" (press)="gotIt()" />
+</cu-popover>

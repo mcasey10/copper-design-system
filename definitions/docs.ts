@@ -283,6 +283,33 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "succeeded, or it is an input's error (use the field's error).",
     related: [],
   },
+  "Feedback/Coach mark": {
+    description: "A beacon beside a control that opens a short tip about it.",
+    details:
+      "Expanded (false / true) × State (default / hover / focus). The beacon is a 12px dot in the beacon color in a 24px " +
+      "target; under the pointer the target tints. Open, the tip shows below the beacon, right edges aligned, outside " +
+      "its box, so an open coach mark never moves the layout: a Popover with its accent bar, the tip's words, then Got " +
+      "it. In Figma the words are a text layer in the tip's slot: edit them on the instance (an instance whose tip is " +
+      "edited keeps its own words and button; the Popover's surface still follows the library). It looks the same in " +
+      "both densities. In code the beacon is a button named for its tip; Got it, Escape or a click outside closes the " +
+      "tip, and focus returns to the beacon after Got it or Escape.",
+    use: "a control needs a word of explanation the first time someone meets it, such as the automated and manual modes.",
+    dont:
+      "the words are needed to use the control (write them on the page), the message is about the page or the task (use " +
+      "a Notice), or it explains a figure (use the figure's own details).",
+    related: [],
+  },
+  "Overlay/Popover": {
+    description: "The surface that pops up from a control, with an edge and the popover shadow.",
+    details:
+      "A single component. Show accent (off by default) draws a bar in the beacon color across its top, as the coach " +
+      "mark's tip does. Content is a slot: each use places its own. 320 wide, as tall as its content, space/16 inside " +
+      "and space/12 between items. It looks the same in both densities. In code its opener makes it a native pop-up: " +
+      "it closes on Escape or a click outside, and sits below its control.",
+    use: "a control opens something short beside it: a coach mark's tip, a breakdown, a menu.",
+    dont: "the content needs the user's full attention or a decision (use a dialog), or it should stay on the page.",
+    related: [],
+  },
 };
 
 /** A component's default documentation target: while DOCS_TARGET is "figma", its own Component usage entry. */

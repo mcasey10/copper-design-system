@@ -17,3 +17,5 @@ export { FundRow } from "./fund-row/fund-row";
 export { SummaryBanner } from "./summary-banner/summary-banner";
 export { AllocationStackedBar } from "./allocation-stacked-bar/allocation-stacked-bar";
 export { Notice } from "./notice/notice";
+export { CoachMark } from "./coach-mark/coach-mark";
+export { Popover } from "./popover/popover";

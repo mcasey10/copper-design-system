@@ -1,0 +1,36 @@
+/* Overlay/Popover. Every value is a token. 320 wide (size/320), as tall as its content, space/16 inside and space/12
+   between items, surface/raised with a 1px border/subtle edge (inside the 320: box-sizing), radius/md, and the popover
+   shadow (shadow/popover, elevation/popover-y, elevation/popover-blur). It clips its content to its corners, so the
+   accent bar follows them; the shadow is outside and isn't clipped. Nothing follows the Density mode. */
+:host {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-12);
+  position: relative;
+  width: var(--cu-size-320);
+  margin: 0;
+  padding: var(--cu-space-16);
+  overflow: hidden;
+  color: var(--cu-color-text-primary);
+  background: var(--cu-color-surface-raised);
+  border: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+  border-radius: var(--cu-radius-md);
+  box-shadow: 0 var(--cu-elevation-popover-y) var(--cu-elevation-popover-blur) 0 var(--cu-color-shadow-popover);
+}
+
+/* As a native pop-up (its opener gave it the popover attribute), hidden until shown: the rule above would otherwise
+   show it, since a page's styles win over the browser's. */
+:host([popover]:not(:popover-open)) {
+  display: none;
+}
+
+/* Show accent: a stroke/accent bar in accent/beacon across the top, over the padding, so it never moves the content.
+   Decorative: never the only sign of anything. */
+:host(.cu-popover--accent)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--cu-stroke-accent);
+  background: var(--cu-color-accent-beacon);
+}
