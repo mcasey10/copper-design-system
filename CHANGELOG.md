@@ -202,3 +202,29 @@ and versions follow [Semantic Versioning](https://semver.org/).
   (default)"); a boolean's story is named after what it means ("Without title", "Read-only amount"); stories showing
   several values keep their names ("Sizes", "All variants"). Button's Default and Primary stories are one,
   "Primary (default)"; Figure gains "None (default)", the dash. Story ids don't change, except Button's Primary, gone.
+- Link (Controls): underlined text that goes to a page or does something, Size (md / sm) × State (default / hover /
+  focus) and Label: Body-link or Label-link, in `text/link`, hugging its line, with no stroke and no disabled state;
+  its focus ring sits outside it. In Angular `cu-link`: a native link with `href`, a button that reports `press`
+  without. A new library check fails if any Link instance, on any page, draws a stroke.
+- The Summary banner's Change and Target allocation are Links (sm): Link instances in Figma, keeping the layer name
+  "Link" (a file built before has its text layers replaced), and `cu-link` in code, whose focus ring now sits outside
+  the link as every control's. The banner is still 104 tall.
+- Radio (Controls): one option of a group, Checked (false / true) × State (default / hover / focus / disabled), Label
+  and Show label: a 16px circle with a 2px ring; selected, an accent ring with an accent dot. The label is Body-medium.
+  In Angular `cu-radio`, a native radio whose `name` puts it in its group, the parent checking the one selected;
+  `checkedChange` reports a selection. A library check reads every Radio instance's ring and dot.
+- Allocation stacked bar (Data): a mix of stocks, bonds and reserves as one bar, Kind (current / target / after) ×
+  Size (md / sm), Show label, Show legend, Show stocks, Show bonds and Show reserves: the row label's words by kind,
+  the target lighter, each segment's whole percent on it at md (24 tall), none at sm (12), segments 2px apart showing
+  the surface. Neighbouring segments can be below 3:1 by design: the figures carry the meaning. In Figma each kind is
+  one fixed picture from the sample's mixes (`allocationPictures()` in `definitions/sample.ts`), its figures written
+  in; in Angular `cu-allocation-stacked-bar` draws the widths from the mix it is given, one image named by its row
+  label and percentages. `definitions/allocation.ts` holds the segments, the row labels and the 8% label rule for both
+  builds. A library check reads every bar instance's widths, colors and labels.
+- Tokens: `size/8` (a legend's dots, a radio's dot); the target's colors `chart/equity-target`, `chart/bonds-target`,
+  `chart/reserves-target` (each chart color halfway to white) and `chart/label-target`, with six new primitives
+  (`verdigris/350`, `copper/300`, `slate/300`, `teal/200`, `gold/250`, `neutral/300`); three contrast rules, "Chart
+  labels on the target", "Selected radio" (its accent ring and dot on its fill, at rest and under the pointer) and
+  "Disabled controls" (exempt: a disabled control's border, as WCAG 1.4.11 allows).
+- The Fund row's documentation says its columns keep their widths in any table, Action taking the rest, and a narrower
+  container scrolls. Button's says to use a Link for words in a sentence or a small label line.

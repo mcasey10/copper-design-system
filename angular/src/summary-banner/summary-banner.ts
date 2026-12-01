@@ -5,21 +5,22 @@
 // link). A group named "Sale summary" (not a landmark: a page may show more than one) holding a description list: each column a term (its label) and its value, then
 // its detail line (the sale's share of the portfolio, Change, Breakdown, Why? or Target allocation). The gains and the
 // impact lines are Figures: a gain's color follows its sign, an impact line's its status. A figure not yet known is "—".
-// Labels share one line, values start on one line under them (aligned at their tops) and details share a line. Change,
-// Breakdown, Why? and Target allocation are buttons it reports (change, breakdown, why, targetAllocation); what they
-// open is the application's. The same in both densities (summary-banner.css). Not a live region: it changes on every
+// Labels share one line, values start on one line under them (aligned at their tops) and details share a line. Change
+// and Target allocation are Links (cu-link, sm, with no address, so buttons), Breakdown and Why? triggers; it reports all
+// four (change, breakdown, why, targetAllocation); what they open is the application's. The same in both densities (summary-banner.css). Not a live region: it changes on every
 // recalculation, so the application announces what it needs to.
 import { ChangeDetectionStrategy, Component, computed, input, output, ViewEncapsulation } from "@angular/core";
 import type { VariantValue } from "../../../definitions/components";
 import { BANNER_COLUMNS, ROTH_TAX_STATUS } from "../../../definitions/banner";
 import { GLYPHS } from "../../../definitions/glyphs";
 import { Figure, directionOf } from "../figure/figure";
+import { Link } from "../link/link";
 
 type ImpactStatus = "neutral" | "toward" | "away";
 
 @Component({
   selector: "cu-summary-banner",
-  imports: [Figure],
+  imports: [Figure, Link],
   templateUrl: "./summary-banner.html",
   styleUrl: "./summary-banner.css",
   changeDetection: ChangeDetectionStrategy.OnPush,

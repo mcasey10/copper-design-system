@@ -1,0 +1,23 @@
+<div [class]="classes()" role="img" [attr.aria-label]="name()">
+  @if (showLegend()) {
+    <div class="cu-allocation-bar__legend" aria-hidden="true">
+      @for (entry of legend(); track entry.key) {
+        <span class="cu-allocation-bar__entry cu-text-caption"><span [class]="entry.dotClass"></span>{{ entry.key }}</span>
+      }
+    </div>
+  }
+  <div class="cu-allocation-bar__row" aria-hidden="true">
+    @if (showLabel()) {
+      <span class="cu-allocation-bar__row-label cu-text-label">{{ rowLabel() }}</span>
+    }
+    <div class="cu-allocation-bar__track">
+      @for (segment of segments(); track segment.key) {
+        <span [class]="segment.segmentClass" [style.flex-grow]="segment.share">
+          @if (segment.labelled) {
+            <span class="cu-allocation-bar__value cu-text-caption">{{ segment.label }}</span>
+          }
+        </span>
+      }
+    </div>
+  </div>
+</div>

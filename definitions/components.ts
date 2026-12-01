@@ -45,6 +45,21 @@ const DEFINITIONS = {
     variants: { Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
     properties: [text("Label", "Label"), bool("Show label", true)],
   },
+  // 2 × 3 = 6 variants. Text that goes somewhere or does something, in a sentence or a small label line: sm (12, as in
+  // banners) or md (14, in body text). Always underlined, through its text style, so never told by color alone. It hugs
+  // its line; no stroke, no disabled state (a link that can't be used isn't shown). In code an <a> when it has an
+  // address, a <button> when it acts. Button keeps its link kind for actions inside controls.
+  "Controls/Link": {
+    variants: { Size: ["md", "sm"], State: ["default", "hover", "focus"] },
+    properties: [text("Label", "Link")],
+  },
+  // 2 × 4 = 8 variants. One option of a group, of which exactly one is selected: a 16px circle with a 2px ring and, when
+  // checked, an accent ring with an accent dot. One size in both densities, as Checkbox. Checked is the control's value;
+  // the group (its name and which option is checked) is the parent's.
+  "Controls/Radio": {
+    variants: { Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
+    properties: [text("Label", "Label"), bool("Show label", true)],
+  },
   // 2 × 5 × 2 = 20 variants. md (48px) is the page input; sm (28px) the input inside a table row.
   "Input/Text field": {
     variants: { Size: ["md", "sm"], State: FIELD_STATES, Content: ["value", "placeholder"] },
@@ -191,6 +206,17 @@ const DEFINITIONS = {
       bool("Show breakdown", true),
       bool("Show why", true),
     ],
+  },
+  // 3 × 2 = 6 variants. A portfolio's mix as one bar of three segments, Stocks, Bonds and Reserves, each in its chart
+  // color: the current mix, the target (drawn lighter) or the mix after the sale. Its row label's words come from Kind
+  // (Show label); a legend above names the colors (Show legend). md (24 tall) writes each segment's percentage on it;
+  // sm (12) has no labels, for a summary that writes the figures beside it. Segments are 2px apart, showing the surface.
+  // In Figma each kind is one fixed picture from the sample's mixes (its widths and percentages; an instance sets the
+  // labels it shows and which segments are visible, not widths); code draws the real widths from the data. The same in
+  // both densities.
+  "Data/Allocation stacked bar": {
+    variants: { Kind: ["current", "target", "after"], Size: ["md", "sm"] },
+    properties: [bool("Show label", true), bool("Show legend", false), bool("Show stocks", true), bool("Show bonds", true), bool("Show reserves", true)],
   },
   // 2 variants. A message about the page or the task, above the content it's about. Tone sets the surface, the bar or
   // border and the icon: warning (the warning sign, such as the degraded-mode notice) or neutral (the information sign,

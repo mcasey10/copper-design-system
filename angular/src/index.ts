@@ -1,6 +1,8 @@
 // Everything Copper's Angular components export: each component's class. (Not a package yet.)
 export { Button } from "./button/button";
 export { Checkbox } from "./checkbox/checkbox";
+export { Link } from "./link/link";
+export { Radio } from "./radio/radio";
 export { TextField } from "./text-field/text-field";
 export { AmountInput } from "./amount-input/amount-input";
 export { Badge } from "./badge/badge";
@@ -13,4 +15,5 @@ export { DetailsRow } from "./details-row/details-row";
 export { FundTableHeader } from "./fund-table-header/fund-table-header";
 export { FundRow } from "./fund-row/fund-row";
 export { SummaryBanner } from "./summary-banner/summary-banner";
+export { AllocationStackedBar } from "./allocation-stacked-bar/allocation-stacked-bar";
 export { Notice } from "./notice/notice";

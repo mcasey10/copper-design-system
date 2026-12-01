@@ -1,0 +1,19 @@
+<label class="cu-radio" [class.cu-radio--disabled]="disabled()">
+  <span class="cu-radio__circle">
+    <input
+      class="cu-radio__input"
+      type="radio"
+      [attr.name]="name() ?? null"
+      [checked]="checked() === 'true'"
+      [disabled]="disabled()"
+      [attr.aria-label]="showLabel() ? null : label()"
+      (change)="onChange($event)"
+    />
+    @if (checked() === "true") {
+      <span class="cu-radio__dot" aria-hidden="true"></span>
+    }
+  </span>
+  @if (showLabel()) {
+    <span class="cu-radio__label cu-text-body-medium">{{ label() }}</span>
+  }
+</label>

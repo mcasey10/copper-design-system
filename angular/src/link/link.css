@@ -1,0 +1,29 @@
+/* Controls/Link. Every value is a token. It hugs its line: no padding and no border, so it adds no height to the line it
+   sits in; the text class (cu-text-label-link or cu-text-body-link) sets the size and the underline. Nothing here comes
+   from the Density collection. */
+:host {
+  display: inline-flex;
+}
+
+.cu-link {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cu-radius-sm);
+  background: transparent;
+  color: var(--cu-color-text-link);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cu-link:hover {
+  color: var(--cu-color-text-link-hover);
+}
+
+/* The focus ring: 2px focus/ring, outside the link (3px away), as every control's, so it never shifts the layout. */
+.cu-link:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}

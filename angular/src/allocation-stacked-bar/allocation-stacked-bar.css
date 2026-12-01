@@ -1,0 +1,102 @@
+/* Data/Allocation stacked bar. Every value is a token, the same in both densities: nothing here comes from the Density
+   collection. The track fills the width it's given beside the size/64 row label; each segment grows by its share (set
+   from the data in the template), space/2 apart, with no fill on the track, so the surface shows between segments. */
+:host {
+  display: block;
+}
+
+.cu-allocation-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-4);
+}
+
+.cu-allocation-bar__legend {
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-16);
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-allocation-bar__entry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cu-space-4);
+}
+
+.cu-allocation-bar__dot {
+  flex: none;
+  width: var(--cu-size-8);
+  height: var(--cu-size-8);
+  border-radius: var(--cu-radius-pill);
+}
+
+.cu-allocation-bar__row {
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-8);
+}
+
+.cu-allocation-bar__row-label {
+  flex: none;
+  width: var(--cu-size-64);
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-allocation-bar__track {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--cu-space-2);
+  min-width: 0;
+  height: var(--cu-size-24);
+}
+
+.cu-allocation-bar--sm .cu-allocation-bar__track {
+  height: var(--cu-size-12);
+}
+
+.cu-allocation-bar__segment {
+  display: flex;
+  flex-basis: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--cu-color-chart-label);
+  white-space: nowrap;
+}
+
+.cu-allocation-bar__segment--stocks,
+.cu-allocation-bar__dot--stocks {
+  background: var(--cu-color-chart-equity);
+}
+
+.cu-allocation-bar__segment--bonds,
+.cu-allocation-bar__dot--bonds {
+  background: var(--cu-color-chart-bonds);
+}
+
+.cu-allocation-bar__segment--reserves,
+.cu-allocation-bar__dot--reserves {
+  background: var(--cu-color-chart-reserves);
+}
+
+/* The target: the lighter colors, with dark labels. */
+.cu-allocation-bar--target .cu-allocation-bar__segment {
+  color: var(--cu-color-chart-label-target);
+}
+
+.cu-allocation-bar--target .cu-allocation-bar__segment--stocks,
+.cu-allocation-bar--target .cu-allocation-bar__dot--stocks {
+  background: var(--cu-color-chart-equity-target);
+}
+
+.cu-allocation-bar--target .cu-allocation-bar__segment--bonds,
+.cu-allocation-bar--target .cu-allocation-bar__dot--bonds {
+  background: var(--cu-color-chart-bonds-target);
+}
+
+.cu-allocation-bar--target .cu-allocation-bar__segment--reserves,
+.cu-allocation-bar--target .cu-allocation-bar__dot--reserves {
+  background: var(--cu-color-chart-reserves-target);
+}

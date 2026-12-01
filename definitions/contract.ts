@@ -53,6 +53,27 @@ export const CONTRACT: Record<string, ComponentContract> = {
       },
     ],
   },
+  "Controls/Link": {
+    // An <a> when it has an address (href); a <button> that reports press when it acts (the Summary banner's Change and
+    // Target allocation open dialogs).
+    members: [
+      { input: "href", note: "The address it goes to. With one, the Link is a native link the browser follows; without, a button." },
+      { event: "press", note: "The Link was activated without an address: a click, Enter or Space." },
+    ],
+  },
+  "Controls/Radio": {
+    // checked (the variant property Checked) and checkedChange form a two-way pair: in Angular one model(), [(checked)].
+    // The group is the parent's: it gives every radio of the group the same name and checks one.
+    members: [
+      {
+        event: "checkedChange",
+        note:
+          "The user selected this option: a click on the circle or its label, or an arrow key in its group. Never while " +
+          "disabled. The user can't unselect a radio: selecting another one of the group does, which the parent sets.",
+      },
+      { input: "name", note: "The group's name: every radio of one group shares it, so the arrow keys move between them." },
+    ],
+  },
   "Input/Text field": {
     // When invalid is true, the field shows Helper as the error message.
     stateInputs: { error: "invalid" },
@@ -162,8 +183,8 @@ export const CONTRACT: Record<string, ComponentContract> = {
   "Data/Summary banner": {
     // A group named "Sale summary" (<cu-summary-banner>; not a landmark) holding a description list: each column a term (its label)
     // and its value, then its detail line. In Figma the gains and the impact lines are exposed Figures; in code each
-    // figure's value (and an impact line's status) is an input, a gain's direction following its sign. Change,
-    // Breakdown, Why? and Target allocation are buttons the banner reports.
+    // figure's value (and an impact line's status) is an input, a gain's direction following its sign. Change and Target
+    // allocation are Links (sm) with no address, so buttons; Breakdown and Why? are triggers; the banner reports all four.
     members: [
       { input: "estShortTermGains", note: "The estimated short-term gains (taxable): signed dollars, or a dash. In Figma the exposed Figure's Value." },
       { input: "estLongTermGains", note: "The estimated long-term gains (taxable), as estShortTermGains." },
@@ -176,6 +197,16 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { event: "breakdown", note: "Breakdown was activated: the application shows how the tax is estimated." },
       { event: "why", note: "Why? was activated: the application explains the penalty." },
       { event: "targetAllocation", note: "Target allocation was activated: the application opens the target allocation dialog." },
+    ],
+  },
+  "Data/Allocation stacked bar": {
+    // One image (role img) named by its row label and each shown segment's whole percent, such as "Current: Stocks 58%,
+    // Bonds 33%, Reserves 10%"; the visible words inside are hidden from assistive technology, which reads the name.
+    // Each segment's width is its share; the segments are 2px apart.
+    members: [
+      { input: "stocks", note: "The mix's share in Stocks, in percent, unrounded: the segment's width. Its label is the whole percent, written on a segment of 8% or more (md)." },
+      { input: "bonds", note: "The mix's share in Bonds, as stocks." },
+      { input: "reserves", note: "The mix's share in Reserves, as stocks." },
     ],
   },
   "Feedback/Notice": {

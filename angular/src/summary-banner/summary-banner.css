@@ -62,18 +62,7 @@
   align-items: flex-start;
 }
 
-/* Change and Target allocation: links (Label-link, underlined), buttons in code since they open dialogs. */
-.cu-summary-banner__link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--cu-color-text-link);
-  cursor: pointer;
-}
-
-.cu-summary-banner__link:hover {
-  color: var(--cu-color-text-link-hover);
-}
+/* Change and Target allocation are Links (cu-link, sm): their look and their focus ring, outside, are the Link's. */
 
 /* Breakdown and Why?: the label and the 16px chevron, space/4 apart, as the Details row's trigger; text/primary under
    the pointer. */
@@ -92,8 +81,7 @@
   color: var(--cu-color-text-primary);
 }
 
-/* The focus ring sits inside each link and trigger (2px focus/ring on its edge), as in a tightly packed line. */
-.cu-summary-banner__link:focus-visible,
+/* The focus ring sits inside each trigger (2px focus/ring on its edge), as in a tightly packed line. */
 .cu-summary-banner__trigger:focus-visible {
   outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
   outline-offset: calc(var(--cu-stroke-2) * -1);

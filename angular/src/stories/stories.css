@@ -64,6 +64,18 @@
   width: calc(var(--cu-space-8) * 40);
 }
 
+/* An allocation bar's width in Figma: the size/64 row label, space/8, and a size/320 track. */
+.cu-story-bar {
+  width: calc(var(--cu-size-64) + var(--cu-space-8) + var(--cu-size-320));
+}
+
+/* Bars one above the other, space/8 apart, as a scenario shows its current, target and after-sale mixes. */
+.cu-story-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-8);
+}
+
 /* Components one above the other, space/24 apart, such as a banner over a fund list. */
 .cu-story-stack {
   display: flex;

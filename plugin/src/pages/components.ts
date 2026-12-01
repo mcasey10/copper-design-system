@@ -15,9 +15,12 @@
 // long-term and a short-term table and then a Lot detail totals (before any shares are chosen, as its lots show). The
 // Fund table header's preview rows also show it over two Fund rows, as a fund list. A composite is built after the sets
 // it nests: the Data section builds Badge, Lot detail header, Lot detail row, Lot details table, Lot detail totals,
-// Details row, Fund row, then Fund table header (its previews hold Fund rows). The Feedback section builds Notice, which
-// nests the link Button: its previews show the degraded-mode notice, an advisory note, and the notice without its title
-// and without its action.
+// Details row, Fund row, then Fund table header (its previews hold Fund rows), the Summary banner (which nests Figures and
+// Links, so the Controls section builds Link first) and the Allocation stacked bar (its previews stacked, as a scenario
+// shows its bars). The Feedback section builds Notice, which nests the link Button: its previews show the degraded-mode
+// notice, an advisory note, and the notice without its title and without its action. Link and Radio follow Checkbox in
+// the Controls section, and the bar follows the banner, each added at the end of its section so the earlier ones keep
+// their places.
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -28,6 +31,9 @@ import {
 import { roleVar, roleStyle } from "@mcasey10/foundry/plugin/core/roles";
 import { buttonSpec } from "../components/button";
 import { checkboxSpec } from "../components/checkbox";
+import { linkSpec } from "../components/link";
+import { radioSpec } from "../components/radio";
+import { allocationBarSpec } from "../components/allocationBar";
 import { textFieldSpec } from "../components/textField";
 import { amountInputSpec } from "../components/amountInput";
 import { badgeSpec } from "../components/badge";
@@ -49,6 +55,8 @@ import content from "../../../content/figma";
 export interface Library {
   button: ComponentSetNode;
   checkbox: ComponentSetNode;
+  link: ComponentSetNode;
+  radio: ComponentSetNode;
   textField: ComponentSetNode;
   amountInput: ComponentSetNode;
   badge: ComponentSetNode;
@@ -61,6 +69,7 @@ export interface Library {
   fundRow: ComponentSetNode;
   fundTableHeader: ComponentNode;
   summaryBanner: ComponentSetNode;
+  allocationBar: ComponentSetNode;
   notice: ComponentSetNode;
 }
 
@@ -81,7 +90,9 @@ const PREVIEW = "Preview";
  * medium size, then a large gain and a small impact; the Lot detail header; Lot detail
  * row's gain, loss and hold-period gain, and a read-only gain; Lot details table in both Terms; Lot detail totals in each
  * Direction; Details row collapsed, expanded and disabled; Fund row in each mode; the Fund table header; the Summary
- * banner for each account type with the sample sales, and the taxable one before an amount; Notice in each
+ * banner for each account type with the sample sales, and the taxable one before an amount; Link at both sizes, and
+ * hovered; Radio unchecked and checked, at rest and disabled; the Allocation stacked bar's three kinds at md, then the
+ * current mix with its legend, and the current mix and the mix after the sale at sm; Notice in each
  * tone, and the warning without its title and without its action. A single component (no variants) has one entry with no
  * properties.
  */
@@ -99,6 +110,17 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Checked: "true", State: "default" },
     { Checked: "false", State: "disabled" },
     { Checked: "true", State: "disabled" },
+  ],
+  "Controls/Link": [
+    { Size: "md", State: "default" },
+    { Size: "sm", State: "default" },
+    { Size: "md", State: "hover" },
+  ],
+  "Controls/Radio": [
+    { Checked: "true", State: "default" },
+    { Checked: "false", State: "default" },
+    { Checked: "true", State: "disabled" },
+    { Checked: "false", State: "disabled" },
   ],
   "Input/Text field": [
     { Size: "md", State: "default", Content: "value" },
@@ -151,6 +173,14 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { "Account type": "Roth IRA" },
     { "Account type": "taxable", [PREVIEW]: "before an amount" },
   ],
+  "Data/Allocation stacked bar": [
+    { Kind: "current", Size: "md" },
+    { Kind: "target", Size: "md" },
+    { Kind: "after", Size: "md" },
+    { Kind: "current", Size: "md", [PREVIEW]: "with legend" },
+    { Kind: "current", Size: "sm" },
+    { Kind: "after", Size: "sm" },
+  ],
   "Feedback/Notice": [
     { Tone: "warning" },
     { Tone: "neutral" },
@@ -166,7 +196,7 @@ const NARROW_NOTICE = 448;
 /** Sets whose preview instances stack, as rows of a table, rather than sit side by side. */
 const STACKED_PREVIEWS = [
   "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals", "Data/Details row", "Data/Fund row",
-  "Data/Fund table header", "Data/Summary banner", "Feedback/Notice",
+  "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar", "Feedback/Notice",
 ];
 
 /** A notice preview's words and booleans: the degraded-mode notice, or an advisory note (no action). Fictional. */
@@ -308,6 +338,9 @@ function lotValues(p: Props): Record<string, string | boolean> {
  * shows a fictional lot.
  */
 export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string, string | boolean> | undefined> = {
+  "Controls/Link": (p) => ({ Label: p.Size === "sm" ? "Target allocation" : "Transaction history" }),
+  "Controls/Radio": (p) => ({ Label: p.Checked === "true" ? "MinTax" : "Spec ID" }),
+  "Data/Allocation stacked bar": (p) => (p[PREVIEW] === "with legend" ? { "Show legend": true } : undefined),
   "Input/Amount input": (p) => (p.Unit === "shares" ? { Value: "12.500" } : undefined),
   "Data/Figure": (p) => ({ Value: FIGURE_PREVIEW[p.Direction] }),
   "Data/Fund row": fundRowValues,
@@ -446,6 +479,8 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const controls = await scaffold.section(1, "Controls");
   const button = await component(kit, page, scaffold, controls, 1, buttonSpec(kit));
   const checkbox = await component(kit, page, scaffold, controls, 4, checkboxSpec(kit));
+  const link = await component(kit, page, scaffold, controls, 7, linkSpec(kit));
+  const radio = await component(kit, page, scaffold, controls, 10, radioSpec(kit));
 
   const input = await scaffold.section(2, "Input");
   const textField = await component(kit, page, scaffold, input, 1, textFieldSpec(kit));
@@ -479,15 +514,17 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const fundTableHeader = await ensureFundTableHeader(kit, page, data, 25);
   await previews(kit, data, 26, fundTableHeader, undefined, fundList(fundTableHeader, fundRow));
   await scaffold.usage(data, 27, fundTableHeader.name);
-  // The Summary banner, which nests Figures, after the fund list's parts.
-  const summaryBanner = await component(kit, page, scaffold, data, 28, summaryBannerSpec(kit, { figure }), undefined, fillBanner);
+  // The Summary banner, which nests Figures and Links, after the fund list's parts.
+  const summaryBanner = await component(kit, page, scaffold, data, 28, summaryBannerSpec(kit, { figure, link }), undefined, fillBanner);
+  // The Allocation stacked bar, a leaf, at the end of the section.
+  const allocationBar = await component(kit, page, scaffold, data, 31, allocationBarSpec(kit));
 
   const feedback = await scaffold.section(4, "Feedback");
   const notice = await component(kit, page, scaffold, feedback, 1, noticeSpec(kit, { button }), undefined, fillNotice);
 
   return {
-    button, checkbox, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow, lotDetailsTable, lotDetailTotals, detailsRow, fundRow,
-    fundTableHeader, summaryBanner, notice,
+    button, checkbox, link, radio, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow, lotDetailsTable, lotDetailTotals, detailsRow,
+    fundRow, fundTableHeader, summaryBanner, allocationBar, notice,
   };
 }
 

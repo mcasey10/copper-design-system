@@ -57,11 +57,25 @@
 //      its padding (space/16 above and below, space/24 at the sides), each column's side padding (space/12) and gap
 //      (space/4), the value row's height (size/32) and the detail line's (size/16), nothing bound to a Density variable;
 //      text styles (labels Eyebrow, the sale total Title, the rate Body-strong, the YTD lines and the share Label, the tax
-//      and the penalty Heading, the links Label-link, the triggers' labels Label); the gains and the impact lines exposed
-//      Figures (large, small); Change shown by Show change and absent in a Roth IRA, Breakdown by Show breakdown, Why? by
+//      and the penalty Heading, the triggers' labels Label); the gains and the impact lines exposed Figures (large,
+//      small); Change and Target allocation Link (sm) instances; Change shown by Show change and absent in a Roth IRA, Breakdown by Show breakdown, Why? by
 //      Show why and absent in a taxable account.
 //  11. No Button instance, on any page and nested ones included, draws a stroke its main component doesn't (primary's and
 //      the link kind's strokes are border/transparent; a paint's own opacity doesn't reach instances).
+//  12. Link: its Label in Label-link (sm) or Body-link (md), underlined; no Link instance, on any page and nested ones
+//      included, draws a stroke (a link has none). The Summary banner's Change and Target allocation are Link sm
+//      instances (row 10).
+//  13. Radio: its Label in Body-medium; its circle size/16 and, when checked, its dot size/8 (row 4); every Radio
+//      instance on any page draws its 2px ring in its Checked and State's color (unchecked border/strong, checked
+//      accent/default, accent/hover on hover, border/disabled when disabled), and a dot in the ring's color exactly when
+//      checked.
+//  14. Allocation stacked bar: every instance on any page draws its kind's picture: a track 320 wide with no fill, its
+//      segments Stocks, Bonds and Reserves in that order, 2px apart (space/2), each as wide as its kind's share of the
+//      316 between the gaps (the last the rest; recomputed here from definitions/sample.ts), in its chart color (the
+//      target's lighter ones); at md the kind's whole percents on the segments of 8% or more, in chart/label (the
+//      target's chart/label-target), at sm none. Every kind has at least one instance to read. Its sizes (row 4): the
+//      track size/320 wide and size/24 or size/12 tall, as are its segments, the row label size/64, the legend's dots
+//      size/8.
 //   9. Figure: its value in its Direction's color (none text/primary, gain finance/gain, loss finance/loss, toward
 //      finance/toward, away finance/away). Fund row: in automated and active rows the estimated gains and the Impact are
 //      exposed Figure instances (medium for the gains, small for the Impact), and the set has no text property for them.
@@ -71,6 +85,7 @@ import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/cor
 import { Kit, color, density, size, space } from "@mcasey10/foundry/plugin/core/helpers";
 import { layerAt } from "./layers";
 import { GLYPHS } from "../../definitions/glyphs";
+import { allocationPictures } from "../../definitions/sample";
 
 /** The build's variables and text styles, set when the Components page is built (the checks run after it). */
 let kit: Kit | undefined;
@@ -102,7 +117,7 @@ export async function readMainComponents(sets: readonly (ComponentNode | Compone
       MAINS.set(instance.id, main);
     }
   }
-  await readButtonStrokes(pages);
+  await readInstances(pages);
 }
 
 // ---------------------------------------------------------------- 11. Button instances' strokes
@@ -131,8 +146,19 @@ async function alphas(id: string, depth = 0): Promise<number[]> {
   return out;
 }
 
-async function readButtonStrokes(pages: readonly PageNode[]): Promise<void> {
+/** The Link, Radio and Allocation stacked bar instances on the library's pages, nested ones included, with where each
+ * is and its main component's variant properties (read from the main's name), for rows 12 to 14. What they draw is read
+ * from the instances themselves when the rows run. */
+interface PlacedInstance {
+  where: string;
+  instance: InstanceNode;
+  props: Record<string, string>;
+}
+const PLACED: Record<string, PlacedInstance[]> = { "Controls/Link": [], "Controls/Radio": [], "Data/Allocation stacked bar": [] };
+
+async function readInstances(pages: readonly PageNode[]): Promise<void> {
   BUTTON_STROKES.length = 0;
+  for (const list of Object.values(PLACED)) list.length = 0;
   const means = new Map<string, boolean>();
   for (const page of pages) {
     await page.loadAsync();
@@ -143,7 +169,12 @@ async function readButtonStrokes(pages: readonly PageNode[]): Promise<void> {
       } catch {
         main = null;
       }
-      if (!main || main.parent?.type !== "COMPONENT_SET" || main.parent.name !== "Controls/Button") continue;
+      if (!main || main.parent?.type !== "COMPONENT_SET") continue;
+      const path: string[] = [];
+      for (let n: BaseNode | null = instance; n && n.type !== "PAGE"; n = n.parent) path.unshift(n.name);
+      const placed = PLACED[main.parent.name];
+      if (placed) placed.push({ where: `${page.name} › ${path.join(" › ")}`, instance, props: propsOf(main) });
+      if (main.parent.name !== "Controls/Button") continue;
       if (!means.has(main.id)) {
         const p = firstPaint(main);
         let m = !!p && p.visible !== false && (p.opacity ?? 1) > 0 && weighted(main);
@@ -153,8 +184,6 @@ async function readButtonStrokes(pages: readonly PageNode[]): Promise<void> {
       }
       const p = firstPaint(instance);
       const draws = !!p && p.visible !== false && (p.opacity ?? 1) > 0 && weighted(instance);
-      const path: string[] = [];
-      for (let n: BaseNode | null = instance; n && n.type !== "PAGE"; n = n.parent) path.unshift(n.name);
       BUTTON_STROKES.push({ where: `${page.name} › ${path.join(" › ")}`, draws, means: means.get(main.id)!, main: main.name });
     }
   }
@@ -222,6 +251,17 @@ function linkProblems(set: ComponentNode | ComponentSetNode): string[] {
 /** The text style each named text layer must use, by component and variant. */
 const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<string, string>> = {
   "Controls/Checkbox": () => ({ Label: "Label" }),
+  "Controls/Link": (p) => ({ Label: p.Size === "sm" ? "Label-link" : "Body-link" }),
+  "Controls/Radio": () => ({ Label: "Body-medium" }),
+  "Data/Allocation stacked bar": (p) => ({
+    "Legend › Stocks › Label": "Caption",
+    "Legend › Bonds › Label": "Caption",
+    "Legend › Reserves › Label": "Caption",
+    "Row › Row label › Label": "Label",
+    ...(p.Size === "md"
+      ? { "Row › Track › Stocks › Value": "Caption", "Row › Track › Bonds › Value": "Caption", "Row › Track › Reserves › Value": "Caption" }
+      : {}),
+  }),
   "Input/Amount input": (p) => ({ Label: "Label", Value: "Body-numeric", Helper: p.State.indexOf("error") >= 0 ? "Label-strong" : "Label" }),
   "Data/Badge": () => ({ Label: "Badge" }),
   "Data/Details row": () => ({ "Header › Message › Details text": "Small-italic", "Header › Trigger › Label": "Label" }),
@@ -265,9 +305,7 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
       "Tax › Value › Text": "Heading",
       "Tax › Detail › Trigger › Label": "Label",
       "Impact › Label": "Eyebrow",
-      "Impact › Detail › Link": "Label-link",
     };
-    if (type !== "Roth IRA") styles["Tax rate › Detail › Link"] = "Label-link";
     if (type === "taxable") {
       Object.assign(styles, { "YTD realized › Label": "Eyebrow", "YTD realized › Value › Line 1": "Label", "YTD realized › Value › Line 2": "Label", "Short term gains › Label": "Eyebrow", "Long term gains › Label": "Eyebrow" });
     } else {
@@ -376,6 +414,37 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     return [
       [box, "width", ...s("size/16")],
       [box, "height", ...s("size/16")],
+    ];
+  }
+  // Link hugs its line: no size of its own; nothing in it is bound to a Density variable (checked below).
+  if (setName === "Controls/Link") return [];
+  if (setName === "Controls/Radio") {
+    const circle = variant.findChild((n) => n.type === "FRAME" && n.name === "Circle") as FrameNode | null;
+    const dot = (circle?.findChild((n) => n.type === "FRAME" && n.name === "Dot") ?? null) as FrameNode | null;
+    return [
+      [circle, "width", ...s("size/16")],
+      [circle, "height", ...s("size/16")],
+      ...(p.Checked === "true" ? ([[dot, "width", ...s("size/8")], [dot, "height", ...s("size/8")]] as Binding[]) : []),
+    ];
+  }
+  if (setName === "Data/Allocation stacked bar") {
+    const height = p.Size === "md" ? "size/24" : "size/12";
+    const track = layerAt(variant, ["Row", "Track"]);
+    const segments: Binding[] = [];
+    for (const name of ["Stocks", "Bonds", "Reserves"]) {
+      segments.push([layerAt(variant, ["Row", "Track", name]), "height", ...s(height)]);
+      const dot = layerAt(variant, ["Legend", name, "Dot"]);
+      segments.push([dot, "width", ...s("size/8")], [dot, "height", ...s("size/8")]);
+    }
+    return [
+      [variant, "itemSpacing", ...sp("space/4")],
+      [layerAt(variant, ["Legend"]), "itemSpacing", ...sp("space/16")],
+      [layerAt(variant, ["Row"]), "itemSpacing", ...sp("space/8")],
+      [layerAt(variant, ["Row", "Row label"]), "width", ...s("size/64")],
+      [track, "width", ...s("size/320")],
+      [track, "height", ...s(height)],
+      [track, "itemSpacing", ...sp("space/2")],
+      ...segments,
     ];
   }
   if (setName === "Data/Badge") {
@@ -567,7 +636,9 @@ const FUND_ROW_VALUES: Record<string, string[]> = {
 const LOT_CELLS = ["Shares to sell", "Shares owned", "Total cost", "Est gain loss", "Per share", "Est proceeds", "Date acquired"];
 
 /** Components that are the same in both densities: nothing in them may be bound to a Density variable. */
-const SAME_IN_BOTH_DENSITIES = ["Controls/Checkbox", "Data/Badge", "Data/Figure", "Data/Summary banner"];
+const SAME_IN_BOTH_DENSITIES = [
+  "Controls/Checkbox", "Controls/Link", "Controls/Radio", "Data/Badge", "Data/Figure", "Data/Summary banner", "Data/Allocation stacked bar",
+];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
   const k = theKit();
@@ -825,6 +896,14 @@ function bannerProblems(set: ComponentNode | ComponentSetNode): string[] {
       problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} isn't an exposed ${size} Figure`);
     }
   };
+  const linkAt = (variant: ComponentNode, path: string[]) => {
+    const l = layerAt(variant, path) as InstanceNode | null;
+    const main = l?.type === "INSTANCE" ? mainOf(l) : null;
+    if (typeof main === "string") problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")}: ${main}`);
+    else if (!l || l.type !== "INSTANCE" || main?.parent?.name !== "Controls/Link" || main.name.indexOf("Size=sm") < 0) {
+      problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} isn't a Link (sm) instance`);
+    }
+  };
   const shownBy = (variant: ComponentNode, path: string[], prop: string) => {
     const node = layerAt(variant, path);
     if (!node) problems.push(`${set.name} / ${variant.name}: no ${path.join(" › ")}`);
@@ -860,11 +939,105 @@ function bannerProblems(set: ComponentNode | ComponentSetNode): string[] {
     }
     figureAt(variant, ["Impact", "Value", "Line 1"], "small");
     figureAt(variant, ["Impact", "Value", "Line 2"], "small");
+    linkAt(variant, ["Impact", "Detail", "Link"]);
+    if (type !== "Roth IRA") linkAt(variant, ["Tax rate", "Detail", "Link"]);
     shownBy(variant, ["Tax", "Detail", "Trigger"], "Show breakdown");
     if (type === "Roth IRA") {
       if (layerAt(variant, ["Tax rate", "Detail", "Link"])) problems.push(`${at}: a Roth IRA has no Change link`);
     } else shownBy(variant, ["Tax rate", "Detail", "Link"], "Show change");
   }
+  return problems;
+}
+
+// ---------------------------------------------------------------- 12. Link instances draw no stroke
+
+function linkStrokeProblems(): string[] {
+  return PLACED["Controls/Link"]
+    .filter(({ instance }) => instance.strokes.some((paint) => paint.visible !== false) && weighted(instance))
+    .map(({ where }) => `Controls/Link: ${where} draws a stroke; a link has none`);
+}
+
+// ---------------------------------------------------------------- 13. What Radio instances draw
+
+/** The ring's color by Checked and State; focus as default (written here, not read from the spec). */
+const RADIO_RING: Record<string, Record<string, string>> = {
+  false: { default: "border/strong", hover: "border/strong", focus: "border/strong", disabled: "border/disabled" },
+  true: { default: "accent/default", hover: "accent/hover", focus: "accent/default", disabled: "border/disabled" },
+};
+
+function radioProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const { where, instance, props } of PLACED["Controls/Radio"]) {
+    const ring = RADIO_RING[props.Checked]?.[props.State];
+    const circle = instance.findChild((n) => n.type === "FRAME" && n.name === "Circle") as FrameNode | null;
+    if (!ring || !circle) {
+      problems.push(`Controls/Radio: ${where}: no circle to read`);
+      continue;
+    }
+    // The ring's width as its binding says (stroke/2 on every side): a bound width always draws its variable's value.
+    const two = ["strokeTopWeight", "strokeRightWeight", "strokeBottomWeight", "strokeLeftWeight"].every((f) => boundId(circle, f) === size(k, "stroke/2").id);
+    if (paintVar(circle.strokes) !== color(k, ring).id || !two) problems.push(`Controls/Radio: ${where}: its ring isn't 2px (stroke/2) ${ring}`);
+    const dot = circle.findChild((n) => n.type === "FRAME" && n.name === "Dot") as FrameNode | null;
+    const shown = !!dot && dot.visible;
+    if (props.Checked === "true" && (!dot || !shown || paintVar(dot.fills) !== color(k, ring).id)) problems.push(`Controls/Radio: ${where}: checked, but no ${ring} dot`);
+    if (props.Checked !== "true" && shown) problems.push(`Controls/Radio: ${where}: unchecked, but it draws a dot`);
+  }
+  if (!PLACED["Controls/Radio"].some((r) => r.props.Checked === "true") || !PLACED["Controls/Radio"].some((r) => r.props.Checked === "false")) {
+    problems.push("Controls/Radio: no checked and unchecked instances on any page to read");
+  }
+  return problems;
+}
+
+// ---------------------------------------------------------------- 14. What Allocation stacked bar instances draw
+
+/** The segments in order with their colors, current or after and target (written here, not read from the spec). */
+const BAR_SEGMENTS: [string, string, string][] = [
+  ["Stocks", "chart/equity", "chart/equity-target"],
+  ["Bonds", "chart/bonds", "chart/bonds-target"],
+  ["Reserves", "chart/reserves", "chart/reserves-target"],
+];
+
+function barProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const pictures = allocationPictures() as Record<string, Record<string, { share: number; label: string }>>;
+  const seen = new Set<string>();
+  for (const { where, instance, props } of PLACED["Data/Allocation stacked bar"]) {
+    const at = `Data/Allocation stacked bar: ${where}`;
+    const picture = pictures[props.Kind];
+    const track = layerAt(instance, ["Row", "Track"]) as FrameNode | null;
+    if (!picture || !track || track.type !== "FRAME") {
+      problems.push(`${at}: no track to read`);
+      continue;
+    }
+    seen.add(props.Kind);
+    if (Math.abs(track.width - 320) > 0.05) problems.push(`${at}: its track is ${track.width} wide, not 320`);
+    if (Array.isArray(track.fills) && track.fills.some((f: Paint) => f.visible !== false)) problems.push(`${at}: its track has a fill; the surface shows between the segments`);
+    if (boundId(track, "itemSpacing") !== space(k, "space/2").id) problems.push(`${at}: its segments aren't 2px apart (space/2)`);
+    const segments = track.children.filter((n) => n.type === "FRAME") as FrameNode[];
+    if (segments.map((n) => n.name).join(",") !== BAR_SEGMENTS.map(([n]) => n).join(",")) {
+      problems.push(`${at}: its segments aren't Stocks, Bonds, Reserves`);
+      continue;
+    }
+    // Each segment's width: its share of the 316 between the two gaps, to a tenth, the last the rest.
+    const room = 320 - 2 * 2;
+    const want = BAR_SEGMENTS.slice(0, 2).map(([n]) => Math.round((picture[n].share / 100) * room * 10) / 10);
+    want.push(Math.round((room - want[0] - want[1]) * 10) / 10);
+    for (const [i, [name, solid, light]] of BAR_SEGMENTS.entries()) {
+      const segment = segments[i];
+      if (Math.abs(segment.width - want[i]) > 0.05) problems.push(`${at}: ${name} is ${segment.width} wide, not ${want[i]} (its share of the ${props.Kind} mix)`);
+      const fill = props.Kind === "target" ? light : solid;
+      if (paintVar(segment.fills) !== color(k, fill).id) problems.push(`${at}: ${name} isn't ${fill}`);
+      const value = segment.findChild((n) => n.type === "TEXT" && n.name === "Value") as TextNode | null;
+      const ink = props.Kind === "target" ? "chart/label-target" : "chart/label";
+      if (props.Size === "md" && picture[name].share >= 8) {
+        if (!value || value.characters !== picture[name].label) problems.push(`${at}: ${name}'s label isn't ${picture[name].label}`);
+        else if (paintVar(value.fills) !== color(k, ink).id) problems.push(`${at}: ${name}'s label isn't ${ink}`);
+      } else if (value) problems.push(`${at}: ${name} has a label; ${props.Size === "sm" ? "sm has none" : "it is under 8%"}`);
+    }
+  }
+  for (const kind of ["current", "target", "after"]) if (!seen.has(kind)) problems.push(`Data/Allocation stacked bar: no ${kind} instance on any page to read`);
   return problems;
 }
 
@@ -883,6 +1056,10 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Controls/Button", problems: buttonStrokeProblems },
     ...rows("Controls/Button"),
     ...rows("Controls/Checkbox"),
+    ...rows("Controls/Link"),
+    { component: "Controls/Link", problems: linkStrokeProblems },
+    ...rows("Controls/Radio"),
+    { component: "Controls/Radio", problems: radioProblems },
     ...rows("Input/Text field"),
     ...rows("Input/Amount input"),
     ...rows("Data/Badge"),
@@ -902,6 +1079,8 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Data/Fund table header", problems: headerProblems },
     ...rows("Data/Summary banner"),
     { component: "Data/Summary banner", problems: bannerProblems },
+    ...rows("Data/Allocation stacked bar"),
+    { component: "Data/Allocation stacked bar", problems: barProblems },
     ...rows("Feedback/Notice"),
     { component: "Feedback/Notice", problems: noticeProblems },
   ],

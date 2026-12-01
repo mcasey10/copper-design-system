@@ -1,0 +1,93 @@
+/* Controls/Radio. Every value is a token. The circle is size/16 with a stroke/2 ring, its dot size/8, and the gap to the
+   label space/8, in both densities: nothing here comes from the Density collection. The native input is the circle
+   (appearance: none), so it keeps its keyboard behavior and its accessible name; the dot is a span over its center. */
+:host {
+  display: inline-flex;
+}
+
+.cu-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cu-space-8);
+  color: var(--cu-color-text-primary);
+  cursor: pointer;
+}
+
+.cu-radio__circle {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+}
+
+.cu-radio__input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: var(--cu-stroke-2) solid var(--cu-color-border-strong);
+  border-radius: var(--cu-radius-pill);
+  background: var(--cu-color-surface-raised);
+  cursor: pointer;
+}
+
+/* Checked: an accent/default ring and an accent/default dot in the center, so the center is never empty. */
+.cu-radio__input:checked {
+  border-color: var(--cu-color-accent-default);
+}
+
+.cu-radio__dot {
+  position: relative;
+  width: var(--cu-size-8);
+  height: var(--cu-size-8);
+  border-radius: var(--cu-radius-pill);
+  background: var(--cu-color-accent-default);
+  pointer-events: none;
+}
+
+/* Hover anywhere on the control, the circle or its label: surface/hover inside; a checked ring and dot accent/hover. */
+.cu-radio:hover .cu-radio__input:not(:disabled) {
+  background: var(--cu-color-surface-hover);
+}
+
+.cu-radio:hover .cu-radio__input:checked:not(:disabled) {
+  border-color: var(--cu-color-accent-hover);
+}
+
+.cu-radio:hover .cu-radio__input:checked:not(:disabled) + .cu-radio__dot {
+  background: var(--cu-color-accent-hover);
+}
+
+/* The focus ring: 2px focus/ring, outside the circle (3px away), so it never shifts the layout. The second selector only
+   matches when a story forces focus on the label (the label itself is never focused). */
+.cu-radio__input:focus-visible,
+.cu-radio:focus-visible .cu-radio__input {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}
+
+/* Disabled: border/disabled for the ring and the dot, exempt from contrast as an inactive control (WCAG 1.4.11); the
+   label text/disabled (1.4.3). */
+.cu-radio--disabled,
+.cu-radio__input:disabled {
+  cursor: default;
+}
+
+.cu-radio__input:disabled {
+  border-color: var(--cu-color-border-disabled);
+  background: var(--cu-color-surface-raised);
+}
+
+.cu-radio__input:disabled + .cu-radio__dot {
+  background: var(--cu-color-border-disabled);
+}
+
+.cu-radio--disabled .cu-radio__label {
+  color: var(--cu-color-text-disabled);
+}

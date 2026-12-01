@@ -43,7 +43,7 @@
           @case ("Tax rate") {
             @if (changeShown()) {
               <dd class="cu-summary-banner__detail">
-                <button class="cu-summary-banner__link cu-text-label-link" type="button" (click)="change.emit()">Change</button>
+                <cu-link size="sm" label="Change" (press)="change.emit()" />
               </dd>
             }
           }
@@ -67,7 +67,7 @@
           }
           @case ("Impact") {
             <dd class="cu-summary-banner__detail">
-              <button class="cu-summary-banner__link cu-text-label-link" type="button" (click)="targetAllocation.emit()">Target allocation</button>
+              <cu-link size="sm" label="Target allocation" (press)="targetAllocation.emit()" />
             </dd>
           }
         }

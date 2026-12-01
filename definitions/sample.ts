@@ -570,6 +570,17 @@ export function scenarioValues(key: ScenarioKey) {
   };
 }
 
+/**
+ * The Allocation stacked bar's three pictures in Figma, one per kind: the system recommendation's mixes (the current mix,
+ * the target, the mix after the sale), each class's share in percent, unrounded (its width), and its whole-percent label,
+ * each rounded on its own (so the current mix's labels sum to 101). Code draws whatever mix it is given.
+ */
+export function allocationPictures() {
+  const m = mixes(SCENARIOS.recommended.picks);
+  const picture = (x: Record<MixClass, number>) => byMix((c) => ({ share: x[c], label: whole(x[c]) }));
+  return { current: picture(m.current), target: picture(m.target), after: picture(m.after) };
+}
+
 /** An order's steps, in order (the Processing timeline). */
 export const ORDER_STEPS = ["submitted", "executed", "settled", "lots updated"] as const;
 /** An order's status by how many of its steps are done: processing until the last is done. */

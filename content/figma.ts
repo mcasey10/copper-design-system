@@ -100,23 +100,26 @@ const content = {
       "under it show instances in the other three combinations of theme and density.",
     sections: {
       Controls:
-        "Button and Checkbox, the controls the user acts with. Button's primary and secondary kinds are pills whose " +
-        "height and side padding follow the Density mode, and its link kind is underlined text; Checkbox is a 16px box " +
-        "in both densities. Each usage note starts with the component's variants and properties.",
+        "Button, Checkbox, Link and Radio, the controls the user acts with. Button's primary and secondary kinds are " +
+        "pills whose height and side padding follow the Density mode, and its link kind is underlined text; Checkbox is " +
+        "a 16px box and Radio a 16px circle in both densities; Link is underlined text that hugs its line, in a " +
+        "sentence or a small label line. Each usage note starts with the component's variants and properties.",
       Input:
         "Text field and Amount input, the fields the user types into. An error is a critical border with Helper as " +
         "the message. Height, side padding and gaps follow the Density mode; the width doesn't. Each usage note starts " +
         "with the component's variants and properties.",
       Data:
         "Badge, Figure, the lot table (Lot detail header, Lot detail row, Lot details table, Lot detail totals), Details " +
-        "row, Fund row, Fund table header and Summary banner. Badge (Tone × Icon) is a short uppercase label on a solid fill that flags a " +
+        "row, Fund row, Fund table header, Summary banner and Allocation stacked bar. Badge (Tone × Icon) is a short uppercase label on a solid fill that flags a " +
         "condition of a row or a value, 20px tall in both densities. Figure (Direction × Size) is a figure colored by " +
         "what it means, a gain or loss by its sign or an impact against the target, nested and exposed in the rows. Fund " +
         "row (Mode) is one fund in a " +
         "fund list, under the list's Fund table header, with a Details row under it that explains the row and opens its " +
         "lot details (a slot): a Lot details table for each holding period (Term), its Lot detail header, and a slot of " +
         "Lot detail rows (Notice × Direction), one per lot, then the Lot detail totals (Direction) of the shares chosen. " +
-        "Summary banner (Account type) is the sale's totals in one band above the fund list. " +
+        "Summary banner (Account type) is the sale's totals in one band above the fund list, its links Links. " +
+        "Allocation stacked bar (Kind × Size) is a mix as one bar, each kind a fixed picture from the sample: the " +
+        "current mix, the target (lighter) or the mix after the sale. " +
         "The rows' heights and paddings follow the Density mode; their column widths don't. Each usage note starts with " +
         "the component's variants and properties.",
       Feedback:
@@ -164,7 +167,7 @@ const content = {
           ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing, Size and Density (Default and Compact)."],
           ["Text styles", "Every text style, in one font family."],
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
-          ["Components", "Button, Checkbox, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner and Notice, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
+          ["Components", "Button, Checkbox, Link, Radio, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar and Notice, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
           ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
         ],
       },

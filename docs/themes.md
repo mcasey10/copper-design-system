@@ -65,6 +65,10 @@ Every value is an alias to a primitive. Reference's value is beside it for compa
 | `chart/bonds` | #9A5634 | `copper/650` | #C8902A | `gold/500` |
 | `chart/reserves` | #66706E | `slate/625` | #888888 | `neutral/550` |
 | `chart/label` | #FFFFFF | `neutral/0` | #040505 | `neutral/950` |
+| `chart/equity-target` | #96B6B4 | `verdigris/350` | #95DFD9 | `teal/200` |
+| `chart/bonds-target` | #CCAA9A | `copper/300` | #E4C894 | `gold/250` |
+| `chart/reserves-target` | #B2B8B6 | `slate/300` | #C4C4C4 | `neutral/300` |
+| `chart/label-target` | #1A2423 | `slate/875` | #040505 | `neutral/950` |
 | `shadow/popover` | #1A2423 at 15% | `alpha/slate-15` | #040505 at 15% | `alpha/ink-15` |
 | `shadow/header` | #1A2423 at 6% | `alpha/slate-6` | #040505 at 6% | `alpha/ink-6` |
 
@@ -149,6 +153,10 @@ value for the same thing, Reference keeps one.
 | `chart/bonds` | #C8902A | Bonds in an allocation bar |
 | `chart/reserves` | #888888 | Reserves in an allocation bar |
 | `chart/label` | #040505 | Percentage labels on the bar |
+| `chart/equity-target` | #95DFD9 | Equity in the target's bar, lighter |
+| `chart/bonds-target` | #E4C894 | Bonds in the target's bar, lighter |
+| `chart/reserves-target` | #C4C4C4 | Reserves in the target's bar, lighter |
+| `chart/label-target` | #040505 | Percentage labels on the target's bar |
 | `shadow/popover` | #040505 at 15% | Popover and coach-mark shadow |
 | `shadow/header` | #040505 at 6% | App header shadow |
 

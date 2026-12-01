@@ -25,10 +25,38 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "Kind (primary / secondary / link) × Size (md / sm) × State (default / hover / pressed / focus / disabled). Label " +
       "is a component property. Height and side padding follow the Density mode. The link kind is text only, looks " +
       "the same at both sizes, and is underlined in every state.",
-    use: "the user starts an action. One primary per area; secondary for the others; link for a quiet action in a row or a sentence.",
+    use: "the user starts an action. One primary per area; secondary for the others; link for a quiet action in a row or a control.",
     dont:
-      "the user goes to another page (use link text in the Body-link style, not a button), or the action needs an " +
-      "icon to be understood (Copper has no icons yet).",
+      "the user goes to another page, or the words sit in a sentence or a small label line (use a Link), or the action " +
+      "needs an icon to be understood (Copper has no icons yet).",
+    related: [],
+  },
+  "Controls/Link": {
+    description: "Underlined text that goes to a page or does something, in a sentence or a small label line.",
+    details:
+      "Size (md / sm) × State (default / hover / focus). Label is a component property. sm is 12px (Label-link), for " +
+      "banners and small label lines; md is 14px (Body-link), for body text. Always underlined, so never told by color " +
+      "alone. It hugs its line, so it adds no height to the line it sits in; its focus ring sits outside it. No stroke " +
+      "and no disabled state: don't show a link that can't be used. In code a native link when it has an address, " +
+      "and a button that reports press when it does something, such as opening a dialog. The same in both densities.",
+    use: "words in a sentence or a label line go somewhere or open something, such as the banner's Change and Target allocation.",
+    dont:
+      "it is an action in a row or a control's own action, such as Edit or a notice's action (use Button's link kind, " +
+      "with its 24px target), or the main action of an area (use a primary Button).",
+    related: [],
+  },
+  "Controls/Radio": {
+    description: "One option of a group, of which the user selects exactly one.",
+    details:
+      "Checked (false / true) × State (default / hover / focus / disabled). Label and Show label are component " +
+      "properties. A 16px circle with a 2px ring; a selected radio has an accent ring with an accent dot, so its center " +
+      "is never mistaken for an empty one. The label is Body-medium. One size in both densities. The group is the " +
+      "parent's: its options sit together under their question, and the parent checks one. Disabled is exempt from " +
+      "contrast, as every disabled control. Without Show label, the label is still the radio's accessible name.",
+    use: "the user picks exactly one of a few options that are all worth seeing at once, such as an account or a cost basis method.",
+    dont:
+      "the user may pick several options or none (use Checkboxes), there are many options (use a list the user can " +
+      "search), or picking one starts an action at once (use buttons).",
     related: [],
   },
   "Controls/Checkbox": {
@@ -190,7 +218,8 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "to the top of its cell, so the labels share one line, and every value is centered in a row as tall as the Amount " +
       "input, so the values, the input's text and the Sell all shares checkbox share one line too; the action is " +
       "centered. The row's height and paddings follow the Density mode. In code the row is a table row group holding " +
-      "its Details row.",
+      "its Details row. Its columns keep their widths in any table; Action takes the rest, and a narrower container " +
+      "scrolls.",
     use: "the user reviews or builds a sale fund by fund, in the fund list of an account.",
     dont:
       "the fund isn't in the account the user is selling from (show it read-only in its account's list), or the list " +
@@ -211,10 +240,29 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "are Figures, exposed: a gain colored by its sign, an impact line toward or away from the target, always with " +
       "its sign and asset class. A figure not yet known is a dash; before an amount turn Show breakdown off. Labels " +
       "share one line, values start on one line under them, aligned at their tops, and the details share a line. It " +
-      "fills the width it's given (at least the fund list's) and looks the same in both densities. In code a group " +
-      "with a description list; its links and triggers are buttons it reports.",
+      "fills the width it's given (at least the fund list's) and looks the same in both densities. Change and Target " +
+      "allocation are Links (sm). In code a group with a description list; its links and triggers are buttons it " +
+      "reports.",
     use: "a sale has an amount: once, above the fund list, from the moment an amount is entered.",
     dont: "before any amount is entered (show nothing: the page starts with the amount alone), or for the totals of one fund's lots (use Lot detail totals).",
+    related: [],
+  },
+  "Data/Allocation stacked bar": {
+    description: "A portfolio's mix of stocks, bonds and reserves as one bar: the current mix, the target or the mix after a sale.",
+    details:
+      "Kind (current / target / after) × Size (md / sm). Show label, Show legend, Show stocks, Show bonds and Show " +
+      "reserves are booleans. Three segments in their chart colors, the target lighter; the row label's words come " +
+      "from Kind (Current, Target, After sale). md is 24 tall and writes each segment's whole percent on it (on a " +
+      "segment of 8% or more); sm is 12 tall with no percentages, for a summary that writes the figures beside it. " +
+      "Segments are 2px apart, showing the surface behind; neighbouring segments can be below 3:1 by design, since the " +
+      "figures carry the meaning: the percentages, the row label, and beside a small bar its figures. Whole percents " +
+      "are each rounded on their own, so they can sum to 101. In Figma each kind is one fixed picture from the sample's " +
+      "mixes: an instance sets which labels and segments show, not widths. In code the widths come from the mix it is " +
+      "given, and the bar is one image named by its row label and percentages. The same in both densities.",
+    use: "a screen compares mixes, such as a scenario's current, target and after-sale bars, or a summary's before and after.",
+    dont:
+      "the exact figures matter more than the shape (write them in a table), or the mix has other classes than " +
+      "stocks, bonds and reserves.",
     related: [],
   },
   "Feedback/Notice": {
