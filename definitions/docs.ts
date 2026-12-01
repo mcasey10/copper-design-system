@@ -59,6 +59,37 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "search), or picking one starts an action at once (use buttons).",
     related: [],
   },
+  "Controls/Segmented control": {
+    description: "Two options side by side in a pill, of which exactly one is selected, such as Automated and Manual.",
+    details:
+      "Size (md / sm) × Selected (first / second) × State (default / hover / focus). Label 1, Label 2 and Show icons are " +
+      "component properties. md is the mode toggle: 32-tall segments in a 1.5px border, with the automated (a lightning " +
+      "bolt) and manual (a pencil) icons, 6 from their labels; sm is a setting's toggle, such as the optimization " +
+      "priority: 28-tall segments in a 1px border, no icons (Show icons does nothing there). The selected segment is " +
+      "filled with the accent and white text; under the pointer the other segment tints; the focus ring goes round the " +
+      "whole control. Labels are Body-strong and never truncate. The same in both densities. In code a radio group: Tab " +
+      "enters at the selected segment, the arrow keys move and select; its label names the group.",
+    use: "the user switches between two modes or settings that apply at once, such as Automated and Manual, or Tax-first and Balance-first.",
+    dont:
+      "there are more than two options or the choice needs explaining first (use Radios), or choosing starts an action " +
+      "(use buttons).",
+    related: [],
+  },
+  "Controls/Kebab menu": {
+    description: "A three-dot button that opens a short menu of actions for the thing it sits on.",
+    details:
+      "Expanded (false / true) × State (default / hover / focus). A 24px target with the three-dot icon; under the pointer " +
+      "it tints, and it stays tinted while its menu is open. Open, the menu shows below it, right edges aligned, outside " +
+      "its box: a Popover 160 wide, its items 32 tall in Body text. In Figma the items are text layers in the menu's slot: " +
+      "edit them on the instance (an instance whose items are edited keeps its own items; the Popover's surface still " +
+      "follows the library), and the menu's width is the library's. Delete isn't red: the word says it, and the " +
+      "application confirms it. The same in both densities. In code the menu button pattern: Enter, Space or Down opens " +
+      "it with the first item focused, the arrow keys, Home and End move, choosing an item or Escape closes it and focus " +
+      "returns to the button; its label names it (More options).",
+    use: "a card or a row has a few secondary actions that would crowd it, such as a scenario's Duplicate and Delete.",
+    dont: "the action is the main one of the area (show it as a Button), or there is only one action (show that action).",
+    related: [],
+  },
   "Controls/Checkbox": {
     description: "A box the user checks to turn one option on or off, with an optional label.",
     details:
@@ -95,13 +126,16 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     related: [],
   },
   "Data/Badge": {
-    description: "A short uppercase label on a solid fill that flags a condition of a row or a value.",
+    description: "A short uppercase label on a solid fill that flags a condition or a status of a row or a value.",
     details:
-      "Tone (warning) × Icon (warning / clock). Label and Show icon are component properties. The warning tone is a " +
-      "solid fill with text/on-warning text and an icon, shown by default: the warning sign, or a clock for a holding " +
-      "period. The label always says what the badge means, so it never relies on color alone. Text in the Badge style " +
-      "(11/16, uppercase); 20px tall, the same in both densities. Only the warning tone so far.",
-    use: "a row or a value needs a short flag the user should notice, such as a holding period or a required amount.",
+      "Tone (warning / neutral / info / success) × Icon (warning / clock / info / check). Label and Show icon are " +
+      "component properties. The tone says how much it matters: warning (amber, with text/on-warning) for something to " +
+      "act on or know, neutral, info and success (slate, blue, green, with white text) for a status. The icon says what " +
+      "kind of flag it is: the warning sign for a requirement, the clock for a holding period or an order that's " +
+      "processing (info), info for a note (neutral or info), the check for something done (success). Every tone takes " +
+      "every icon; use the pairs above. The label always says what the badge means, so it never relies on color alone. " +
+      "Text in the Badge style (11/16, uppercase); 20px tall, the same in both densities.",
+    use: "a row or a value needs a short flag the user should notice, such as a holding period, a required amount, or an order's status.",
     dont: "the message needs a sentence or an action (use a notice), or the label would be more than a few words.",
     related: [],
   },
@@ -236,15 +270,31 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "gain or loss with no tax impact, the ordinary income tax and the early withdrawal penalty; a Roth IRA its " +
       "tax-free status, with no Change link. Sale total, Sale share, Tax bracket, Income tax rate, YTD short term, YTD " +
       "long term, Est tax and Penalty are text properties; Show change, Show breakdown and Show why show the Change " +
-      "link and the Breakdown and Why? triggers where the account type has them. The gains and the two impact lines " +
+      "link and the Breakdown and Why? Expandable details where the account type has them. The gains and the two impact lines " +
       "are Figures, exposed: a gain colored by its sign, an impact line toward or away from the target, always with " +
       "its sign and asset class. A figure not yet known is a dash; before an amount turn Show breakdown off. Labels " +
       "share one line, values start on one line under them, aligned at their tops, and the details share a line. It " +
       "fills the width it's given (at least the fund list's) and looks the same in both densities. Change and Target " +
-      "allocation are Links (sm). In code a group with a description list; its links and triggers are buttons it " +
-      "reports.",
+      "allocation are Links (sm); Breakdown and Why? are Expandable details, which open their own pop-ups. In code a " +
+      "group with a description list; it reports its links, and the application places what Breakdown and Why? open.",
     use: "a sale has an amount: once, above the fund list, from the moment an amount is entered.",
     dont: "before any amount is entered (show nothing: the page starts with the amount alone), or for the totals of one fund's lots (use Lot detail totals).",
+    related: [],
+  },
+  "Data/Expandable detail": {
+    description: "A label with a chevron that opens a short detail below it, such as a figure's breakdown.",
+    details:
+      "Expanded (false / true) × State (default / hover / focus). Label is a component property. The trigger is the " +
+      "label in Label with the chevron, 4 apart, in text/muted-on-tint, on a 16-tall line, so it adds no height to the " +
+      "line it sits in; under the pointer it turns text/primary; its focus ring sits inside it (a tightly packed line). " +
+      "Open, the chevron turns over and a Popover shows 8 below the line, left edges aligned, outside its box, so it never " +
+      "moves the layout. In Figma the detail is the Popover's slot: edit it on the instance (an instance whose detail is " +
+      "edited keeps its own; the Popover's surface still follows the library). The same in both densities. In code a " +
+      "disclosure button; Escape or a click outside closes the detail, and focus returns to the trigger after Escape.",
+    use: "a figure or a line needs a short explanation the user asks for, such as the Summary banner's Breakdown and Why?.",
+    dont:
+      "the detail must always be seen (show it on the page), it is long or needs a decision (use a dialog), or it opens " +
+      "rows below (use a Details row).",
     related: [],
   },
   "Data/Allocation stacked bar": {
@@ -268,19 +318,20 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Feedback/Notice": {
     description: "A message about the page or the task, with an icon by tone and an optional action.",
     details:
-      "Tone (warning / neutral). Title and Body are text properties; Show title and Show action are booleans. Warning " +
-      "is for a condition the user should act on or know before going on, such as no target allocation: the warning " +
-      "surface, a bar at its start and the warning icon. Neutral is for advice that shouldn't alarm, such as how " +
-      "estimates are made: the neutral surface, a border and the information icon. The icon is never the only sign: the " +
+      "Tone (warning / neutral / success). Title and Body are text properties; Show title and Show action are booleans. " +
+      "Warning is for a condition the user should act on or know before going on, such as no target allocation: the " +
+      "warning surface, a bar at its start and the warning icon. Neutral is for advice that shouldn't alarm, such as how " +
+      "estimates are made: the neutral surface, a border and the information icon. Success confirms that something " +
+      "worked, such as an order placed: the success surface, a success border and a check in a ring. The icon is never the only sign: the " +
       "title or the text says what it is about. The action is a link Button. It fills the width it's given and its " +
       "text wraps; the icon and the action sit on the first line of text. It looks the same in both " +
       "densities. If it appears while the user works, place it in a polite live region. In code its action is a slot.",
     use:
       "the page or the task has a condition the user should know about, such as a recommendation made without a target " +
-      "allocation, or advice that applies to everything on the page.",
+      "allocation, advice that applies to everything on the page, or a confirmation that the task worked.",
     dont:
-      "the message is about one row or one lot (use the row's own notice or a badge), it confirms that something " +
-      "succeeded, or it is an input's error (use the field's error).",
+      "the message is about one row or one lot (use the row's own notice or a badge), or it is an input's error (use the " +
+      "field's error).",
     related: [],
   },
   "Feedback/Coach mark": {
@@ -292,7 +343,8 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "it. In Figma the words are a text layer in the tip's slot: edit them on the instance (an instance whose tip is " +
       "edited keeps its own words and button; the Popover's surface still follows the library). It looks the same in " +
       "both densities. In code the beacon is a button named for its tip; Got it, Escape or a click outside closes the " +
-      "tip, and focus returns to the beacon after Got it or Escape.",
+      "tip, and focus returns to the beacon after Got it or Escape. Pop-ups open one at a time: opening a tip, a menu or " +
+      "an expandable detail, by mouse or keyboard, closes any other.",
     use: "a control needs a word of explanation the first time someone meets it, such as the automated and manual modes.",
     dont:
       "the words are needed to use the control (write them on the page), the message is about the page or the task (use " +
@@ -303,10 +355,10 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     description: "The surface that pops up from a control, with an edge and the popover shadow.",
     details:
       "A single component. Show accent (off by default) draws a bar in the beacon color across its top, as the coach " +
-      "mark's tip does. Content is a slot: each use places its own. 320 wide, as tall as its content, space/16 inside " +
-      "and space/12 between items. It looks the same in both densities. In code its opener makes it a native pop-up: " +
-      "it closes on Escape or a click outside, and sits below its control.",
-    use: "a control opens something short beside it: a coach mark's tip, a breakdown, a menu.",
+      "mark's tip does. Content is a slot: each use places its own. 320 wide (a Kebab menu's 160), as tall as its " +
+      "content, space/16 inside and space/12 between items. It looks the same in both densities. In code its opener " +
+      "makes it a native pop-up: it closes on Escape or a click outside, and sits below its control; one is open at a time.",
+    use: "a control opens something short beside it: a coach mark's tip, an expandable detail, a kebab menu.",
     dont: "the content needs the user's full attention or a decision (use a dialog), or it should stay on the page.",
     related: [],
   },

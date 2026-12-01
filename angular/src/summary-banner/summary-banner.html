@@ -50,18 +50,14 @@
           @case ("Tax") {
             @if (showBreakdown()) {
               <dd class="cu-summary-banner__detail">
-                <button class="cu-summary-banner__trigger cu-text-label" type="button" (click)="breakdown.emit()">
-                  Breakdown<svg class="cu-summary-banner__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
-                </button>
+                <cu-expandable-detail label="Breakdown"><ng-content select="[breakdown]" /></cu-expandable-detail>
               </dd>
             }
           }
           @case ("Penalty") {
             @if (showWhy()) {
               <dd class="cu-summary-banner__detail">
-                <button class="cu-summary-banner__trigger cu-text-label" type="button" (click)="why.emit()">
-                  Why?<svg class="cu-summary-banner__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
-                </button>
+                <cu-expandable-detail label="Why?"><ng-content select="[why]" /></cu-expandable-detail>
               </dd>
             }
           }

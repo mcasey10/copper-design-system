@@ -1,5 +1,5 @@
-// Feedback/Notice: Tone (warning / neutral), 2 variants, from definitions/components.ts. Properties: Title and Body (text),
-// Show title and Show action (boolean).
+// Feedback/Notice: Tone (warning / neutral / success), 3 variants, from definitions/components.ts. Properties: Title and
+// Body (text), Show title and Show action (boolean).
 // A message about the page or the task, 1375 wide (a fund list's width; instances fill the width they're given), with
 // space/16 inside on every side and space/12 between its parts, aligned to the top:
 //   • "Icon": a frame one line tall (space/2 above and below the 16px glyph: 20, the title's line), so the icon sits on the
@@ -16,7 +16,9 @@
 // Warning: status/warning-surface and an "Accent" bar down the left edge, an absolutely positioned layer (it never moves
 // the content) whose left stroke is stroke/accent wide in status/warning-accent. Neutral: status/neutral-surface and a
 // stroke/1 border/subtle stroke on every side (inside), not counted in the layout (counted, real Figma made a neutral
-// notice 2 taller). With a title a notice is 16 + 20 + 20 + 16 = 72 tall, in both tones. Nothing
+// notice 2 taller). Success: status/info-surface and a stroke/1 status/success-border stroke on every side, the same way
+// (decorative: the icon and the words say what it is), and the "success" glyph (a check in a ring) in
+// status/success-icon. With a title a notice is 16 + 20 + 20 + 16 = 72 tall, in every tone. Nothing
 // follows the Density mode. Every fill, stroke, padding, gap and radius is bound to a variable, as the angular/ CSS does.
 
 import { Kit, color, space, size, setNum, bindStroke, bindRadius, configureFrame, pluginKey } from "@mcasey10/foundry/plugin/core/helpers";
@@ -36,12 +38,15 @@ interface ToneLook {
   fill: string;
   glyph: GlyphName;
   ink: string;
+  /** The 1px edge on every side (neutral and success); warning has its bar instead. */
+  border?: string;
 }
 
 /** Each tone's surface and icon. The same tokens and glyphs as angular/src/notice/notice.ts and notice.css. */
 export const NOTICE_TONES: Record<string, ToneLook> = {
   warning: { fill: "status/warning-surface", glyph: "warning", ink: "status/warning-icon" },
-  neutral: { fill: "status/neutral-surface", glyph: "info", ink: "status/neutral-icon" },
+  neutral: { fill: "status/neutral-surface", glyph: "info", ink: "status/neutral-icon", border: "border/subtle" },
+  success: { fill: "status/info-surface", glyph: "success", ink: "status/success-icon", border: "status/success-border" },
 };
 
 /** Where each text property and boolean is referenced, as layer paths (layers.ts). */
@@ -99,7 +104,7 @@ export function noticeSpec(kit: Kit, deps: NoticeDeps): ComponentSetSpec {
         radius: none,
         width: ROW_WIDTH,
         fill: color(kit, tone.fill),
-        ...(warning ? {} : { stroke: color(kit, "border/subtle"), strokeSides: { top: 1, right: 1, bottom: 1, left: 1 } }),
+        ...(tone.border ? { stroke: color(kit, tone.border), strokeSides: { top: 1, right: 1, bottom: 1, left: 1 } } : {}),
       });
       if (comp.strokesIncludedInLayout) comp.strokesIncludedInLayout = false;
 

@@ -113,6 +113,47 @@
   padding-bottom: calc(var(--cu-space-8) * 30);
 }
 
+/* The kebab menu's "All variants": each cell as wide as a menu and the button at its right, so an open menu (its right
+   edge on its button's) stays inside its own column; each row as tall as a menu with two items. */
+.cu-story-kebab-grid td {
+  width: calc(var(--cu-size-160) + var(--cu-space-16));
+  height: calc(var(--cu-size-24) + var(--cu-space-8) * 15);
+  text-align: right;
+}
+
+/* A kebab menu at the end of a card's heading line, with room below for its menu. */
+.cu-story-kebab-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--cu-space-8);
+  width: var(--cu-size-448);
+  padding-bottom: calc(var(--cu-space-8) * 16);
+}
+
+/* The expandable detail's "All variants": each cell as wide as a panel, the trigger at its left; each row as tall as a
+   panel with a line of words. */
+.cu-story-detail-grid td {
+  width: calc(var(--cu-size-320) + var(--cu-space-16));
+  height: calc(var(--cu-size-16) + var(--cu-space-8) * 12);
+  text-align: left;
+}
+
+/* An expandable detail at the start of a line, with room below and to the right for its panel. */
+.cu-story-detail-line {
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-8);
+  width: calc(var(--cu-size-320) + var(--cu-space-40));
+  padding-bottom: calc(var(--cu-space-8) * 22);
+}
+
+/* What a story places in an expandable detail: a breakdown's lines, space/4 apart. */
+.cu-story-breakdown {
+  display: grid;
+  gap: var(--cu-space-4);
+}
+
 body {
   background: var(--cu-color-surface-page);
   color: var(--cu-color-text-primary);

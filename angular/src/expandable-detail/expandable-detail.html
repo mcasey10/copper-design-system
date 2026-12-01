@@ -1,0 +1,14 @@
+<button
+  #trigger
+  class="cu-expandable__trigger cu-text-label"
+  type="button"
+  [attr.aria-expanded]="open() ? 'true' : 'false'"
+  [attr.aria-controls]="panelId"
+  [style.anchor-name]="anchor"
+  (click)="toggle()"
+>
+  {{ label() }}<svg class="cu-expandable__chevron" [class.cu-expandable__chevron--open]="open()" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
+</button>
+<cu-popover class="cu-expandable__panel" popover="manual" [id]="panelId" [style.position-anchor]="anchor">
+  <ng-content />
+</cu-popover>

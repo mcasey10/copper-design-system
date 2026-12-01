@@ -160,15 +160,18 @@ export const Placement: Story = {
   },
 };
 
-/** Two coach marks on one line, each with its own name; opening one with a click closes the other (a click outside it). */
+/** Two coach marks on one line, each with its own name. */
+const twoBeacons = () => ({
+  template:
+    `<div class="cu-story-coach-line"><cu-coach-mark label="${TIPS.priority.label}" tip="${TIPS.priority.words}"></cu-coach-mark>` +
+    `<cu-coach-mark label="${TIPS.modes.label}" tip="${TIPS.modes.words}"></cu-coach-mark></div>`,
+});
+
+/** Two coach marks on one line open one at a time: opening one with a click closes the other. */
 export const TwoBeacons: Story = {
   name: "Two beacons",
   tags: ["play-fn"],
-  render: () => ({
-    template:
-      `<div class="cu-story-coach-line"><cu-coach-mark label="${TIPS.priority.label}" tip="${TIPS.priority.words}"></cu-coach-mark>` +
-      `<cu-coach-mark label="${TIPS.modes.label}" tip="${TIPS.modes.words}"></cu-coach-mark></div>`,
-  }),
+  render: twoBeacons,
   play: async ({ canvas, userEvent }) => {
     const first = canvas.getByRole("button", { name: TIPS.priority.label });
     const second = canvas.getByRole("button", { name: TIPS.modes.label });
@@ -178,5 +181,38 @@ export const TwoBeacons: Story = {
     await waitFor(() => expect(isOpen(second)).toBe(true));
     await expect(isOpen(first)).toBe(false);
     await expect(tipOf(second)).toHaveTextContent(TIPS.modes.words);
+  },
+};
+
+/**
+ * Two coach marks by keyboard, one at a time: Enter on the first opens its tip; Tab moves through it (Got it) to the
+ * second beacon, whose Enter opens its tip and closes the first; Space on the first then swaps them back. Focus stays on
+ * the beacon that was pressed.
+ */
+export const TwoBeaconsKeyboard: Story = {
+  name: "Two beacons, by keyboard",
+  tags: ["play-fn"],
+  render: twoBeacons,
+  play: async ({ canvas, userEvent }) => {
+    const first = canvas.getByRole("button", { name: TIPS.priority.label });
+    const second = canvas.getByRole("button", { name: TIPS.modes.label });
+    await userEvent.tab();
+    await expect(first).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(isOpen(first)).toBe(true));
+    await userEvent.tab();
+    await expect(tipOf(first).querySelector("button")).toHaveFocus();
+    await userEvent.tab();
+    await expect(second).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(isOpen(second)).toBe(true));
+    await expect(isOpen(first)).toBe(false);
+    await expect(first).toHaveAttribute("aria-expanded", "false");
+    await expect(second).toHaveFocus();
+    first.focus();
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(isOpen(first)).toBe(true));
+    await expect(isOpen(second)).toBe(false);
+    await expect(first).toHaveFocus();
   },
 };

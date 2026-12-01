@@ -1,0 +1,90 @@
+/* Controls/Segmented control. Every value is a token. A surface/raised pill with a border/strong border (stroke/control
+   at md, stroke/1 at sm) and space/2 inside it, so md is 1.5 + 2 + 32 + 2 + 1.5 = 39 tall and sm 1 + 2 + 28 + 2 + 1 = 34,
+   as the Figma component (its border counted in the layout). Each segment is a pill, size/32 (md) or size/28 (sm) tall,
+   space/16 (md) or space/12 (sm) at its sides, its icon (16) space/6 before its words (Body-strong). The selected segment
+   is accent/default with text/on-solid; the other text/primary, surface/hover under the pointer. The native radios are
+   hidden but focusable; when one has keyboard focus, the focus ring (2px focus/ring, 3px away) goes round the whole
+   control. (The frame around the control lets Storybook's forced states reach it: they're set on the host's first
+   child.) Nothing follows the Density mode. */
+:host {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.cu-segmented__frame {
+  display: inline-flex;
+}
+
+/* Its height is written out (border + padding + segment, each side), border-box, because Chrome draws a 1.5px border
+   as 1px on a 1x screen: the control stays 39 (34) tall and its segment stays centered either way. */
+.cu-segmented {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--cu-size-32) + var(--cu-space-2) * 2 + var(--cu-stroke-control) * 2);
+  padding: 0 var(--cu-space-2);
+  border: var(--cu-stroke-control) solid var(--cu-color-border-strong);
+  border-radius: var(--cu-radius-pill);
+  background: var(--cu-color-surface-raised);
+  color: var(--cu-color-text-primary);
+}
+
+.cu-segmented--sm {
+  height: calc(var(--cu-size-28) + var(--cu-space-2) * 2 + var(--cu-stroke-1) * 2);
+  border-width: var(--cu-stroke-1);
+}
+
+.cu-segmented:has(.cu-segmented__input:focus-visible) {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}
+
+.cu-segmented__segment {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cu-space-6);
+  height: var(--cu-size-32);
+  padding: 0 var(--cu-space-16);
+  border-radius: var(--cu-radius-pill);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cu-segmented--sm .cu-segmented__segment {
+  height: var(--cu-size-28);
+  padding: 0 var(--cu-space-12);
+}
+
+.cu-segmented__segment:not(.cu-segmented__segment--selected):hover {
+  background: var(--cu-color-surface-hover);
+}
+
+.cu-segmented__segment--selected {
+  background: var(--cu-color-accent-default);
+  color: var(--cu-color-text-on-solid);
+}
+
+/* The radio itself: on the segment, invisible, still focusable and clickable through its label. */
+.cu-segmented__input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: var(--cu-radius-pill);
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+
+.cu-segmented__icon {
+  flex: none;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: currentColor;
+}

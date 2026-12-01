@@ -2,7 +2,7 @@
 // contract and the documentation registry, through Foundry's Angular story helpers. Every figure is fictional, from
 // definitions/sample.ts: the sample sale from the taxable account (the Fund list story's), and $25,000.00 from each IRA.
 import { argsToTemplate, moduleMetadata, type Meta, type StoryObj } from "@storybook/angular";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 import {
   angularArgTypes,
   angularDefaultArgs,
@@ -15,6 +15,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { bannerValues, fundRow } from "../../../definitions/sample";
+import { breakdownLines } from "../../../definitions/words";
 import { Figure } from "../figure/figure";
 import { FundRow } from "../fund-row/fund-row";
 import { FundTableHeader } from "../fund-table-header/fund-table-header";
@@ -30,6 +31,15 @@ const TAXABLE = bannerValues("automated");
 const TRADITIONAL = bannerValues("traditionalIra");
 const ROTH = bannerValues("rothIra");
 const BEFORE = bannerValues("automated", { beforeAnAmount: true });
+
+/**
+ * What Breakdown and Why? open, placed in the banner's breakdown and why slots: the automated sale's breakdown (the
+ * gains, the losses, the net taxable gain, the federal tax), and why an IRA's penalty is N/A. Words from
+ * definitions/words.ts, figures from definitions/sample.ts.
+ */
+const DETAILS =
+  `<div breakdown class="cu-story-breakdown">${breakdownLines().map((l) => `<span class="${l.total ? "cu-text-body-strong" : "cu-text-body"}">${l.label}: ${l.figure}</span>`).join("")}</div>` +
+  `<div why class="cu-story-breakdown"><span class="cu-text-body">No early withdrawal penalty applies at the account owner's age.</span></div>`;
 
 /** A banner's values as template attributes (booleans bound). */
 const bound = (values: object) =>
@@ -48,11 +58,9 @@ const meta: Meta<SummaryBanner> = {
     ...angularDefaultArgs(def, CONTRACT[NAME]),
     ...TAXABLE,
     change: fn(),
-    breakdown: fn(),
-    why: fn(),
     targetAllocation: fn(),
   },
-  render: (args) => ({ props: args, template: `<cu-summary-banner ${argsToTemplate(args)}></cu-summary-banner>` }),
+  render: (args) => ({ props: args, template: `<cu-summary-banner ${argsToTemplate(args)}>${DETAILS}</cu-summary-banner>` }),
 };
 export default meta;
 type Story = StoryObj<SummaryBanner>;
@@ -189,7 +197,10 @@ export const FiguresByDirection: Story = {
   },
 };
 
-/** Change, Breakdown and Target allocation are buttons, reached by Tab in order and reported when activated. */
+/**
+ * Change, Breakdown and Target allocation are buttons, reached by Tab in order. Change and Target allocation are reported
+ * when activated; Breakdown opens its pop-up with the breakdown the story places in the banner's breakdown slot.
+ */
 export const Buttons: Story = {
   tags: ["play-fn"],
   play: async ({ canvas, args, userEvent }) => {
@@ -198,13 +209,20 @@ export const Buttons: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(args.change).toHaveBeenCalledTimes(1);
     await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Breakdown" })).toHaveFocus();
+    const breakdown = canvas.getByRole("button", { name: "Breakdown" });
+    await expect(breakdown).toHaveFocus();
+    await expect(breakdown).toHaveAttribute("aria-expanded", "false");
     await userEvent.keyboard(" ");
-    await expect(args.breakdown).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(breakdown).toHaveAttribute("aria-expanded", "true"));
+    const panel = document.getElementById(breakdown.getAttribute("aria-controls") ?? "") as HTMLElement;
+    await waitFor(() => expect(panel.matches(":popover-open")).toBe(true));
+    await expect(panel).toHaveTextContent(breakdownLines()[3].figure);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(panel.matches(":popover-open")).toBe(false));
+    await expect(breakdown).toHaveFocus();
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Target allocation" })).toHaveFocus();
     await userEvent.click(canvas.getByRole("button", { name: "Target allocation" }));
     await expect(args.targetAllocation).toHaveBeenCalledTimes(1);
-    await expect(args.why).not.toHaveBeenCalled();
   },
 };

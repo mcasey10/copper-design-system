@@ -60,6 +60,24 @@ const DEFINITIONS = {
     variants: { Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
     properties: [text("Label", "Label"), bool("Show label", true)],
   },
+  // 2 × 2 × 3 = 12 variants. Two options side by side in a pill, of which exactly one is selected: the mode toggle (md:
+  // 32-tall segments in a 1.5px border, with the automated and manual icons) and the optimization priority toggle (sm:
+  // 28-tall segments in a 1px border, no icons). The segments are layers, not components. Selected is the control's
+  // value; hover tints the unselected segment, focus rings the whole control (the selected segment holds the keyboard
+  // focus). Show icons does nothing at sm, which has no icons. The same in both densities. In code a radio group.
+  "Controls/Segmented control": {
+    variants: { Size: ["md", "sm"], Selected: ["first", "second"], State: ["default", "hover", "focus"] },
+    properties: [text("Label 1", "Option 1"), text("Label 2", "Option 2"), bool("Show icons", true)],
+  },
+  // 2 × 3 = 6 variants. A 24px button with three dots that opens a menu: Expanded is the menu's value, as the coach
+  // mark's tip. Open, a Popover 160 wide below the button, right edges aligned, outside its box; its items are layers in
+  // the Popover's slot, edited in place on an instance (Figma can't point a property at slot content), so no properties.
+  // Open + hover tints the second item; open + focus rings the first (a menu opened by the keyboard). The same in both
+  // densities.
+  "Controls/Kebab menu": {
+    variants: { Expanded: ["false", "true"], State: ["default", "hover", "focus"] },
+    properties: [],
+  },
   // 2 × 5 × 2 = 20 variants. md (48px) is the page input; sm (28px) the input inside a table row.
   "Input/Text field": {
     variants: { Size: ["md", "sm"], State: FIELD_STATES, Content: ["value", "placeholder"] },
@@ -85,11 +103,12 @@ const DEFINITIONS = {
       bool("Show helper", true),
     ],
   },
-  // 1 × 2 = 2 variants: the warning tone, so far, with one of two icons. The tone is the color; Icon says what kind of
-  // flag it is (warning, the default, or clock for a holding period). The label says what the badge means; Show icon
-  // shows the icon before it. The same in both densities.
+  // 4 × 4 = 16 variants. The tone is how much the flag matters, a solid fill: warning (amber, to act on), neutral, info
+  // and success. Icon is what kind of flag it is: warning (the default), clock (a holding period, an order processing),
+  // info, check (done). Every tone takes every icon; the docs name the pairs in use. The label says what the badge means,
+  // so color is never the only sign; Show icon shows the icon before it. The same in both densities.
   "Data/Badge": {
-    variants: { Tone: ["warning"], Icon: ["warning", "clock"] },
+    variants: { Tone: ["warning", "neutral", "info", "success"], Icon: ["warning", "clock", "info", "check"] },
     properties: [text("Label", "Badge"), bool("Show icon", true)],
   },
   // 5 × 3 = 15 variants. One figure whose color follows its direction, nested and exposed in the Summary banner and the
@@ -207,6 +226,14 @@ const DEFINITIONS = {
       bool("Show why", true),
     ],
   },
+  // 2 × 3 = 6 variants. A trigger (a label and a chevron) that opens a short detail below it, such as a figure's
+  // Breakdown or Why?: Expanded is the detail's value. Open, a Popover below the trigger's line, left edges aligned,
+  // outside its box; its content is the Popover's slot, edited in place on an instance. Label is the trigger's words.
+  // The same in both densities.
+  "Data/Expandable detail": {
+    variants: { Expanded: ["false", "true"], State: ["default", "hover", "focus"] },
+    properties: [text("Label", "Details")],
+  },
   // 3 × 2 = 6 variants. A portfolio's mix as one bar of three segments, Stocks, Bonds and Reserves, each in its chart
   // color: the current mix, the target (drawn lighter) or the mix after the sale. Its row label's words come from Kind
   // (Show label); a legend above names the colors (Show legend). md (24 tall) writes each segment's percentage on it;
@@ -218,13 +245,13 @@ const DEFINITIONS = {
     variants: { Kind: ["current", "target", "after"], Size: ["md", "sm"] },
     properties: [bool("Show label", true), bool("Show legend", false), bool("Show stocks", true), bool("Show bonds", true), bool("Show reserves", true)],
   },
-  // 2 variants. A message about the page or the task, above the content it's about. Tone sets the surface, the bar or
-  // border and the icon: warning (the warning sign, such as the degraded-mode notice) or neutral (the information sign,
-  // such as an advisory note). The icon is never the only sign: the title or the text says what the notice is about.
-  // Show action shows a link Button after the text (exposed in Figma, so its Label is set on the notice). The same in
-  // both densities.
+  // 3 variants. A message about the page or the task, above the content it's about. Tone sets the surface, the bar or
+  // border and the icon: warning (the warning sign, such as the degraded-mode notice), neutral (the information sign,
+  // such as an advisory note) or success (a check in a ring, such as an order placed). The icon is never the only sign:
+  // the title or the text says what the notice is about. Show action shows a link Button after the text (exposed in
+  // Figma, so its Label is set on the notice). The same in both densities.
   "Feedback/Notice": {
-    variants: { Tone: ["warning", "neutral"] },
+    variants: { Tone: ["warning", "neutral", "success"] },
     properties: [text("Title", "Notice title"), text("Body", "Notice text"), bool("Show title", true), bool("Show action", true)],
   },
   // 2 × 3 = 6 variants. A beacon that marks a control with a tip: a 12px dot in the beacon color, centered in a 24px

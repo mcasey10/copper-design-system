@@ -62,34 +62,6 @@
   align-items: flex-start;
 }
 
-/* Change and Target allocation are Links (cu-link, sm): their look and their focus ring, outside, are the Link's. */
-
-/* Breakdown and Why?: the label and the 16px chevron, space/4 apart, as the Details row's trigger; text/primary under
-   the pointer. */
-.cu-summary-banner__trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cu-space-4);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--cu-color-text-muted-on-tint);
-  cursor: pointer;
-}
-
-.cu-summary-banner__trigger:hover {
-  color: var(--cu-color-text-primary);
-}
-
-/* The focus ring sits inside each trigger (2px focus/ring on its edge), as in a tightly packed line. */
-.cu-summary-banner__trigger:focus-visible {
-  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
-  outline-offset: calc(var(--cu-stroke-2) * -1);
-}
-
-.cu-summary-banner__glyph {
-  flex: none;
-  width: var(--cu-size-16);
-  height: var(--cu-size-16);
-  fill: currentColor;
-}
+/* Change and Target allocation are Links (cu-link, sm): their look and their focus ring, outside, are the Link's.
+   Breakdown and Why? are Expandable details (cu-expandable-detail): their trigger, its focus ring (inside) and the
+   pop-up they open are the Expandable detail's. */

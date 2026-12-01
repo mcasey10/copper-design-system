@@ -11,10 +11,12 @@
 //     the rate (Body-strong; a Roth IRA's fixed "Tax-free (qualified)"), the year's realized gains (two lines, Label),
 //     a Figure (large) for each gain or loss, the tax and the penalty (Heading), two Figures (small) for the impact;
 //   • "Detail": a line size/16 tall: the sale's share of the portfolio (Label, text/muted-on-tint); "Link" Change (a
-//     Controls/Link instance, sm, which hugs its 16 line; not in a Roth IRA) shown by Show change; "Trigger" Breakdown under the tax, shown by Show
-//     breakdown, and Why? under the penalty, shown by Show why (each "Label" in Label and the chevron in its frame
-//     "Chevron", space/4 apart, text/muted-on-tint, as the Details row's trigger); "Link" Target allocation (a Link
-//     instance, sm); or empty. A file built before has each link as a text layer named "Link": the instance replaces it.
+//     Controls/Link instance, sm, which hugs its 16 line; not in a Roth IRA) shown by Show change; "Trigger" Breakdown
+//     under the tax, shown by Show breakdown, and Why? under the penalty, shown by Show why (each a Data/Expandable detail
+//     instance, closed, its Label set, exposed so a designer can open it: the same 16-tall trigger the banner drew
+//     itself before, Label and the chevron, space/4 apart, text/muted-on-tint); "Link" Target allocation (a Link
+//     instance, sm); or empty. A file built before has each link as a text layer named "Link", and each trigger as a
+//     frame named "Trigger": the instance replaces it.
 // So 16 + 4 + 32 + 4 + 16 = 72 in every column, and the band 104. Labels share one line, values start on one line under
 // them, details share a line. Figures are never truncated. Nothing follows the Density mode. Every fill, stroke,
 // padding, gap and radius is bound to a variable, as the angular/ CSS does.
@@ -26,7 +28,6 @@ import {
 import { componentDef, defaultText } from "../../../definitions/components";
 import { BANNER_COLUMNS, ROTH_TAX_STATUS, type BannerAccount } from "../../../definitions/banner";
 import { describe } from "../docs";
-import { ensureGlyph } from "../glyph";
 import { referenceAt } from "../layers";
 import { ROW_WIDTH } from "./detailsRow";
 
@@ -53,6 +54,7 @@ const SHOWS: Record<string, string[]> = {
 export interface SummaryBannerDeps {
   figure: ComponentSetNode;
   link: ComponentSetNode;
+  expandableDetail: ComponentSetNode;
 }
 
 export function summaryBannerSpec(kit: Kit, deps: SummaryBannerDeps): ComponentSetSpec {
@@ -112,10 +114,9 @@ export function summaryBannerSpec(kit: Kit, deps: SummaryBannerDeps): ComponentS
           return l;
         };
         const trigger = async (words: string) => {
-          const t = ensureFrame(detail, "Trigger", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/4"), padding: zero, radius: none }, 0);
-          const l = await text(t, "Label", words, "Label", "text/muted-on-tint", 0);
-          const g = ensureGlyph(kit, t, "Chevron", "chevron", "text/muted-on-tint", 1);
-          prune(t, [l, g]);
+          const t = await ensureInstance(detail, "Trigger", variantOf(deps.expandableDetail, { Expanded: "false", State: "default" }), 0);
+          setProps(t, { Label: words });
+          if (!t.isExposedInstance) t.isExposedInstance = true;
           return t;
         };
 

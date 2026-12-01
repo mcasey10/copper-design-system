@@ -1,0 +1,23 @@
+<button
+  #button
+  class="cu-kebab__button"
+  type="button"
+  aria-haspopup="menu"
+  [attr.aria-label]="label()"
+  [attr.aria-expanded]="open() ? 'true' : 'false'"
+  [attr.aria-controls]="menuId"
+  [style.anchor-name]="anchor"
+  (click)="toggle()"
+  (keydown)="onButtonKey($event)"
+>
+  <svg class="cu-kebab__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="glyph" /></svg>
+</button>
+<cu-popover class="cu-kebab__menu" popover="manual" [id]="menuId" [style.position-anchor]="anchor">
+  <div class="cu-kebab__items" role="menu" [attr.aria-label]="label()">
+    @for (item of items(); track $index) {
+      <button #item class="cu-kebab__item cu-text-body" type="button" role="menuitem" tabindex="-1" (click)="choose($index)" (keydown)="onItemKey($event, $index)">
+        {{ item }}
+      </button>
+    }
+  </div>
+</cu-popover>

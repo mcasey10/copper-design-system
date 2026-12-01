@@ -1,0 +1,51 @@
+/* Data/Expandable detail. Every value is a token. The trigger: a size/16 line, the label (Label) and the 16px chevron
+   space/4 apart, in text/muted-on-tint, text/primary under the pointer; its focus ring 2px focus/ring inside it (a
+   tightly packed line, as the Details row's). Open, the chevron turns over and the panel, a Popover, sits space/8 below
+   the line, its left edge on the trigger's, moving above when there's no room below. Nothing follows the Density mode. */
+:host {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.cu-expandable__trigger {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cu-space-4);
+  height: var(--cu-size-16);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cu-color-text-muted-on-tint);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cu-expandable__trigger:hover {
+  color: var(--cu-color-text-primary);
+}
+
+.cu-expandable__trigger:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) * -1);
+}
+
+.cu-expandable__chevron {
+  flex: none;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: currentColor;
+}
+
+.cu-expandable__chevron--open {
+  transform: rotate(180deg);
+}
+
+/* Below the trigger, spanning to its right from its left edge; above it when there's no room below. */
+.cu-expandable__panel {
+  inset: auto;
+  margin: var(--cu-space-8) 0 0;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block;
+}

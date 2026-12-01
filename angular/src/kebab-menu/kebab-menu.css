@@ -1,0 +1,81 @@
+/* Controls/Kebab menu. Every value is a token. The button: a size/24 target, round, the kebab glyph (16) in
+   text/primary; surface/hover under the pointer and while its menu is open; its focus ring 2px focus/ring outside it
+   (3px away), round. The menu: a Popover size/160 wide (Popover's own is size/320), space/8 below the button, its right
+   edge on the button's, moving above when there's no room below; its items size/32 tall, space/8 at their sides,
+   radius/sm, Body text/primary, surface/hover under the pointer, their focus ring inside them (a tightly packed list).
+   Nothing follows the Density mode. */
+:host {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.cu-kebab__button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cu-size-24);
+  height: var(--cu-size-24);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cu-radius-pill);
+  background: transparent;
+  color: var(--cu-color-text-primary);
+  cursor: pointer;
+}
+
+.cu-kebab__button:hover,
+.cu-kebab__button[aria-expanded="true"] {
+  background: var(--cu-color-surface-hover);
+}
+
+.cu-kebab__button:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}
+
+.cu-kebab__icon {
+  flex: none;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: currentColor;
+}
+
+/* Below the button, spanning to its left from its right edge; above it when there's no room below. */
+.cu-kebab__menu {
+  width: var(--cu-size-160);
+  inset: auto;
+  margin: var(--cu-space-8) 0 0;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+}
+
+.cu-kebab__items {
+  display: flex;
+  flex-direction: column;
+}
+
+.cu-kebab__item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: var(--cu-size-32);
+  margin: 0;
+  padding: 0 var(--cu-space-8);
+  border: 0;
+  border-radius: var(--cu-radius-sm);
+  background: transparent;
+  color: var(--cu-color-text-primary);
+  text-align: start;
+  cursor: pointer;
+}
+
+.cu-kebab__item:hover {
+  background: var(--cu-color-surface-hover);
+}
+
+.cu-kebab__item:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) * -1);
+}

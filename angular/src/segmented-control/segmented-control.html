@@ -1,0 +1,20 @@
+<span class="cu-segmented__frame">
+  <span [class]="sizeClass()" role="radiogroup" [attr.aria-label]="label()">
+    @for (segment of segments(); track segment.value) {
+      <label class="cu-segmented__segment" [class.cu-segmented__segment--selected]="selected() === segment.value">
+        <input
+          class="cu-segmented__input"
+          type="radio"
+          [name]="name"
+          [value]="segment.value"
+          [checked]="selected() === segment.value"
+          (change)="choose(segment.value)"
+        />
+        @if (iconsShown()) {
+          <svg class="cu-segmented__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="segment.glyph" /></svg>
+        }
+        <span class="cu-segmented__label cu-text-body-strong">{{ segment.words }}</span>
+      </label>
+    }
+  </span>
+</span>

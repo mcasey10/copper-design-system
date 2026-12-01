@@ -7,8 +7,9 @@
    the notice taller than its text (a notice without a title stays 52); it takes no room when there is none. Warning:
    status/warning-surface, the warning icon in status/warning-icon, and a stroke/accent bar in status/warning-accent down
    the left edge. Neutral:
-   status/neutral-surface, the information icon in status/neutral-icon, and a stroke/1 border/subtle border. The bar and
-   the border are inset shadows, inside the notice as Figma draws its strokes, so neither moves the content: both tones
+   status/neutral-surface, the information icon in status/neutral-icon, and a stroke/1 border/subtle border. Success:
+   status/info-surface, the success icon (a check in a ring) in status/success-icon, and a stroke/1 status/success-border
+   border (decorative: the icon and the words say what it is). The bar and the borders are inset shadows, inside the notice as Figma draws its strokes, so neither moves the content: both tones
    start their icon space/16 from the edge, and a notice with a title is 72 tall. Nothing follows the Density mode. */
 :host {
   display: block;
@@ -33,6 +34,11 @@
   box-shadow: inset 0 0 0 var(--cu-stroke-1) var(--cu-color-border-subtle);
 }
 
+.cu-notice--success {
+  background: var(--cu-color-status-info-surface);
+  box-shadow: inset 0 0 0 var(--cu-stroke-1) var(--cu-color-status-success-border);
+}
+
 .cu-notice__icon {
   flex: none;
   display: flex;
@@ -51,6 +57,10 @@
 
 .cu-notice--neutral .cu-notice__glyph {
   fill: var(--cu-color-status-neutral-icon);
+}
+
+.cu-notice--success .cu-notice__glyph {
+  fill: var(--cu-color-status-success-icon);
 }
 
 .cu-notice__text {

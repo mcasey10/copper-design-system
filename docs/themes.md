@@ -57,6 +57,9 @@ Every value is an alias to a primitive. Reference's value is beside it for compa
 | `status/critical` | #962239 | `crimson/725` | #A8132F | `crimson/700` |
 | `status/neutral-surface` | #F4F2ED | `stone/100` | #F8F8F7 | `neutral/60` |
 | `status/neutral-icon` | #545F5D | `slate/675` | #636969 | `neutral/650` |
+| `status/neutral-solid` | #5E6967 | `slate/650` | #717777 | `neutral/600` |
+| `status/info-solid` | #1D5A87 | `petrol/700` | #1255CC | `blue/700` |
+| `status/success-solid` | #2A7140 | `green/725` | #007A00 | `green/700` |
 | `finance/gain` | #2A7140 | `green/725` | #007A00 | `green/700` |
 | `finance/loss` | #962239 | `crimson/725` | #A8132F | `crimson/700` |
 | `finance/toward` | #2A7140 | `green/725` | #007A00 | `green/700` |
@@ -85,8 +88,9 @@ Every value is an alias to a primitive. Reference's value is beside it for compa
   coach-mark beacon is copper.
 - **Hover and pressed.** A primary button's verdigris darkens a step under the pointer and two steps while
   pressed. A secondary button takes warm stone tints.
-- **Status.** Summary and success banners use a cooler verdigris-blue, so they stand apart from the stone
-  surfaces. The warning badge is a deeper burnt amber, so its label can be white.
+- **Status.** Summary banners and success notices use a cooler verdigris-blue, so they stand apart from the stone
+  surfaces. The warning badge is a deeper burnt amber, so its label can be white. The neutral, info and success
+  badges take the muted slate, the link's petrol blue and the gain green, each with a white label.
 - **Finance.** The gain green is softer. Loss is a wine crimson, well away from the original red
   (ΔE2000 ≥ 5); errors and destructive actions share it.
 - **Chart.** The fills are deepened (verdigris, copper, slate) so their labels can be white, where
@@ -118,7 +122,7 @@ value for the same thing, Reference keeps one.
 | `surface/scrim` | #000000 at 30% | Behind a dialog |
 | `border/default` | #E0E0E0 | Frames, table headers, dialogs |
 | `border/subtle` | #E8E9E9 | Row dividers, card borders |
-| `border/strong` | #040505 | Input fields, secondary buttons, toggles |
+| `border/strong` | #040505 | Input fields, secondary buttons, segmented controls |
 | `border/summary` | #C8D8D4 | Dividers in a summary banner (decorative) |
 | `border/disabled` | #9B9B9B | A disabled secondary button |
 | `border/transparent` | #000000 at 0% | Primary and link buttons' borders, which keep their width but aren't drawn (decorative) |
@@ -130,14 +134,14 @@ value for the same thing, Reference keeps one.
 | `text/link` | #1255CC | Links and ghost buttons |
 | `text/link-hover` | #0D3D9E | Links on hover |
 | `text/disabled` | #9B9B9B | Disabled secondary controls |
-| `accent/default` | #040505 | Primary buttons, active toggle segments, the selected tab's indicator |
+| `accent/default` | #040505 | Primary buttons, the selected segment of a segmented control, the selected tab's indicator |
 | `accent/hover` | #232525 | A primary button under the pointer |
 | `accent/pressed` | #343737 | A primary button while it's pressed |
 | `accent/beacon` | #007873 | The coach-mark beacon |
 | `focus/ring` | #1255CC | The 2px focus ring |
-| `status/info-surface` | #E8F5F0 | Summary and success banners |
-| `status/success-border` | #5DCAA5 | A success banner's border |
-| `status/success-icon` | #007A00 | The success check |
+| `status/info-surface` | #E8F5F0 | Summary banners and success notices |
+| `status/success-border` | #5DCAA5 | A success notice's edge |
+| `status/success-icon` | #007A00 | The success icon (a check in a ring) |
 | `status/warning-surface` | #FFF8E8 | Warning notices, a row that needs attention |
 | `status/warning-accent` | #FFAD00 | The decorative bar on a warning notice or row |
 | `status/warning-icon` | #A35B00 | The warning icon |
@@ -145,6 +149,9 @@ value for the same thing, Reference keeps one.
 | `status/critical` | #A8132F | Errors and destructive actions |
 | `status/neutral-surface` | #F8F8F7 | Neutral notices |
 | `status/neutral-icon` | #636969 | The information icon of a neutral notice |
+| `status/neutral-solid` | #717777 | Neutral badges (chosen for Copper, not measured: the muted grey) |
+| `status/info-solid` | #1255CC | Info badges (chosen for Copper, not measured: the link blue) |
+| `status/success-solid` | #007A00 | Success badges (chosen for Copper, not measured: the gain green) |
 | `finance/gain` | #007A00 | Gains, with + or an up arrow |
 | `finance/loss` | #A8132F | Losses, with − or a down arrow |
 | `finance/toward` | #007A00 | An impact toward the target allocation |

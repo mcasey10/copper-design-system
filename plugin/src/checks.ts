@@ -57,9 +57,10 @@
 //      its padding (space/16 above and below, space/24 at the sides), each column's side padding (space/12) and gap
 //      (space/4), the value row's height (size/32) and the detail line's (size/16), nothing bound to a Density variable;
 //      text styles (labels Eyebrow, the sale total Title, the rate Body-strong, the YTD lines and the share Label, the tax
-//      and the penalty Heading, the triggers' labels Label); the gains and the impact lines exposed Figures (large,
-//      small); Change and Target allocation Link (sm) instances; Change shown by Show change and absent in a Roth IRA, Breakdown by Show breakdown, Why? by
-//      Show why and absent in a taxable account.
+//      and the penalty Heading); the gains and the impact lines exposed Figures (large, small); Change and Target
+//      allocation Link (sm) instances; Breakdown and Why? exposed, closed Expandable detail instances saying Breakdown
+//      and Why?; Change shown by Show change and absent in a Roth IRA, Breakdown by Show breakdown, Why? by Show why and
+//      absent in a taxable account.
 //  11. No Button instance, on any page and nested ones included, draws a stroke its main component doesn't (primary's and
 //      the link kind's strokes are border/transparent; a paint's own opacity doesn't reach instances).
 //  12. Link: its Label in Label-link (sm) or Body-link (md), underlined; no Link instance, on any page and nested ones
@@ -81,14 +82,41 @@
 //      instance on any page, nested ones included (each coach mark's tip): exactly one drop shadow, its color, offset y
 //      and blur bound to shadow/popover, elevation/popover-y and elevation/popover-blur and drawn from them in the
 //      instance's theme (a main's stored shadow color isn't what it draws, so instances are read); surface/raised; a
-//      1px (stroke/1) border/subtle edge on every side; radius/md; its Content slot; the accent bar, an
-//      accent/beacon stroke/accent line on its top, shown exactly when Show accent is on. At least one instance with
-//      the accent and one without.
+//      1px (stroke/1) border/subtle edge on every side; radius/md; its width bound to size/320 (a Kebab menu's menu to
+//      size/160); its Content slot; the accent bar, an accent/beacon stroke/accent line on its top, shown exactly when
+//      Show accent is on. At least one instance with the accent and one without.
 //  16. Coach mark: its target and beacon size/24, its dot size/12 (row 4). Every Coach mark instance on any page: a
 //      size/12 accent/beacon dot in a size/24 target, surface/hover only when hovered, a focus ring only when focused;
 //      closed, no tip; expanded, a visible Popover instance "Tip", absolute at (−296, 32) (right edges aligned, 8 below
 //      the beacon), its accent on, its slot's "Tip text" in Body and text/primary with words in it, and "Got it" a
 //      primary sm Button filling the tip, labeled Got it. At least one open and one closed instance.
+//  17. Badge: in the set, each variant's icon is its Icon's glyph (warning, clock, info, check). Every Badge instance on
+//      any page, nested ones included: its tone's fill and ink (warning status/warning-solid with text/on-warning;
+//      neutral, info, success status/neutral-solid, status/info-solid, status/success-solid with text/on-solid) for the
+//      label and the icon, the icon shown exactly when Show icon is on. At least one instance of each tone.
+//  18. Segmented control: its labels Body-strong (row 2); its padding space/2, its border stroke/control (md) or stroke/1
+//      (sm), each segment size/32 or size/28 tall with space/16 or space/12 at its sides and space/6 before its label,
+//      md's icons size/16 (row 4), nothing bound to a Density variable. In the set, md's icons are the automated and
+//      manual glyphs, sm has none, and the border counts in the layout. Every instance on any page: surface/raised, a
+//      border/strong border on every side, radius/pill; the selected segment accent/default with text/on-solid label and icon, the
+//      other no fill (surface/hover when hovered) with text/primary; the focus ring exactly when focused; md's icons
+//      following Show icons. At least one md and one sm instance with each segment selected.
+//  19. Kebab menu: its target, its button size/24 and its icon size/16 (row 4); in the set, the icon is the kebab glyph.
+//      Every instance on any page: the button size/24, its icon text/primary, surface/hover when hovered or open (no
+//      fill otherwise), the focus ring only when focused and closed; closed, no menu; open, a visible Popover instance
+//      "Menu" 160 wide, its width bound to size/160, absolute at (−136, 32) (right edges aligned, 8 below the button), no
+//      accent, its slot's "Items" holding Item 1 and Item 2, each size/32 tall with words in Body and text/primary, Item 2
+//      surface/hover exactly when hovered, Item 1's focus ring exactly when focused. At least one closed instance, and
+//      one open instance in each State (the items' hover and focus show only in an open menu).
+//  20. Expandable detail: its label Label (row 2); its line size/16, its gap space/4, its chevron size/16 (row 4); in the
+//      set, the chevron glyph. Every instance on any page, the Summary banner's included: the label and the chevron in
+//      text/muted-on-tint (text/primary when hovered), the chevron turned over exactly when open, the focus ring exactly
+//      when focused; closed, no panel; open, a visible Popover instance "Panel" absolute at (0, 24) (left edges aligned, 8
+//      below the line), no accent, its slot's "Detail text" in Body and text/primary with words in it. At least one open
+//      and one closed.
+//  21. Notice: every instance on any page draws its tone's surface and icon color, and its edge (neutral border/subtle,
+//      success status/success-border, a 1px stroke/1 on every side; warning none). At least one instance of each tone.
+//      Row 8 holds the same looks for the set (success: status/info-surface, the success glyph in status/success-icon).
 //   9. Figure: its value in its Direction's color (none text/primary, gain finance/gain, loss finance/loss, toward
 //      finance/toward, away finance/away). Fund row: in automated and active rows the estimated gains and the Impact are
 //      exposed Figure instances (medium for the gains, small for the Impact), and the set has no text property for them.
@@ -169,6 +197,7 @@ interface PlacedInstance {
 }
 const PLACED: Record<string, PlacedInstance[]> = {
   "Controls/Link": [], "Controls/Radio": [], "Data/Allocation stacked bar": [], "Overlay/Popover": [], "Feedback/Coach mark": [],
+  "Data/Badge": [], "Controls/Segmented control": [], "Controls/Kebab menu": [], "Data/Expandable detail": [], "Feedback/Notice": [],
 };
 
 async function readInstances(pages: readonly PageNode[]): Promise<void> {
@@ -273,6 +302,8 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Controls/Checkbox": () => ({ Label: "Label" }),
   "Controls/Link": (p) => ({ Label: p.Size === "sm" ? "Label-link" : "Body-link" }),
   "Controls/Radio": () => ({ Label: "Body-medium" }),
+  "Controls/Segmented control": () => ({ "Segment 1 › Label": "Body-strong", "Segment 2 › Label": "Body-strong" }),
+  "Data/Expandable detail": () => ({ Label: "Label" }),
   "Data/Allocation stacked bar": (p) => ({
     "Legend › Stocks › Label": "Caption",
     "Legend › Bonds › Label": "Caption",
@@ -325,13 +356,12 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
       "Tax rate › Value › Text": "Body-strong",
       "Tax › Label": "Eyebrow",
       "Tax › Value › Text": "Heading",
-      "Tax › Detail › Trigger › Label": "Label",
       "Impact › Label": "Eyebrow",
     };
     if (type === "taxable") {
       Object.assign(styles, { "YTD realized › Label": "Eyebrow", "YTD realized › Value › Line 1": "Label", "YTD realized › Value › Line 2": "Label", "Short term gains › Label": "Eyebrow", "Long term gains › Label": "Eyebrow" });
     } else {
-      Object.assign(styles, { "Gain loss › Label": "Eyebrow", "Penalty › Label": "Eyebrow", "Penalty › Value › Text": "Heading", "Penalty › Detail › Trigger › Label": "Label" });
+      Object.assign(styles, { "Gain loss › Label": "Eyebrow", "Penalty › Label": "Eyebrow", "Penalty › Value › Text": "Heading" });
     }
     return styles;
   },
@@ -440,6 +470,56 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   }
   // Link hugs its line: no size of its own; nothing in it is bound to a Density variable (checked below).
   if (setName === "Controls/Link") return [];
+  if (setName === "Controls/Segmented control") {
+    const each: Binding[] = [];
+    for (const name of ["Segment 1", "Segment 2"]) {
+      const segment = variant.findChild((n) => n.type === "FRAME" && n.name === name) as FrameNode | null;
+      const side = sp(md ? "space/16" : "space/12");
+      each.push(
+        [segment, "height", ...s(md ? "size/32" : "size/28")],
+        [segment, "paddingLeft", ...side],
+        [segment, "paddingRight", ...side],
+        [segment, "itemSpacing", ...sp("space/6")]
+      );
+      if (md) {
+        const icon = segment?.findChild((n) => n.type === "FRAME" && n.name === "Icon") ?? null;
+        each.push([icon, "width", ...s("size/16")], [icon, "height", ...s("size/16")]);
+      }
+    }
+    const border = s(md ? "stroke/control" : "stroke/1");
+    return [
+      [variant, "paddingTop", ...sp("space/2")],
+      [variant, "paddingBottom", ...sp("space/2")],
+      [variant, "paddingLeft", ...sp("space/2")],
+      [variant, "paddingRight", ...sp("space/2")],
+      [variant, "strokeTopWeight", ...border],
+      [variant, "strokeRightWeight", ...border],
+      [variant, "strokeBottomWeight", ...border],
+      [variant, "strokeLeftWeight", ...border],
+      ...each,
+    ];
+  }
+  if (setName === "Controls/Kebab menu") {
+    const button = variant.findChild((n) => n.type === "FRAME" && n.name === "Button") as FrameNode | null;
+    const icon = button?.findChild((n) => n.type === "FRAME" && n.name === "Icon") ?? null;
+    return [
+      [variant, "width", ...s("size/24")],
+      [variant, "height", ...s("size/24")],
+      [button, "width", ...s("size/24")],
+      [button, "height", ...s("size/24")],
+      [icon, "width", ...s("size/16")],
+      [icon, "height", ...s("size/16")],
+    ];
+  }
+  if (setName === "Data/Expandable detail") {
+    const chevron = variant.findChild((n) => n.type === "FRAME" && n.name === "Chevron");
+    return [
+      [variant, "height", ...s("size/16")],
+      [variant, "itemSpacing", ...sp("space/4")],
+      [chevron, "width", ...s("size/16")],
+      [chevron, "height", ...s("size/16")],
+    ];
+  }
   if (setName === "Overlay/Popover") {
     const accent = variant.findChild((n) => n.type === "FRAME" && n.name === "Accent");
     const content = variant.findChild((n) => n.name === "Content");
@@ -686,7 +766,7 @@ const LOT_CELLS = ["Shares to sell", "Shares owned", "Total cost", "Est gain los
 /** Components that are the same in both densities: nothing in them may be bound to a Density variable. */
 const SAME_IN_BOTH_DENSITIES = [
   "Controls/Checkbox", "Controls/Link", "Controls/Radio", "Data/Badge", "Data/Figure", "Data/Summary banner", "Data/Allocation stacked bar",
-  "Overlay/Popover",
+  "Overlay/Popover", "Controls/Segmented control", "Controls/Kebab menu", "Data/Expandable detail",
 ];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -829,9 +909,10 @@ function totalsProblems(set: ComponentNode | ComponentSetNode): string[] {
 // ---------------------------------------------------------------- 8. Notice
 
 /** Each tone's surface, glyph and icon color (written here, not read from the spec). */
-const NOTICE_LOOK: Record<string, { fill: string; glyph: keyof typeof GLYPHS; ink: string }> = {
+const NOTICE_LOOK: Record<string, { fill: string; glyph: keyof typeof GLYPHS; ink: string; border?: string }> = {
   warning: { fill: "status/warning-surface", glyph: "warning", ink: "status/warning-icon" },
-  neutral: { fill: "status/neutral-surface", glyph: "info", ink: "status/neutral-icon" },
+  neutral: { fill: "status/neutral-surface", glyph: "info", ink: "status/neutral-icon", border: "border/subtle" },
+  success: { fill: "status/info-surface", glyph: "success", ink: "status/success-icon", border: "status/success-border" },
 };
 
 function noticeProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -857,7 +938,8 @@ function noticeProblems(set: ComponentNode | ComponentSetNode): string[] {
     } else {
       if (bar) problems.push(`${at}: has a bar; only the warning tone has one`);
       const weights = [variant.strokeTopWeight, variant.strokeRightWeight, variant.strokeBottomWeight, variant.strokeLeftWeight];
-      if (paintVar(variant.strokes) !== color(k, "border/subtle").id || weights.join(",") !== "1,1,1,1") problems.push(`${at}: its border isn't a 1px border/subtle stroke on every side`);
+      const border = look.border ?? "border/subtle";
+      if (paintVar(variant.strokes) !== color(k, border).id || weights.join(",") !== "1,1,1,1") problems.push(`${at}: its border isn't a 1px ${border} stroke on every side`);
     }
     if (variant.strokesIncludedInLayout) problems.push(`${at}: its border counts in the layout (the notice would grow by 2)`);
     const action = layerAt(variant, ["Action"]) as FrameNode | null;
@@ -958,6 +1040,15 @@ function bannerProblems(set: ComponentNode | ComponentSetNode): string[] {
     if (!node) problems.push(`${set.name} / ${variant.name}: no ${path.join(" › ")}`);
     else if (node.componentPropertyReferences?.visible?.split("#")[0] !== prop) problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} isn't shown by ${prop}`);
   };
+  // Breakdown and Why?: closed Expandable detail instances, exposed, with their words.
+  const detailAt = (variant: ComponentNode, path: string[], words: string) => {
+    const d = layerAt(variant, path) as InstanceNode | null;
+    const main = d?.type === "INSTANCE" ? mainOf(d) : null;
+    if (typeof main === "string") problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")}: ${main}`);
+    else if (!d || d.type !== "INSTANCE" || !d.isExposedInstance || main?.parent?.name !== "Data/Expandable detail" || main.name.indexOf("Expanded=false") < 0) {
+      problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} isn't an exposed, closed Expandable detail instance`);
+    } else if (textProp(d, "Label") !== words) problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} doesn't say ${words}`);
+  };
   for (const variant of variantsOf(set)) {
     const type = propsOf(variant)["Account type"];
     const at = `${set.name} / ${variant.name}`;
@@ -985,7 +1076,9 @@ function bannerProblems(set: ComponentNode | ComponentSetNode): string[] {
     } else {
       figureAt(variant, ["Gain loss", "Value", "Figure"], "large");
       shownBy(variant, ["Penalty", "Detail", "Trigger"], "Show why");
+      detailAt(variant, ["Penalty", "Detail", "Trigger"], "Why?");
     }
+    detailAt(variant, ["Tax", "Detail", "Trigger"], "Breakdown");
     figureAt(variant, ["Impact", "Value", "Line 1"], "small");
     figureAt(variant, ["Impact", "Value", "Line 2"], "small");
     linkAt(variant, ["Impact", "Detail", "Link"]);
@@ -1143,6 +1236,16 @@ const boolProp = (instance: InstanceNode, name: string): boolean | undefined => 
   return key === undefined ? undefined : props[key].value === true;
 };
 
+/** Whether a Popover instance is a Kebab menu's menu: its parent is a Kebab menu variant or an instance of one. */
+function inKebabMenu(instance: InstanceNode): boolean {
+  const parent = instance.parent;
+  if (!parent || instance.name !== "Menu") return false;
+  if (parent.type === "COMPONENT") return parent.parent?.type === "COMPONENT_SET" && parent.parent.name === "Controls/Kebab menu";
+  if (parent.type !== "INSTANCE") return false;
+  const main = mainOf(parent);
+  return typeof main !== "string" && main.parent?.name === "Controls/Kebab menu";
+}
+
 /** Row 15: every Popover instance on any page, nested ones included (the coach mark's tips), draws the surface. */
 function popoverProblems(): string[] {
   const k = theKit();
@@ -1156,7 +1259,8 @@ function popoverProblems(): string[] {
     const oneEach = STROKE_WIDTHS.every((f) => boundId(instance, f) === size(k, "stroke/1").id);
     if (paintVar(instance.strokes) !== color(k, "border/subtle").id || !oneEach) problems.push(`${at}: its edge isn't a 1px (stroke/1) border/subtle stroke on every side`);
     if (RADII.some((f) => boundId(instance, f) !== space(k, "radius/md").id)) problems.push(`${at}: its corners aren't radius/md`);
-    if (boundId(instance, "width") !== size(k, "size/320").id) problems.push(`${at}: its width isn't size/320`);
+    const width = inKebabMenu(instance) ? "size/160" : "size/320";
+    if (boundId(instance, "width") !== size(k, width).id) problems.push(`${at}: its width isn't ${width}`);
     if (!instance.findChild((n) => n.name === "Content")) problems.push(`${at}: it has no Content slot`);
     const accent = instance.findChild((n) => n.type === "FRAME" && n.name === "Accent") as FrameNode | null;
     const shown = boolProp(instance, "Show accent");
@@ -1237,6 +1341,281 @@ function coachMarkProblems(): string[] {
   return problems;
 }
 
+// ---------------------------------------------------------------- 17–21: Badge, Segmented control, Kebab menu, Expandable detail, Notice, read in instances
+
+/** A text component property's value on an instance, by name ("Label"). */
+const textProp = (instance: InstanceNode, name: string): string | undefined => {
+  const props = instance.componentProperties;
+  const key = Object.keys(props).find((k) => k.split("#")[0] === name);
+  return key === undefined ? undefined : String(props[key].value);
+};
+
+/** Whether a glyph frame (in a main) draws `glyph`: the path it was drawn from, kept in its plugin data. */
+const drawsGlyph = (frame: SceneNode | null, glyph: keyof typeof GLYPHS) =>
+  !!frame && frame.type === "FRAME" && frame.getPluginData("svg").indexOf(GLYPHS[glyph]) >= 0;
+
+/** A glyph frame's shape's color variable. */
+const glyphInk = (frame: SceneNode | null): string | undefined => {
+  const shape = frame && "findChild" in frame ? (frame as FrameNode).findChild((n) => n.name === "Glyph") : null;
+  return shape ? paintVar((shape as VectorNode).fills) : undefined;
+};
+
+/** A frame's focus ring: Foundry's "Focus ring" layer, a direct child. */
+const hasRing = (node: SceneNode | null) => !!node && "findChild" in node && !!(node as FrameNode).findChild((n) => n.name === "Focus ring");
+
+/** Badge's tones and icons (written here, not read from the spec). */
+const BADGE_LOOK: Record<string, { fill: string; ink: string }> = {
+  warning: { fill: "status/warning-solid", ink: "text/on-warning" },
+  neutral: { fill: "status/neutral-solid", ink: "text/on-solid" },
+  info: { fill: "status/info-solid", ink: "text/on-solid" },
+  success: { fill: "status/success-solid", ink: "text/on-solid" },
+};
+const BADGE_GLYPH: Record<string, keyof typeof GLYPHS> = { warning: "warning", clock: "clock", info: "info", check: "check" };
+
+/** Row 17, in the set: every variant's icon is its Icon's glyph (the glyph's path is kept in its main's frame). */
+function badgeGlyphProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const glyph = BADGE_GLYPH[p.Icon];
+    if (!glyph || !BADGE_LOOK[p.Tone]) problems.push(`${set.name} / ${variant.name}: no look for Tone ${p.Tone} and Icon ${p.Icon}`);
+    else if (!drawsGlyph(variant.findChild((n) => n.name === "Icon"), glyph)) problems.push(`${set.name} / ${variant.name}: its icon isn't the ${glyph} glyph`);
+  }
+  return problems;
+}
+
+/** Row 17, in instances: every Badge instance on any page (nested ones included) draws its tone's fill, ink and icon. */
+function badgeProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const tones = new Set<string>();
+  for (const { where, instance, props } of PLACED["Data/Badge"]) {
+    const at = `Data/Badge: ${where}`;
+    const look = BADGE_LOOK[props.Tone];
+    if (!look) {
+      problems.push(`${at}: no look for Tone ${props.Tone}`);
+      continue;
+    }
+    tones.add(props.Tone);
+    if (paintVar(instance.fills) !== color(k, look.fill).id) problems.push(`${at}: its fill isn't ${look.fill}`);
+    const label = instance.findChild((n) => n.type === "TEXT" && n.name === "Label") as TextNode | null;
+    if (!label || paintVar(label.fills) !== color(k, look.ink).id) problems.push(`${at}: its label isn't ${look.ink}`);
+    const icon = instance.findChild((n) => n.type === "FRAME" && n.name === "Icon") as FrameNode | null;
+    if (!icon || glyphInk(icon) !== color(k, look.ink).id) problems.push(`${at}: its icon isn't ${look.ink}`);
+    else if (icon.visible !== (boolProp(instance, "Show icon") !== false)) problems.push(`${at}: its icon doesn't follow Show icon`);
+  }
+  for (const tone of Object.keys(BADGE_LOOK)) if (!tones.has(tone)) problems.push(`Data/Badge: no ${tone} instance on any page to read`);
+  return problems;
+}
+
+/**
+ * Row 18, in the set: md's icons are the automated and the manual glyphs, sm has none; the border counts in the layout
+ * (an instance takes it from its main, and a check of what instances draw can't read it).
+ */
+function segmentedGlyphProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const md = propsOf(variant).Size === "md";
+    if (!variant.strokesIncludedInLayout) problems.push(`${set.name} / ${variant.name}: its border doesn't count in the layout (the padding would sit under it)`);
+    for (const [i, glyph] of (["automated", "manual"] as const).entries()) {
+      const icon = layerAt(variant, [`Segment ${i + 1}`, "Icon"]);
+      if (md && !drawsGlyph(icon, glyph)) problems.push(`${set.name} / ${variant.name}: Segment ${i + 1}'s icon isn't the ${glyph} glyph`);
+      if (!md && icon) problems.push(`${set.name} / ${variant.name}: Segment ${i + 1} has an icon; sm has none`);
+    }
+  }
+  return problems;
+}
+
+/** Row 18, in instances: every Segmented control instance draws its border, its selected segment and its states. */
+function segmentedProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const { where, instance, props } of PLACED["Controls/Segmented control"]) {
+    const at = `Controls/Segmented control: ${where}`;
+    const md = props.Size === "md";
+    seen.add(`${props.Size} ${props.Selected}`);
+    const border = size(k, md ? "stroke/control" : "stroke/1");
+    if (paintVar(instance.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
+    if (paintVar(instance.strokes) !== color(k, "border/strong").id || STROKE_WIDTHS.some((f) => boundId(instance, f) !== border.id)) {
+      problems.push(`${at}: its border isn't ${md ? "stroke/control" : "stroke/1"} border/strong on every side`);
+    }
+    if (RADII.some((f) => boundId(instance, f) !== space(k, "radius/pill").id)) problems.push(`${at}: it isn't radius/pill`);
+    if (hasRing(instance) !== (props.State === "focus")) problems.push(`${at}: its focus ring doesn't follow its State`);
+    for (const i of [0, 1]) {
+      const segment = instance.findChild((n) => n.type === "FRAME" && n.name === `Segment ${i + 1}`) as FrameNode | null;
+      if (!segment) {
+        problems.push(`${at}: no Segment ${i + 1}`);
+        continue;
+      }
+      const selected = (props.Selected === "first") === (i === 0);
+      const fill = selected ? "accent/default" : props.State === "hover" ? "surface/hover" : undefined;
+      const ink = selected ? "text/on-solid" : "text/primary";
+      const drawn = Array.isArray(segment.fills) && segment.fills.some((f: Paint) => f.visible !== false);
+      if (fill ? paintVar(segment.fills) !== color(k, fill).id : drawn) problems.push(`${at}: Segment ${i + 1} ${fill ? `isn't ${fill}` : "has a fill"}`);
+      if (boundId(segment, "height") !== size(k, md ? "size/32" : "size/28").id) problems.push(`${at}: Segment ${i + 1} isn't ${md ? "size/32" : "size/28"} tall`);
+      const label = segment.findChild((n) => n.type === "TEXT" && n.name === "Label") as TextNode | null;
+      if (!label || !label.characters || paintVar(label.fills) !== color(k, ink).id) problems.push(`${at}: Segment ${i + 1}'s label isn't ${ink}`);
+      const icon = segment.findChild((n) => n.type === "FRAME" && n.name === "Icon") as FrameNode | null;
+      if (md && (!icon || glyphInk(icon) !== color(k, ink).id)) problems.push(`${at}: Segment ${i + 1}'s icon isn't ${ink}`);
+      if (md && icon && icon.visible !== (boolProp(instance, "Show icons") !== false)) problems.push(`${at}: Segment ${i + 1}'s icon doesn't follow Show icons`);
+      if (!md && icon) problems.push(`${at}: Segment ${i + 1} has an icon; sm has none`);
+    }
+  }
+  for (const want of ["md first", "md second", "sm first", "sm second"]) if (!seen.has(want)) problems.push(`Controls/Segmented control: no ${want} instance on any page to read`);
+  return problems;
+}
+
+/** The menu's place: its right edge on the 24px button's, space/8 below it (written here, not read from the spec). */
+const MENU_AT = { x: 24 - 160, y: 24 + 8 };
+
+/** Row 19, in the set: the button's icon is the kebab glyph. */
+function kebabGlyphProblems(set: ComponentNode | ComponentSetNode): string[] {
+  return variantsOf(set)
+    .filter((v) => !drawsGlyph(layerAt(v, ["Button", "Icon"]), "kebab"))
+    .map((v) => `${set.name} / ${v.name}: its icon isn't the kebab glyph`);
+}
+
+/** Row 19, in instances: every Kebab menu instance draws its button, and its menu exactly when expanded. */
+function kebabProblems(): string[] {
+  const k = theKit();
+  const styles = k.styles;
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const { where, instance, props } of PLACED["Controls/Kebab menu"]) {
+    const at = `Controls/Kebab menu: ${where}`;
+    const expanded = props.Expanded === "true";
+    seen.add(props.Expanded);
+    if (expanded) seen.add(`open ${props.State}`);
+    const button = instance.findChild((n) => n.type === "FRAME" && n.name === "Button") as FrameNode | null;
+    if (!button) {
+      problems.push(`${at}: no button to read`);
+      continue;
+    }
+    if (boundId(button, "width") !== size(k, "size/24").id || boundId(button, "height") !== size(k, "size/24").id) problems.push(`${at}: its button isn't size/24`);
+    if (glyphInk(button.findChild((n) => n.name === "Icon")) !== color(k, "text/primary").id) problems.push(`${at}: its icon isn't text/primary`);
+    const tinted = props.State === "hover" || expanded;
+    const filled = Array.isArray(button.fills) && button.fills.some((f: Paint) => f.visible !== false);
+    if (tinted ? paintVar(button.fills) !== color(k, "surface/hover").id : filled) problems.push(`${at}: its button ${tinted ? "isn't surface/hover" : "has a fill at rest"}`);
+    if (hasRing(button) !== (props.State === "focus" && !expanded)) problems.push(`${at}: its button's focus ring doesn't follow its State`);
+    const menu = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Menu") as InstanceNode | null;
+    if (!expanded) {
+      if (menu) problems.push(`${at}: closed, but it has a menu`);
+      continue;
+    }
+    if (!menu || !menu.visible) {
+      problems.push(`${at}: expanded, but it shows no menu`);
+      continue;
+    }
+    const main = mainOf(menu);
+    if (typeof main === "string") problems.push(`${at}: its menu: ${main}`);
+    else if (!main || main.name !== "Overlay/Popover" || main.parent?.type === "COMPONENT_SET") problems.push(`${at}: its menu isn't a Popover instance`);
+    if (boundId(menu, "width") !== size(k, "size/160").id || Math.abs(menu.width - 160) > 0.05) problems.push(`${at}: its menu isn't 160 wide, bound to size/160`);
+    if (menu.layoutPositioning !== "ABSOLUTE" || menu.x !== MENU_AT.x || menu.y !== MENU_AT.y) {
+      problems.push(`${at}: its menu isn't placed below the button, right edges aligned (absolute at ${MENU_AT.x}, ${MENU_AT.y})`);
+    }
+    if (boolProp(menu, "Show accent") === true) problems.push(`${at}: its menu shows the accent`);
+    const items = layerAt(menu, ["Content", "Items"]) as FrameNode | null;
+    const rows = (items?.children ?? []).filter((n) => n.type === "FRAME") as FrameNode[];
+    if (rows.map((n) => n.name).join(",") !== "Item 1,Item 2") {
+      problems.push(`${at}: its menu doesn't hold Item 1 and Item 2`);
+      continue;
+    }
+    for (const [i, item] of rows.entries()) {
+      if (boundId(item, "height") !== size(k, "size/32").id) problems.push(`${at}: ${item.name} isn't size/32 tall`);
+      const label = item.findChild((n) => n.type === "TEXT" && n.name === "Label") as TextNode | null;
+      if (!label || !label.characters || label.textStyleId !== styles.get("Body")?.id || paintVar(label.fills) !== color(k, "text/primary").id) {
+        problems.push(`${at}: ${item.name}'s words aren't Body text/primary`);
+      }
+      const hovered = props.State === "hover" && i === 1;
+      const filled = Array.isArray(item.fills) && item.fills.some((f: Paint) => f.visible !== false);
+      if (hovered ? paintVar(item.fills) !== color(k, "surface/hover").id : filled) problems.push(`${at}: ${item.name} ${hovered ? "isn't surface/hover" : "has a fill"}`);
+      if (hasRing(item) !== (props.State === "focus" && i === 0)) problems.push(`${at}: ${item.name}'s focus ring doesn't follow its State`);
+    }
+  }
+  if (!seen.has("true") || !seen.has("false")) problems.push("Controls/Kebab menu: no open and closed instances on any page to read");
+  // The items' hover and focus show only in an open menu: one open instance in each State, so the row reads them.
+  for (const state of ["default", "hover", "focus"]) if (!seen.has(`open ${state}`)) problems.push(`Controls/Kebab menu: no open ${state} instance on any page to read`);
+  return problems;
+}
+
+/** The trigger's ink by State, and the panel's place below its 16 line (written here, not read from the spec). */
+const DETAIL_INK: Record<string, string> = { default: "text/muted-on-tint", hover: "text/primary", focus: "text/muted-on-tint" };
+const PANEL_AT = { x: 0, y: 16 + 8 };
+
+/** Row 20, in the set: the trigger's glyph is the chevron. */
+function detailGlyphProblems(set: ComponentNode | ComponentSetNode): string[] {
+  return variantsOf(set)
+    .filter((v) => !drawsGlyph(v.findChild((n) => n.name === "Chevron"), "chevron"))
+    .map((v) => `${set.name} / ${v.name}: its chevron isn't the chevron glyph`);
+}
+
+/** Row 20, in instances: every Expandable detail instance (the banner's included) draws its trigger, and its panel exactly when expanded. */
+function detailProblems(): string[] {
+  const k = theKit();
+  const styles = k.styles;
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const { where, instance, props } of PLACED["Data/Expandable detail"]) {
+    const at = `Data/Expandable detail: ${where}`;
+    const expanded = props.Expanded === "true";
+    const ink = DETAIL_INK[props.State];
+    seen.add(props.Expanded);
+    if (boundId(instance, "height") !== size(k, "size/16").id) problems.push(`${at}: its line isn't size/16`);
+    const label = instance.findChild((n) => n.type === "TEXT" && n.name === "Label") as TextNode | null;
+    if (!label || !label.characters || paintVar(label.fills) !== color(k, ink).id) problems.push(`${at}: its label isn't ${ink}`);
+    const chevron = instance.findChild((n) => n.type === "FRAME" && n.name === "Chevron") as FrameNode | null;
+    if (!chevron || glyphInk(chevron) !== color(k, ink).id) problems.push(`${at}: its chevron isn't ${ink}`);
+    else if (Math.abs(Math.abs(chevron.rotation) - (expanded ? 180 : 0)) > 0.5) problems.push(`${at}: its chevron ${expanded ? "isn't turned over" : "is turned"}`);
+    if (hasRing(instance) !== (props.State === "focus")) problems.push(`${at}: its focus ring doesn't follow its State`);
+    const panel = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Panel") as InstanceNode | null;
+    if (!expanded) {
+      if (panel) problems.push(`${at}: closed, but it has a panel`);
+      continue;
+    }
+    if (!panel || !panel.visible) {
+      problems.push(`${at}: expanded, but it shows no panel`);
+      continue;
+    }
+    const main = mainOf(panel);
+    if (typeof main === "string") problems.push(`${at}: its panel: ${main}`);
+    else if (!main || main.name !== "Overlay/Popover" || main.parent?.type === "COMPONENT_SET") problems.push(`${at}: its panel isn't a Popover instance`);
+    if (panel.layoutPositioning !== "ABSOLUTE" || panel.x !== PANEL_AT.x || panel.y !== PANEL_AT.y) {
+      problems.push(`${at}: its panel isn't placed below the line, left edges aligned (absolute at ${PANEL_AT.x}, ${PANEL_AT.y})`);
+    }
+    if (boolProp(panel, "Show accent") === true) problems.push(`${at}: its panel shows the accent`);
+    const words = layerAt(panel, ["Content", "Detail text"]) as TextNode | null;
+    if (!words || words.type !== "TEXT" || !words.characters) problems.push(`${at}: its panel has no words ("Detail text" in its slot)`);
+    else if (words.textStyleId !== styles.get("Body")?.id || paintVar(words.fills) !== color(k, "text/primary").id) problems.push(`${at}: its panel's words aren't Body text/primary`);
+  }
+  if (!seen.has("true") || !seen.has("false")) problems.push("Data/Expandable detail: no open and closed instances on any page to read");
+  return problems;
+}
+
+/** Row 21, in instances: every Notice instance on any page draws its tone's surface, edge and icon color. */
+function noticeInstanceProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const tones = new Set<string>();
+  for (const { where, instance, props } of PLACED["Feedback/Notice"]) {
+    const at = `Feedback/Notice: ${where}`;
+    const look = NOTICE_LOOK[props.Tone];
+    if (!look) {
+      problems.push(`${at}: no look for Tone ${props.Tone}`);
+      continue;
+    }
+    tones.add(props.Tone);
+    if (paintVar(instance.fills) !== color(k, look.fill).id) problems.push(`${at}: its fill isn't ${look.fill}`);
+    if (glyphInk(layerAt(instance, ["Icon", "Glyph"])) !== color(k, look.ink).id) problems.push(`${at}: its icon isn't ${look.ink}`);
+    if (look.border) {
+      const oneEach = STROKE_WIDTHS.every((f) => boundId(instance, f) === size(k, "stroke/1").id);
+      if (paintVar(instance.strokes) !== color(k, look.border).id || !oneEach) problems.push(`${at}: its edge isn't a 1px (stroke/1) ${look.border} stroke on every side`);
+    } else if (instance.strokes.some((paint) => paint.visible !== false) && weighted(instance)) problems.push(`${at}: it draws an edge; the warning tone has its bar`);
+  }
+  for (const tone of Object.keys(NOTICE_LOOK)) if (!tones.has(tone)) problems.push(`Feedback/Notice: no ${tone} instance on any page to read`);
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -1256,9 +1635,17 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Controls/Link", problems: linkStrokeProblems },
     ...rows("Controls/Radio"),
     { component: "Controls/Radio", problems: radioProblems },
+    ...rows("Controls/Segmented control"),
+    { component: "Controls/Segmented control", problems: segmentedGlyphProblems },
+    { component: "Controls/Segmented control", problems: segmentedProblems },
+    ...rows("Controls/Kebab menu"),
+    { component: "Controls/Kebab menu", problems: kebabGlyphProblems },
+    { component: "Controls/Kebab menu", problems: kebabProblems },
     ...rows("Input/Text field"),
     ...rows("Input/Amount input"),
     ...rows("Data/Badge"),
+    { component: "Data/Badge", problems: badgeGlyphProblems },
+    { component: "Data/Badge", problems: badgeProblems },
     ...rows("Data/Figure"),
     { component: "Data/Figure", problems: figureProblems },
     ...rows("Data/Lot detail header"),
@@ -1277,8 +1664,12 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Data/Summary banner", problems: bannerProblems },
     ...rows("Data/Allocation stacked bar"),
     { component: "Data/Allocation stacked bar", problems: barProblems },
+    ...rows("Data/Expandable detail"),
+    { component: "Data/Expandable detail", problems: detailGlyphProblems },
+    { component: "Data/Expandable detail", problems: detailProblems },
     ...rows("Feedback/Notice"),
     { component: "Feedback/Notice", problems: noticeProblems },
+    { component: "Feedback/Notice", problems: noticeInstanceProblems },
     ...rows("Feedback/Coach mark"),
     { component: "Feedback/Coach mark", problems: coachMarkProblems },
     ...rows("Overlay/Popover"),

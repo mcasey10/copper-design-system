@@ -20,6 +20,22 @@
   color: var(--cu-color-text-on-warning);
 }
 
+/* Neutral, info and success: their solid fills with text/on-solid for the label and the glyph. */
+.cu-badge--neutral {
+  background: var(--cu-color-status-neutral-solid);
+  color: var(--cu-color-text-on-solid);
+}
+
+.cu-badge--info {
+  background: var(--cu-color-status-info-solid);
+  color: var(--cu-color-text-on-solid);
+}
+
+.cu-badge--success {
+  background: var(--cu-color-status-success-solid);
+  color: var(--cu-color-text-on-solid);
+}
+
 .cu-badge__icon {
   flex: none;
   width: var(--cu-size-16);

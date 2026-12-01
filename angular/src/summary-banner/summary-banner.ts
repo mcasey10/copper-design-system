@@ -6,13 +6,15 @@
 // its detail line (the sale's share of the portfolio, Change, Breakdown, Why? or Target allocation). The gains and the
 // impact lines are Figures: a gain's color follows its sign, an impact line's its status. A figure not yet known is "—".
 // Labels share one line, values start on one line under them (aligned at their tops) and details share a line. Change
-// and Target allocation are Links (cu-link, sm, with no address, so buttons), Breakdown and Why? triggers; it reports all
-// four (change, breakdown, why, targetAllocation); what they open is the application's. The same in both densities (summary-banner.css). Not a live region: it changes on every
-// recalculation, so the application announces what it needs to.
+// and Target allocation are Links (cu-link, sm, with no address, so buttons) it reports (change, targetAllocation); what
+// they open is the application's. Breakdown and Why? are Expandable details: each opens its own pop-up, whose content the
+// application places in the banner's breakdown or why slot (an element with that attribute). The same in both densities
+// (summary-banner.css). Not a live region: it changes on every recalculation, so the application announces what it
+// needs to.
 import { ChangeDetectionStrategy, Component, computed, input, output, ViewEncapsulation } from "@angular/core";
 import type { VariantValue } from "../../../definitions/components";
 import { BANNER_COLUMNS, ROTH_TAX_STATUS } from "../../../definitions/banner";
-import { GLYPHS } from "../../../definitions/glyphs";
+import { ExpandableDetail } from "../expandable-detail/expandable-detail";
 import { Figure, directionOf } from "../figure/figure";
 import { Link } from "../link/link";
 
@@ -20,7 +22,7 @@ type ImpactStatus = "neutral" | "toward" | "away";
 
 @Component({
   selector: "cu-summary-banner",
-  imports: [Figure, Link],
+  imports: [ExpandableDetail, Figure, Link],
   templateUrl: "./summary-banner.html",
   styleUrl: "./summary-banner.css",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,9 +49,9 @@ export class SummaryBanner {
   readonly penalty = input<string>("N/A");
   /** Show change (boolean property): the Change link under the rate (taxable, traditional IRA). */
   readonly showChange = input<boolean>(true);
-  /** Show breakdown (boolean property): the Breakdown trigger under the tax; off before an amount. */
+  /** Show breakdown (boolean property): the Breakdown expandable detail under the tax; off before an amount. */
   readonly showBreakdown = input<boolean>(true);
-  /** Show why (boolean property): the Why? trigger under the penalty (IRAs). */
+  /** Show why (boolean property): the Why? expandable detail under the penalty (IRAs). */
   readonly showWhy = input<boolean>(true);
   /** Est short term gains (taxable): signed dollars, or "—"; its color follows its sign. */
   readonly estShortTermGains = input<string>("—");
@@ -67,10 +69,6 @@ export class SummaryBanner {
   readonly impact2Status = input<ImpactStatus>("neutral");
   /** Change was activated: the application opens the tax-bracket dialog. */
   readonly change = output<void>();
-  /** Breakdown was activated: the application shows how the tax is estimated. */
-  readonly breakdown = output<void>();
-  /** Why? was activated: the application explains the penalty. */
-  readonly why = output<void>();
   /** Target allocation was activated: the application opens the target allocation dialog. */
   readonly targetAllocation = output<void>();
 
@@ -87,7 +85,4 @@ export class SummaryBanner {
   /** An impact status as a Figure direction. */
   protected impactDirection(status: ImpactStatus): VariantValue<"Data/Figure", "Direction"> {
     return status === "neutral" ? "none" : status;
-  }
-  /** The triggers' chevron, on the 16 × 16 grid. */
-  protected readonly chevron = GLYPHS.chevron;
-}
+  }}

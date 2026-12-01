@@ -74,6 +74,42 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { input: "name", note: "The group's name: every radio of one group shares it, so the arrow keys move between them." },
     ],
   },
+  "Controls/Segmented control": {
+    // A radio group (role radiogroup, named by label) of two native radios drawn as segments. selected (the variant
+    // property Selected) and selectedChange form a two-way pair: in Angular one model(), [(selected)]. Tab enters at the
+    // selected segment; the arrow keys move and select, as native radios do.
+    members: [
+      {
+        event: "selectedChange",
+        note: "The user selected the other segment: a click, an arrow key, or Space on a segment. first | second.",
+      },
+      {
+        input: "label",
+        note:
+          "The group's accessible name, such as Mode or Optimization priority. No Figma property: the visible caption, if " +
+          "any, is the page's.",
+      },
+    ],
+  },
+  "Controls/Kebab menu": {
+    // The menu button pattern: a native button (aria-haspopup menu, aria-expanded, aria-controls) named by label, and a
+    // cu-popover holding a role menu of role menuitem buttons, shown as a native pop-up below the button (right edges
+    // aligned, moving above when there's no room below). expanded (the variant property Expanded) and expandedChange form
+    // a two-way pair: in Angular one model(), [(expanded)]. In Figma the items are layers in the menu's slot, so code's
+    // items input has no Figma property.
+    members: [
+      {
+        event: "expandedChange",
+        note:
+          "The user opened or closed the menu: a click, Enter, Space, Down or Up on the button opens it (focus on the first " +
+          "item, or the last with Up); choosing an item, Escape, Tab, a click outside or opening another pop-up closes it. " +
+          "Focus returns to the button after choosing or Escape.",
+      },
+      { input: "items", note: "The items' words, in order, such as Duplicate and Delete." },
+      { event: "select", note: "The user chose an item (a click, Enter or Space on it): its index in items." },
+      { input: "label", note: "The button's accessible name, such as More options for Scenario 1. Default: More options." },
+    ],
+  },
   "Input/Text field": {
     // When invalid is true, the field shows Helper as the error message.
     stateInputs: { error: "invalid" },
@@ -184,7 +220,9 @@ export const CONTRACT: Record<string, ComponentContract> = {
     // A group named "Sale summary" (<cu-summary-banner>; not a landmark) holding a description list: each column a term (its label)
     // and its value, then its detail line. In Figma the gains and the impact lines are exposed Figures; in code each
     // figure's value (and an impact line's status) is an input, a gain's direction following its sign. Change and Target
-    // allocation are Links (sm) with no address, so buttons; Breakdown and Why? are triggers; the banner reports all four.
+    // allocation are Links (sm) with no address, so buttons the banner reports. Breakdown and Why? are Expandable details
+    // (in Figma nested instances): each opens its own pop-up, whose content the application places in the breakdown or
+    // why slot.
     members: [
       { input: "estShortTermGains", note: "The estimated short-term gains (taxable): signed dollars, or a dash. In Figma the exposed Figure's Value." },
       { input: "estLongTermGains", note: "The estimated long-term gains (taxable), as estShortTermGains." },
@@ -194,9 +232,24 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { input: "impact2", note: "The second impact line." },
       { input: "impact2Status", note: "neutral | toward | away: the second line's direction." },
       { event: "change", note: "Change was activated: the application opens the tax-bracket dialog." },
-      { event: "breakdown", note: "Breakdown was activated: the application shows how the tax is estimated." },
-      { event: "why", note: "Why? was activated: the application explains the penalty." },
+      { slot: "breakdown", note: "What Breakdown opens (under the tax): how the tax is estimated, such as the gains, the losses and the net taxable gain." },
+      { slot: "why", note: "What Why? opens (under the penalty, IRAs): why there is or isn't an early withdrawal penalty." },
       { event: "targetAllocation", note: "Target allocation was activated: the application opens the target allocation dialog." },
+    ],
+  },
+  "Data/Expandable detail": {
+    // A disclosure: a native button (aria-expanded, aria-controls) with the label and the chevron, and a cu-popover shown
+    // as a native pop-up below the trigger (left edges aligned, moving above when there's no room below). expanded (the
+    // variant property Expanded) and expandedChange form a two-way pair: in Angular one model(), [(expanded)]. The
+    // Popover's slot is the default slot: what the trigger opens.
+    members: [
+      {
+        event: "expandedChange",
+        note:
+          "The user opened or closed the detail: a click, Enter or Space on the trigger; Escape, a click outside or opening " +
+          "another pop-up closes it. Focus returns to the trigger after Escape.",
+      },
+      { slot: "default", note: "What the trigger opens: a short detail, such as a tax breakdown." },
     ],
   },
   "Data/Allocation stacked bar": {
@@ -226,8 +279,9 @@ export const CONTRACT: Record<string, ComponentContract> = {
       {
         event: "expandedChange",
         note:
-          "The user opened or closed the tip: a click, Enter or Space on the beacon; Got it, Escape or a click outside " +
-          "closes it. Focus returns to the beacon after Got it or Escape.",
+          "The user opened or closed the tip: a click, Enter or Space on the beacon; Got it, Escape, a click outside or " +
+          "opening another pop-up (a tip, a menu, an expandable detail) closes it. Focus returns to the beacon after Got it " +
+          "or Escape.",
       },
       { input: "tip", note: "The tip's words: one or two sentences about the control beside the beacon." },
       {

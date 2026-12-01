@@ -247,3 +247,28 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The "Beacon" contrast rule gains `surface/hover`, `status/info-surface` and `surface/subtle`. Token descriptions name
   the new uses (`accent/beacon`, `border/subtle`, `size/12`, `size/24`, `stroke/accent`). `definitions/tips.ts` holds
   the coach marks' words that the previews and stories show.
+- Segmented control (Controls): two options side by side in a pill, Size (md / sm) × Selected (first / second) × State
+  (default / hover / focus). md is the mode toggle: 32-tall segments in a 1.5px `border/strong` border, with the
+  automated (a lightning bolt) and manual (a pencil) icons `space/6` from their labels; sm a setting's toggle, such as the
+  optimization priority: 28-tall segments in a 1px border, no icons. The selected segment is `accent/default` with
+  `text/on-solid`; the focus ring goes round the whole control. The same in both densities. In Angular
+  `cu-segmented-control`, a radio group of native radios: `[(selected)]`, `label1`, `label2`, `showIcons`, and `label`
+  for the group's name. A library check reads every instance.
+- Kebab menu (Controls): a three-dot button that opens a short menu of actions, Expanded (false / true) × State. Open,
+  a Popover 160 wide (its width bound to the new `size/160`) below the button, right edges aligned; its items are text
+  layers in the menu's slot, edited on the instance. In Angular `cu-kebab-menu`, the menu button pattern: `items`,
+  `label`, `[(expanded)]`, `select` (the chosen item's index), arrow keys, Home, End, Escape and Tab. A library check
+  reads every instance, its menu's width and items included.
+- Expandable detail (Data): a label with a chevron that opens a short detail below it, Expanded × State. Open, a Popover
+  8 below the trigger's 16-tall line, left edges aligned; its content is the Popover's slot, edited on the instance. In
+  Angular `cu-expandable-detail`, a disclosure: `label`, `[(expanded)]`, the content projected. The Summary banner's
+  Breakdown and Why? are now Expandable details: in Angular the banner takes what they open in its `breakdown` and
+  `why` slots, and no longer reports `breakdown` or `why`.
+- Badge's neutral, info and success tones, on solid fills with `text/on-solid` (new `status/neutral-solid`,
+  `status/info-solid`, `status/success-solid` and the contrast rule "Badge text, solid tones"), and two more icons, info
+  and check: Tone × Icon, 16 variants (the two warning variants keep their names).
+- Notice's success tone, which replaces the success banner: `status/info-surface`, a 1px `status/success-border` edge and
+  a new success icon (a check in a ring) in `status/success-icon`. The token descriptions say "success notice".
+- Pop-ups open one at a time: opening a coach mark's tip, a kebab menu or an expandable detail from its trigger, by mouse
+  or keyboard, closes any other. Four new glyphs (`kebab`, `automated`, `manual`, `success`); `definitions/words.ts`
+  holds the previews' and stories' words, every figure from `definitions/sample.ts`.

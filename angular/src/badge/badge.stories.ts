@@ -13,6 +13,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { GLYPHS } from "../../../definitions/glyphs";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
+import { STATUS_BADGES } from "../../../definitions/words";
 import { WAIT_AND_SAVE } from "../stories/lots";
 import { Badge } from "./badge";
 
@@ -41,7 +42,18 @@ export const WithoutIcon: Story = { name: "Without icon", args: { showIcon: fals
 /** The clock icon, for a holding period. */
 export const Clock: Story = { args: { icon: "clock", label: WAIT_AND_SAVE } };
 
-/** Every variant, laid out like the Figma variant set: so far, the warning tone with each icon. */
+/** An order's statuses: info with the clock while it's processing, success with the check once it's completed. */
+export const Statuses: Story = {
+  render: () => ({
+    template:
+      `<div class="cu-story-row">` +
+      `<cu-badge tone="${STATUS_BADGES.Processing.tone}" icon="${STATUS_BADGES.Processing.icon}" label="${STATUS_BADGES.Processing.label}"></cu-badge>` +
+      `<cu-badge tone="${STATUS_BADGES.Completed.tone}" icon="${STATUS_BADGES.Completed.icon}" label="${STATUS_BADGES.Completed.label}"></cu-badge>` +
+      `<cu-badge tone="neutral" icon="info" label="Note"></cu-badge></div>`,
+  }),
+};
+
+/** Every variant, laid out like the Figma variant set: each tone (rows) with each icon (columns). */
 export const AllVariants: Story = {
   name: "All variants",
   parameters: { controls: { disable: true } },
@@ -78,6 +90,46 @@ export const IconGlyphs: Story = {
     await expect(path("Required")).toBe(GLYPHS.warning);
     await expect(path(WAIT_AND_SAVE)).toBe(GLYPHS.clock);
     await expect(badge(WAIT_AND_SAVE)).toHaveClass("cu-badge--warning");
+  },
+};
+
+/**
+ * Each tone's fill and ink, from its tokens: warning amber with text/on-warning, neutral, info and success their solid
+ * fills with text/on-solid; the icon is the label's color, and the info and check glyphs are the definitions'.
+ */
+export const ToneColors: Story = {
+  name: "Tone colors",
+  tags: ["play-fn"],
+  render: () => ({
+    template:
+      `<div class="cu-story-row"><cu-badge label="Warning"></cu-badge><cu-badge tone="neutral" icon="info" label="Neutral"></cu-badge>` +
+      `<cu-badge tone="info" icon="clock" label="Info"></cu-badge><cu-badge tone="success" icon="check" label="Success"></cu-badge></div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    /** A token's color as the browser computes it (a probe element takes it). */
+    const rgb = (token: string) => {
+      const probe = document.createElement("span");
+      probe.style.color = `var(${token})`;
+      canvasElement.appendChild(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    };
+    const looks: [string, string, string][] = [
+      ["Warning", "--cu-color-status-warning-solid", "--cu-color-text-on-warning"],
+      ["Neutral", "--cu-color-status-neutral-solid", "--cu-color-text-on-solid"],
+      ["Info", "--cu-color-status-info-solid", "--cu-color-text-on-solid"],
+      ["Success", "--cu-color-status-success-solid", "--cu-color-text-on-solid"],
+    ];
+    for (const [label, fill, ink] of looks) {
+      const badge = canvas.getByText(label).closest(".cu-badge") as HTMLElement;
+      await expect(getComputedStyle(badge).backgroundColor).toBe(rgb(fill));
+      await expect(getComputedStyle(badge).color).toBe(rgb(ink));
+      await expect(getComputedStyle(badge.querySelector(".cu-badge__icon") as Element).fill).toBe(rgb(ink));
+    }
+    const path = (label: string) => (canvas.getByText(label).closest(".cu-badge") as HTMLElement).querySelector("path")?.getAttribute("d");
+    await expect(path("Neutral")).toBe(GLYPHS.info);
+    await expect(path("Success")).toBe(GLYPHS.check);
   },
 };
 

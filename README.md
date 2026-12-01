@@ -12,8 +12,9 @@ define is checked for contrast in both themes.
 
 In progress. Today Copper holds its design tokens: primitives, the semantic colors in both themes,
 spacing, sizes, the Default and Compact densities, text styles and the contrast rules. Its components, Button,
-Checkbox, Link, Radio, Text field, Amount input, Badge, Figure, the lot table's parts, Details row, Fund row, Fund
-table header, Summary banner, Allocation stacked bar, Notice, Coach mark and Popover, are coded in Angular (`angular/`), with their Storybook, and built in Figma by Copper's plugin
+Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure, the lot table's parts,
+Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Notice, Coach mark
+and Popover, are coded in Angular (`angular/`), with their Storybook, and built in Figma by Copper's plugin
 from the same definitions. In Figma, a component's documentation link shows in Dev Mode, not in
 Design mode's properties panel.
 [docs/themes.md](docs/themes.md) describes each theme.

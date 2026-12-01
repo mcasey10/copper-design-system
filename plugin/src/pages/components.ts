@@ -24,7 +24,18 @@
 // its accent); it is built before the Coach mark, which nests it and follows Notice in the Feedback section. The coach
 // mark's set sits in a frame of its own that leaves room on the left for its variants' tips, which lie outside the
 // beacon (each tip's right edge is its beacon's), and its previews show the closed beacon at rest, hovered and focused,
-// then an open coach mark in a frame of its own, its tip with the automated and manual modes' words.
+// then an open coach mark in a frame of its own, its tip with the automated and manual modes' words. Since the Kebab menu
+// (Controls) and the Expandable detail (Data, which the Summary banner nests) nest the Popover too, the Overlay section and
+// its Popover are built first of all: a section placed past the end lands last and moves into place as the sections
+// before it are made, so the page's order is unchanged. The Segmented control and the Kebab menu follow Radio in the
+// Controls section (the kebab's set in a frame of its own that leaves room on the left for its menu, as the coach mark's);
+// the Expandable detail goes at the end of the Data section but is built before the Summary banner, which nests it (a
+// component placed past the end lands last, and the banner and the bar then take their places before it). The kebab's
+// and the expandable detail's previews show the closed trigger at rest, hovered and focused, then an open one in a frame
+// of its own: a scenario's Duplicate and Delete (open at rest, hovered and focused, so the items' states have instances
+// to read), and the automated sale's breakdown. Badge's previews add an info badge
+// with the clock (Processing) and a success badge with the check (Completed); Notice's add the success notice for the
+// sample order.
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -54,7 +65,11 @@ import { ensureFundTableHeader } from "../components/fundTableHeader";
 import { noticeSpec } from "../components/notice";
 import { ensurePopover, slotOf as popoverSlot } from "../components/popover";
 import { coachMarkSpec, TIP_X, TIP_Y } from "../components/coachMark";
+import { segmentedControlSpec } from "../components/segmentedControl";
+import { kebabMenuSpec, MENU_X, MENU_Y } from "../components/kebabMenu";
+import { expandableDetailSpec, PANEL_Y } from "../components/expandableDetail";
 import { TIPS } from "../../../definitions/tips";
+import { breakdownLines, CHOICES, orderPlaced, SCENARIO_MENU, STATUS_BADGES } from "../../../definitions/words";
 import { space, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import content from "../../../content/figma";
 
@@ -64,6 +79,8 @@ export interface Library {
   checkbox: ComponentSetNode;
   link: ComponentSetNode;
   radio: ComponentSetNode;
+  segmentedControl: ComponentSetNode;
+  kebabMenu: ComponentSetNode;
   textField: ComponentSetNode;
   amountInput: ComponentSetNode;
   badge: ComponentSetNode;
@@ -77,6 +94,7 @@ export interface Library {
   fundTableHeader: ComponentNode;
   summaryBanner: ComponentSetNode;
   allocationBar: ComponentSetNode;
+  expandableDetail: ComponentSetNode;
   notice: ComponentSetNode;
   coachMark: ComponentSetNode;
   popover: ComponentNode;
@@ -150,6 +168,27 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   "Data/Badge": [
     { Tone: "warning", Icon: "warning" },
     { Tone: "warning", Icon: "clock" },
+    { Tone: "neutral", Icon: "info" },
+    { Tone: "info", Icon: "clock" },
+    { Tone: "success", Icon: "check" },
+  ],
+  "Controls/Segmented control": [
+    { Size: "md", Selected: "first", State: "default" },
+    { Size: "md", Selected: "second", State: "default" },
+    { Size: "sm", Selected: "first", State: "default" },
+    { Size: "sm", Selected: "second", State: "default" },
+  ],
+  // The open menu is added after these, in a frame of its own (openMenu), so it covers nothing.
+  "Controls/Kebab menu": [
+    { Expanded: "false", State: "default" },
+    { Expanded: "false", State: "hover" },
+    { Expanded: "false", State: "focus" },
+  ],
+  // The open detail is added after these, in a frame of its own (openDetail), so it covers nothing.
+  "Data/Expandable detail": [
+    { Expanded: "false", State: "default" },
+    { Expanded: "false", State: "hover" },
+    { Expanded: "false", State: "focus" },
   ],
   "Data/Figure": [
     { Direction: "none", Size: "medium" },
@@ -196,6 +235,7 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Tone: "warning", [PREVIEW]: "without title" },
     { Tone: "warning", [PREVIEW]: "without action" },
     { Tone: "warning", [PREVIEW]: "narrow, three lines" },
+    { Tone: "success" },
   ],
   // The open coach mark is added after these, in a frame of its own (openTip), so its tip covers nothing.
   "Feedback/Coach mark": [
@@ -217,6 +257,10 @@ const STACKED_PREVIEWS = [
 
 /** A notice preview's words and booleans: the degraded-mode notice, or an advisory note (no action). Fictional. */
 function noticeValues(p: Props): Record<string, string | boolean> {
+  if (p.Tone === "success") {
+    const placed = orderPlaced();
+    return { Title: placed.title, Body: placed.body, "Show action": false };
+  }
   if (p.Tone === "neutral") {
     return {
       Title: "About these estimates",
@@ -356,6 +400,13 @@ function lotValues(p: Props): Record<string, string | boolean> {
 export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string, string | boolean> | undefined> = {
   "Controls/Link": (p) => ({ Label: p.Size === "sm" ? "Target allocation" : "Transaction history" }),
   "Controls/Radio": (p) => ({ Label: p.Checked === "true" ? "MinTax" : "Spec ID" }),
+  "Controls/Segmented control": (p) => {
+    const [first, second] = (p.Size === "md" ? CHOICES.modes : CHOICES.priority).options;
+    return { "Label 1": first, "Label 2": second };
+  },
+  "Data/Expandable detail": () => ({ Label: "Breakdown" }),
+  "Data/Badge": (p) =>
+    p.Tone === "info" ? { Label: STATUS_BADGES.Processing.label } : p.Tone === "success" ? { Label: STATUS_BADGES.Completed.label } : undefined,
   "Data/Allocation stacked bar": (p) => (p[PREVIEW] === "with legend" ? { "Show legend": true } : undefined),
   "Input/Amount input": (p) => (p.Unit === "shares" ? { Value: "12.500" } : undefined),
   "Data/Figure": (p) => ({ Value: FIGURE_PREVIEW[p.Direction] }),
@@ -449,6 +500,59 @@ const openTip = (coachMark: ComponentSetNode): More => async (kit, items, from) 
   return [frame];
 };
 
+/**
+ * The open kebab menus: an expanded instance in each State (at rest, the pointer on Item 2, Item 1 focused as a menu
+ * opened by the keyboard), side by side in a frame of their own that leaves room for each menu, on the left (a menu's
+ * right edge is its button's) and below, so no menu covers anything in the row. Their items show a scenario's Duplicate
+ * and Delete (definitions/words.ts), edited in place in each menu's slot, as a designer does.
+ */
+const openMenu = (kebab: ComponentSetNode): More => async (kit, items, from) => {
+  const zero = space(kit, "space/0");
+  const frame = ensureFrame(items, "Open menu", { direction: "HORIZONTAL", align: "MIN", gap: zero, padding: zero }, from);
+  const placed: InstanceNode[] = [];
+  let tallest = 0;
+  for (const [i, state] of ["default", "hover", "focus"].entries()) {
+    const variant = variantOf(kebab, { Expanded: "true", State: state });
+    const instance = await ensureInstance(frame, variant.name, variant, i);
+    const menu = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Menu") as InstanceNode | null;
+    // The words only: the items' frames and looks are the main's.
+    for (const [j, words] of SCENARIO_MENU.items.entries()) {
+      const label = menu?.findOne((n) => n.type === "TEXT" && n.name === "Label" && n.parent?.name === `Item ${j + 1}`) as TextNode | null;
+      if (label && label.characters !== words) label.characters = words;
+    }
+    tallest = Math.max(tallest, MENU_Y + (menu ? menu.height : 0) - instance.height);
+    placed.push(instance);
+  }
+  prune(frame, placed);
+  // Positions, not design values: the room each menu takes left of and below its 24px button.
+  setNum(frame, "paddingLeft", -MENU_X);
+  setNum(frame, "itemSpacing", -MENU_X);
+  setNum(frame, "paddingBottom", Math.max(0, tallest));
+  return [frame];
+};
+
+/**
+ * The open expandable detail: an expanded instance (Label Breakdown) in a frame of its own that leaves room for its panel,
+ * on the right and below, so the panel covers nothing in the row. Its panel holds the automated sale's breakdown
+ * (definitions/words.ts), one line per figure, edited in place in the panel's slot, as a designer does.
+ */
+const openDetail = (detail: ComponentSetNode): More => async (kit, items, from) => {
+  const zero = space(kit, "space/0");
+  const frame = ensureFrame(items, "Open detail", { direction: "HORIZONTAL", align: "MIN", gap: zero, padding: zero }, from);
+  const variant = variantOf(detail, { Expanded: "true", State: "default" });
+  const instance = await ensureInstance(frame, variant.name, variant, 0);
+  setProps(instance, { Label: "Breakdown" });
+  prune(frame, [instance]);
+  const panel = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Panel") as InstanceNode | null;
+  const words = breakdownLines().map((l) => `${l.label}: ${l.figure}`).join("\n");
+  const text = panel ? popoverSlot(panel)?.findChild((n) => n.type === "TEXT" && n.name === "Detail text") as TextNode | null : null;
+  if (text && text.characters !== words) text.characters = words;
+  // Positions, not design values: the room the panel takes right of and below the trigger's line.
+  setNum(frame, "paddingRight", Math.max(0, (panel ? panel.width : 0) - instance.width));
+  setNum(frame, "paddingBottom", Math.max(0, PANEL_Y + (panel ? panel.height : 0) - instance.height));
+  return [frame];
+};
+
 /** The "Previews/<name>" frame at `index` in a section: one row per PREVIEW_ROWS entry, each with its modes set. */
 async function previews(kit: Kit, section: FrameNode, index: number, main: ComponentSetNode | ComponentNode, fill?: Fill, more?: More) {
   const name = `Previews/${main.name}`;
@@ -514,11 +618,28 @@ async function component(
 
 /** Copper's sections and components, in order. */
 async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold): Promise<Library> {
+  // The Overlay section first: the Kebab menu, the Expandable detail (and so the Summary banner) and the coach mark nest
+  // the Popover (a single component). Placed past the end, it lands last and moves into place as the sections before it
+  // are made.
+  const overlay = await scaffold.section(5, "Overlay");
+  const popover = await ensurePopover(kit, page, overlay, 1);
+  await previews(kit, overlay, 2, popover);
+  await scaffold.usage(overlay, 3, popover.name);
+
   const controls = await scaffold.section(1, "Controls");
   const button = await component(kit, page, scaffold, controls, 1, buttonSpec(kit));
   const checkbox = await component(kit, page, scaffold, controls, 4, checkboxSpec(kit));
   const link = await component(kit, page, scaffold, controls, 7, linkSpec(kit));
   const radio = await component(kit, page, scaffold, controls, 10, radioSpec(kit));
+  const segmentedControl = await component(kit, page, scaffold, controls, 13, segmentedControlSpec(kit));
+  // The kebab menu in a frame of its own that leaves room on the left for its open variants' menus (each menu's right edge
+  // is its button's), the set not clipping them.
+  const kebabHolder = ensureFrame(controls, "Set/Controls/Kebab menu", { direction: "HORIZONTAL", align: "MIN", gap: space(kit, "space/0"), padding: space(kit, "space/0") }, 16);
+  setNum(kebabHolder, "paddingLeft", -MENU_X);
+  const kebabMenu = await ensureComponentSet(kit, page, kebabHolder, 0, kebabMenuSpec(kit, { popover }));
+  if (kebabMenu.clipsContent) kebabMenu.clipsContent = false;
+  await previews(kit, controls, 17, kebabMenu, undefined, openMenu(kebabMenu));
+  await scaffold.usage(controls, 18, kebabMenu.name);
 
   const input = await scaffold.section(2, "Input");
   const textField = await component(kit, page, scaffold, input, 1, textFieldSpec(kit));
@@ -552,19 +673,19 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const fundTableHeader = await ensureFundTableHeader(kit, page, data, 25);
   await previews(kit, data, 26, fundTableHeader, undefined, fundList(fundTableHeader, fundRow));
   await scaffold.usage(data, 27, fundTableHeader.name);
-  // The Summary banner, which nests Figures and Links, after the fund list's parts.
-  const summaryBanner = await component(kit, page, scaffold, data, 28, summaryBannerSpec(kit, { figure, link }), undefined, fillBanner);
+  // The Expandable detail, which the Summary banner nests: built now, placed at the end of the section (past the end, it
+  // lands last; the banner and the bar then take their places before it). Its set doesn't clip its open variants' panels.
+  const expandableDetail = await ensureComponentSet(kit, page, data, 34, expandableDetailSpec(kit, { popover }));
+  if (expandableDetail.clipsContent) expandableDetail.clipsContent = false;
+  await previews(kit, data, 35, expandableDetail, undefined, openDetail(expandableDetail));
+  await scaffold.usage(data, 36, expandableDetail.name);
+  // The Summary banner, which nests Figures, Links and Expandable details, after the fund list's parts.
+  const summaryBanner = await component(kit, page, scaffold, data, 28, summaryBannerSpec(kit, { figure, link, expandableDetail }), undefined, fillBanner);
   // The Allocation stacked bar, a leaf, at the end of the section.
   const allocationBar = await component(kit, page, scaffold, data, 31, allocationBarSpec(kit));
 
   const feedback = await scaffold.section(4, "Feedback");
   const notice = await component(kit, page, scaffold, feedback, 1, noticeSpec(kit, { button }), undefined, fillNotice);
-
-  // The Overlay section, a new last section, built before the coach mark, which nests the Popover (a single component).
-  const overlay = await scaffold.section(5, "Overlay");
-  const popover = await ensurePopover(kit, page, overlay, 1);
-  await previews(kit, overlay, 2, popover);
-  await scaffold.usage(overlay, 3, popover.name);
 
   // The coach mark after Notice, in a frame of its own that leaves room on the left for its variants' tips (each tip's
   // right edge is its beacon's), the set not clipping them.
@@ -576,8 +697,9 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   await scaffold.usage(feedback, 6, coachMark.name);
 
   return {
-    button, checkbox, link, radio, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow, lotDetailsTable, lotDetailTotals, detailsRow,
-    fundRow, fundTableHeader, summaryBanner, allocationBar, notice, coachMark, popover,
+    button, checkbox, link, radio, segmentedControl, kebabMenu, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow,
+    lotDetailsTable, lotDetailTotals, detailsRow, fundRow, fundTableHeader, summaryBanner, allocationBar, expandableDetail, notice,
+    coachMark, popover,
   };
 }
 

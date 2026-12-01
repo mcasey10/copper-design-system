@@ -15,6 +15,7 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { GLYPHS } from "../../../definitions/glyphs";
 import { Button } from "../button/button";
+import { orderPlaced } from "../../../definitions/words";
 import { stacked } from "../stories/stacked";
 import { Notice } from "./notice";
 
@@ -53,6 +54,12 @@ export const Neutral: Story = {
   render: (args) => ({ props: args, template: `<cu-notice ${argsToTemplate(args)}></cu-notice>` }),
 };
 
+/** Success: the order is placed (the sample order's confirmation), with no action. */
+export const Success: Story = {
+  args: { tone: "success", ...orderPlaced(), showTitle: true },
+  render: (args) => ({ props: args, template: `<cu-notice ${argsToTemplate(args)}></cu-notice>` }),
+};
+
 /** Without a title: the icon and the action sit on the body's first line. */
 export const WithoutTitle: Story = { name: "Without title", args: { showTitle: false } };
 
@@ -81,18 +88,19 @@ export const AllVariants: Story = {
 };
 
 /**
- * Each tone's icon is an image named by the tone, with its own glyph: the warning sign, or the information sign. The
- * element carries no title attribute (no tooltip).
+ * Each tone's icon is an image named by the tone, with its own glyph: the warning sign, the information sign, or the
+ * success sign (a check in a ring). The element carries no title attribute (no tooltip).
  */
 export const Tones: Story = {
   tags: ["play-fn"],
   render: () => ({
     template:
       `<cu-notice data-case="warning" title="${DEGRADED.title}" body="${DEGRADED.body}">${ACTION}</cu-notice>` +
-      `<cu-notice data-case="neutral" tone="neutral" title="${ADVISORY.title}" body="${ADVISORY.body}"></cu-notice>`,
+      `<cu-notice data-case="neutral" tone="neutral" title="${ADVISORY.title}" body="${ADVISORY.body}"></cu-notice>` +
+      `<cu-notice data-case="success" tone="success" title="${orderPlaced().title}" body="${orderPlaced().body}"></cu-notice>`,
   }),
   play: async ({ canvasElement }) => {
-    for (const [tone, name, glyph] of [["warning", "Warning", GLYPHS.warning], ["neutral", "Information", GLYPHS.info]] as const) {
+    for (const [tone, name, glyph] of [["warning", "Warning", GLYPHS.warning], ["neutral", "Information", GLYPHS.info], ["success", "Success", GLYPHS.success]] as const) {
       const notice = canvasElement.querySelector(`cu-notice[data-case="${tone}"]`) as HTMLElement;
       const icon = notice.querySelector("svg") as SVGElement;
       await expect(icon.getAttribute("role")).toBe("img");
@@ -100,6 +108,15 @@ export const Tones: Story = {
       await expect(icon.querySelector("path")?.getAttribute("d")).toBe(glyph);
       await expect(notice.hasAttribute("title")).toBe(false);
     }
+    // The success notice's surface and edge: status/info-surface, a 1px status/success-border inset.
+    const success = canvasElement.querySelector('cu-notice[data-case="success"] .cu-notice') as HTMLElement;
+    const probe = document.createElement("span");
+    probe.style.color = "var(--cu-color-status-info-surface)";
+    canvasElement.appendChild(probe);
+    await expect(getComputedStyle(success).backgroundColor).toBe(getComputedStyle(probe).color);
+    probe.style.color = "var(--cu-color-status-success-border)";
+    await expect(getComputedStyle(success).boxShadow).toContain(getComputedStyle(probe).color);
+    probe.remove();
   },
 };
 
