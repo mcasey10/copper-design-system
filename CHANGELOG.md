@@ -272,3 +272,16 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Pop-ups open one at a time: opening a coach mark's tip, a kebab menu or an expandable detail from its trigger, by mouse
   or keyboard, closes any other. Four new glyphs (`kebab`, `automated`, `manual`, `success`); `definitions/words.ts`
   holds the previews' and stories' words, every figure from `definitions/sample.ts`.
+- Scenario card (Data): one scenario of a sale, Mode (automated / manual), Name and the slot Funds. Its heading holds the
+  name, a Badge (automated: "System recommendation · Tax-first" or Balance-first, info; manual: "Custom", neutral; no
+  icon) and a Kebab menu with Duplicate and Delete; then the funds sold, a row each (the symbol over the name, which
+  truncates; the amount and the tax bold; the method; the gains in whole dollars, colored by sign); the tax summary (the
+  net taxable gain and the total tax bold, each after a rule; state tax and the rate muted); the asset mix impact, three
+  Allocation stacked bars over a table of the shares and the gap to the target; the narrative in a neutral Notice; Edit
+  scenario and Review order. Its rows' heights follow the Density mode, so it is shorter in Compact. In Figma 448 wide
+  (`size/448`), every variant showing the system recommendation's figures, the rows layers in the Funds slot; in Angular
+  `cu-scenario-card`, an article that fills the width it's given, taking `funds`, `summary`, `mix`, `narrative` and
+  `priority`, and reporting `duplicate`, `remove`, `edit` and `reviewOrder`. `definitions/scenario.ts` holds its words
+  and lines for both builds; `scenarioCard()` in `definitions/sample.ts` gives each sample scenario's inputs (the system
+  recommendation is tax-first, and its narrative is computed from its figures), which `check:sample-data` recomputes. A
+  library check reads the card's parts, its nested instances and its slot's rows.

@@ -262,6 +262,51 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { input: "reserves", note: "The mix's share in Reserves, as stocks." },
     ],
   },
+  "Data/Scenario card": {
+    // An article named by its heading (the scenario's name), holding: the badge (a cu-badge, info or neutral by mode, no
+    // icon), a cu-kebab-menu (Duplicate, Delete) named "More options for" and the name; the funds sold as a table (its
+    // caption hidden), each fund a row headed by its symbol and name; the tax summary as a description list; three
+    // cu-allocation-stacked-bars and the mix as a table; the narrative in a neutral cu-notice without a title; and two
+    // cu-buttons. In Figma the badge, the kebab menu and the notice are exposed instances, the rows layers in the Funds
+    // slot, and the figures text layers edited on the instance; in code every figure is an input, as text, except the
+    // mix, which is numbers (the bars draw them, the table writes them to one decimal with the gap to the target).
+    notInCode: {
+      Funds: "In code the rows come from the funds input: one row per fund the scenario sells, in its order.",
+    },
+    members: [
+      {
+        input: "priority",
+        note:
+          "Tax-first | Balance-first: an automated scenario's optimization priority, in its badge (System recommendation · " +
+          "Tax-first). A manual scenario's badge says Custom. In Figma the exposed Badge's Label.",
+      },
+      {
+        input: "funds",
+        note:
+          "The funds sold, in order, each as text: symbol, fund name (truncated when long), cost basis method, amount " +
+          "(dollars and cents), short- and long-term gain or loss (signed whole dollars, colored by sign) and estimated tax " +
+          "(whole dollars). The list grows with the funds.",
+      },
+      {
+        input: "summary",
+        note:
+          "The tax summary, as text: the short- and long-term capital gains and the losses harvested (signed, colored by " +
+          "sign), the net taxable gain, the federal and state tax, the estimated total tax and the effective rate.",
+      },
+      {
+        input: "mix",
+        note:
+          "The portfolio's mix now (current), at the target and after the sale: each class's share in percent, unrounded. " +
+          "The bars draw them; the table writes them to one decimal, then the gap (target less after, signed; away from " +
+          "the target unless it rounds to zero).",
+      },
+      { input: "narrative", note: "The scenario in a sentence or two, from the application's business logic: its tax and its mix. In Figma the exposed Notice's Body." },
+      { event: "duplicate", note: "Duplicate was chosen in the kebab menu: the application adds a copy of the scenario." },
+      { event: "remove", note: "Delete was chosen in the kebab menu: the application removes the scenario (and confirms it first)." },
+      { event: "edit", note: "Edit scenario was activated: the application opens the scenario for editing." },
+      { event: "reviewOrder", note: "Review order was activated: the application opens the order for review." },
+    ],
+  },
   "Feedback/Notice": {
     // In Figma the action is an exposed Button (link, sm); in code the application places a cu-button in the action slot.
     notInCode: {

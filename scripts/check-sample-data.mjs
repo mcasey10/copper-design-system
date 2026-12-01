@@ -217,6 +217,42 @@ for (const [key, sc] of Object.entries(S.SCENARIOS)) {
   say(`  ${where} (${sc.name}, ${sc.kind}): ${r.rows.map((x) => `${x.symbol} ${x.method} ${x.amount} ST ${x.shortTerm} LT ${x.longTerm} tax ${x.estTax}`).join("; ")}; tax ${money(r.tax)}; after ${Object.values(r.after).join(" / ")}`);
 }
 if (totals.size !== 1) fail("scenarios", `they don't raise the same amount: ${[...totals].map((x) => money(x)).join(", ")}`);
+// The Scenario card's inputs: each row's gains and tax in whole dollars (Intl, rounded from the cents), the amount in
+// cents; the tax summary the scenario's; the mixes unrounded (the card's table writes them as scenarioValues does, which a
+// story's test checks); the mode and priority; the narrative recomputed.
+const whole = (x, signed = false) => {
+  const v = Math.round(r2(x));
+  const body = "$" + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
+  return v === 0 ? body : (v < 0 ? "−" : signed ? "+" : "") + body;
+};
+for (const [key, sc] of Object.entries(S.SCENARIOS)) {
+  const where = `scenario card ${key}`;
+  const { byFund, tax, amount } = recompute(sc.picks, where);
+  const card = S.scenarioCard(key);
+  same(where, "rows", card.funds, Object.entries(byFund).map(([fund, x]) => ({
+    symbol: S.FUNDS[fund].symbol, fundName: S.FUNDS[fund].name, method: sc.methods[fund], amount: money(x.amount),
+    shortTerm: whole(x.st, true), longTerm: whole(x.lt, true), estTax: whole(x.tax),
+  })));
+  same(where, "tax summary", summaryOf(card.summary), scenarioFigures[key].summary);
+  if (card.summary.stateTax !== S.scenarioValues(key).stateTax) fail(where, `state tax "${card.summary.stateTax}"`);
+  same(where, "mode and priority", [card.mode, card.priority], [sc.kind === "System recommendation" ? "automated" : "manual", sc.priority]);
+  const sold = {}; for (const p of sc.picks) sold[p.fund] = (sold[p.fund] ?? 0) + p.amount;
+  const current = mixOf(keys), after = mixOf(keys, sold);
+  const target = Object.fromEntries(Object.entries(CLASSES).map(([c, m]) => [c, m.reduce((s, a) => s + S.TARGET[a], 0)]));
+  for (const c of Object.keys(CLASSES)) {
+    if (Math.abs(card.mix.current[c] - current[c]) > 1e-9 || Math.abs(card.mix.after[c] - after[c]) > 1e-9 || card.mix.target[c] !== target[c]) fail(where, `${c}'s mix isn't the lots'`);
+  }
+  // The narrative: the net tax; the losses (the rows' negative gains) or none; the class furthest from its target.
+  const losses = r2(Object.values(byFund).reduce((s, x) => s + Math.min(0, x.st) + Math.min(0, x.lt), 0));
+  const gaps = Object.keys(CLASSES).map((c) => [c, target[c] - after[c]]);
+  const [c, g] = gaps.reduce((a, b) => (Math.abs(b[1]) > Math.abs(a[1]) ? b : a));
+  const g1 = Math.round(g * 10) / 10;
+  const trend = Math.abs(after[c] - target[c]) < Math.abs(current[c] - target[c]) ? ", closer to it than now" : Math.abs(after[c] - target[c]) > Math.abs(current[c] - target[c]) ? ", further from it than now" : "";
+  const narrative = `Net tax ${money(tax)}. ` + (losses < 0 ? `${money(-losses)} of harvested losses offset part of the gains.` : "No losses offset the gains.") + " " +
+    (g1 === 0 ? "Every class ends on its target." : `${c} end ${Math.abs(g1).toFixed(1)}% ${g1 < 0 ? "above" : "below"} the ${Math.round(target[c])}% target${trend}.`);
+  if (card.narrative !== narrative) fail(where, `narrative "${card.narrative}", recomputed "${narrative}"`);
+  say(`  ${where}: ${card.mode}${card.priority ? ` (${card.priority})` : ""}; ${card.funds.map((x) => `${x.symbol} ${x.amount} ST ${x.shortTerm} LT ${x.longTerm} tax ${x.estTax}`).join("; ")}; total ${money(amount)}; "${card.narrative}"`);
+}
 const rec = Object.entries(S.SCENARIOS).filter(([, sc]) => sc.kind === "System recommendation");
 if (rec.length !== 1) fail("scenarios", `${rec.length} system recommendations, want 1`);
 else if (JSON.stringify(rec[0][1].picks) !== JSON.stringify(S.SALES.automated)) fail(`scenario ${rec[0][0]}`, "the system recommendation isn't the automated sale (the Fund Selection recommendation)");

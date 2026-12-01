@@ -113,7 +113,7 @@ const content = {
         "with the component's variants and properties.",
       Data:
         "Badge, Figure, the lot table (Lot detail header, Lot detail row, Lot details table, Lot detail totals), Details " +
-        "row, Fund row, Fund table header, Summary banner, Allocation stacked bar and Expandable detail. Badge (Tone × Icon) is a short uppercase label on a solid fill that flags a " +
+        "row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail and Scenario card. Badge (Tone × Icon) is a short uppercase label on a solid fill that flags a " +
         "condition or a status of a row or a value, 20px tall in both densities. Figure (Direction × Size) is a figure colored by " +
         "what it means, a gain or loss by its sign or an impact against the target, nested and exposed in the rows. Fund " +
         "row (Mode) is one fund in a " +
@@ -125,6 +125,9 @@ const content = {
         "Allocation stacked bar (Kind × Size) is a mix as one bar, each kind a fixed picture from the sample: the " +
         "current mix, the target (lighter) or the mix after the sale. Expandable detail (Expanded × State) is a label " +
         "with a chevron that opens a Popover below it; edit what it shows in the Popover's slot on the instance. " +
+        "Scenario card (Mode) is one scenario of a sale, 448 wide: its funds (a slot of rows), its tax summary, its mix " +
+        "as three bars over a table, its narrative in a Notice, and its actions; each variant shows the system " +
+        "recommendation's figures, so edit a copy's words on the instance and place its rows in the slot. " +
         "The rows' heights and paddings follow the Density mode; their column widths don't. Each usage note starts with " +
         "the component's variants and properties.",
       Feedback:
@@ -179,7 +182,7 @@ const content = {
           ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing, Size and Density (Default and Compact)."],
           ["Text styles", "Every text style, in one font family."],
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
-          ["Components", "Button, Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Notice, Coach mark and Popover, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
+          ["Components", "Button, Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Notice, Coach mark and Popover, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
           ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
         ],
       },

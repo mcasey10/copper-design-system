@@ -19,6 +19,7 @@ export { FundRow } from "./fund-row/fund-row";
 export { SummaryBanner } from "./summary-banner/summary-banner";
 export { AllocationStackedBar } from "./allocation-stacked-bar/allocation-stacked-bar";
 export { ExpandableDetail } from "./expandable-detail/expandable-detail";
+export { ScenarioCard } from "./scenario-card/scenario-card";
 export { Notice } from "./notice/notice";
 export { CoachMark } from "./coach-mark/coach-mark";
 export { Popover } from "./popover/popover";

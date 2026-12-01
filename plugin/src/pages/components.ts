@@ -33,7 +33,9 @@
 // component placed past the end lands last, and the banner and the bar then take their places before it). The kebab's
 // and the expandable detail's previews show the closed trigger at rest, hovered and focused, then an open one in a frame
 // of its own: a scenario's Duplicate and Delete (open at rest, hovered and focused, so the items' states have instances
-// to read), and the automated sale's breakdown. Badge's previews add an info badge
+// to read), and the automated sale's breakdown. The Scenario card, which nests a Badge, a Kebab menu, Allocation stacked
+// bars, a Notice and Buttons, is built last of all, at the end of the Data section; its previews show both modes side by
+// side, as Scenario Analysis compares cards. Badge's previews add an info badge
 // with the clock (Processing) and a success badge with the check (Completed); Notice's add the success notice for the
 // sample order.
 
@@ -68,6 +70,7 @@ import { coachMarkSpec, TIP_X, TIP_Y } from "../components/coachMark";
 import { segmentedControlSpec } from "../components/segmentedControl";
 import { kebabMenuSpec, MENU_X, MENU_Y } from "../components/kebabMenu";
 import { expandableDetailSpec, PANEL_Y } from "../components/expandableDetail";
+import { ensureFunds, scenarioCardSpec } from "../components/scenarioCard";
 import { TIPS } from "../../../definitions/tips";
 import { breakdownLines, CHOICES, orderPlaced, SCENARIO_MENU, STATUS_BADGES } from "../../../definitions/words";
 import { space, setNum } from "@mcasey10/foundry/plugin/core/helpers";
@@ -95,6 +98,7 @@ export interface Library {
   summaryBanner: ComponentSetNode;
   allocationBar: ComponentSetNode;
   expandableDetail: ComponentSetNode;
+  scenarioCard: ComponentSetNode;
   notice: ComponentSetNode;
   coachMark: ComponentSetNode;
   popover: ComponentNode;
@@ -229,6 +233,8 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Kind: "current", Size: "sm" },
     { Kind: "after", Size: "sm" },
   ],
+  // Side by side, as Scenario Analysis compares cards: both show the system recommendation's figures, with each badge.
+  "Data/Scenario card": [{ Mode: "automated" }, { Mode: "manual" }],
   "Feedback/Notice": [
     { Tone: "warning" },
     { Tone: "neutral" },
@@ -696,10 +702,18 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   await previews(kit, feedback, 5, coachMark, undefined, openTip(coachMark));
   await scaffold.usage(feedback, 6, coachMark.name);
 
+  // The Scenario card, which nests a Badge, a Kebab menu, Allocation stacked bars, a Notice and Buttons: built last, once
+  // the Notice exists, at the end of the Data section (after the Expandable detail). Its Funds slots are made once the
+  // set exists, before its previews.
+  const scenarioCard = await component(
+    kit, page, scaffold, data, 37, scenarioCardSpec(kit, { badge, kebabMenu, allocationBar, notice, button }),
+    (set) => ensureFunds(kit, set)
+  );
+
   return {
     button, checkbox, link, radio, segmentedControl, kebabMenu, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow,
-    lotDetailsTable, lotDetailTotals, detailsRow, fundRow, fundTableHeader, summaryBanner, allocationBar, expandableDetail, notice,
-    coachMark, popover,
+    lotDetailsTable, lotDetailTotals, detailsRow, fundRow, fundTableHeader, summaryBanner, allocationBar, expandableDetail, scenarioCard,
+    notice, coachMark, popover,
   };
 }
 

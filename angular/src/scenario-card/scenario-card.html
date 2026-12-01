@@ -1,0 +1,84 @@
+<article class="cu-scenario-card" [attr.aria-labelledby]="headingId">
+  <header class="cu-scenario-card__header">
+    <h3 class="cu-scenario-card__name cu-text-body-strong" [id]="headingId">{{ name() }}</h3>
+    <cu-badge class="cu-scenario-card__badge" [tone]="badge().tone" icon="info" [showIcon]="false" [label]="badge().label" />
+    <cu-kebab-menu [items]="menuItems" [label]="menuLabel()" (select)="onSelect($event)" />
+  </header>
+
+  <div class="cu-scenario-card__section cu-scenario-card__section--funds">
+    <table class="cu-scenario-card__table">
+      <caption class="cu-scenario-card__caption">{{ captions.funds }}</caption>
+      <thead>
+        <tr class="cu-scenario-card__columns">
+          @for (column of columns; track column.key) {
+            <th scope="col" class="cu-text-eyebrow" [class.cu-scenario-card__number]="column.key !== 'fund' && column.key !== 'method'">{{ column.label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (fund of funds(); track $index) {
+          <tr class="cu-scenario-card__fund">
+            <th scope="row" class="cu-scenario-card__fund-cell">
+              <span class="cu-scenario-card__symbol cu-text-label-strong">{{ fund.symbol }}</span>
+              <span class="cu-scenario-card__fund-name cu-text-caption" [attr.title]="fund.fundName">{{ fund.fundName }}</span>
+            </th>
+            @for (cell of cells(fund); track cell.key) {
+              <td [class]="cell.classes">{{ cell.text }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cu-scenario-card__section">
+    <h4 class="cu-scenario-card__title cu-text-body-strong">{{ titles.summary }}</h4>
+    <dl class="cu-scenario-card__summary">
+      @for (line of lines(); track line.key) {
+        <div [class]="line.lineClass">
+          <dt [class]="line.labelClass">{{ line.label }}</dt>
+          <dd [class]="line.valueClass">{{ line.value }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+
+  <div class="cu-scenario-card__section cu-scenario-card__section--mix">
+    <h4 class="cu-scenario-card__title cu-text-body-strong">{{ titles.mix }}</h4>
+    <div class="cu-scenario-card__bars">
+      <cu-allocation-stacked-bar kind="current" [showLegend]="true" [stocks]="mix().current.Stocks" [bonds]="mix().current.Bonds" [reserves]="mix().current.Reserves" />
+      <cu-allocation-stacked-bar kind="target" [stocks]="mix().target.Stocks" [bonds]="mix().target.Bonds" [reserves]="mix().target.Reserves" />
+      <cu-allocation-stacked-bar kind="after" [stocks]="mix().after.Stocks" [bonds]="mix().after.Bonds" [reserves]="mix().after.Reserves" />
+    </div>
+    <table class="cu-scenario-card__table cu-scenario-card__mix">
+      <caption class="cu-scenario-card__caption">{{ captions.mix }}</caption>
+      <thead>
+        <tr class="cu-scenario-card__columns">
+          <td></td>
+          @for (c of mixColumns; track c) {
+            <th scope="col" class="cu-text-eyebrow cu-scenario-card__number">{{ c }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of mixRows(); track row.key) {
+          <tr class="cu-scenario-card__mix-row" [class.cu-scenario-card__mix-row--gap]="row.key === 'gap'">
+            <th scope="row" class="cu-scenario-card__mix-label cu-text-label">{{ row.label }}</th>
+            @for (cell of row.cells; track cell.key) {
+              <td [class]="cell.classes + ' cu-scenario-card__number'">{{ cell.text }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cu-scenario-card__section cu-scenario-card__section--narrative">
+    <cu-notice tone="neutral" [showTitle]="false" [body]="narrative()" />
+  </div>
+
+  <footer class="cu-scenario-card__actions">
+    <cu-button kind="secondary" [label]="actions.edit" (press)="edit.emit()" />
+    <cu-button kind="primary" [label]="actions.review" (press)="reviewOrder.emit()" />
+  </footer>
+</article>

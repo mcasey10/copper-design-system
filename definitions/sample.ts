@@ -241,6 +241,13 @@ export function dollars(x: number, signed = false): string {
   const sign = v === 0 || !signed ? (v < 0 ? MINUS : "") : v > 0 ? "+" : MINUS;
   return `${sign}$${grouped(Math.abs(v), 2)}`;
 }
+/** Whole dollars, as a scenario card's fund list shows its gains and tax: "$317"; signed: "+$1,322", "−$1,052"; zero "$0". */
+export function wholeDollars(x: number, signed = false): string {
+  const v = cents(x);
+  const body = grouped(Math.abs(v), 0);
+  const sign = body === "0" ? "" : v < 0 ? MINUS : signed ? "+" : "";
+  return `${sign}$${body}`;
+}
 /** Shares in three decimals: "103.306". */
 export const shares3 = (x: number) => grouped(x, 3);
 /** A signed percentage-point change in one decimal: "−1.0%". */
@@ -458,6 +465,8 @@ export interface Scenario {
   name: string;
   /** "System recommendation" for the method's own choice, "Custom" for one built by hand. */
   kind: "System recommendation" | "Custom";
+  /** A system recommendation's optimization priority (the Segmented control's words). */
+  priority?: "Tax-first" | "Balance-first";
   /**
    * The cost-basis method each fund is sold by. MinTax: the lots with the lowest tax per dollar of proceeds first
    * (losses first; long-term before short-term at an equal tax); check:sample-data confirms each MinTax fund's picks
@@ -468,13 +477,13 @@ export interface Scenario {
 }
 /**
  * The three sample scenarios: three ways to raise the same $25,000.00 from the taxable account. recommended: the
- * system's recommendation, the automated sale itself (its order is the sample order). stocksOnly: the growth fund's two
+ * system's recommendation, the automated sale itself (its order is the sample order), tax-first. stocksOnly: the growth fund's two
  * newest long-term lots and the international fund's lowest-cost long-term lot, chosen by hand: no short-term gain, the
  * most tax, the mix closest to the target. withReserves: the growth fund and the reserves fund, both by MinTax, the
  * reserves fund's loss offsetting part of the gain: the tax in between, the reserves below their target.
  */
 export const SCENARIOS = {
-  recommended: { name: "Scenario 1", kind: "System recommendation", methods: { growth: "MinTax", bond: "MinTax" }, picks: SALES.automated },
+  recommended: { name: "Scenario 1", kind: "System recommendation", priority: "Tax-first", methods: { growth: "MinTax", bond: "MinTax" }, picks: SALES.automated },
   stocksOnly: {
     name: "Scenario 2", kind: "Custom", methods: { growth: "Spec ID", international: "Spec ID" },
     picks: [
@@ -567,6 +576,54 @@ export function scenarioValues(key: ScenarioKey) {
     current: byClass(m.current, percent1), target: byClass(m.target, percent1), after: byClass(m.after, percent1),
     currentLabels: byClass(m.current, whole), targetLabels: byClass(m.target, whole), afterLabels: byClass(m.after, whole),
     gap: byClass(m.gap, points),
+  };
+}
+
+/**
+ * A scenario's narrative, the sentences its card's notice shows (in the application, its business logic writes them):
+ * the net tax; the losses harvested against the gains, or none; and the class that ends furthest from its target (the
+ * first of a tie), how far above or below, and whether that is closer to the target than now or further from it.
+ */
+function scenarioNarrative(picks: readonly Pick[]): string {
+  const g = gainsAndLosses(picks);
+  const m = mixes(picks);
+  const losses = g.losses < 0 ? `${dollars(-g.losses)} of harvested losses offset part of the gains.` : "No losses offset the gains.";
+  const c = MIX_ORDER.reduce((a, b) => (Math.abs(m.gap[b]) > Math.abs(m.gap[a]) ? b : a));
+  const gap = Math.round(m.gap[c] * 10) / 10;
+  const now = Math.abs(m.current[c] - m.target[c]), later = Math.abs(m.after[c] - m.target[c]);
+  const trend = later < now ? ", closer to it than now" : later > now ? ", further from it than now" : "";
+  const mix = gap === 0 ? "Every class ends on its target." : `${c} end ${Math.abs(gap).toFixed(1)}% ${gap < 0 ? "above" : "below"} the ${Math.round(m.target[c])}% target${trend}.`;
+  return `Net tax ${dollars(picksTax(picks))}. ${losses} ${mix}`;
+}
+
+/**
+ * A Scenario card's inputs for a sample scenario: its mode (automated for the system recommendation), name and priority;
+ * one row per fund, the amount in dollars and cents and the gains and tax in whole dollars, as a card's fund list
+ * rounds them; the tax summary in dollars and cents; the three mixes, unrounded; and its narrative.
+ */
+export function scenarioCard(key: ScenarioKey) {
+  const sc: Scenario = SCENARIOS[key];
+  const v = scenarioValues(key);
+  const m = mixes(sc.picks);
+  const funds = fundsOf(sc.picks).map((f) => {
+    const s = saleFigures(sc.picks.filter((p) => p.fund === f));
+    return {
+      symbol: FUNDS[f].symbol, fundName: FUNDS[f].name, method: sc.methods[f] ?? "MinTax", amount: dollars(s.amount),
+      shortTerm: wholeDollars(s.shortTerm, true), longTerm: wholeDollars(s.longTerm, true),
+      estTax: wholeDollars(saleTax(FUNDS[f].account, s.amount, s.shortTerm, s.longTerm)),
+    };
+  });
+  return {
+    mode: (sc.kind === "System recommendation" ? "automated" : "manual") as "automated" | "manual",
+    name: sc.name,
+    ...(sc.priority ? { priority: sc.priority } : {}),
+    funds,
+    summary: {
+      shortTermGains: v.shortTermGains, longTermGains: v.longTermGains, lossesHarvested: v.lossesHarvested, netTaxableGain: v.netTaxableGain,
+      federalTax: v.federalTax, stateTax: v.stateTax, totalTax: v.totalTax, effectiveRate: v.effectiveRate,
+    },
+    mix: { current: m.current, target: m.target, after: m.after },
+    narrative: scenarioNarrative(sc.picks),
   };
 }
 

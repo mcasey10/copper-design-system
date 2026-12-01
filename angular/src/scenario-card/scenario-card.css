@@ -1,0 +1,207 @@
+/* Data/Scenario card. Every value is a token. A card on surface/raised with a 1px border/default edge and radius/md,
+   filling the width it's given (448 in Figma: size/448), its parts stacked:
+   • the heading line, row/nested-height tall, space/16 at its sides, space/8 between the name (which truncates), the
+     badge and the kebab menu, on surface/subtle over a 1px border/subtle rule;
+   • the funds, space/16 at the sides: the column headings in a row/details-height row (Eyebrow, text/muted), then a
+     row/nested-height row per fund under a border/subtle rule; cells space/8 apart; the fund cell takes the rest and
+     truncates the name, the figures hug theirs, right-aligned;
+   • the tax summary and the asset mix impact, space/12 above and below and space/16 at the sides, each after a
+     border/subtle rule, their title and lines row/details-height tall; the mix's title, bars and table space/8 apart,
+     its value columns at least size/64 wide, the gap row on surface/muted;
+   • the narrative (a neutral Notice), space/12 above and below and space/16 at the sides;
+   • the actions, right-aligned, space/8 apart, space/16 around, after a border/subtle rule.
+   The heights come from the Density collection, so the card is shorter in Compact; the widths and paddings don't. */
+:host {
+  display: block;
+}
+
+.cu-scenario-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  border-radius: var(--cu-radius-md);
+  background: var(--cu-color-surface-raised);
+  color: var(--cu-color-text-primary);
+}
+
+.cu-scenario-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cu-space-4) var(--cu-space-8);
+  min-height: var(--cu-row-nested-height);
+  padding: 0 var(--cu-space-16);
+  border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+  background: var(--cu-color-surface-subtle);
+}
+
+.cu-scenario-card__name {
+  flex: 1 1 0;
+  min-width: var(--cu-size-64);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cu-scenario-card__badge {
+  flex: none;
+}
+
+.cu-scenario-card__section {
+  display: flex;
+  flex-direction: column;
+  padding: var(--cu-space-12) var(--cu-space-16);
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+.cu-scenario-card__section--funds {
+  padding: 0 var(--cu-space-16);
+  border-top: 0;
+}
+
+.cu-scenario-card__section--mix {
+  gap: var(--cu-space-8);
+}
+
+.cu-scenario-card__section--narrative {
+  border-top: 0;
+}
+
+.cu-scenario-card__title {
+  display: flex;
+  align-items: center;
+  height: var(--cu-row-details-height);
+  margin: 0;
+}
+
+/* Tables: the fund list and the mix. */
+.cu-scenario-card__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cu-scenario-card__caption {
+  position: absolute;
+  width: var(--cu-stroke-1);
+  height: var(--cu-stroke-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cu-scenario-card__table th,
+.cu-scenario-card__table td {
+  padding: 0 0 0 var(--cu-space-8);
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.cu-scenario-card__table th:first-child,
+.cu-scenario-card__table td:first-child {
+  padding-left: 0;
+}
+
+.cu-scenario-card__columns {
+  height: var(--cu-row-details-height);
+  color: var(--cu-color-text-muted);
+}
+
+.cu-scenario-card__table .cu-scenario-card__number {
+  text-align: end;
+}
+
+.cu-scenario-card__fund {
+  height: var(--cu-row-nested-height);
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+/* The fund cell takes the width the figures leave, and its name truncates in it. */
+.cu-scenario-card__fund-cell {
+  width: 100%;
+  max-width: 0;
+}
+
+.cu-scenario-card__symbol,
+.cu-scenario-card__fund-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cu-scenario-card__fund-name,
+.cu-scenario-card__muted {
+  color: var(--cu-color-text-muted);
+}
+
+/* The tax summary: a line per figure, the label left, the figure right. */
+.cu-scenario-card__summary {
+  margin: 0;
+}
+
+.cu-scenario-card__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cu-space-8);
+  height: var(--cu-row-details-height);
+}
+
+.cu-scenario-card__line--rule {
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+.cu-scenario-card__line dt,
+.cu-scenario-card__line dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Figures by sign (a gain or loss) or against the target (the gap); none stays text/primary. */
+.cu-scenario-card__figure--gain {
+  color: var(--cu-color-finance-gain);
+}
+
+.cu-scenario-card__figure--loss {
+  color: var(--cu-color-finance-loss);
+}
+
+.cu-scenario-card__figure--away {
+  color: var(--cu-color-finance-away);
+}
+
+.cu-scenario-card__bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-8);
+}
+
+.cu-scenario-card__mix-row {
+  height: var(--cu-row-details-height);
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+.cu-scenario-card__mix-row--gap {
+  background: var(--cu-color-surface-muted);
+}
+
+/* The row labels sit on the gap row's surface/muted too: text/muted-on-tint, which passes on both. */
+.cu-scenario-card__mix-label {
+  width: 100%;
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-scenario-card__mix td {
+  min-width: var(--cu-size-64);
+}
+
+.cu-scenario-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--cu-space-8);
+  padding: var(--cu-space-16);
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}

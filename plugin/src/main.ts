@@ -6,7 +6,7 @@
 //
 // The components (Button, Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure,
 // Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header,
-// Summary banner, Allocation stacked bar, Expandable detail, Notice, Coach mark and Popover) are built from
+// Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Notice, Coach mark and Popover) are built from
 // definitions/components.ts by Copper's specs (src/components/), with their descriptions and usage from
 // definitions/docs.ts. The pages are drawn by Foundry's
 // builders with Copper's words (content/figma.ts) and the config's roles. foundry.config.json gives the names (only the

@@ -156,6 +156,28 @@
   gap: var(--cu-space-4);
 }
 
+/* A scenario card at its Figma width (size/448), and cards side by side, space/24 apart, as Scenario Analysis compares
+   up to three in a 1440 frame: each card takes a third of the canvas less the gaps. Their tops align. */
+.cu-story-card {
+  width: var(--cu-size-448);
+}
+
+.cu-story-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--cu-space-24);
+}
+
+.cu-story-cards--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* The scenario card's "All variants": each cell a card's Figma width. */
+.cu-story-card-grid td {
+  width: var(--cu-size-448);
+}
+
 body {
   background: var(--cu-color-surface-page);
   color: var(--cu-color-text-primary);
