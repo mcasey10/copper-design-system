@@ -6,7 +6,7 @@
   "description": "Copper Design System: tokens in two color themes, built with Foundry. Fictional data only.",
   "type": "module",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.18"
   },
   "scripts": {
     "check:config": "foundry check:config",
