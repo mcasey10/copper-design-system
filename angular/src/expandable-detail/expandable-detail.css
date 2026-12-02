@@ -1,7 +1,8 @@
 /* Data/Expandable detail. Every value is a token. The trigger: a size/16 line, the label (Label) and the 16px chevron
    space/4 apart, in text/muted-on-tint, text/primary under the pointer; its focus ring 2px focus/ring inside it (a
    tightly packed line, as the Details row's). Open, the chevron turns over and the panel, a Popover, sits space/8 below
-   the line, its left edge on the trigger's, moving above when there's no room below. Nothing follows the Density mode. */
+   the line, its left edge on the trigger's, moving above when there's no room below and to the trigger's left (right
+   edges aligned) when there's no room on the right. Nothing follows the Density mode. */
 :host {
   display: inline-flex;
   vertical-align: middle;
@@ -42,10 +43,11 @@
   transform: rotate(180deg);
 }
 
-/* Below the trigger, spanning to its right from its left edge; above it when there's no room below. */
+/* Below the trigger, spanning to its right from its left edge; above it when there's no room below; to its left (its
+   right edge on the trigger's) when there's no room on the right, as for a trigger at a card's right edge. */
 .cu-expandable__panel {
   inset: auto;
   margin: var(--cu-space-8) 0 0;
   position-area: bottom span-right;
-  position-try-fallbacks: flip-block;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
 }

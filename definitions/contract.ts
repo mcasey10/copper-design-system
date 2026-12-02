@@ -239,7 +239,8 @@ export const CONTRACT: Record<string, ComponentContract> = {
   },
   "Data/Expandable detail": {
     // A disclosure: a native button (aria-expanded, aria-controls) with the label and the chevron, and a cu-popover shown
-    // as a native pop-up below the trigger (left edges aligned, moving above when there's no room below). expanded (the
+    // as a native pop-up below the trigger (left edges aligned, moving above when there's no room below and to the
+    // trigger's left, right edges aligned, when there's no room on the right). expanded (the
     // variant property Expanded) and expandedChange form a two-way pair: in Angular one model(), [(expanded)]. The
     // Popover's slot is the default slot: what the trigger opens.
     members: [
@@ -263,13 +264,17 @@ export const CONTRACT: Record<string, ComponentContract> = {
     ],
   },
   "Data/Scenario card": {
-    // An article named by its heading (the scenario's name), holding: the badge (a cu-badge, info or neutral by mode, no
-    // icon), a cu-kebab-menu (Duplicate, Delete) named "More options for" and the name; the funds sold as a table (its
-    // caption hidden), each fund a row headed by its symbol and name; the tax summary as a description list; three
-    // cu-allocation-stacked-bars and the mix as a table; the narrative in a neutral cu-notice without a title; and two
-    // cu-buttons. In Figma the badge, the kebab menu and the notice are exposed instances, the rows layers in the Funds
-    // slot, and the figures text layers edited on the instance; in code every figure is an input, as text, except the
-    // mix, which is numbers (the bars draw them, the table writes them to one decimal with the gap to the target).
+    // An article named by its heading (the scenario's name), the account under it, holding: the badge (a cu-badge, info
+    // or neutral by mode, no icon), a cu-kebab-menu (Duplicate, Delete) named "More options for" and the name; the funds
+    // sold as a table (its caption hidden), each fund a row headed by its symbol (plain bold text, as the Fund row's: not
+    // a link, so the card reports no fund press) and name; the tax summary as a description list, a cu-expandable-detail
+    // (Breakdown) under the estimated total tax; three cu-allocation-stacked-bars and the mix as a table, each class's
+    // heading after its legend dot; the narrative in a neutral cu-notice without a title; and two cu-buttons. In Figma the
+    // badge, the kebab menu, Breakdown and the notice are exposed instances, the rows layers in the Funds slot, and the
+    // figures text layers edited on the instance; in code every figure is an input, as text, except the mix, which is
+    // numbers (the bars draw them, the table writes them to one decimal with the gap to the target). In code it fills
+    // the width it's given, down to its minimum, size/448 (its Figma width); given less, it keeps that width and
+    // overflows its container.
     notInCode: {
       Funds: "In code the rows come from the funds input: one row per fund the scenario sells, in its order.",
     },
@@ -277,8 +282,15 @@ export const CONTRACT: Record<string, ComponentContract> = {
       {
         input: "priority",
         note:
-          "Tax-first | Balance-first: an automated scenario's optimization priority, in its badge (System recommendation · " +
-          "Tax-first). A manual scenario's badge says Custom. In Figma the exposed Badge's Label.",
+          "Tax-first | Balance-first: a choice, which applies only when Mode is automated: the optimization priority, in the " +
+          "badge (System recommendation · Tax-first). A manual scenario's badge says Custom whatever it is. In Figma the " +
+          "exposed Badge's Label.",
+      },
+      {
+        slot: "breakdown",
+        note:
+          "What Breakdown opens (under the estimated total tax), as on the Summary banner: how the tax is estimated, such " +
+          "as the gains, the losses harvested, the net taxable gain and the federal tax.",
       },
       {
         input: "funds",

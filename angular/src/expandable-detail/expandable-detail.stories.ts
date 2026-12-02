@@ -181,6 +181,29 @@ export const Placement: Story = {
 };
 
 /**
+ * At the right edge of the screen (as a Scenario card's Breakdown in the right-hand card): with no room on the right, the
+ * panel opens to the trigger's left, its right edge on the trigger's, 8 below the line, and stays on the screen.
+ */
+export const AtTheRightEdge: Story = {
+  name: "At the right edge",
+  tags: ["play-fn"],
+  render: () => ({ template: `<div class="cu-story-detail-edge"><cu-expandable-detail label="Breakdown">${BREAKDOWN}</cu-expandable-detail></div>` }),
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Breakdown" });
+    const t = trigger.getBoundingClientRect();
+    await expect(document.documentElement.clientWidth - t.right).toBeLessThan(320);
+    await userEvent.click(trigger);
+    await waitFor(() => expect(isOpen(trigger)).toBe(true));
+    const p = panelOf(trigger).getBoundingClientRect();
+    await expect(p.left).toBeGreaterThanOrEqual(0);
+    await expect(p.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+    await expect([p.width, Math.round(p.top - t.bottom), Math.round(p.right - t.right)]).toEqual([320, 8, 0]);
+    await userEvent.click(trigger);
+    await waitFor(() => expect(isOpen(trigger)).toBe(false));
+  },
+};
+
+/**
  * One pop-up at a time, by keyboard: with a kebab menu's menu open, opening the expandable detail closes it; opening a
  * coach mark's tip then closes the detail.
  */

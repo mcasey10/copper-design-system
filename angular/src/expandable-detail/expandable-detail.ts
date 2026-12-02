@@ -3,7 +3,8 @@
 // aria-expanded and aria-controls (the label and the chevron, on a 16-tall line, so it adds no height to the line it sits
 // in); what it opens is the content the application places, in a cu-popover made a native pop-up (popover="manual", in
 // the top layer, so no container clips it) and placed with CSS anchor positioning below the trigger, left edges aligned,
-// moving above when there's no room below. It comes right after the trigger in the page, so Tab goes from the trigger
+// moving above when there's no room below and to the trigger's left (right edges aligned) when there's no room on the
+// right, as for a trigger at a card's right edge. It comes right after the trigger in the page, so Tab goes from the trigger
 // into anything focusable in it. Expanded is the variant property ("false" | "true"); with expandedChange it is one
 // model(), bound as [(expanded)]. A click, Enter or Space on the trigger opens and closes it; Escape closes it and focus
 // returns to the trigger; a click outside closes it; opening it closes any other open pop-up (popover/one-at-a-time.ts).

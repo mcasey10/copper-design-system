@@ -29,14 +29,29 @@ export interface BreakdownLine {
   total?: boolean;
 }
 
-/** The Summary banner's Breakdown for the automated sale (the sample order's sale): the gains, the losses, the net, the tax. */
-export function breakdownLines(): BreakdownLine[] {
-  const o = orderValues();
+/** The figures a breakdown is written from, as text: a sale's tax summary (orderValues, a Scenario card's summary). */
+export interface BreakdownFigures {
+  shortTermGains: string;
+  longTermGains: string;
+  lossesHarvested: string;
+  netTaxableGain: string;
+  federalTax: string;
+}
+
+/**
+ * A sale's Breakdown: the gains, the losses, the net, the tax. Each term's gains when it has any (a zero term's line is
+ * left out), then the losses harvested, the net taxable gain and the federal tax, in bold. By default the automated sale
+ * (the sample order's sale), the Summary banner's: its long-term gains are zero, so its lines are short-term gains, losses
+ * harvested, net taxable gain and the tax. A Scenario card's Breakdown is the same lines from its own summary.
+ */
+export function breakdownLines(v: BreakdownFigures = orderValues()): BreakdownLine[] {
+  const any = (figure: string) => figure !== "$0.00";
   return [
-    { label: "Short-term gains", figure: o.shortTermGains },
-    { label: "Losses harvested", figure: o.lossesHarvested },
-    { label: "Net taxable gain", figure: o.netTaxableGain },
-    { label: "Est. federal tax", figure: o.federalTax, total: true },
+    ...(any(v.shortTermGains) ? [{ label: "Short-term gains", figure: v.shortTermGains }] : []),
+    ...(any(v.longTermGains) ? [{ label: "Long-term gains", figure: v.longTermGains }] : []),
+    { label: "Losses harvested", figure: v.lossesHarvested },
+    { label: "Net taxable gain", figure: v.netTaxableGain },
+    { label: "Est. federal tax", figure: v.federalTax, total: true },
   ];
 }
 

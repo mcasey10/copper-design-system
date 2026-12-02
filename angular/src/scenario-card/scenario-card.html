@@ -1,8 +1,11 @@
 <article class="cu-scenario-card" [attr.aria-labelledby]="headingId">
   <header class="cu-scenario-card__header">
-    <h3 class="cu-scenario-card__name cu-text-body-strong" [id]="headingId">{{ name() }}</h3>
-    <cu-badge class="cu-scenario-card__badge" [tone]="badge().tone" icon="info" [showIcon]="false" [label]="badge().label" />
-    <cu-kebab-menu [items]="menuItems" [label]="menuLabel()" (select)="onSelect($event)" />
+    <div class="cu-scenario-card__title-line">
+      <h3 class="cu-scenario-card__name cu-text-body-strong" [id]="headingId">{{ name() }}</h3>
+      <cu-badge class="cu-scenario-card__badge" [tone]="badge().tone" icon="info" [showIcon]="false" [label]="badge().label" />
+      <cu-kebab-menu [items]="menuItems" [label]="menuLabel()" (select)="onSelect($event)" />
+    </div>
+    <p class="cu-scenario-card__account cu-text-label">{{ account() }}</p>
   </header>
 
   <div class="cu-scenario-card__section cu-scenario-card__section--funds">
@@ -38,6 +41,11 @@
         <div [class]="line.lineClass">
           <dt [class]="line.labelClass">{{ line.label }}</dt>
           <dd [class]="line.valueClass">{{ line.value }}</dd>
+          @if (line.key === breakdownUnder) {
+            <dd class="cu-scenario-card__breakdown">
+              <cu-expandable-detail [label]="breakdownLabel"><ng-content select="[breakdown]" /></cu-expandable-detail>
+            </dd>
+          }
         </div>
       }
     </dl>
@@ -55,8 +63,10 @@
       <thead>
         <tr class="cu-scenario-card__columns">
           <td></td>
-          @for (c of mixColumns; track c) {
-            <th scope="col" class="cu-text-eyebrow cu-scenario-card__number">{{ c }}</th>
+          @for (c of mixColumns; track c.key) {
+            <th scope="col" class="cu-text-eyebrow cu-scenario-card__number cu-scenario-card__mix-head">
+              <span class="cu-scenario-card__mix-heading"><span [class]="c.dotClass" aria-hidden="true"></span>{{ c.key }}</span>
+            </th>
           }
         </tr>
       </thead>

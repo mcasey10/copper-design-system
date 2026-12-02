@@ -7,6 +7,7 @@
 //      lotRow, lotTotals, waitAndSave, bannerValues) and with each other: a sale's total is the sum of its rows.
 //   1b. The later screens: each account's balance, mix line, masked number and RMD; each scenario's shares (within
 //      each lot), its MinTax rows (on the lots MinTax chooses), its rows, tax summary and mix, the same total in each,
+//      its card's inputs (and its account, name and masked number; the card's Account default the recommendation's),
 //      and the system recommendation being the automated sale; the order (on the pinned date, its status from its
 //      progress, its figures its scenario's, its net proceeds, the portfolio and the year's realized gains after it, the
 //      FIFO comparison netted the same way); the history (its rows the order's, the tax it totals theirs).
@@ -236,6 +237,9 @@ for (const [key, sc] of Object.entries(S.SCENARIOS)) {
   same(where, "tax summary", summaryOf(card.summary), scenarioFigures[key].summary);
   if (card.summary.stateTax !== S.scenarioValues(key).stateTax) fail(where, `state tax "${card.summary.stateTax}"`);
   same(where, "mode and priority", [card.mode, card.priority], [sc.kind === "System recommendation" ? "automated" : "manual", sc.priority]);
+  // The account as every screen writes one: its name and masked number (the last four digits after three dots).
+  const acct = S.ACCOUNTS[S.FUNDS[sc.picks[0].fund].account];
+  if (card.account !== `${acct.name} ...${acct.lastFour}`) fail(where, `account "${card.account}", recomputed "${acct.name} ...${acct.lastFour}"`);
   const sold = {}; for (const p of sc.picks) sold[p.fund] = (sold[p.fund] ?? 0) + p.amount;
   const current = mixOf(keys), after = mixOf(keys, sold);
   const target = Object.fromEntries(Object.entries(CLASSES).map(([c, m]) => [c, m.reduce((s, a) => s + S.TARGET[a], 0)]));
@@ -252,6 +256,15 @@ for (const [key, sc] of Object.entries(S.SCENARIOS)) {
     (g1 === 0 ? "Every class ends on its target." : `${c} end ${Math.abs(g1).toFixed(1)}% ${g1 < 0 ? "above" : "below"} the ${Math.round(target[c])}% target${trend}.`);
   if (card.narrative !== narrative) fail(where, `narrative "${card.narrative}", recomputed "${narrative}"`);
   say(`  ${where}: ${card.mode}${card.priority ? ` (${card.priority})` : ""}; ${card.funds.map((x) => `${x.symbol} ${x.amount} ST ${x.shortTerm} LT ${x.longTerm} tax ${x.estTax}`).join("; ")}; total ${money(amount)}; "${card.narrative}"`);
+}
+// The card's Account property's default (definitions/components.ts) is the system recommendation's account, which every
+// Figma variant shows with the recommendation's figures: it must be the one sample.ts gives.
+{
+  const C = await import(new URL("../definitions/components.ts", import.meta.url).href);
+  const prop = C.COMPONENTS["Data/Scenario card"].properties.find((p) => p.name === "Account");
+  const want = S.scenarioCard("recommended").account;
+  if (prop?.default !== want) fail("definitions/components.ts Data/Scenario card", `Account's default "${prop?.default}", the system recommendation's account "${want}"`);
+  else say(`  scenario card Account default: "${prop.default}" (the system recommendation's account)`);
 }
 const rec = Object.entries(S.SCENARIOS).filter(([, sc]) => sc.kind === "System recommendation");
 if (rec.length !== 1) fail("scenarios", `${rec.length} system recommendations, want 1`);

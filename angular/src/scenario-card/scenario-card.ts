@@ -1,31 +1,34 @@
 // Data/Scenario card: one scenario of a sale, from definitions/components.ts, definitions/contract.ts and
 // definitions/scenario.ts. An article named by its heading, the scenario's name, stacked top to bottom:
-//   • the heading line: the name, a Badge (automated: "System recommendation · <priority>", info; manual: "Custom",
-//     neutral; no icon) and a Kebab menu ("More options for <name>": Duplicate, Delete), which the card reports as
-//     duplicate and remove;
-//   • the funds sold, a table (caption hidden): each fund a row headed by its symbol over its name (which truncates),
-//     then its amount and estimated tax (bold), its cost basis method, and its short- and long-term gain or loss, colored
-//     by sign; the rows grow with the funds;
+//   • the heading: the name, a Badge (automated: "System recommendation · <priority>", info; manual: "Custom", neutral;
+//     no icon) and a Kebab menu ("More options for <name>": Duplicate, Delete), which the card reports as duplicate and
+//     remove; then the account under them (its name and masked number);
+//   • the funds sold, a table (caption hidden): each fund a row headed by its symbol (plain bold text, as the Fund row's:
+//     not a link) over its name (which truncates), then its amount and estimated tax (bold), its cost basis method, and
+//     its short- and long-term gain or loss, colored by sign; the rows grow with the funds;
 //   • the tax summary, a description list (definitions/scenario.ts's lines): the gains and losses colored by sign, the
-//     net taxable gain and the total tax bold after a rule, state tax and the rate muted;
+//     net taxable gain and the total tax bold after a rule, Breakdown under the total's figure (an Expandable detail, as
+//     on the Summary banner, opening what the application places in the breakdown slot), state tax and the rate muted;
 //   • the asset mix impact: three Allocation stacked bars (current with the legend, target, after the sale), then a table
 //     of the same shares to one decimal and the gap to the target (target less after, signed, away from the target
-//     unless it rounds to zero);
+//     unless it rounds to zero), each class's heading after its legend dot, its words in the normal text color;
 //   • the narrative, a neutral Notice without a title;
 //   • Edit scenario (secondary) and Review order (primary), which the card reports as edit and reviewOrder.
 // Figures are right-aligned in tabular figures and never truncated; each carries its sign. Read-only: nothing on the card
-// changes the scenario. It fills the width it's given; the rows' heights follow the Density mode (scenario-card.css).
+// changes the scenario. It fills the width it's given, down to size/448, its Figma width (given less, it keeps that and
+// overflows its container); the rows' heights follow the Density mode (scenario-card.css).
 import { ChangeDetectionStrategy, Component, computed, input, output, ViewEncapsulation } from "@angular/core";
 import type { VariantValue } from "../../../definitions/components";
 import type { MixClass } from "../../../definitions/sample";
 import {
-  ACTIONS, CAPTIONS, FUND_COLUMNS, MIX_COLUMNS, MIX_ROWS, SCENARIO_ACTIONS, SECTION_TITLES, STRONG_COLUMNS, SIGNED_COLUMNS, SUMMARY_LINES,
-  badgeOf, gapDirection, menuLabel, mixGap, mixShare, signOf,
+  ACTIONS, BREAKDOWN_LABEL, BREAKDOWN_UNDER, CAPTIONS, FUND_COLUMNS, MIX_COLUMNS, MIX_ROWS, SCENARIO_ACTIONS, SECTION_TITLES, STRONG_COLUMNS, SIGNED_COLUMNS,
+  SUMMARY_LINES, badgeOf, gapDirection, menuLabel, mixGap, mixShare, signOf,
   type FundColumn, type Priority, type ScenarioFund, type ScenarioMix, type ScenarioSummary,
 } from "../../../definitions/scenario";
 import { AllocationStackedBar } from "../allocation-stacked-bar/allocation-stacked-bar";
 import { Badge } from "../badge/badge";
 import { Button } from "../button/button";
+import { ExpandableDetail } from "../expandable-detail/expandable-detail";
 import { KebabMenu } from "../kebab-menu/kebab-menu";
 import { Notice } from "../notice/notice";
 
@@ -39,7 +42,7 @@ const NO_SUMMARY: ScenarioSummary = {
 
 @Component({
   selector: "cu-scenario-card",
-  imports: [AllocationStackedBar, Badge, Button, KebabMenu, Notice],
+  imports: [AllocationStackedBar, Badge, Button, ExpandableDetail, KebabMenu, Notice],
   templateUrl: "./scenario-card.html",
   styleUrl: "./scenario-card.css",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,7 +53,9 @@ export class ScenarioCard {
   readonly mode = input<VariantValue<"Data/Scenario card", "Mode">>("automated");
   /** Name (text property): the scenario's name, the card's heading. */
   readonly name = input<string>("Scenario 1");
-  /** Tax-first | Balance-first: an automated scenario's optimization priority, in its badge. */
+  /** Account (text property): the account the scenario sells from, its name and masked number, under the name. */
+  readonly account = input<string>("Taxable brokerage ...4782");
+  /** Tax-first | Balance-first: an automated scenario's optimization priority, in its badge; it applies only then. */
   readonly priority = input<Priority>("Tax-first");
   /** The funds sold, in order, each as text. */
   readonly funds = input<readonly ScenarioFund[]>([]);
@@ -75,7 +80,11 @@ export class ScenarioCard {
   protected readonly actions = ACTIONS;
   protected readonly menuItems = [...SCENARIO_ACTIONS];
   protected readonly columns = FUND_COLUMNS;
-  protected readonly mixColumns = MIX_COLUMNS;
+  /** The mix table's headings, each after its legend dot (the class's current-mix color, as the legend's). */
+  protected readonly mixColumns = MIX_COLUMNS.map((c) => ({ key: c, dotClass: `cu-scenario-card__dot cu-scenario-card__dot--${c.toLowerCase()}` }));
+  /** Breakdown's words, and the line it sits under (the estimated total tax). */
+  protected readonly breakdownLabel = BREAKDOWN_LABEL;
+  protected readonly breakdownUnder = BREAKDOWN_UNDER;
 
   protected readonly badge = computed(() => badgeOf(this.mode(), this.priority()));
   protected readonly menuLabel = computed(() => menuLabel(this.name()));
@@ -100,7 +109,7 @@ export class ScenarioCard {
         key: l.key,
         label: l.label,
         value,
-        lineClass: `cu-scenario-card__line${l.rule ? " cu-scenario-card__line--rule" : ""}`,
+        lineClass: `cu-scenario-card__line${l.rule ? " cu-scenario-card__line--rule" : ""}${l.key === BREAKDOWN_UNDER ? " cu-scenario-card__line--detail" : ""}`,
         labelClass: `${l.strong ? "cu-text-body-strong" : "cu-text-body"}${l.muted ? " cu-scenario-card__muted" : ""}`,
         valueClass: `${l.strong ? "cu-text-body-strong-numeric" : "cu-text-body-numeric"}${tone}`,
       };

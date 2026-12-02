@@ -702,11 +702,11 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   await previews(kit, feedback, 5, coachMark, undefined, openTip(coachMark));
   await scaffold.usage(feedback, 6, coachMark.name);
 
-  // The Scenario card, which nests a Badge, a Kebab menu, Allocation stacked bars, a Notice and Buttons: built last, once
-  // the Notice exists, at the end of the Data section (after the Expandable detail). Its Funds slots are made once the
-  // set exists, before its previews.
+  // The Scenario card, which nests a Badge, a Kebab menu, an Expandable detail (Breakdown), Allocation stacked bars, a
+  // Notice and Buttons: built last, once the Notice exists, at the end of the Data section (after the Expandable detail).
+  // Its Funds slots are made once the set exists, before its previews.
   const scenarioCard = await component(
-    kit, page, scaffold, data, 37, scenarioCardSpec(kit, { badge, kebabMenu, allocationBar, notice, button }),
+    kit, page, scaffold, data, 37, scenarioCardSpec(kit, { badge, kebabMenu, allocationBar, notice, button, expandableDetail }),
     (set) => ensureFunds(kit, set)
   );
 

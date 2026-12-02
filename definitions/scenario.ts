@@ -1,11 +1,12 @@
 // The Scenario card's plain data, shared by the two builds: its sections' words, the fund list's columns, the tax
-// summary's lines (which are bold, which muted, which colored by sign, which follow a rule), the mix table's rows, the
-// badge by mode, the actions' words, and how the mix table writes a share and the gap to the target. The figures
-// themselves come from definitions/sample.ts (scenarioCard); code is given them by the application.
+// summary's lines (which are bold, which muted, which colored by sign, which follow a rule), the Breakdown under the
+// total and what it opens, the mix table's rows and its headings' legend dots, the badge by mode, the actions' words, and
+// how the mix table writes a share and the gap to the target. The figures themselves come from definitions/sample.ts
+// (scenarioCard); code is given them by the application.
 
 import type { MixClass } from "./sample";
 import { ALLOCATION_ROW_LABELS, ALLOCATION_SEGMENTS } from "./allocation";
-import { CHOICES, SCENARIO_MENU } from "./words";
+import { CHOICES, SCENARIO_MENU, breakdownLines, type BreakdownLine } from "./words";
 
 /** One scenario's fund row, as text: what the card's fund list shows for one fund sold. */
 export interface ScenarioFund {
@@ -41,9 +42,14 @@ export interface ScenarioMix {
   after: Record<MixClass, number>;
 }
 
-/** An automated scenario's optimization priority (the Segmented control's words). */
+/**
+ * An automated scenario's optimization priority (the Segmented control's words): a choice between the two, which applies
+ * only when Mode is automated (a manual scenario's badge says Custom whatever it is).
+ */
 export type Priority = (typeof CHOICES.priority.options)[number];
 export const PRIORITIES: readonly Priority[] = CHOICES.priority.options;
+/** Whether the priority applies: only to an automated scenario. */
+export const priorityApplies = (mode: "automated" | "manual") => mode === "automated";
 
 /** The sections' titles. */
 export const SECTION_TITLES = { summary: "Tax summary", mix: "Asset mix impact" } as const;
@@ -79,8 +85,27 @@ export const SUMMARY_LINES: readonly { key: keyof ScenarioSummary; label: string
   { key: "effectiveRate", label: "Effective rate", muted: true },
 ];
 
+/** The line the tax summary's Breakdown sits under (its figure's right edge), and the Breakdown's words. */
+export const BREAKDOWN_UNDER: keyof ScenarioSummary = "totalTax";
+export const BREAKDOWN_LABEL = "Breakdown";
+
+/**
+ * What a scenario's Breakdown opens: the Summary banner's breakdown (definitions/words.ts, breakdownLines), from the
+ * scenario's own tax summary: its gains by term (each when it has any), the losses harvested, the net taxable gain, and
+ * the federal tax, in bold. The system recommendation's is the Summary banner's own (the same sale).
+ */
+export const scenarioBreakdown = (summary: ScenarioSummary): BreakdownLine[] => breakdownLines(summary);
+
 /** The mix's classes, left to right, as the bars order them. */
 export const MIX_COLUMNS: readonly MixClass[] = ALLOCATION_SEGMENTS.map((s) => s.key);
+
+/**
+ * Each mix class's legend dot, before its heading in the mix table: the Allocation stacked bar's legend dot (size/8, a
+ * pill, the class's current-mix color), so the table's columns read with the bars. The heading's words stay in the
+ * normal text color (text/primary): the chart colors aren't text colors and would fail contrast as text.
+ */
+export const MIX_DOTS = {} as Record<MixClass, string>;
+for (const s of ALLOCATION_SEGMENTS) MIX_DOTS[s.key] = s.color;
 
 /** The mix table's rows: the three mixes (the bars' row labels), then the gap to the target. */
 export const MIX_ROWS = [
@@ -107,7 +132,7 @@ export const signOf = (value: string): "none" | "gain" | "loss" => (value.starts
 
 /** The badge by mode: an automated scenario is the system's recommendation, with its priority; a manual one is custom. */
 export function badgeOf(mode: "automated" | "manual", priority: Priority): { label: string; tone: "info" | "neutral" } {
-  return mode === "automated" ? { label: `System recommendation · ${priority}`, tone: "info" } : { label: "Custom", tone: "neutral" };
+  return priorityApplies(mode) ? { label: `System recommendation · ${priority}`, tone: "info" } : { label: "Custom", tone: "neutral" };
 }
 
 /** The kebab menu's items (Duplicate, Delete) and its button's name for a scenario. */

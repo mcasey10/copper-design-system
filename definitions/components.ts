@@ -245,17 +245,19 @@ const DEFINITIONS = {
     variants: { Kind: ["current", "target", "after"], Size: ["md", "sm"] },
     properties: [bool("Show label", true), bool("Show legend", false), bool("Show stocks", true), bool("Show bonds", true), bool("Show reserves", true)],
   },
-  // 2 variants. One scenario of a sale, as a card the Scenario Analysis screen shows up to three of side by side: its name,
-  // a badge (automated: the system's recommendation with its priority; manual: custom) and a kebab menu (Duplicate,
-  // Delete); the funds sold (a slot of rows: as many as the scenario sells); the tax summary; the asset mix now, at the
-  // target and after the sale, as three Allocation stacked bars over a table with the gap to the target; the narrative,
-  // a neutral Notice; and Edit scenario and Review order. Read-only: its buttons and menu report what was chosen. Mode is
-  // how the scenario was made, the badge its only difference. In Figma each variant shows the system recommendation's
-  // figures (the bars' fixed pictures are its mixes): edit a copy's words on the instance. Its rows' heights follow the
-  // Density mode, so the card is shorter in Compact.
+  // 2 variants. One scenario of a sale, as a card the Scenario Analysis screen shows up to three of side by side: its name
+  // over its account (the account's name and masked number), a badge (automated: the system's recommendation with its
+  // priority; manual: custom) and a kebab menu (Duplicate, Delete); the funds sold (a slot of rows: as many as the
+  // scenario sells); the tax summary, with Breakdown under the total; the asset mix now, at the target and after the sale,
+  // as three Allocation stacked bars over a table with the gap to the target, each class's heading after its legend dot;
+  // the narrative, a neutral Notice; and Edit scenario and Review order. Read-only: its buttons and menu report what was
+  // chosen. Mode is how the scenario was made, the badge its only difference. In Figma each variant shows the system
+  // recommendation's figures (the bars' fixed pictures are its mixes): edit a copy's words on the instance. Account's
+  // default is the system recommendation's account (definitions/sample.ts; the library check compares them). Its rows'
+  // heights follow the Density mode, so the card is shorter in Compact.
   "Data/Scenario card": {
     variants: { Mode: ["automated", "manual"] },
-    properties: [text("Name", "Scenario 1"), slot("Funds")],
+    properties: [text("Name", "Scenario 1"), text("Account", "Taxable brokerage ...4782"), slot("Funds")],
   },
   // 3 variants. A message about the page or the task, above the content it's about. Tone sets the surface, the bar or
   // border and the icon: warning (the warning sign, such as the degraded-mode notice), neutral (the information sign,

@@ -1,13 +1,15 @@
-// Data/Scenario card: Mode (automated / manual), 2 variants, from definitions/components.ts. Properties: Name (text) and
-// Funds (a slot). Its words and lines are definitions/scenario.ts's; its figures definitions/sample.ts's.
-// One scenario of a sale as a card, size/448 wide (bound), surface/raised, radius/md, clipping its content to its corners,
-// a stroke/1 border/default edge on every side (inside, not counted in the layout, as code's border-box isn't), its
-// parts stacked with no gap:
-//   • "Header": row/nested-height tall, space/16 at its sides, space/8 between its items, centered, on surface/subtle
-//     over a stroke/1 border/subtle rule (bottom): "Name" (Body-strong, text/primary, filling the rest and truncating;
-//     Name references it), "Badge" (a Data/Badge instance, exposed: automated info "System recommendation · Tax-first",
-//     manual neutral "Custom", Show icon off) and "Kebab menu" (a Controls/Kebab menu instance, closed, exposed, so a
-//     designer can open it).
+// Data/Scenario card: Mode (automated / manual), 2 variants, from definitions/components.ts. Properties: Name and
+// Account (text) and Funds (a slot). Its words and lines are definitions/scenario.ts's; its figures definitions/sample.ts's.
+// One scenario of a sale as a card, size/448 wide (bound; code fills the width it's given, with 448 its minimum),
+// surface/raised, radius/md, clipping its content to its corners, a stroke/1 border/default edge on every side (inside,
+// not counted in the layout, as code's border-box isn't), its parts stacked with no gap:
+//   • "Header": vertical, row/nested-height tall, its content centered in it, space/16 at its sides, on surface/subtle
+//     over a stroke/1 border/subtle rule (bottom): "Title line" (horizontal, centered, space/8 between its items: "Name"
+//     (Body-strong, text/primary, filling the rest and truncating; Name references it), "Badge" (a Data/Badge instance,
+//     exposed: automated info "System recommendation · Tax-first", manual neutral "Custom", Show icon off) and "Kebab
+//     menu" (a Controls/Kebab menu instance, closed, exposed, so a designer can open it)), then "Account" (Label,
+//     text/muted-on-tint, which passes on surface/subtle in both themes, filling the width and truncating; Account
+//     references it): 24 + 16, so 40, Compact's height.
 //   • "Fund columns": row/details-height tall, space/16 at its sides, space/8 between its cells, centered: one cell per
 //     column, each a frame holding its heading "Label" (Eyebrow, text/muted), named without a slash or a period: "Fund"
 //     fills the rest; "Amount" 72, "Basis" 40, "Short term" (ST G/L) 56, "Long term" (LT G/L) 56 and "Est tax" (Est.
@@ -23,12 +25,16 @@
 //     "Title" (row/details-height, "Label" Body-strong "Tax summary"), then one line per definitions/scenario.ts line,
 //     named by its label, row/details-height tall, its "Label" and "Value" at either end (SPACE_BETWEEN): Body and
 //     Body-numeric, Body-strong and Body-strong-numeric for the strong lines, text/muted for the muted ones, the signed
-//     values colored by sign; the rule lines with a stroke/1 border/subtle rule on their top.
+//     values colored by sign; the rule lines with a stroke/1 border/subtle rule on their top. Under "Est. total tax",
+//     "Breakdown": a size/16 line filling the width, its content at the right: "Trigger", a Data/Expandable detail
+//     instance (closed, Label "Breakdown", exposed so a designer can open it), as the Summary banner's Breakdown.
 //   • "Asset mix": the same paddings and rule, space/8 between its parts: "Title" ("Asset mix impact"), "Bars" (vertical,
 //     space/8 apart: "Current", "Target", "After sale", Data/Allocation stacked bar instances of those kinds at md, the
 //     first with Show legend on; not exposed: their pictures are fixed), and "Table" (vertical, no gap): "Columns"
-//     (row/details-height: an empty "Label" cell filling the rest, then "Stocks", "Bonds", "Reserves", each 64 wide with
-//     its heading right-aligned in Eyebrow, text/muted, space/8 apart) and the rows "Current", "Target", "After sale",
+//     (row/details-height: an empty "Label" cell filling the rest, then "Stocks", "Bonds", "Reserves", 64, 64 and 68 wide
+//     (the coded columns' widths: Reserves' heading needs 67), space/8 apart, each its heading at the right: "Dot" (the
+//     legend's dot: size/8, radius/pill, the class's chart color, definitions/scenario.ts's MIX_DOTS), space/4, then
+//     "Label" (Eyebrow, text/primary: the normal text color)) and the rows "Current", "Target", "After sale",
 //     "Gap to target", each row/details-height, a stroke/1 border/subtle rule on its top, its label (Label,
 //     text/muted-on-tint) then its three values (Label-numeric, text/primary; the gap Label-strong-numeric, finance/away
 //     unless it is 0.0%), the gap row on surface/muted.
@@ -48,9 +54,10 @@ import {
 import { warn } from "@mcasey10/foundry/plugin/core/log";
 import { componentDef, defaultText } from "../../../definitions/components";
 import {
-  ACTIONS, FUND_COLUMNS, MIX_COLUMNS, MIX_ROWS, SECTION_TITLES, SIGNED_COLUMNS, STRONG_COLUMNS, SUMMARY_LINES, badgeOf, gapDirection, mixGap, mixShare,
-  signOf, type FundColumn, type ScenarioFund,
+  ACTIONS, BREAKDOWN_LABEL, BREAKDOWN_UNDER, FUND_COLUMNS, MIX_COLUMNS, MIX_DOTS, MIX_ROWS, SECTION_TITLES, SIGNED_COLUMNS, STRONG_COLUMNS, SUMMARY_LINES,
+  badgeOf, gapDirection, mixGap, mixShare, signOf, type FundColumn, type ScenarioFund,
 } from "../../../definitions/scenario";
+import type { MixClass } from "../../../definitions/sample";
 import { scenarioCard } from "../../../definitions/sample";
 import { describe } from "../docs";
 import { referenceAt } from "../layers";
@@ -74,14 +81,15 @@ export const FUND_CELLS: { key: FundColumn; name: string; label: string; width?:
   right: c.key !== "fund" && c.key !== "method",
 }));
 
-/** The mix table's value columns' width. */
-export const MIX_CELL = 64;
+/** The mix table's value columns' widths: the coded columns' (at least size/64; Reserves' heading, after its dot, 67). */
+export const MIX_CELLS: Record<MixClass, number> = { Stocks: 64, Bonds: 64, Reserves: 68 };
 
 /** A color by a figure's sign (or a gap's direction). */
 const INK: Record<string, string> = { none: "text/primary", gain: "finance/gain", loss: "finance/loss", away: "finance/away" };
 
-/** The Name's layer path. */
-const NAME_PATH = ["Header", "Name"];
+/** The Name's and the Account's layer paths. */
+const NAME_PATH = ["Header", "Title line", "Name"];
+const ACCOUNT_PATH = ["Header", "Account"];
 
 /** The sets the card nests. */
 export interface ScenarioCardDeps {
@@ -90,6 +98,7 @@ export interface ScenarioCardDeps {
   allocationBar: ComponentSetNode;
   notice: ComponentSetNode;
   button: ComponentSetNode;
+  expandableDetail: ComponentSetNode;
 }
 
 /** A slot's own references: Figma's typings don't list slotContentId yet. */
@@ -98,8 +107,8 @@ type SlotRefs = { componentPropertyReferences: { slotContentId?: string } | null
 /** A variant's "Funds" slot, if it has one. */
 const slotOf = (comp: ComponentNode) => comp.findChild((n) => n.name === SLOT) as FrameNode | null;
 
-/** A cell frame of a row: its width (or filling the rest), its content at the right for figures. */
-function ensureCell(kit: Kit, row: FrameNode, name: string, index: number, width: number | undefined, right: boolean, vertical = false): FrameNode {
+/** A cell frame of a row: its width (or filling the rest), its content at the right for figures, `gap` between its items. */
+function ensureCell(kit: Kit, row: FrameNode, name: string, index: number, width: number | undefined, right: boolean, vertical = false, gap = "space/0"): FrameNode {
   const zero = space(kit, "space/0");
   return ensureFrame(
     row,
@@ -108,7 +117,7 @@ function ensureCell(kit: Kit, row: FrameNode, name: string, index: number, width
       direction: vertical ? "VERTICAL" : "HORIZONTAL",
       align: vertical ? "MIN" : "CENTER",
       justify: !vertical && right ? "MAX" : vertical ? "CENTER" : "MIN",
-      gap: zero,
+      gap: space(kit, gap),
       padding: zero,
       radius: space(kit, "radius/none"),
       ...(width === undefined ? { fillWidth: true } : { width }),
@@ -235,25 +244,29 @@ export function scenarioCardSpec(kit: Kit, deps: ScenarioCardDeps): ComponentSet
         return frame;
       };
 
-      // The heading line.
+      // The heading: the name, the badge and the kebab menu on one line, the account under them.
       const header = ensureFrame(
         comp,
         "Header",
         {
-          direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/8"), padding: { x: space(kit, "space/16"), y: zero }, radius: none,
+          justify: "CENTER", gap: zero, padding: { x: space(kit, "space/16"), y: zero }, radius: none,
           height: density(kit, "row/nested-height"), fillWidth: true, fill: color(kit, "surface/subtle"), stroke: rule, strokeSides: { bottom: 1 },
         },
         0
       );
-      const name = await ensureText(kit, header, "Name", defaultText(NAME, "Name"), "Body-strong", "text/primary", 0);
+      const titleLine = ensureFrame(header, "Title line", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/8"), padding: zero, radius: none, fillWidth: true }, 0);
+      const name = await ensureText(kit, titleLine, "Name", defaultText(NAME, "Name"), "Body-strong", "text/primary", 0);
       truncate(name, { fill: true });
       const look = badgeOf(p.Mode as "automated" | "manual", card.priority ?? "Tax-first");
-      const badge = await ensureInstance(header, "Badge", variantOf(deps.badge, { Tone: look.tone, Icon: "info" }), 1);
+      const badge = await ensureInstance(titleLine, "Badge", variantOf(deps.badge, { Tone: look.tone, Icon: "info" }), 1);
       setProps(badge, { Label: look.label, "Show icon": false });
       if (!badge.isExposedInstance) badge.isExposedInstance = true;
-      const kebab = await ensureInstance(header, "Kebab menu", variantOf(deps.kebabMenu, { Expanded: "false", State: "default" }), 2);
+      const kebab = await ensureInstance(titleLine, "Kebab menu", variantOf(deps.kebabMenu, { Expanded: "false", State: "default" }), 2);
       if (!kebab.isExposedInstance) kebab.isExposedInstance = true;
-      prune(header, [name, badge, kebab]);
+      prune(titleLine, [name, badge, kebab]);
+      const account = await ensureText(kit, header, "Account", defaultText(NAME, "Account"), "Label", "text/muted-on-tint", 1);
+      truncate(account, { fill: true });
+      prune(header, [titleLine, account]);
 
       // The fund list's column headings.
       const columns = ensureFrame(
@@ -275,7 +288,7 @@ export function scenarioCardSpec(kit: Kit, deps: ScenarioCardDeps): ComponentSet
       // The tax summary.
       const summary = section("Tax summary", 3);
       const lines: SceneNode[] = [await title(summary, SECTION_TITLES.summary)];
-      for (const [i, l] of SUMMARY_LINES.entries()) {
+      for (const l of SUMMARY_LINES) {
         const value = card.summary[l.key];
         const line = ensureFrame(
           summary,
@@ -284,7 +297,7 @@ export function scenarioCardSpec(kit: Kit, deps: ScenarioCardDeps): ComponentSet
             direction: "HORIZONTAL", align: "CENTER", justify: "SPACE_BETWEEN", gap: space(kit, "space/8"), padding: zero, radius: none,
             height: density(kit, "row/details-height"), fillWidth: true, ...(l.rule ? { stroke: rule, strokeSides: { top: 1 } } : {}),
           },
-          i + 1
+          lines.length
         );
         const muted = l.muted ? "text/muted" : null;
         const label = await ensureText(kit, line, "Label", l.label, l.strong ? "Body-strong" : "Body", muted ?? "text/primary", 0);
@@ -293,6 +306,19 @@ export function scenarioCardSpec(kit: Kit, deps: ScenarioCardDeps): ComponentSet
         untruncate(figure);
         prune(line, [label, figure]);
         lines.push(line);
+        if (l.key !== BREAKDOWN_UNDER) continue;
+        // Breakdown under the total's figure, as on the Summary banner: a closed, exposed Expandable detail.
+        const detail = ensureFrame(
+          summary,
+          "Breakdown",
+          { direction: "HORIZONTAL", align: "CENTER", justify: "MAX", gap: zero, padding: zero, radius: none, height: size(kit, "size/16"), fillWidth: true },
+          lines.length
+        );
+        const trigger = await ensureInstance(detail, "Trigger", variantOf(deps.expandableDetail, { Expanded: "false", State: "default" }), 0);
+        setProps(trigger, { Label: BREAKDOWN_LABEL });
+        if (!trigger.isExposedInstance) trigger.isExposedInstance = true;
+        prune(detail, [trigger]);
+        lines.push(detail);
       }
       prune(summary, lines);
 
@@ -313,10 +339,11 @@ export function scenarioCardSpec(kit: Kit, deps: ScenarioCardDeps): ComponentSet
       const headCells: SceneNode[] = [ensureCell(kit, mixHeads, "Label", 0, undefined, false)];
       prune(headCells[0] as FrameNode, []);
       for (const [i, c] of MIX_COLUMNS.entries()) {
-        const cell = ensureCell(kit, mixHeads, c, i + 1, MIX_CELL, true);
-        const label = await ensureText(kit, cell, "Label", c, "Eyebrow", "text/muted", 0);
+        const cell = ensureCell(kit, mixHeads, c, i + 1, MIX_CELLS[c], true, false, "space/4");
+        const dot = ensureFrame(cell, "Dot", { gap: zero, padding: zero, width: size(kit, "size/8"), height: size(kit, "size/8"), radius: space(kit, "radius/pill"), fill: color(kit, MIX_DOTS[c]) }, 0);
+        const label = await ensureText(kit, cell, "Label", c, "Eyebrow", "text/primary", 1);
         untruncate(label);
-        prune(cell, [label]);
+        prune(cell, [dot, label]);
         headCells.push(cell);
       }
       prune(mixHeads, headCells);
@@ -338,7 +365,7 @@ export function scenarioCardSpec(kit: Kit, deps: ScenarioCardDeps): ComponentSet
         prune(labelCell, [label]);
         const cells: SceneNode[] = [labelCell];
         for (const [j, c] of MIX_COLUMNS.entries()) {
-          const cell = ensureCell(kit, r, c, j + 1, MIX_CELL, true);
+          const cell = ensureCell(kit, r, c, j + 1, MIX_CELLS[c], true);
           const words = gap ? mixGap(m.target[c], m.after[c]) : mixShare(m[row.key][c]);
           const ink = gap ? INK[gapDirection(m.target[c], m.after[c])] : "text/primary";
           const value = await ensureText(kit, cell, "Value", words, gap ? "Label-strong-numeric" : "Label-numeric", ink, 0);
@@ -381,9 +408,15 @@ export function scenarioCardSpec(kit: Kit, deps: ScenarioCardDeps): ComponentSet
     },
 
     wire(set: ComponentSetNode, variants: ComponentNode[]) {
-      // Name only: Funds is the slot, which ensureFunds makes (a slot's property comes with it).
-      const nameKey = defineProp(set, componentDef(NAME).properties[0].name);
-      for (const comp of variants) referenceAt(comp, NAME_PATH, "characters", nameKey);
+      // Name and Account, in the definition's order: Funds is the slot, which ensureFunds makes (a slot's property comes
+      // with it).
+      const [nameDef, accountDef] = componentDef(NAME).properties;
+      const nameKey = defineProp(set, nameDef.name);
+      const accountKey = defineProp(set, accountDef.name);
+      for (const comp of variants) {
+        referenceAt(comp, NAME_PATH, "characters", nameKey);
+        referenceAt(comp, ACCOUNT_PATH, "characters", accountKey);
+      }
     },
   };
 }

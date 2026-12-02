@@ -150,18 +150,21 @@
   padding-bottom: calc(var(--cu-space-8) * 22);
 }
 
+/* An expandable detail at the right edge of the canvas, with room below for its panel but none on its right. */
+.cu-story-detail-edge {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: calc(var(--cu-space-8) * 22);
+}
+
 /* What a story places in an expandable detail: a breakdown's lines, space/4 apart. */
 .cu-story-breakdown {
   display: grid;
   gap: var(--cu-space-4);
 }
 
-/* A scenario card at its Figma width (size/448), and cards side by side, space/24 apart, as Scenario Analysis compares
-   up to three in a 1440 frame: each card takes a third of the canvas less the gaps. Their tops align. */
-.cu-story-card {
-  width: var(--cu-size-448);
-}
-
+/* Scenario cards side by side, space/24 apart, as Scenario Analysis compares up to three in a 1440 frame: each card takes
+   a third of the canvas less the gaps. Their tops align. */
 .cu-story-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -176,6 +179,24 @@
 /* The scenario card's "All variants": each cell a card's Figma width. */
 .cu-story-card-grid td {
   width: var(--cu-size-448);
+}
+
+/* Widths a scenario card is given, to show it filling them: 800, its Figma width and minimum (448), and less than its
+   minimum (320), where it keeps its minimum and the container scrolls sideways. */
+.cu-story-width-800 {
+  width: var(--cu-size-800);
+}
+
+.cu-story-width-448 {
+  width: var(--cu-size-448);
+}
+
+.cu-story-width-320 {
+  width: var(--cu-size-320);
+}
+
+.cu-story-scroll {
+  overflow-x: auto;
 }
 
 body {

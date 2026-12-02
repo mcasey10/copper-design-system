@@ -122,21 +122,25 @@
 //      exposed Figure instances (medium for the gains, small for the Impact), and the set has no text property for them.
 //  22. Scenario card: in the set, its parts in order, its width (size/448), surface, edge and corners; the heading's
 //      surface and rule, its Name referenced by Name, its exposed Badge (by Mode's tone and words, no icon) and closed
-//      Kebab menu; the Funds slot, its rows' cells as wide as the column headings, their gains colored by sign; the tax
-//      summary's lines in order, colored by sign or muted, the rules before the net and the total; the three md bars,
-//      only the current one with its legend; the gap row on surface/muted, the gaps finance/away unless 0.0%; the
-//      narrative an exposed neutral Notice without title or action, filling; Edit scenario and Review order. Its text
-//      styles (row 2: the name and titles Body-strong, the headings Eyebrow, the lines Body or Body-strong with their
-//      numeric styles, the mix table Label and Label-numeric, the gaps Label-strong-numeric) and sizes (row 4: the width,
-//      the heading's and each fund row's height row/nested-height, the column headings', titles', lines' and mix rows'
-//      row/details-height, the paddings space/16 at the sides and space/12 above and below, the gaps space/8).
+//      Kebab menu on the title line, the account under them (referenced by Account, the system recommendation's account,
+//      text/muted-on-tint, truncating); the Funds slot, its rows' cells as wide as the column headings, their gains colored by
+//      sign; the tax summary's lines in order, colored by sign or muted, the rules before the net and the total,
+//      Breakdown (an exposed, closed Expandable detail) at the right under the total; the three md bars, only the current
+//      one with its legend; each mix heading its legend dot (the class's chart color, a pill) then its words in
+//      text/primary, at its column's width (64, 64, 68); the gap row on surface/muted, the gaps finance/away unless
+//      0.0%; the narrative an exposed neutral Notice without title or action, filling; Edit scenario and Review order. Its
+//      text styles (row 2: the name and titles Body-strong, the account Label, the headings Eyebrow, the lines Body or
+//      Body-strong with their numeric styles, the mix table Label and Label-numeric, the gaps Label-strong-numeric) and
+//      sizes (row 4: the width, the heading's and each fund row's height row/nested-height, the column headings', titles',
+//      lines' and mix rows' row/details-height, Breakdown's line size/16, the dots size/8, the paddings space/16 at the
+//      sides and space/12 above and below, the gaps space/8, the dots space/4 before their words).
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
 import { Kit, color, density, size, space } from "@mcasey10/foundry/plugin/core/helpers";
 import { layerAt } from "./layers";
 import { GLYPHS } from "../../definitions/glyphs";
-import { allocationPictures } from "../../definitions/sample";
+import { allocationPictures, scenarioCard } from "../../definitions/sample";
 
 /** The build's variables and text styles, set when the Components page is built (the checks run after it). */
 let kit: Kit | undefined;
@@ -355,7 +359,8 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Feedback/Notice": () => ({ "Text › Title": "Body-strong", "Text › Body": "Small" }),
   "Data/Scenario card": () => {
     const styles: Record<string, string> = {
-      "Header › Name": "Body-strong",
+      "Header › Title line › Name": "Body-strong",
+      "Header › Account": "Label",
       "Tax summary › Title › Label": "Body-strong",
       "Asset mix › Title › Label": "Body-strong",
     };
@@ -754,10 +759,17 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     for (const [label] of CARD_SUMMARY_LINES) rows.push([at(`Tax summary › ${label}`), "height", ...d("row/details-height")]);
     for (const row of CARD_MIX_ROWS) rows.push([at(`Asset mix › Table › ${row}`), "height", ...d("row/details-height")]);
     const sides = (node: SceneNode | null, token: string): Binding[] => [[node, "paddingLeft", ...sp(token)], [node, "paddingRight", ...sp(token)]];
+    // The mix headings' legend dots (size/8), each space/4 before its words.
+    for (const c of CARD_MIX_COLUMNS) {
+      rows.push([at(`Asset mix › Table › Columns › ${c}`), "itemSpacing", ...sp("space/4")]);
+      rows.push([at(`Asset mix › Table › Columns › ${c} › Dot`), "width", ...s("size/8")], [at(`Asset mix › Table › Columns › ${c} › Dot`), "height", ...s("size/8")]);
+    }
     return [
       [variant, "width", ...s("size/448")],
       [at("Header"), "height", ...d("row/nested-height")],
       ...sides(at("Header"), "space/16"),
+      [at("Header › Title line"), "itemSpacing", ...sp("space/8")],
+      [at("Tax summary › Breakdown"), "height", ...s("size/16")],
       ...sides(at("Fund columns"), "space/16"),
       ...sides(slot, "space/16"),
       ...sides(at("Tax summary"), "space/16"),
@@ -1687,9 +1699,16 @@ const CARD_SUMMARY_LINES: [string, boolean, boolean, boolean, boolean][] = [
   ["Effective rate", false, true, false, false],
 ];
 const CARD_MIX_COLUMNS = ["Stocks", "Bonds", "Reserves"];
+/** Each mix column's width and its heading's legend dot color. Written here. */
+const CARD_MIX_WIDTHS: Record<string, number> = { Stocks: 64, Bonds: 64, Reserves: 68 };
+const CARD_MIX_DOTS: Record<string, string> = { Stocks: "chart/equity", Bonds: "chart/bonds", Reserves: "chart/reserves" };
 const CARD_MIX_ROWS = ["Current", "Target", "After sale", "Gap to target"];
+/** The tax summary's children after its title: its lines, and Breakdown right after the total. Written here. */
+const CARD_SUMMARY_CHILDREN = ["ST capital gains", "LT capital gains", "Losses harvested", "Net taxable gain", "Federal tax", "State tax", "Est. total tax", "Breakdown", "Effective rate"];
+/** The account every variant shows under the name: the system recommendation's, from definitions/sample.ts. */
+const CARD_ACCOUNT = scenarioCard("recommended").account;
 /** The card's parts, in order. */
-const CARD_PARTS = ["Header", "Fund columns", "Funds", "Tax summary", "Asset mix", "Narrative", "Actions"];
+const CARD_PARTS =["Header", "Fund columns", "Funds", "Tax summary", "Asset mix", "Narrative", "Actions"];
 /** A signed figure's color: "+" finance/gain, "−" finance/loss, else text/primary. */
 const signInk = (text: string) => (text.startsWith("+") ? "finance/gain" : text.startsWith("−") ? "finance/loss" : "text/primary");
 
@@ -1744,8 +1763,15 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
     if (!header || paintVar(header.fills) !== color(k, "surface/subtle").id || paintVar(header.strokes) !== color(k, "border/subtle").id || header.strokeBottomWeight !== 1 || header.strokeTopWeight !== 0) {
       problems.push(`${at}: the heading isn't on surface/subtle over a 1px border/subtle rule`);
     }
-    if (layerAt(variant, ["Header", "Name"])?.componentPropertyReferences?.characters?.split("#")[0] !== "Name") problems.push(`${at}: the heading's Name isn't referenced by Name`);
-    const badge = nestedAt(variant, ["Header", "Badge"], "Data/Badge", at, problems);
+    if (layerAt(variant, ["Header", "Title line", "Name"])?.componentPropertyReferences?.characters?.split("#")[0] !== "Name") problems.push(`${at}: the heading's Name isn't referenced by Name`);
+    const account = layerAt(variant, ["Header", "Account"]) as TextNode | null;
+    if (!account || account.type !== "TEXT" || account.componentPropertyReferences?.characters?.split("#")[0] !== "Account") problems.push(`${at}: the account under the name isn't a text layer referenced by Account`);
+    else {
+      if (account.characters !== CARD_ACCOUNT) problems.push(`${at}: the account says "${account.characters}", not the system recommendation's "${CARD_ACCOUNT}"`);
+      if (paintVar(account.fills) !== color(k, "text/muted-on-tint").id) problems.push(`${at}: the account isn't text/muted-on-tint`);
+      if (account.textTruncation !== "ENDING") problems.push(`${at}: the account doesn't truncate`);
+    }
+    const badge = nestedAt(variant, ["Header", "Title line", "Badge"], "Data/Badge", at, problems);
     if (badge) {
       const want = p.Mode === "automated" ? { tone: "info", label: "System recommendation · Tax-first" } : { tone: "neutral", label: "Custom" };
       if (!badge.instance.isExposedInstance) problems.push(`${at}: the Badge isn't exposed`);
@@ -1753,7 +1779,7 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
       if (textProp(badge.instance, "Label") !== want.label) problems.push(`${at}: the Badge says "${textProp(badge.instance, "Label")}", not "${want.label}"`);
       if (boolProp(badge.instance, "Show icon") !== false) problems.push(`${at}: the Badge shows its icon`);
     }
-    const kebab = nestedAt(variant, ["Header", "Kebab menu"], "Controls/Kebab menu", at, problems);
+    const kebab = nestedAt(variant, ["Header", "Title line", "Kebab menu"], "Controls/Kebab menu", at, problems);
     if (kebab && (!kebab.instance.isExposedInstance || kebab.props.Expanded !== "false")) problems.push(`${at}: the Kebab menu isn't exposed and closed`);
 
     const heads = layerAt(variant, ["Fund columns"]) as FrameNode | null;
@@ -1781,7 +1807,13 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
 
     const summary = layerAt(variant, ["Tax summary"]) as FrameNode | null;
     const lineNames = summary ? summary.children.slice(1).map((n) => n.name) : [];
-    if (lineNames.join("|") !== CARD_SUMMARY_LINES.map((l) => l[0]).join("|")) problems.push(`${at}: the tax summary's lines are ${lineNames.join(", ")}`);
+    if (lineNames.join("|") !== CARD_SUMMARY_CHILDREN.join("|")) problems.push(`${at}: the tax summary's lines are ${lineNames.join(", ")}`);
+    const breakdownLine = layerAt(variant, ["Tax summary", "Breakdown"]) as FrameNode | null;
+    if (!breakdownLine || breakdownLine.layoutMode !== "HORIZONTAL" || breakdownLine.primaryAxisAlignItems !== "MAX") problems.push(`${at}: Breakdown's line doesn't hold its content at the right`);
+    const breakdown = nestedAt(variant, ["Tax summary", "Breakdown", "Trigger"], "Data/Expandable detail", at, problems);
+    if (breakdown && (!breakdown.instance.isExposedInstance || breakdown.props.Expanded !== "false" || textProp(breakdown.instance, "Label") !== "Breakdown")) {
+      problems.push(`${at}: Breakdown isn't an exposed, closed Expandable detail labeled Breakdown`);
+    }
     for (const [label, , muted, signed, rule] of CARD_SUMMARY_LINES) {
       const line = layerAt(variant, ["Tax summary", label]) as FrameNode | null;
       const value = layerAt(variant, ["Tax summary", label, "Value"]) as TextNode | null;
@@ -1797,6 +1829,16 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
       if (!bar) continue;
       if (bar.props.Kind !== kind || bar.props.Size !== "md") problems.push(`${at}: the "${name}" bar is ${bar.props.Kind} ${bar.props.Size}, not ${kind} md`);
       if (boolProp(bar.instance, "Show legend") !== (i === 0)) problems.push(`${at}: the "${name}" bar ${i === 0 ? "has no" : "has a"} legend`);
+    }
+    for (const c of CARD_MIX_COLUMNS) {
+      const cell = layerAt(variant, ["Asset mix", "Table", "Columns", c]) as FrameNode | null;
+      const names = cell && "children" in cell ? cell.children.map((n) => n.name).join("|") : "";
+      const dot = layerAt(variant, ["Asset mix", "Table", "Columns", c, "Dot"]) as FrameNode | null;
+      const words = layerAt(variant, ["Asset mix", "Table", "Columns", c, "Label"]) as TextNode | null;
+      if (!cell || names !== "Dot|Label" || cell.primaryAxisAlignItems !== "MAX") problems.push(`${at}: the ${c} heading isn't its dot then its words, at the right`);
+      else if (Math.abs(cell.width - CARD_MIX_WIDTHS[c]) > 0.05) problems.push(`${at}: the ${c} column is ${cell.width} wide, not ${CARD_MIX_WIDTHS[c]}`);
+      if (!dot || paintVar(dot.fills) !== color(k, CARD_MIX_DOTS[c]).id || boundId(dot, "topLeftRadius") !== space(k, "radius/pill").id) problems.push(`${at}: the ${c} heading's dot isn't a ${CARD_MIX_DOTS[c]} pill`);
+      if (!words || paintVar(words.fills) !== color(k, "text/primary").id) problems.push(`${at}: the ${c} heading's words aren't text/primary`);
     }
     const gapRow = layerAt(variant, ["Asset mix", "Table", "Gap to target"]) as FrameNode | null;
     if (!gapRow || paintVar(gapRow.fills) !== color(k, "surface/muted").id) problems.push(`${at}: the gap row isn't on surface/muted`);

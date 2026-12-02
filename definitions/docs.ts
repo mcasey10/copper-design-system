@@ -290,7 +290,9 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "Open, the chevron turns over and a Popover shows 8 below the line, left edges aligned, outside its box, so it never " +
       "moves the layout. In Figma the detail is the Popover's slot: edit it on the instance (an instance whose detail is " +
       "edited keeps its own; the Popover's surface still follows the library). The same in both densities. In code a " +
-      "disclosure button; Escape or a click outside closes the detail, and focus returns to the trigger after Escape.",
+      "disclosure button; Escape or a click outside closes the detail, and focus returns to the trigger after Escape. " +
+      "In code the panel stays on the screen: above the line when there's no room below, and to the trigger's left " +
+      "(right edges aligned) when there's no room on the right, as for a trigger at a card's right edge.",
     use: "a figure or a line needs a short explanation the user asks for, such as the Summary banner's Breakdown and Why?.",
     dont:
       "the detail must always be seen (show it on the page), it is long or needs a decision (use a dialog), or it opens " +
@@ -318,19 +320,24 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Data/Scenario card": {
     description: "One scenario of a sale as a card: its funds, its tax, its impact on the asset mix, and its actions.",
     details:
-      "Mode (automated / manual). Name is a text property; Funds is a slot of fund rows. The heading holds the name, a " +
-      "Badge (automated: System recommendation and its priority, info; manual: Custom, neutral; no icon) and a Kebab " +
-      "menu with Duplicate and Delete. Then the funds sold, a row each: the symbol over the fund name (which truncates), " +
-      "the amount and the estimated tax in bold, the cost basis method, the short- and long-term gain or loss in whole " +
-      "dollars, colored by sign; the tax summary, the net taxable gain and the estimated total tax bold, each after a " +
-      "rule, the gains and losses colored by sign, state tax and the effective rate muted; the asset mix impact: the " +
-      "current mix, the target and the mix after the sale as Allocation stacked bars under their legend, then a table of " +
-      "the same shares to one decimal and the gap to the target, colored away from it unless it is zero; the narrative " +
-      "in a neutral Notice; and Edit scenario (secondary) and Review order (primary). Figures are right-aligned, in " +
-      "tabular figures, never truncated, and always carry their sign, so color is never the only sign. It is read-only: " +
-      "the kebab menu and the buttons report what was chosen. 448 wide in Figma; in code it fills the width it's given, " +
-      "so three sit side by side. Its rows' heights follow the Density mode. In Figma the figures are text layers: edit " +
-      "them on the instance, and place the scenario's rows in the Funds slot. In code an article named by its heading.",
+      "Mode (automated / manual). Name and Account are text properties; Funds is a slot of fund rows. The heading holds " +
+      "the name, a Badge (automated: System recommendation and its priority, Tax-first or Balance-first, info; manual: " +
+      "Custom, neutral; no icon) and a Kebab menu with Duplicate and Delete, then the account under them (its name and " +
+      "masked number: cards side by side can belong to different accounts). Then the funds sold, a row each: the symbol (plain " +
+      "bold text, as the Fund row's: not a link) over the fund name (which truncates), the amount and the estimated tax " +
+      "in bold, the cost basis method, the short- and long-term gain or loss in whole dollars, colored by sign; the tax " +
+      "summary, the net taxable gain and the estimated total tax bold, each after a rule, Breakdown (an Expandable " +
+      "detail, as on the Summary banner) under the total, the gains and losses colored by sign, state tax and the " +
+      "effective rate muted; the asset mix impact: the current mix, the target and the mix after the sale as Allocation " +
+      "stacked bars under their legend, then a table of the same shares to one decimal and the gap to the target, colored " +
+      "away from it unless it is zero, each class's heading after its legend dot; the narrative in a neutral Notice; and " +
+      "Edit scenario (secondary) and Review order (primary). Figures are right-aligned, in tabular figures, never " +
+      "truncated, and always carry their sign, so color is never the only sign. It is read-only: the kebab menu and the " +
+      "buttons report what was chosen, and Breakdown opens what the application places in it. 448 wide in Figma; in code " +
+      "it fills the width it's given, its tables, words and bars with it, so three sit side by side; 448 is also its " +
+      "minimum (given less, it keeps 448 and its container scrolls). Its rows' heights follow the Density mode. In Figma the figures are " +
+      "text layers: edit them on the instance, and place the scenario's rows in the Funds slot. In code an article named " +
+      "by its heading.",
     use: "a screen compares sale scenarios side by side, or shows one scenario's full detail before its order is reviewed.",
     dont:
       "the sale is being built or edited (use the Fund rows and the Summary banner), or only the totals are needed (use " +

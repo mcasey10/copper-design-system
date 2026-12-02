@@ -1,18 +1,23 @@
 /* Data/Scenario card. Every value is a token. A card on surface/raised with a 1px border/default edge and radius/md,
-   filling the width it's given (448 in Figma: size/448), its parts stacked:
-   • the heading line, row/nested-height tall, space/16 at its sides, space/8 between the name (which truncates), the
-     badge and the kebab menu, on surface/subtle over a 1px border/subtle rule;
+   filling the width it's given, its tables, words and bars with it, down to its minimum, size/448 (its Figma width):
+   given less, it keeps size/448 and overflows its container (which scrolls). Its parts stacked:
+   • the heading, row/nested-height tall, space/16 at its sides, on surface/subtle over a 1px border/subtle rule: the
+     name (truncating), the badge and the kebab menu on one line, space/8 apart, then the account under them across the
+     width (24 + 16, so 40 tall: Compact's row/nested-height);
    • the funds, space/16 at the sides: the column headings in a row/details-height row (Eyebrow, text/muted), then a
      row/nested-height row per fund under a border/subtle rule; cells space/8 apart; the fund cell takes the rest and
      truncates the name, the figures hug theirs, right-aligned;
    • the tax summary and the asset mix impact, space/12 above and below and space/16 at the sides, each after a
-     border/subtle rule, their title and lines row/details-height tall; the mix's title, bars and table space/8 apart,
-     its value columns at least size/64 wide, the gap row on surface/muted;
+     border/subtle rule, their title and lines row/details-height tall; under the total's figure, Breakdown on a
+     size/16 line, right-aligned; the mix's title, bars and table space/8 apart, its value columns at least size/64 wide,
+     each heading after the legend's dot (size/8, a pill, space/4 before the words, which are text/primary), the gap row
+     on surface/muted;
    • the narrative (a neutral Notice), space/12 above and below and space/16 at the sides;
    • the actions, right-aligned, space/8 apart, space/16 around, after a border/subtle rule.
    The heights come from the Density collection, so the card is shorter in Compact; the widths and paddings don't. */
 :host {
   display: block;
+  min-width: var(--cu-size-448);
 }
 
 .cu-scenario-card {
@@ -28,22 +33,41 @@
 
 .cu-scenario-card__header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cu-space-4) var(--cu-space-8);
+  flex-direction: column;
+  justify-content: center;
   min-height: var(--cu-row-nested-height);
   padding: 0 var(--cu-space-16);
   border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
   background: var(--cu-color-surface-subtle);
 }
 
-.cu-scenario-card__name {
-  flex: 1 1 0;
-  min-width: var(--cu-size-64);
+/* The name, the badge and the kebab menu on one line (the badge wraps under the name when there's no room). */
+.cu-scenario-card__title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cu-space-4) var(--cu-space-8);
+}
+
+/* The name takes the room the badge and the kebab menu leave, and truncates; the account under it takes the full width
+   (so the badge never squeezes it) and truncates only when even that isn't enough. */
+.cu-scenario-card__name,
+.cu-scenario-card__account {
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.cu-scenario-card__name {
+  flex: 1 1 0;
+  min-width: var(--cu-size-64);
+}
+
+/* On the heading's surface/subtle: text/muted-on-tint, which passes there in both themes (text/muted doesn't in
+   Reference). */
+.cu-scenario-card__account {
+  color: var(--cu-color-text-muted-on-tint);
 }
 
 .cu-scenario-card__badge {
@@ -160,6 +184,22 @@
   white-space: nowrap;
 }
 
+/* The total's line: its label and figure on a row/details-height row, then Breakdown on a size/16 line under the
+   figure, its right edge on the figure's. */
+.cu-scenario-card__line--detail {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: var(--cu-row-details-height) var(--cu-size-16);
+  align-items: center;
+  height: auto;
+}
+
+.cu-scenario-card__breakdown {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
 /* Figures by sign (a gain or loss) or against the target (the gap); none stays text/primary. */
 .cu-scenario-card__figure--gain {
   color: var(--cu-color-finance-gain);
@@ -196,6 +236,36 @@
 
 .cu-scenario-card__mix td {
   min-width: var(--cu-size-64);
+}
+
+/* Each class's heading after the legend's dot: the words in the normal text color, the dot the class's chart color. */
+.cu-scenario-card__mix-head {
+  color: var(--cu-color-text-primary);
+}
+
+.cu-scenario-card__mix-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cu-space-4);
+}
+
+.cu-scenario-card__dot {
+  flex: none;
+  width: var(--cu-size-8);
+  height: var(--cu-size-8);
+  border-radius: var(--cu-radius-pill);
+}
+
+.cu-scenario-card__dot--stocks {
+  background: var(--cu-color-chart-equity);
+}
+
+.cu-scenario-card__dot--bonds {
+  background: var(--cu-color-chart-bonds);
+}
+
+.cu-scenario-card__dot--reserves {
+  background: var(--cu-color-chart-reserves);
 }
 
 .cu-scenario-card__actions {

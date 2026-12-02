@@ -125,8 +125,9 @@ const content = {
         "Allocation stacked bar (Kind × Size) is a mix as one bar, each kind a fixed picture from the sample: the " +
         "current mix, the target (lighter) or the mix after the sale. Expandable detail (Expanded × State) is a label " +
         "with a chevron that opens a Popover below it; edit what it shows in the Popover's slot on the instance. " +
-        "Scenario card (Mode) is one scenario of a sale, 448 wide: its funds (a slot of rows), its tax summary, its mix " +
-        "as three bars over a table, its narrative in a Notice, and its actions; each variant shows the system " +
+        "Scenario card (Mode) is one scenario of a sale, 448 wide: its name over its account, its funds (a slot of " +
+        "rows), its tax summary with Breakdown under the total, its mix as three bars over a table whose headings carry " +
+        "the legend's dots, its narrative in a Notice, and its actions; each variant shows the system " +
         "recommendation's figures, so edit a copy's words on the instance and place its rows in the slot. " +
         "The rows' heights and paddings follow the Density mode; their column widths don't. Each usage note starts with " +
         "the component's variants and properties.",

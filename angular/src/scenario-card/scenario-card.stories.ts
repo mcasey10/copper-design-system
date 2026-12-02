@@ -1,7 +1,8 @@
 // Data/Scenario card's stories. The Docs text, controls, defaults and the actions come from the definitions, the contract
 // and the documentation registry, through Foundry's Angular story helpers. Every figure is fictional, from
 // definitions/sample.ts (scenarioCard): the three sample scenarios, three ways to raise the same amount from the taxable
-// account: the system's recommendation, tax-first (Scenario 1), and two custom ones (Scenarios 2 and 3).
+// account: the system's recommendation, tax-first (Scenario 1), and two custom ones (Scenarios 2 and 3). Each card's
+// Breakdown opens its own breakdown, placed in its breakdown slot as the Summary banner's stories place the banner's.
 import { argsToTemplate, moduleMetadata, type Meta, type StoryObj } from "@storybook/angular";
 import { expect, fn, waitFor, within } from "storybook/test";
 import { angularArgTypes, angularDefaultArgs, angularVariantGrid, docsText, variantsTemplate } from "@mcasey10/foundry/targets/angular/stories";
@@ -9,7 +10,11 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { scenarioCard, scenarioValues, type ScenarioKey } from "../../../definitions/sample";
-import { ACTIONS, FUND_COLUMNS, MIX_COLUMNS, SCENARIO_ACTIONS, SUMMARY_LINES, badgeOf, menuLabel } from "../../../definitions/scenario";
+import {
+  ACTIONS, BREAKDOWN_LABEL, FUND_COLUMNS, MIX_COLUMNS, PRIORITIES, SCENARIO_ACTIONS, SUMMARY_LINES, badgeOf, menuLabel, scenarioBreakdown,
+  type ScenarioSummary,
+} from "../../../definitions/scenario";
+import { breakdownLines } from "../../../definitions/words";
 import { ScenarioCard } from "./scenario-card";
 
 const NAME = "Data/Scenario card";
@@ -19,10 +24,16 @@ const KEYS: ScenarioKey[] = ["recommended", "stocksOnly", "withReserves"];
 const CARDS = KEYS.map((k) => scenarioCard(k));
 const [DUPLICATE, DELETE] = SCENARIO_ACTIONS;
 
-/** A card's inputs bound from the story's props (`cards[i]`), its events from `on`. */
+/** What a card's Breakdown opens, placed in its breakdown slot: its breakdown's lines, the tax in bold. */
+const breakdownOf = (summary: ScenarioSummary) =>
+  `<div breakdown class="cu-story-breakdown">${scenarioBreakdown(summary).map((l) => `<span class="${l.total ? "cu-text-body-strong" : "cu-text-body"}">${l.label}: ${l.figure}</span>`).join("")}</div>`;
+
+/** A card's inputs bound from the story's props (`cards[i]`). */
 const bind = (i: number) =>
-  `[mode]="cards[${i}].mode" [name]="cards[${i}].name" [priority]="cards[${i}].priority ?? 'Tax-first'" [funds]="cards[${i}].funds" ` +
-  `[summary]="cards[${i}].summary" [mix]="cards[${i}].mix" [narrative]="cards[${i}].narrative"`;
+  `[mode]="cards[${i}].mode" [name]="cards[${i}].name" [account]="cards[${i}].account" [priority]="cards[${i}].priority ?? 'Tax-first'" ` +
+  `[funds]="cards[${i}].funds" [summary]="cards[${i}].summary" [mix]="cards[${i}].mix" [narrative]="cards[${i}].narrative"`;
+/** Card i, with what its Breakdown opens. */
+const card = (i: number) => `<cu-scenario-card ${bind(i)}>${breakdownOf(CARDS[i].summary)}</cu-scenario-card>`;
 
 const meta: Meta<ScenarioCard> = {
   title: "Components/Data/Scenario card",
@@ -30,7 +41,17 @@ const meta: Meta<ScenarioCard> = {
   tags: ["autodocs"],
   decorators: [moduleMetadata({ imports: [ScenarioCard] })],
   parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
-  argTypes: angularArgTypes(def, CONTRACT[NAME]),
+  argTypes: {
+    ...angularArgTypes(def, CONTRACT[NAME]),
+    // A choice, like Mode, shown only when Mode is automated: the priority applies to an automated scenario only.
+    priority: {
+      control: "select",
+      options: [...PRIORITIES],
+      if: { arg: "mode", eq: "automated" },
+      description: "The optimization priority, in the badge. Applies only when mode is automated.",
+      table: { type: { summary: PRIORITIES.map((p) => `"${p}"`).join(" | ") } },
+    },
+  },
   args: {
     ...angularDefaultArgs(def, CONTRACT[NAME]),
     ...CARDS[0],
@@ -39,12 +60,13 @@ const meta: Meta<ScenarioCard> = {
     edit: fn(),
     reviewOrder: fn(),
   },
-  render: (args) => ({ props: args, template: `<div class="cu-story-card"><cu-scenario-card ${argsToTemplate(args)}></cu-scenario-card></div>` }),
+  // The card alone fills the canvas's width, its tables, words and bars with it.
+  render: (args) => ({ props: args, template: `<cu-scenario-card ${argsToTemplate(args)}>${breakdownOf(args.summary)}</cu-scenario-card>` }),
 };
 export default meta;
 type Story = StoryObj<ScenarioCard>;
 
-/** Scenario 1, the system's recommendation (tax-first), at the card's Figma width. */
+/** Scenario 1, the system's recommendation (tax-first), filling the canvas's width. */
 export const Default: Story = { name: "System recommendation (default)" };
 
 /** Scenario 2, custom: two funds by Spec ID, every gain long-term, the most tax, the mix closest to the target. */
@@ -61,7 +83,24 @@ export const SideBySide: Story = {
   name: "Side by side",
   render: () => ({
     props: { cards: CARDS },
-    template: `<div class="cu-story-canvas-1440 cu-story-cards">${CARDS.map((_, i) => `<cu-scenario-card ${bind(i)}></cu-scenario-card>`).join("")}</div>`,
+    template: `<div class="cu-story-canvas-1440 cu-story-cards">${CARDS.map((_, i) => card(i)).join("")}</div>`,
+  }),
+};
+
+/**
+ * The card fills the width it's given, its tables, words and bars with it: at 800 and at 448, its Figma width and its
+ * minimum. Given less (320 here), it keeps its 448 and its container scrolls sideways.
+ */
+export const FillsItsWidth: Story = {
+  name: "Fills its width",
+  render: () => ({
+    props: { cards: CARDS },
+    template:
+      `<div class="cu-story-stack">` +
+      `<div class="cu-story-width-800">${card(0)}</div>` +
+      `<div class="cu-story-width-448">${card(0)}</div>` +
+      `<div class="cu-story-width-320 cu-story-scroll" tabindex="0" role="region" aria-label="A card given less than its minimum width">${card(0)}</div>` +
+      `</div>`,
   }),
 };
 
@@ -71,8 +110,8 @@ export const Densities: Story = {
     props: { cards: CARDS },
     template:
       `<div class="cu-story-cards cu-story-cards--two cu-story-canvas-1440">` +
-      `<div><cu-scenario-card ${bind(0)}></cu-scenario-card></div>` +
-      `<div class="cu-density-compact"><cu-scenario-card ${bind(0)}></cu-scenario-card></div></div>`,
+      `<div>${card(0)}</div>` +
+      `<div class="cu-density-compact">${card(0)}</div></div>`,
   }),
 };
 
@@ -115,6 +154,7 @@ export const Contents: Story = {
       const c = within(el as HTMLElement);
       const article = c.getByRole("article", { name: card.name });
       await expect(article).toBeTruthy();
+      await expect(el.querySelector(".cu-scenario-card__account")?.textContent?.trim()).toBe(card.account);
       await expect(el.querySelector("cu-badge")?.textContent?.trim()).toBe(badgeOf(card.mode, card.priority ?? "Tax-first").label);
       await expect(c.getByRole("button", { name: menuLabel(card.name) })).toBeTruthy();
       const [funds, mix] = c.getAllByRole("table");
@@ -127,8 +167,10 @@ export const Contents: Story = {
         await expect(texts(row.querySelectorAll("td"))).toEqual([f.amount, f.method, f.shortTerm, f.longTerm, f.estTax]);
       }
       await expect(texts(el.querySelectorAll("dt"))).toEqual(SUMMARY_LINES.map((l) => l.label));
-      await expect(texts(el.querySelectorAll("dd"))).toEqual(SUMMARY_LINES.map((l) => card.summary[l.key]));
+      await expect(texts(el.querySelectorAll("dd:not(.cu-scenario-card__breakdown)"))).toEqual(SUMMARY_LINES.map((l) => card.summary[l.key]));
+      await expect(c.getByRole("button", { name: BREAKDOWN_LABEL })).toBeTruthy();
       await expect(texts(mix.querySelectorAll("thead th"))).toEqual([...MIX_COLUMNS]);
+      await expect(el.querySelector(".cu-expandable__panel")?.textContent).toContain(scenarioBreakdown(card.summary).slice(-1)[0].figure);
       const cells = [...mix.querySelectorAll("tbody tr")].map((r) => texts(r.querySelectorAll("td")));
       const by = (o: Record<string, string>) => MIX_COLUMNS.map((k) => o[k]);
       await expect(cells).toEqual([by(v.current), by(v.target), by(v.after), by(v.gap)]);
@@ -156,7 +198,7 @@ export const FiguresBySign: Story = {
         for (const k of [2, 3]) await expect(toneOf(td[k])).toBe(signed(td[k].textContent?.trim() ?? ""));
         for (const k of [0, 4]) await expect(td[k].classList.contains("cu-text-label-strong-numeric")).toBe(true);
       }
-      const dd = [...el.querySelectorAll("dd")];
+      const dd = [...el.querySelectorAll("dd:not(.cu-scenario-card__breakdown)")];
       for (const [k, line] of SUMMARY_LINES.entries()) {
         if (line.signed) await expect(toneOf(dd[k])).toBe(signed(dd[k].textContent?.trim() ?? ""));
         await expect(dd[k].classList.contains("cu-text-body-strong-numeric")).toBe(!!line.strong);
@@ -204,6 +246,14 @@ export const CompactIsShorter: Story = {
   },
 };
 
+/** Nothing in a card overflows it, and no figure, heading, label, symbol, name, account, badge or button is cut. */
+const NOT_CUT = "td, thead th, dt, dd, .cu-scenario-card__symbol, .cu-scenario-card__name, .cu-scenario-card__account, cu-badge span, cu-button button";
+async function nothingCut(card: Element) {
+  await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+  const cut = [...card.querySelectorAll(NOT_CUT)].filter((e) => (e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 0.5);
+  await expect(texts(cut)).toEqual([]);
+}
+
 /**
  * Side by side, a third of a 1440 frame each: nothing in a card overflows it; a long fund name truncates (its full name
  * in its title); no figure, heading or label is cut.
@@ -213,15 +263,157 @@ export const FitsAThird: Story = {
   tags: ["play-fn"],
   render: SideBySide.render,
   play: async ({ canvasElement }) => {
-    for (const card of canvasElement.querySelectorAll(".cu-scenario-card")) {
-      await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
-      const cut = [...card.querySelectorAll("td, thead th, dt, dd, .cu-scenario-card__symbol, cu-badge span, cu-button button")].filter(
-        (e) => (e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 0.5
-      );
-      await expect(texts(cut)).toEqual([]);
-    }
+    for (const card of canvasElement.querySelectorAll(".cu-scenario-card")) await nothingCut(card);
     const long = [...canvasElement.querySelectorAll(".cu-scenario-card__fund-name")].find((e) => e.textContent?.includes("Long Name")) as HTMLElement;
     await expect(long.scrollWidth).toBeGreaterThan(long.clientWidth);
     await expect(long.getAttribute("title")).toBe(long.textContent?.trim());
+  },
+};
+
+/**
+ * The priority is a choice on the Docs page, like Mode (a select of Tax-first and Balance-first, not free text), shown
+ * only when Mode is automated; and it applies only then: a manual card's badge says Custom whatever the priority.
+ */
+export const PriorityIsAChoice: Story = {
+  name: "Priority is a choice",
+  tags: ["play-fn"],
+  args: { mode: "manual", priority: "Balance-first" },
+  play: async ({ argTypes, canvasElement }) => {
+    const type = (t: { control?: unknown }) => (typeof t.control === "string" ? t.control : (t.control as { type?: string } | undefined)?.type);
+    await expect(type(argTypes.priority)).toBe("select");
+    await expect(type(argTypes.priority)).toBe(type(argTypes.mode));
+    await expect(argTypes.priority.options).toEqual([...PRIORITIES]);
+    await expect(argTypes.priority.if).toEqual({ arg: "mode", eq: "automated" });
+    await expect(canvasElement.querySelector("cu-badge")?.textContent?.trim()).toBe(badgeOf("manual", "Balance-first").label);
+  },
+};
+
+/**
+ * It fills the width it's given, down to its minimum: the card, its tables and its narrative take the width (less its
+ * paddings), the bars' tracks grow with it, and nothing is cut, at 800 and at 448. Given 320, it keeps 448 (nothing cut)
+ * and its container scrolls.
+ */
+export const FillsItsWidthTest: Story = {
+  name: "Fills its width (test)",
+  tags: ["play-fn"],
+  render: FillsItsWidth.render,
+  play: async ({ canvasElement }) => {
+    const cards = [...canvasElement.querySelectorAll(".cu-scenario-card")] as HTMLElement[];
+    const width = (e: Element | null) => (e as HTMLElement).getBoundingClientRect().width;
+    const tracks: number[] = [];
+    for (const [i, want] of [800, 448].entries()) {
+      const card = cards[i];
+      await expect(width(card)).toBe(want);
+      const inner = want - 2 - 32; // its 1px edges and space/16 at each side
+      for (const t of card.querySelectorAll("table")) await expect(Math.abs(width(t) - inner)).toBeLessThan(0.5);
+      await expect(Math.abs(width(card.querySelector("cu-notice")) - inner)).toBeLessThan(0.5);
+      tracks.push(width(card.querySelector(".cu-allocation-bar__track")));
+      await nothingCut(card);
+    }
+    await expect(tracks[0]).toBeGreaterThan(tracks[1]);
+    const narrow = canvasElement.querySelector(".cu-story-scroll") as HTMLElement;
+    await expect(width(narrow)).toBe(320);
+    await expect(width(cards[2])).toBe(448);
+    await expect(narrow.scrollWidth).toBeGreaterThan(narrow.clientWidth);
+    await nothingCut(cards[2]);
+  },
+};
+
+/**
+ * Each class's heading in the mix table follows its legend dot: a size/8 dot in the legend's color for that class, then
+ * the words in the normal text color (the card's text/primary, not muted, not the chart color).
+ */
+export const MixHeadingDots: Story = {
+  name: "Mix heading dots",
+  tags: ["play-fn"],
+  render: SideBySide.render,
+  play: async ({ canvasElement }) => {
+    for (const el of canvasElement.querySelectorAll("cu-scenario-card")) {
+      const heads = [...el.querySelectorAll(".cu-scenario-card__mix thead th")];
+      await expect(heads.length).toBe(MIX_COLUMNS.length);
+      for (const [i, th] of heads.entries()) {
+        const dot = th.querySelector(".cu-scenario-card__dot") as HTMLElement;
+        const legendDot = el.querySelector(`.cu-allocation-bar__legend .cu-allocation-bar__dot--${MIX_COLUMNS[i].toLowerCase()}`) as HTMLElement;
+        await expect(dot).toBeTruthy();
+        await expect(dot.compareDocumentPosition(th.querySelector(".cu-scenario-card__mix-heading")?.lastChild as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        await expect(getComputedStyle(dot).backgroundColor).toBe(getComputedStyle(legendDot).backgroundColor);
+        await expect([dot.getBoundingClientRect().width, dot.getBoundingClientRect().height]).toEqual([8, 8]);
+        await expect(getComputedStyle(th).color).toBe(getComputedStyle(el.querySelector(".cu-scenario-card") as Element).color);
+      }
+    }
+  },
+};
+
+/**
+ * Breakdown sits under the estimated total tax, its right edge on the figure's, as on the Summary banner (an Expandable
+ * detail); it opens the card's own breakdown, the system recommendation's being the Summary banner's own; the panel stays
+ * on the screen, even in the right-hand card.
+ */
+export const BreakdownUnderTheTotal: Story = {
+  name: "Breakdown under the total",
+  tags: ["play-fn"],
+  render: SideBySide.render,
+  play: async ({ canvasElement, userEvent }) => {
+    for (const [i, el] of [...canvasElement.querySelectorAll("cu-scenario-card")].entries()) {
+      const total = [...el.querySelectorAll("dt")].find((d) => d.textContent?.trim() === "Est. total tax")?.parentElement as HTMLElement;
+      const figure = total.querySelector("dd") as HTMLElement;
+      const trigger = within(total).getByRole("button", { name: BREAKDOWN_LABEL });
+      const [f, t] = [figure.getBoundingClientRect(), trigger.getBoundingClientRect()];
+      await expect(Math.abs(t.right - f.right)).toBeLessThan(0.5);
+      await expect(t.top).toBeGreaterThanOrEqual(f.bottom - 0.5);
+      await userEvent.click(trigger);
+      const panel = document.getElementById(trigger.getAttribute("aria-controls") ?? "") as HTMLElement;
+      await waitFor(() => expect(panel.matches(":popover-open")).toBe(true));
+      const lines = scenarioBreakdown(CARDS[i].summary);
+      await expect(texts(panel.querySelectorAll("span"))).toEqual(lines.map((l) => `${l.label}: ${l.figure}`));
+      if (i === 0) await expect(lines).toEqual(breakdownLines());
+      const p = panel.getBoundingClientRect();
+      await expect(p.left).toBeGreaterThanOrEqual(0);
+      await expect(p.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+      await userEvent.click(trigger);
+      await waitFor(() => expect(panel.matches(":popover-open")).toBe(false));
+    }
+  },
+};
+
+/**
+ * The fund symbol is treated as the Fund row's: plain bold text in the primary text color, not a link or a button, so the
+ * card has no inert links and reports no fund press.
+ */
+export const SymbolIsText: Story = {
+  name: "Symbol is text",
+  tags: ["play-fn"],
+  render: SideBySide.render,
+  play: async ({ canvasElement }) => {
+    for (const el of canvasElement.querySelectorAll("cu-scenario-card")) {
+      const cells = [...el.querySelectorAll(".cu-scenario-card__fund-cell")];
+      await expect(cells.length).toBeGreaterThan(0);
+      for (const cell of cells) {
+        await expect(cell.querySelectorAll("a, button, cu-link, [role=link], [role=button], [tabindex]").length).toBe(0);
+        const symbol = cell.querySelector(".cu-scenario-card__symbol") as HTMLElement;
+        await expect(Number(getComputedStyle(symbol).fontWeight)).toBeGreaterThanOrEqual(600);
+        await expect(getComputedStyle(symbol).textDecorationLine).toBe("none");
+        await expect(getComputedStyle(symbol).color).toBe(getComputedStyle(el.querySelector(".cu-scenario-card") as Element).color);
+      }
+    }
+  },
+};
+
+/** The account sits under the scenario's name, left edges aligned, in its name-and-masked-number format; each card its own. */
+export const AccountUnderTheName: Story = {
+  name: "Account under the name",
+  tags: ["play-fn"],
+  render: SideBySide.render,
+  play: async ({ canvasElement }) => {
+    for (const [i, el] of [...canvasElement.querySelectorAll("cu-scenario-card")].entries()) {
+      const name = (el.querySelector(".cu-scenario-card__name") as HTMLElement).getBoundingClientRect();
+      const account = el.querySelector(".cu-scenario-card__account") as HTMLElement;
+      const a = account.getBoundingClientRect();
+      await expect(account.textContent?.trim()).toBe(CARDS[i].account);
+      await expect(account.textContent?.trim()).toMatch(/^.+ \.\.\.\d{4}$/);
+      await expect(a.top).toBeGreaterThanOrEqual(name.bottom - 0.5);
+      await expect(Math.abs(a.left - name.left)).toBeLessThan(0.5);
+      await expect(el.querySelector(".cu-scenario-card__header")?.contains(account)).toBe(true);
+    }
   },
 };
