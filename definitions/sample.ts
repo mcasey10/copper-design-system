@@ -598,7 +598,8 @@ function scenarioNarrative(picks: readonly Pick[]): string {
 
 /**
  * A Scenario card's inputs for a sample scenario: its mode (automated for the system recommendation), name, account (its
- * name and masked number, as every screen writes an account: "Taxable brokerage ...4782") and priority; one row per fund,
+ * name and its masked number, apart: "Taxable brokerage" and "...4782"; every screen writes them in that order, a space
+ * between) and priority; one row per fund,
  * the amount in dollars and cents and the gains and tax in whole dollars, as a card's fund list rounds them; the tax
  * summary in dollars and cents; the three mixes, unrounded; and its narrative.
  */
@@ -606,6 +607,7 @@ export function scenarioCard(key: ScenarioKey) {
   const sc: Scenario = SCENARIOS[key];
   const v = scenarioValues(key);
   const m = mixes(sc.picks);
+  const account = FUNDS[sc.picks[0].fund].account;
   const funds = fundsOf(sc.picks).map((f) => {
     const s = saleFigures(sc.picks.filter((p) => p.fund === f));
     return {
@@ -617,7 +619,8 @@ export function scenarioCard(key: ScenarioKey) {
   return {
     mode: (sc.kind === "System recommendation" ? "automated" : "manual") as "automated" | "manual",
     name: sc.name,
-    account: v.account,
+    accountName: ACCOUNTS[account].name,
+    accountNumber: maskedNumber(account),
     ...(sc.priority ? { priority: sc.priority } : {}),
     funds,
     summary: {

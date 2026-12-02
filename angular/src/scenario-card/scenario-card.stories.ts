@@ -23,6 +23,8 @@ const def = COMPONENTS[NAME];
 const doc = docFor(NAME);
 const KEYS: ScenarioKey[] = ["recommended", "stocksOnly", "withReserves"];
 const CARDS = KEYS.map((k) => scenarioCard(k));
+/** A card's whole account as the card writes it: its name, a space, its masked number. */
+const ACCOUNTS = CARDS.map((c) => `${c.accountName} ${c.accountNumber}`);
 const [DUPLICATE, DELETE] = SCENARIO_ACTIONS;
 
 /** What a card's Breakdown opens, placed in its breakdown slot: its breakdown's lines, the tax in bold, the rate last, muted. */
@@ -30,7 +32,7 @@ const breakdownOf = (summary: ScenarioSummary) => `<div breakdown class="cu-stor
 
 /** A card's inputs bound from the story's props (`cards[i]`). */
 const bind = (i: number) =>
-  `[mode]="cards[${i}].mode" [name]="cards[${i}].name" [account]="cards[${i}].account" [priority]="cards[${i}].priority ?? 'Tax-first'" ` +
+  `[mode]="cards[${i}].mode" [name]="cards[${i}].name" [accountName]="cards[${i}].accountName" [accountNumber]="cards[${i}].accountNumber" [priority]="cards[${i}].priority ?? 'Tax-first'" ` +
   `[funds]="cards[${i}].funds" [summary]="cards[${i}].summary" [mix]="cards[${i}].mix" [narrative]="cards[${i}].narrative"`;
 /** Card i, with what its Breakdown opens. */
 const card = (i: number) => `<cu-scenario-card ${bind(i)}>${breakdownOf(CARDS[i].summary)}</cu-scenario-card>`;
@@ -155,7 +157,7 @@ export const Contents: Story = {
       const c = within(el as HTMLElement);
       const article = c.getByRole("article", { name: card.name });
       await expect(article).toBeTruthy();
-      await expect(el.querySelector(".cu-scenario-card__account")?.textContent?.trim()).toBe(card.account);
+      await expect(el.querySelector(".cu-scenario-card__account")?.textContent?.trim()).toBe(ACCOUNTS[i]);
       await expect(el.querySelector("cu-badge")?.textContent?.trim()).toBe(badgeOf(card.mode, card.priority ?? "Tax-first").label);
       await expect(c.getByRole("button", { name: menuLabel(card.name) })).toBeTruthy();
       const [funds, mix] = c.getAllByRole("table");
@@ -281,8 +283,9 @@ export const AccountKeepsItsNumber: Story = {
       const account = el.querySelector(".cu-scenario-card__account") as HTMLElement;
       const [name, number] = [".cu-scenario-card__account-name", ".cu-scenario-card__account-number"].map((s) => account.querySelector(s) as HTMLElement);
       const titles = (el.querySelector(".cu-scenario-card__titles") as HTMLElement).getBoundingClientRect();
-      await expect(account.textContent?.replace(/\s+/g, " ").trim()).toBe(CARDS[0].account);
-      await expect(account.getAttribute("title")).toBe(CARDS[0].account);
+      await expect(account.textContent?.replace(/\s+/g, " ").trim()).toBe(ACCOUNTS[0]);
+      await expect(account.getAttribute("title")).toBe(ACCOUNTS[0]);
+      await expect([name.textContent?.trim(), number.textContent?.trim()]).toEqual([CARDS[0].accountName, CARDS[0].accountNumber]);
       await expect(number.textContent?.trim()).toMatch(/^\.\.\.\d{4}$/);
       await expect(number.scrollWidth).toBeLessThanOrEqual(number.clientWidth + 0.5);
       await expect(number.getBoundingClientRect().right).toBeLessThanOrEqual(titles.right + 0.5);
@@ -532,7 +535,7 @@ export const AccountUnderTheName: Story = {
       const name = (el.querySelector(".cu-scenario-card__name") as HTMLElement).getBoundingClientRect();
       const account = el.querySelector(".cu-scenario-card__account") as HTMLElement;
       const a = account.getBoundingClientRect();
-      await expect(account.textContent?.trim()).toBe(CARDS[i].account);
+      await expect(account.textContent?.trim()).toBe(ACCOUNTS[i]);
       await expect(account.textContent?.trim()).toMatch(/^.+ \.\.\.\d{4}$/);
       await expect(a.top).toBeGreaterThanOrEqual(name.bottom - 0.5);
       await expect(Math.abs(a.left - name.left)).toBeLessThan(0.5);

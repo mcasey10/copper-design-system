@@ -123,7 +123,9 @@
 //      in every row the symbol is drawn as Link md, Body-link (row 2) in text/link, still referenced by Symbol.
 //  22. Scenario card: in the set, its parts in order, its width (size/448), surface, edge and corners; the heading's
 //      surface and rule, horizontal and centering its items: the name and account (vertical: the Name referenced by Name,
-//      over the account, referenced by Account, the system recommendation's account, text/muted-on-tint, truncating), then
+//      over the account, a row space/4 apart of its name, referenced by Account name, filling and truncating, then its
+//      masked number, referenced by Account number, hugging and never truncating, each the system recommendation's and
+//      text/muted-on-tint), then
 //      its exposed Badge (by Mode's tone and words, no icon) and closed Kebab menu; the Funds slot, its rows' cells as wide
 //      as the column headings, each symbol drawn as Link md (Body-link, text/link), their gains colored by sign; the tax
 //      summary's lines in order (no Effective rate line), colored by sign or muted, the rules before the net and the
@@ -362,7 +364,8 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Data/Scenario card": () => {
     const styles: Record<string, string> = {
       "Header › Name and account › Name": "Body-strong",
-      "Header › Name and account › Account": "Label",
+      "Header › Name and account › Account › Account name": "Label",
+      "Header › Name and account › Account › Account number": "Label",
       "Tax summary › Title › Label": "Body-strong",
       "Asset mix › Title › Label": "Body-strong",
     };
@@ -1723,8 +1726,9 @@ const CARD_MIX_ROWS = ["Current", "Target", "After sale", "Gap to target"];
 const CARD_SUMMARY_CHILDREN = ["ST capital gains", "LT capital gains", "Losses harvested", "Net taxable gain", "Federal tax", "State tax", "Est. total tax", "Breakdown"];
 /** The heading's items, left to right. Written here. */
 const CARD_HEADER = ["Name and account", "Badge", "Kebab menu"];
-/** The account every variant shows under the name: the system recommendation's, from definitions/sample.ts. */
-const CARD_ACCOUNT = scenarioCard("recommended").account;
+/** The account every variant shows under the name, its name and its masked number: the system recommendation's, from definitions/sample.ts. */
+const CARD_ACCOUNT_NAME = scenarioCard("recommended").accountName;
+const CARD_ACCOUNT_NUMBER = scenarioCard("recommended").accountNumber;
 /** The card's parts, in order. */
 const CARD_PARTS =["Header", "Fund columns", "Funds", "Tax summary", "Asset mix", "Narrative", "Actions"];
 /** A signed figure's color: "+" finance/gain, "−" finance/loss, else text/primary. */
@@ -1753,7 +1757,8 @@ function nestedAt(variant: ComponentNode, path: string[], setName: string, at: s
 /**
  * Row 22, in the set: the card's parts in order; size/448 wide, surface/raised, a 1px border/default edge on every side
  * not counted in the layout, radius/md, clipping; the heading on surface/subtle with a border/subtle rule below, its Name
- * referenced by Name, its Badge exposed (automated info "System recommendation · Tax-first", manual neutral "Custom",
+ * referenced by Name, its account a row of its name (Account name, filling, truncating) and its masked number (Account
+ * number, hugging, whole), its Badge exposed (automated info "System recommendation · Tax-first", manual neutral "Custom",
  * Show icon off) and its Kebab menu exposed and closed; the Funds slot (a SLOT with the set's Funds property), each of its
  * rows' cells as wide as the column headings'; the tax summary's lines in order, the signed figures colored by their
  * sign, the muted lines text/muted, the rule lines with a border/subtle rule; three md Allocation stacked bars, current
@@ -1789,12 +1794,25 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
       problems.push(`${at}: "Name and account" isn't the Name over the Account, filling the room the badge and the menu leave`);
     }
     if (layerAt(variant, ["Header", "Name and account", "Name"])?.componentPropertyReferences?.characters?.split("#")[0] !== "Name") problems.push(`${at}: the heading's Name isn't referenced by Name`);
-    const account = layerAt(variant, ["Header", "Name and account", "Account"]) as TextNode | null;
-    if (!account || account.type !== "TEXT" || account.componentPropertyReferences?.characters?.split("#")[0] !== "Account") problems.push(`${at}: the account under the name isn't a text layer referenced by Account`);
-    else {
-      if (account.characters !== CARD_ACCOUNT) problems.push(`${at}: the account says "${account.characters}", not the system recommendation's "${CARD_ACCOUNT}"`);
-      if (paintVar(account.fills) !== color(k, "text/muted-on-tint").id) problems.push(`${at}: the account isn't text/muted-on-tint`);
-      if (account.textTruncation !== "ENDING") problems.push(`${at}: the account doesn't truncate`);
+    // The account: a row of its name (filling, truncating) then its masked number (hugging, never truncating), so with
+    // too little room only the name shortens.
+    const account = layerAt(variant, ["Header", "Name and account", "Account"]) as FrameNode | null;
+    if (
+      !account || account.type !== "FRAME" || account.layoutMode !== "HORIZONTAL" || account.layoutSizingHorizontal !== "FILL" ||
+      boundId(account, "itemSpacing") !== space(k, "space/4").id || account.children.map((n) => n.name).join("|") !== "Account name|Account number"
+    ) {
+      problems.push(`${at}: the account isn't a row, filling, space/4 apart, of its Account name then its Account number`);
+    }
+    for (const [layer, prop, want, fills] of [["Account name", "Account name", CARD_ACCOUNT_NAME, true], ["Account number", "Account number", CARD_ACCOUNT_NUMBER, false]] as const) {
+      const t = layerAt(variant, ["Header", "Name and account", "Account", layer]) as TextNode | null;
+      if (!t || t.type !== "TEXT" || t.componentPropertyReferences?.characters?.split("#")[0] !== prop) {
+        problems.push(`${at}: the account's ${layer} isn't a text layer referenced by ${prop}`);
+        continue;
+      }
+      if (t.characters !== want) problems.push(`${at}: the account's ${layer} says "${t.characters}", not the system recommendation's "${want}"`);
+      if (paintVar(t.fills) !== color(k, "text/muted-on-tint").id) problems.push(`${at}: the account's ${layer} isn't text/muted-on-tint`);
+      if (fills && (t.layoutSizingHorizontal !== "FILL" || t.textTruncation !== "ENDING")) problems.push(`${at}: the account's name doesn't fill the room and truncate`);
+      if (!fills && (t.layoutSizingHorizontal !== "HUG" || t.textTruncation !== "DISABLED")) problems.push(`${at}: the account's number doesn't hug its words, whole`);
     }
     const badge = nestedAt(variant, ["Header", "Badge"], "Data/Badge", at, problems);
     if (badge) {

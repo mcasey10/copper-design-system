@@ -1,13 +1,18 @@
-// Data/Scenario card: Mode (automated / manual), 2 variants, from definitions/components.ts. Properties: Name and
-// Account (text) and Funds (a slot). Its words and lines are definitions/scenario.ts's; its figures definitions/sample.ts's.
+// Data/Scenario card: Mode (automated / manual), 2 variants, from definitions/components.ts. Properties: Name, Account
+// name and Account number (text) and Funds (a slot). Its words and lines are definitions/scenario.ts's; its figures
+// definitions/sample.ts's.
 // One scenario of a sale as a card, size/448 wide (bound; code fills the width it's given, with 448 its minimum),
 // surface/raised, radius/md, clipping its content to its corners, a stroke/1 border/default edge on every side (inside,
 // not counted in the layout, as code's border-box isn't), its parts stacked with no gap:
 //   • "Header": horizontal, row/nested-height tall, its items centered on its height, space/8 between them, space/16 at
 //     its sides, on surface/subtle over a stroke/1 border/subtle rule (bottom): "Name and account" (vertical, no gap,
-//     filling the rest: "Name" (Body-strong, text/primary, truncating; Name references it) over "Account" (Label,
-//     text/muted-on-tint, which passes on surface/subtle in both themes, truncating; Account references it): 20 + 16, so
-//     36, within Compact's 40), then "Badge" (a Data/Badge instance, exposed: automated info "System recommendation ·
+//     filling the rest: "Name" (Body-strong, text/primary, truncating; Name references it) over "Account" (horizontal,
+//     filling the width, space/4 between its texts, a space's width as in code: "Account name" (Label,
+//     text/muted-on-tint, which passes on surface/subtle in both themes, filling the rest and truncating; Account name
+//     references it) then "Account number" (the same style, hugging its words, never truncating; Account number
+//     references it), so with too little room only the name shortens, as in code; with room the number sits at the
+//     account's right end, where code puts it right after the name: Figma has no text that hugs its words and shrinks):
+//     20 + 16, so 36, within Compact's 40), then "Badge" (a Data/Badge instance, exposed: automated info "System recommendation ·
 //     Tax-first", manual neutral "Custom", Show icon off) and "Kebab menu" (a Controls/Kebab menu instance, closed,
 //     exposed, so a designer can open it), both centered on the two lines.
 //   • "Fund columns": row/details-height tall, space/16 at its sides, space/8 between its cells, centered: one cell per
@@ -89,9 +94,10 @@ export const MIX_CELLS: Record<MixClass, number> = { Stocks: 64, Bonds: 64, Rese
 /** A color by a figure's sign (or a gap's direction). */
 const INK: Record<string, string> = { none: "text/primary", gain: "finance/gain", loss: "finance/loss", away: "finance/away" };
 
-/** The Name's and the Account's layer paths. */
+/** The Name's, the account name's and the account number's layer paths. */
 const NAME_PATH = ["Header", "Name and account", "Name"];
-const ACCOUNT_PATH = ["Header", "Name and account", "Account"];
+const ACCOUNT_NAME_PATH = ["Header", "Name and account", "Account", "Account name"];
+const ACCOUNT_NUMBER_PATH = ["Header", "Name and account", "Account", "Account number"];
 
 /** The sets the card nests. */
 export interface ScenarioCardDeps {
@@ -260,8 +266,13 @@ export function scenarioCardSpec(kit: Kit, deps: ScenarioCardDeps): ComponentSet
       const titles = ensureFrame(header, "Name and account", { justify: "CENTER", gap: zero, padding: zero, radius: none, fillWidth: true }, 0);
       const name = await ensureText(kit, titles, "Name", defaultText(NAME, "Name"), "Body-strong", "text/primary", 0);
       truncate(name, { fill: true });
-      const account = await ensureText(kit, titles, "Account", defaultText(NAME, "Account"), "Label", "text/muted-on-tint", 1);
-      truncate(account, { fill: true });
+      // The account: its name, which truncates, then its masked number, which never does.
+      const account = ensureFrame(titles, "Account", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/4"), padding: zero, radius: none, fillWidth: true }, 1);
+      const accountName = await ensureText(kit, account, "Account name", defaultText(NAME, "Account name"), "Label", "text/muted-on-tint", 0);
+      truncate(accountName, { fill: true });
+      const accountNumber = await ensureText(kit, account, "Account number", defaultText(NAME, "Account number"), "Label", "text/muted-on-tint", 1);
+      untruncate(accountNumber);
+      prune(account, [accountName, accountNumber]);
       prune(titles, [name, account]);
       const look = badgeOf(p.Mode as "automated" | "manual", card.priority ?? "Tax-first");
       const badge = await ensureInstance(header, "Badge", variantOf(deps.badge, { Tone: look.tone, Icon: "info" }), 1);
@@ -411,14 +422,16 @@ export function scenarioCardSpec(kit: Kit, deps: ScenarioCardDeps): ComponentSet
     },
 
     wire(set: ComponentSetNode, variants: ComponentNode[]) {
-      // Name and Account, in the definition's order: Funds is the slot, which ensureFunds makes (a slot's property comes
-      // with it).
-      const [nameDef, accountDef] = componentDef(NAME).properties;
+      // Name, Account name and Account number, in the definition's order: Funds is the slot, which ensureFunds makes (a
+      // slot's property comes with it).
+      const [nameDef, accountNameDef, accountNumberDef] = componentDef(NAME).properties;
       const nameKey = defineProp(set, nameDef.name);
-      const accountKey = defineProp(set, accountDef.name);
+      const accountNameKey = defineProp(set, accountNameDef.name);
+      const accountNumberKey = defineProp(set, accountNumberDef.name);
       for (const comp of variants) {
         referenceAt(comp, NAME_PATH, "characters", nameKey);
-        referenceAt(comp, ACCOUNT_PATH, "characters", accountKey);
+        referenceAt(comp, ACCOUNT_NAME_PATH, "characters", accountNameKey);
+        referenceAt(comp, ACCOUNT_NUMBER_PATH, "characters", accountNumberKey);
       }
     },
   };

@@ -321,8 +321,9 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Data/Scenario card": {
     description: "One scenario of a sale as a card: its funds, its tax, its impact on the asset mix, and its actions.",
     details:
-      "Mode (automated / manual). Name and Account are text properties; Funds is a slot of fund rows. The heading holds " +
-      "the name over the account (its name and masked number: cards side by side can belong to different accounts), " +
+      "Mode (automated / manual). Name, Account name and Account number are text properties; Funds is a slot of fund " +
+      "rows. The heading holds the name over the account (its name, then its masked number: cards side by side can " +
+      "belong to different accounts; with too little room only the name truncates, the number staying whole), " +
       "and beside them, centered on the two lines, a Badge (automated: System recommendation and its priority, " +
       "Tax-first or Balance-first, info; manual: Custom, neutral; no icon) and a Kebab menu with Duplicate and Delete. " +
       "Then the funds sold, a row each: the symbol (a Link, as the Fund row's: activating it reports a fund press with " +

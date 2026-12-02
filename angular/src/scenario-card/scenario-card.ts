@@ -56,8 +56,13 @@ export class ScenarioCard {
   readonly mode = input<VariantValue<"Data/Scenario card", "Mode">>("automated");
   /** Name (text property): the scenario's name, the card's heading. */
   readonly name = input<string>("Scenario 1");
-  /** Account (text property): the account the scenario sells from, its name and masked number, under the name. */
-  readonly account = input<string>("Taxable brokerage ...4782");
+  /**
+   * Account name (text property): the name of the account the scenario sells from, under the scenario's name. With too
+   * little room it truncates, and the masked number after it stays whole.
+   */
+  readonly accountName = input<string>("Taxable brokerage");
+  /** Account number (text property): the account's masked number ("...4782"), after its name; it never truncates. */
+  readonly accountNumber = input<string>("...4782");
   /** Tax-first | Balance-first: an automated scenario's optimization priority, in its badge; it applies only then. */
   readonly priority = input<Priority>("Tax-first");
   /** The funds sold, in order, each as text. */
@@ -91,15 +96,8 @@ export class ScenarioCard {
   protected readonly breakdownLabel = BREAKDOWN_LABEL;
   protected readonly breakdownUnder = BREAKDOWN_UNDER;
 
-  /**
-   * The account in two parts, its name and its masked number ("Taxable brokerage" and "...4782"), so that with too little
-   * room only the name truncates and the number, which tells accounts apart, stays whole. An account without a masked
-   * number at its end is all name.
-   */
-  protected readonly accountParts = computed(() => {
-    const m = /^(.*\S)\s+(\.\.\.\d+)$/.exec(this.account());
-    return m ? { name: m[1], number: m[2] } : { name: this.account(), number: "" };
-  });
+  /** The whole account, its name then its masked number, a space between: the account line's title. */
+  protected readonly account = computed(() => [this.accountName(), this.accountNumber()].filter((s) => s).join(" "));
 
   protected readonly badge = computed(() => badgeOf(this.mode(), this.priority()));
   protected readonly menuLabel = computed(() => menuLabel(this.name()));

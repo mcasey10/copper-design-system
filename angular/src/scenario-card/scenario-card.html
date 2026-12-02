@@ -3,9 +3,9 @@
     <div class="cu-scenario-card__titles">
       <h3 class="cu-scenario-card__name cu-text-body-strong" [id]="headingId">{{ name() }}</h3>
       <p class="cu-scenario-card__account cu-text-label" [attr.title]="account()">
-        <span class="cu-scenario-card__account-name">{{ accountParts().name }}</span>
-        @if (accountParts().number) {
-          <span class="cu-scenario-card__account-number"> {{ accountParts().number }}</span>
+        <span class="cu-scenario-card__account-name">{{ accountName() }}</span>
+        @if (accountNumber()) {
+          <span class="cu-scenario-card__account-number"> {{ accountNumber() }}</span>
         }
       </p>
     </div>

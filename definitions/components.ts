@@ -254,12 +254,14 @@ const DEFINITIONS = {
   // as three Allocation stacked bars over a table with the gap to the target, each class's heading after its legend dot;
   // the narrative, a neutral Notice; and Edit scenario and Review order. Read-only: its buttons and menu report what was
   // chosen. Mode is how the scenario was made, the badge its only difference. In Figma each variant shows the system
-  // recommendation's figures (the bars' fixed pictures are its mixes): edit a copy's words on the instance. Account's
-  // default is the system recommendation's account (definitions/sample.ts; the library check compares them). Its rows'
-  // heights follow the Density mode, so the card is shorter in Compact.
+  // recommendation's figures (the bars' fixed pictures are its mixes): edit a copy's words on the instance. The account
+  // is two text properties, Account name and Account number (masked), so that with too little room only the name
+  // truncates and the number, which tells accounts apart, stays whole; their defaults are the system recommendation's
+  // account (definitions/sample.ts; the library check compares them). Its rows' heights follow the Density mode, so the
+  // card is shorter in Compact.
   "Data/Scenario card": {
     variants: { Mode: ["automated", "manual"] },
-    properties: [text("Name", "Scenario 1"), text("Account", "Taxable brokerage ...4782"), slot("Funds")],
+    properties: [text("Name", "Scenario 1"), text("Account name", "Taxable brokerage"), text("Account number", "...4782"), slot("Funds")],
   },
   // 3 variants. A message about the page or the task, above the content it's about. Tone sets the surface, the bar or
   // border and the icon: warning (the warning sign, such as the degraded-mode notice), neutral (the information sign,
