@@ -26,4 +26,5 @@ export const CODED = {
   "Feedback/Notice": { component: "Notice", source: "src/notice/notice.ts" },
   "Feedback/Coach mark": { component: "CoachMark", source: "src/coach-mark/coach-mark.ts" },
   "Overlay/Popover": { component: "Popover", source: "src/popover/popover.ts" },
+  "Overlay/Dialog": { component: "Dialog", source: "src/dialog/dialog.ts" },
 };

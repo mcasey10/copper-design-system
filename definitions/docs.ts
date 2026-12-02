@@ -396,6 +396,24 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont: "the content needs the user's full attention or a decision (use a dialog), or it should stay on the page.",
     related: [],
   },
+  "Overlay/Dialog": {
+    description: "A panel over the page that asks for the user's attention or a decision before they go on.",
+    details:
+      "Size (sm 520 / md 560 / lg 800) × Tone (default / warning). Title is a component property; it wraps, never " +
+      "shortened. Show close shows the close button (an ×, the 24px round area under the pointer and on focus); Show " +
+      "secondary button shows the second Button. Content is a slot: each use places its own. The main action comes " +
+      "first, then the secondary one, both sm Buttons on the left; their words are set on the dialog. Warning adds the " +
+      "warning sign before the title and a stripe down the left edge; its main button stays primary and names the " +
+      "action. Space/24 inside, space/16 under the title and space/24 above the buttons; no lines, no edge, no shadow. " +
+      "Its Buttons follow the Density mode. Figma draws the panel only; in code it opens modally over the scrim, " +
+      "Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main " +
+      "button; Cancel in the warning tone) and goes back to where it was.",
+    use: "the user must decide or enter something before going on: a setting changed in a few fields, a confirmation.",
+    dont:
+      "the content is short and belongs beside its control (use a Popover), or it informs without asking anything (use " +
+      "a Notice), or the action can be undone easily (just do it).",
+    related: [],
+  },
 };
 
 /** A component's default documentation target: while DOCS_TARGET is "figma", its own Component usage entry. */

@@ -288,6 +288,17 @@ const DEFINITIONS = {
     variants: {},
     properties: [bool("Show accent", false), slot("Content")],
   },
+  // 3 × 2 = 6 variants. A modal panel that asks for the user's attention or a decision: Size is its width (sm 520, md
+  // 560, lg 800), sm first, as most dialogs are short confirmations. Tone default, or warning: the warning sign before the
+  // title and a stripe down the left edge, for a dialog before something that can't easily be undone; the main button
+  // stays the ordinary primary, its words naming the action. Title (wraps, never shortened), a close button (Show close),
+  // the content (a slot), then the main action and, after it, the secondary one (Show secondary button), both sm Buttons,
+  // on the left. No lines, no edge, no shadow: in code the scrim behind it sets it apart; Figma draws the panel only. Its
+  // Buttons follow the Density mode; its spacing doesn't.
+  "Overlay/Dialog": {
+    variants: { Size: ["sm", "md", "lg"], Tone: ["default", "warning"] },
+    properties: [text("Title", "Dialog title"), bool("Show close", true), bool("Show secondary button", true), slot("Content")],
+  },
 } as const satisfies Record<string, ComponentDef>;
 
 /** Every definition, by component name. */

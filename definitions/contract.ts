@@ -372,4 +372,25 @@ export const CONTRACT: Record<string, ComponentContract> = {
     // The Figma slot Content is the default slot: what the popover shows (a coach mark's words and Got it, a breakdown,
     // a menu).
   },
+  "Overlay/Dialog": {
+    // <cu-dialog> wraps a native <dialog>, named by its title (a heading). open (no Figma property: Figma draws the panel
+    // open) and openChange form a two-way pair: in Angular one model(), [(open)]. True opens it with showModal(): the
+    // page behind is inert and the scrim (surface/scrim) is its backdrop; focus moves into it: the first field of its
+    // content (or the one marked autofocus), otherwise the main button; in the warning tone, the secondary button (the
+    // least destructive action). False closes it, and focus goes back to what had it before. In Figma the two Buttons are
+    // exposed instances; in code their words are inputs. The Figma slot Content is the default slot.
+    members: [
+      { input: "open", note: "Whether the dialog is open: true shows it modally over the page, false closes it." },
+      {
+        event: "openChange",
+        note:
+          "The user closed the dialog: Escape, the close button or the secondary button (always false). With open, one " +
+          "two-way pair. Never reported for the main button, which reports primary.",
+      },
+      { input: "primaryLabel", note: "The main button's words, naming the action, such as Apply or Delete scenario. In Figma the exposed Primary Button's Label." },
+      { input: "secondaryLabel", note: "The secondary button's words. Default: Cancel. In Figma the exposed Secondary Button's Label." },
+      { input: "primaryDisabled", note: "Whether the main button is disabled, such as until something has changed." },
+      { event: "primary", note: "The main button was activated. The dialog stays open: the application decides what follows, and closes it." },
+    ],
+  },
 };

@@ -1,6 +1,6 @@
 // Glyphs: the small shapes Copper's components draw (a checkbox's check mark, a badge's or notice's warning sign, a
 // badge's clock, a disclosure's chevron, a lot's gain or loss arrow, a notice's information and success signs, a kebab
-// menu's three dots, a segmented control's automated and manual icons), as SVG path data on a 16 × 16 grid. Plain data, shared by the two builds: the Figma plugin draws
+// menu's three dots, a segmented control's automated and manual icons, a dialog's close mark), as SVG path data on a 16 × 16 grid. Plain data, shared by the two builds: the Figma plugin draws
 // each into a 16px frame whose shape it binds to a color variable, and the Angular components draw the same path in an
 // inline SVG. Each path is filled (no stroke) with the even-odd rule, so a cut-out (the warning sign's exclamation
 // mark) is a hole. Original shapes: straight segments only, so both builds draw exactly the same outline (the clock's
@@ -29,10 +29,12 @@ export const GLYPHS = {
   automated: "M9.5 1L3 9.2L7.4 9.2L6.5 15L13 6.8L8.6 6.8Z",
   /** A pencil, its point to the lower left with the lead cut out: a segmented control's Manual (you choose the sale). */
   manual: "M11.4 1.6L14.4 4.6L5.4 13.6L1.6 14.4L2.4 10.6Z M3.6 11.1L3.2 12.8L4.9 12.4Z",
+  /** An ×, two strokes about 1.5px thick crossing at the center, 10 across: a dialog's close button. */
+  close: "M4.1 3L8 6.9L11.9 3L13 4.1L9.1 8L13 11.9L11.9 13L8 9.1L4.1 13L3 11.9L6.9 8L3 4.1Z",
 } as const;
 
 /**
  * A glyph's name: "check" | "warning" | "clock" | "chevron" | "arrow-up" | "arrow-down" | "info" | "success" | "kebab" |
- * "automated" | "manual".
+ * "automated" | "manual" | "close".
  */
 export type GlyphName = keyof typeof GLYPHS;

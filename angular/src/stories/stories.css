@@ -204,6 +204,22 @@
   overflow-x: auto;
 }
 
+/* The dialog's "All variants": each panel shown in its cell, closed and so not modal (the browser would hide it), in
+   the page's flow at its real width, a 1px border/subtle outline marking its edge on the page's background (outside it,
+   so it takes no room). Stronger than the component's own rule for a closed dialog. */
+.cu-variants td .cu-dialog:not([open]) {
+  display: flex;
+  position: relative;
+  inset: auto;
+  margin: 0;
+  outline: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+/* Content taller than any window, so a dialog's content scrolls between its header and footer. */
+.cu-story-dialog-long {
+  height: calc(2 * 100vh);
+}
+
 body {
   background: var(--cu-color-surface-page);
   color: var(--cu-color-text-primary);

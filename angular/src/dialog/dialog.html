@@ -1,0 +1,33 @@
+<dialog
+  #dialog
+  [class]="classes()"
+  [attr.role]="warning() ? 'alertdialog' : null"
+  [attr.aria-labelledby]="titleId"
+  [attr.aria-describedby]="warning() ? contentId : null"
+  (close)="onClose()"
+>
+  <div class="cu-dialog__header">
+    @if (warning()) {
+      <span class="cu-dialog__icon">
+        <svg class="cu-dialog__sign" viewBox="0 0 16 16" role="img" aria-label="Warning" focusable="false"><path fill-rule="evenodd" [attr.d]="warningGlyph" /></svg>
+      </span>
+    }
+    <h2 class="cu-dialog__title cu-text-title" [id]="titleId">{{ title() }}</h2>
+    @if (showClose()) {
+      <span class="cu-dialog__close-frame">
+        <button class="cu-dialog__close" type="button" aria-label="Close" (click)="dismiss()">
+          <svg class="cu-dialog__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="closeGlyph" /></svg>
+        </button>
+      </span>
+    }
+  </div>
+  <div #content class="cu-dialog__content" [id]="contentId">
+    <div class="cu-dialog__stack"><ng-content /></div>
+  </div>
+  <div class="cu-dialog__footer">
+    <cu-button class="cu-dialog__primary" kind="primary" size="sm" [label]="primaryLabel()" [disabled]="primaryDisabled()" (press)="onPrimary()" />
+    @if (showSecondaryButton()) {
+      <cu-button class="cu-dialog__secondary" kind="secondary" size="sm" [label]="secondaryLabel()" (press)="dismiss()" />
+    }
+  </div>
+</dialog>

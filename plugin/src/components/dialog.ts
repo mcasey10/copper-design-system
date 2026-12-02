@@ -1,0 +1,222 @@
+// Overlay/Dialog: Size (sm / md / lg) × Tone (default / warning), 6 variants, from definitions/components.ts. Properties:
+// Title (text), Show close and Show secondary button (boolean, both on), Content (a slot).
+// A panel that asks for the user's attention or a decision: its width bound to size/520, size/560 or size/800 by Size, as
+// tall as its content, surface/raised, radius/md, clipping its content to its corners, no stroke and no effect (in code
+// the scrim behind it sets it apart; Figma draws the panel only). space/24 inside on every side and space/16 between its
+// parts; the footer adds space/8 above itself, so the buttons stand space/24 below the content. No lines. From the top:
+//   • "Header": horizontal, filling the width, space/8 between its items, aligned to the top:
+//       – "Icon" (warning only): a frame one line tall (space/6 above and below the 16px glyph: 28, the title's line), so
+//         the sign sits on the title's first line: the "warning" glyph in status/warning-icon.
+//       – "Title": the Title text style, text/primary, filling the rest and wrapping (never shortened), referenced by Title.
+//       – "Close": a frame one line tall (space/2 above and below its 24px button), shown by Show close: "Button", the
+//         size/24 target, radius/pill, no fill (at rest; hover and focus show in code), centering its "Icon", the
+//         "close" glyph (an ×) in text/primary, as the kebab menu's button draws its dots.
+//   • "Content": the slot, vertical, filling the width, space/12 between items, its default content a placeholder text
+//     (Body, text/primary). The set has one SLOT property, "Content", which every variant's slot references; ensureContent
+//     makes the slots once the set exists, as the Lot details table's, and a rebuild restyles them in build().
+//   • "Footer": horizontal, centering its items, space/8 apart and space/8 above (none at the sides or below), on the
+//     left: "Primary", a Controls/Button (primary, sm), then "Secondary" (secondary, sm), shown by Show secondary button.
+//     Both exposed, so their Labels ("Apply", "Cancel") are set on the dialog; their heights and side paddings follow the
+//     Density mode through the Button.
+//   • "Accent" (warning only): a bar down the left edge, an absolutely positioned layer (it never moves the content) whose
+//     left stroke is stroke/accent (4) wide in status/warning-accent, as Notice's warning bar; the dialog's corners cut it.
+//     Decorative: the sign and the words say it's a warning.
+// Nothing but the Buttons follows the Density mode. Every fill, stroke, padding, gap, radius and width is bound to a
+// variable, as the angular/ CSS does.
+
+import { Kit, color, size, space, setNum, bindStroke, bindRadius, configureFrame, pluginKey } from "@mcasey10/foundry/plugin/core/helpers";
+import {
+  ComponentSetSpec, Props, combos, ensureFrame, ensureInstance, ensureText, prune, defineProp, variantAxes, variantOf, setProps,
+} from "@mcasey10/foundry/plugin/core/ensure";
+import { warn } from "@mcasey10/foundry/plugin/core/log";
+import { componentDef, defaultText } from "../../../definitions/components";
+import { describe } from "../docs";
+import { ensureGlyph } from "../glyph";
+import { referenceAt } from "../layers";
+
+const NAME = "Overlay/Dialog";
+const SLOT = "Content";
+
+/** Each Size's width token. The same widths as angular/src/dialog/dialog.css. */
+export const DIALOG_WIDTHS: Record<string, string> = { sm: "size/520", md: "size/560", lg: "size/800" };
+
+/** The Buttons' default words, set on the exposed instances. The same defaults as angular/src/dialog/dialog.ts. */
+export const DIALOG_LABELS = { primary: "Apply", secondary: "Cancel" } as const;
+
+/** Where each text property and boolean is referenced, as layer paths (layers.ts). */
+export const DIALOG_PATHS = {
+  Title: ["Header", "Title"],
+  "Show close": ["Header", "Close"],
+  "Show secondary button": ["Footer", "Secondary"],
+} as const;
+
+/** The sets the dialog nests. */
+export interface DialogDeps {
+  button: ComponentSetNode;
+}
+
+/** A slot's own references: Figma's typings don't list slotContentId yet. */
+type SlotRefs = { componentPropertyReferences: { slotContentId?: string } | null };
+
+/** A variant's "Content" slot, if it has one. */
+const slotOf = (comp: ComponentNode) => comp.findChild((n) => n.name === SLOT) as FrameNode | null;
+
+/** The warning bar: absolutely positioned on the dialog's left edge, full height, its left stroke stroke/accent wide. */
+function ensureAccent(kit: Kit, comp: ComponentNode): FrameNode {
+  let bar = comp.findChild((n) => n.name === "Accent" && n.type === "FRAME") as FrameNode | null;
+  if (!bar) {
+    bar = figma.createFrame();
+    bar.name = "Accent";
+    comp.appendChild(bar);
+  }
+  if (bar.getPluginData(pluginKey()) !== "generated") bar.setPluginData(pluginKey(), "generated");
+  if (bar.layoutPositioning !== "ABSOLUTE") bar.layoutPositioning = "ABSOLUTE";
+  if (!Array.isArray(bar.fills) || bar.fills.length) bar.fills = [];
+  // The stroke scale binds the 4px left side to stroke/accent (by value).
+  bindStroke(bar, color(kit, "status/warning-accent"), { left: 4 });
+  bindRadius(bar, space(kit, "radius/none"));
+  fitAccent(comp, bar);
+  if (bar.constraints.horizontal !== "MIN" || bar.constraints.vertical !== "STRETCH") bar.constraints = { horizontal: "MIN", vertical: "STRETCH" };
+  if (comp.children.indexOf(bar) !== comp.children.length - 1) comp.appendChild(bar);
+  return bar;
+}
+
+/** The bar at the dialog's left edge, as tall as the dialog. */
+function fitAccent(comp: ComponentNode, bar: FrameNode): void {
+  if (bar.width !== 4 || bar.height !== comp.height) bar.resize(4, comp.height);
+  if (bar.x !== 0) bar.x = 0;
+  if (bar.y !== 0) bar.y = 0;
+}
+
+/** Styles a variant's slot in place, puts it at index 1 (under the header) and gives it its placeholder. */
+async function styleSlot(kit: Kit, comp: ComponentNode, slot: FrameNode): Promise<FrameNode> {
+  configureFrame(slot, { gap: space(kit, "space/12"), padding: space(kit, "space/0"), radius: space(kit, "radius/none"), fillWidth: true });
+  if (slot.children.length === 0) await ensureText(kit, slot, "Text", "Dialog content", "Body", "text/primary", 0);
+  if (comp.children.indexOf(slot) !== 1) comp.insertChild(1, slot);
+  return slot;
+}
+
+/**
+ * Makes the slot of every variant that has none, keeping the set's one "Content" property, styles it, refits the
+ * warning bars to their grown dialogs, and grows the set's frame to its variants. Run once the set exists (its variants
+ * are then in the set, so createSlot() adds its property to the set).
+ */
+export async function ensureContent(kit: Kit, set: ComponentSetNode): Promise<void> {
+  const slotKey = () =>
+    Object.entries(set.componentPropertyDefinitions).find(([k, d]) => d.type === "SLOT" && k.split("#")[0] === SLOT)?.[0];
+  let made = 0;
+  for (const comp of set.children as ComponentNode[]) {
+    if (slotOf(comp)) continue;
+    try {
+      const key = slotKey();
+      const slot = comp.createSlot();
+      if (slot.parent !== comp) comp.appendChild(slot);
+      const own = (slot as unknown as SlotRefs).componentPropertyReferences?.slotContentId;
+      if (key && own && own !== key) {
+        (slot as unknown as SlotRefs).componentPropertyReferences = { slotContentId: key };
+        set.deleteComponentProperty(own);
+      }
+      slot.name = SLOT;
+      await styleSlot(kit, comp, slot as unknown as FrameNode);
+      made++;
+    } catch (e) {
+      warn(`${NAME} / ${comp.name}: the Content slot couldn't be made (${(e as Error).message}).`);
+    }
+  }
+  for (const comp of set.children as ComponentNode[]) {
+    const bar = comp.findChild((n) => n.name === "Accent" && n.type === "FRAME") as FrameNode | null;
+    if (bar) fitAccent(comp, bar);
+  }
+  if (!made) return;
+  // The set was laid out before its slots existed: grow its frame to its variants (16 below them, as Foundry pads it).
+  const bottom = Math.max(...set.children.map((c) => c.y + c.height)) + 16;
+  if (set.height < bottom) set.resizeWithoutConstraints(set.width, bottom);
+}
+
+export function dialogSpec(kit: Kit, deps: DialogDeps): ComponentSetSpec {
+  return {
+    name: NAME,
+    description: describe(NAME),
+    variants: combos(variantAxes(NAME)),
+    columnProp: "Tone",
+
+    async build(comp: ComponentNode, p: Props) {
+      const zero = space(kit, "space/0");
+      const none = space(kit, "radius/none");
+      const warning = p.Tone === "warning";
+      configureFrame(comp, {
+        gap: space(kit, "space/16"),
+        padding: space(kit, "space/24"),
+        radius: space(kit, "radius/md"),
+        width: size(kit, DIALOG_WIDTHS[p.Size]),
+        fill: color(kit, "surface/raised"),
+        clip: true,
+      });
+      if (comp.effects.length) comp.effects = [];
+
+      // The header: the warning sign (warning only), the title, the close button.
+      const header = ensureFrame(comp, "Header", { direction: "HORIZONTAL", align: "MIN", gap: space(kit, "space/8"), padding: zero, radius: none, fillWidth: true }, 0);
+      const parts: SceneNode[] = [];
+      if (warning) {
+        const icon = ensureFrame(header, "Icon", { direction: "HORIZONTAL", align: "CENTER", gap: zero, padding: { x: zero, y: space(kit, "space/6") }, radius: none }, 0);
+        const glyph = ensureGlyph(kit, icon, "Glyph", "warning", "status/warning-icon", 0);
+        prune(icon, [glyph]);
+        parts.push(icon);
+      }
+      const title = await ensureText(kit, header, "Title", defaultText(NAME, "Title"), "Title", "text/primary", parts.length);
+      if (title.layoutSizingHorizontal !== "FILL") title.layoutSizingHorizontal = "FILL";
+      if (title.textAutoResize !== "HEIGHT") title.textAutoResize = "HEIGHT";
+      parts.push(title);
+      const close = ensureFrame(header, "Close", { direction: "HORIZONTAL", align: "CENTER", gap: zero, padding: { x: zero, y: space(kit, "space/2") }, radius: none }, parts.length);
+      const button = ensureFrame(
+        close,
+        "Button",
+        {
+          direction: "HORIZONTAL",
+          align: "CENTER",
+          justify: "CENTER",
+          gap: zero,
+          padding: zero,
+          width: size(kit, "size/24"),
+          height: size(kit, "size/24"),
+          radius: space(kit, "radius/pill"),
+        },
+        0
+      );
+      const mark = ensureGlyph(kit, button, "Icon", "close", "text/primary", 0);
+      prune(button, [mark]);
+      prune(close, [button]);
+      parts.push(close);
+      prune(header, parts);
+
+      // The footer: the main action, then the secondary one, on the left, space/8 below the content's space/16.
+      const footer = ensureFrame(comp, "Footer", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/8"), padding: zero, radius: none, fillWidth: true }, 2);
+      setNum(footer, "paddingTop", space(kit, "space/8"));
+      const primary = await ensureInstance(footer, "Primary", variantOf(deps.button, { Kind: "primary", Size: "sm", State: "default" }), 0);
+      setProps(primary, { Label: DIALOG_LABELS.primary });
+      if (!primary.isExposedInstance) primary.isExposedInstance = true;
+      const secondary = await ensureInstance(footer, "Secondary", variantOf(deps.button, { Kind: "secondary", Size: "sm", State: "default" }), 1);
+      setProps(secondary, { Label: DIALOG_LABELS.secondary });
+      if (!secondary.isExposedInstance) secondary.isExposedInstance = true;
+      prune(footer, [primary, secondary]);
+
+      // The slot is made by ensureContent; a rebuild restyles it here.
+      const slot = slotOf(comp);
+      const keep: SceneNode[] = slot ? [header, await styleSlot(kit, comp, slot), footer] : [header, footer];
+      if (warning) keep.push(ensureAccent(kit, comp));
+      prune(comp, keep);
+    },
+
+    wire(set: ComponentSetNode, variants: ComponentNode[]) {
+      // Title, Show close and Show secondary button, in the definition's order: Content is the slot, which ensureContent
+      // makes (a slot's property comes with it).
+      const keys = new Map<string, string>();
+      for (const { name, type } of componentDef(NAME).properties) if (type !== "SLOT") keys.set(name, defineProp(set, name));
+      for (const comp of variants) {
+        for (const [name, path] of Object.entries(DIALOG_PATHS)) {
+          referenceAt(comp, path, name.startsWith("Show ") ? "visible" : "characters", keys.get(name)!);
+        }
+      }
+    },
+  };
+}

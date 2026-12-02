@@ -298,3 +298,17 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Fund row: the symbol is a Link (md), as in the Scenario card, so a fund looks the same everywhere. In Angular a
   `cu-link` that reports `fundPress` with the symbol (the Scenario card reports the same event); in Figma the Symbol text,
   still the Symbol property's, is drawn as Link md (Body-link, text/link). Its column widths are unchanged.
+- Dialog (Overlay): a panel over the page that asks for a decision, Size (sm 520 / md 560 / lg 800) × Tone (default /
+  warning), Title, Show close, Show secondary button and the slot Content. Its title (wrapping, never shortened) beside a
+  close button (a new glyph, `close`: an ×, the 24px round area under the pointer and on focus, as the kebab menu's
+  button); its content; then the main action and the secondary one, both sm Buttons on the left. space/24 inside,
+  space/16 under the title, space/24 above the buttons; no lines, no edge, no shadow. Warning adds the warning sign before
+  the title and a `stroke/accent` stripe in `status/warning-accent` down the left edge; its main button stays primary and
+  names the action. Only its Buttons follow the Density mode. In Figma the panel only, its Buttons exposed (Apply,
+  Cancel), after the Popover; in Angular `cu-dialog`, a native dialog opened with `showModal()` over the scrim
+  (`surface/scrim`, its backdrop) by `open` (with `openChange`, one model), named by its title; Escape, the close button
+  and the secondary button close it; focus moves in (the first field, else the main button; Cancel in the warning tone,
+  an alertdialog) and goes back on closing; it takes `primaryLabel`, `secondaryLabel` and `primaryDisabled` and reports
+  `primary`, leaving the dialog open. Too tall for the window, its content scrolls between the title and the buttons.
+  The Warning icon contrast rule gains `surface/raised`. A library check reads the variants, their nested Buttons, the
+  slot and the warning bar, and every instance.

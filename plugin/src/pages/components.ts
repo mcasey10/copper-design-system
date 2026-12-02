@@ -37,7 +37,9 @@
 // bars, a Notice and Buttons, is built last of all, at the end of the Data section; its previews show both modes side by
 // side, as Scenario Analysis compares cards. Badge's previews add an info badge
 // with the clock (Processing) and a success badge with the check (Completed); Notice's add the success notice for the
-// sample order.
+// sample order. The Dialog, which nests Buttons, is built once the Controls section's Button exists, after the Popover
+// in the Overlay section; its Content slots are made once its set exists, before its previews, which show an sm dialog
+// in each tone side by side: the default one as the set draws it, and a warning one whose words name its action.
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -71,6 +73,7 @@ import { segmentedControlSpec } from "../components/segmentedControl";
 import { kebabMenuSpec, MENU_X, MENU_Y } from "../components/kebabMenu";
 import { expandableDetailSpec, PANEL_Y } from "../components/expandableDetail";
 import { ensureFunds, scenarioCardSpec } from "../components/scenarioCard";
+import { dialogSpec, ensureContent } from "../components/dialog";
 import { TIPS } from "../../../definitions/tips";
 import { breakdownLines, CHOICES, orderPlaced, SCENARIO_MENU, STATUS_BADGES } from "../../../definitions/words";
 import { space, setNum } from "@mcasey10/foundry/plugin/core/helpers";
@@ -102,6 +105,7 @@ export interface Library {
   notice: ComponentSetNode;
   coachMark: ComponentSetNode;
   popover: ComponentNode;
+  dialog: ComponentSetNode;
 }
 
 /** The preview rows under each set: a label, and the modes of its frame by token group. */
@@ -250,6 +254,27 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Expanded: "false", State: "focus" },
   ],
   "Overlay/Popover": [{}, { [PREVIEW]: "with accent" }],
+  // Side by side: the sm dialog in each tone. The set shows every size.
+  "Overlay/Dialog": [
+    { Size: "sm", Tone: "default" },
+    { Size: "sm", Tone: "warning" },
+  ],
+};
+
+/** The warning preview's words: a question, a sentence in its slot, and a main button that names the action. Generic. */
+const WARNING_DIALOG = {
+  title: "Discard your changes?",
+  text: "Your changes on this page haven't been saved. If you leave now, they're lost.",
+  primary: "Discard changes",
+};
+
+/** A warning Dialog preview's words in its slot and on its main Button; the default preview keeps the set's. */
+const fillDialog: Fill = async (dialog, props) => {
+  if (props.Tone !== "warning") return;
+  const primary = dialog.findOne((n) => n.type === "INSTANCE" && n.name === "Primary") as InstanceNode | null;
+  if (primary) setProps(primary, { Label: WARNING_DIALOG.primary });
+  const words = slotIn(dialog, "Content")?.findChild((n) => n.type === "TEXT" && n.name === "Text") as TextNode | null;
+  if (words && words.characters !== WARNING_DIALOG.text) words.characters = WARNING_DIALOG.text;
 };
 
 /** The narrow notice preview's width (size/448's value): its body wraps to three lines beside the icon and the link. */
@@ -422,6 +447,7 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Data/Lot detail totals": (p) => TOTALS_PREVIEW[p.Direction],
   "Feedback/Notice": noticeValues,
   "Overlay/Popover": (p) => (p[PREVIEW] === "with accent" ? { "Show accent": true } : undefined),
+  "Overlay/Dialog": (p) => (p.Tone === "warning" ? { Title: WARNING_DIALOG.title } : undefined),
 };
 
 /**
@@ -647,6 +673,10 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   await previews(kit, controls, 17, kebabMenu, undefined, openMenu(kebabMenu));
   await scaffold.usage(controls, 18, kebabMenu.name);
 
+  // The Dialog, which nests the Button: after the Popover in the Overlay section, its Content slots made once its set
+  // exists, before its previews.
+  const dialog = await component(kit, page, scaffold, overlay, 4, dialogSpec(kit, { button }), (set) => ensureContent(kit, set), fillDialog);
+
   const input = await scaffold.section(2, "Input");
   const textField = await component(kit, page, scaffold, input, 1, textFieldSpec(kit));
   const amountInput = await component(kit, page, scaffold, input, 4, amountInputSpec(kit));
@@ -713,7 +743,7 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   return {
     button, checkbox, link, radio, segmentedControl, kebabMenu, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow,
     lotDetailsTable, lotDetailTotals, detailsRow, fundRow, fundTableHeader, summaryBanner, allocationBar, expandableDetail, scenarioCard,
-    notice, coachMark, popover,
+    notice, coachMark, popover, dialog,
   };
 }
 

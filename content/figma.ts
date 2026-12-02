@@ -144,7 +144,10 @@ const content = {
       Overlay:
         "Popover, the surface that pops up from a control: 320 wide (a Kebab menu's 160), with an edge and the popover " +
         "shadow, its content a slot. Show accent draws the beacon-colored bar across its top, as the coach mark's tip " +
-        "does. It is the same in both densities."
+        "does. It is the same in both densities. Dialog (Size × Tone) is a panel that asks for a decision: 520, 560 or " +
+        "800 wide, its title, a close button, its content (a slot), then the main action and the secondary one, both sm " +
+        "Buttons whose words are set on the dialog. Warning adds the warning sign and a stripe down its left edge. Figma " +
+        "draws the panel only; in code it opens over a scrim. Only its Buttons follow the Density mode."
     },
     usage: { use: "Use when", dont: "Don't use when", guidance: "Full guidance" },
   },
@@ -184,7 +187,7 @@ const content = {
           ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing, Size and Density (Default and Compact)."],
           ["Text styles", "Every text style, in one font family."],
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
-          ["Components", "Button, Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Notice, Coach mark and Popover, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
+          ["Components", "Button, Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Notice, Coach mark, Popover and Dialog, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
           ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
         ],
       },

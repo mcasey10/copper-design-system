@@ -143,7 +143,7 @@ value for the same thing, Reference keeps one.
 | `status/success-border` | #5DCAA5 | A success notice's edge |
 | `status/success-icon` | #007A00 | The success icon (a check in a ring) |
 | `status/warning-surface` | #FFF8E8 | Warning notices, a row that needs attention |
-| `status/warning-accent` | #FFAD00 | The decorative bar on a warning notice or row |
+| `status/warning-accent` | #FFAD00 | The decorative bar on a warning notice, row or dialog |
 | `status/warning-icon` | #A35B00 | The warning icon |
 | `status/warning-solid` | #E07000 | Warning badges |
 | `status/critical` | #A8132F | Errors and destructive actions |

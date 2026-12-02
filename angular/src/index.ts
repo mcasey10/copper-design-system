@@ -23,3 +23,4 @@ export { ScenarioCard } from "./scenario-card/scenario-card";
 export { Notice } from "./notice/notice";
 export { CoachMark } from "./coach-mark/coach-mark";
 export { Popover } from "./popover/popover";
+export { Dialog } from "./dialog/dialog";

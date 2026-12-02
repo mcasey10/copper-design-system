@@ -1,0 +1,152 @@
+/* Overlay/Dialog. Every value is a token. The native dialog: size/520, size/560 or size/800 wide by Size (in a narrower
+   window, the window's width less space/24 at each side), at most the window's height less space/24 above and below,
+   surface/raised, radius/md, no edge and no shadow; open modally, the browser centers it and its backdrop is the scrim
+   (surface/scrim). space/24 inside, space/16 between its parts; the footer adds space/8 above itself, so the buttons stand
+   space/24 below the content. It clips its content to its corners, so the warning stripe follows them.
+   The header: the warning sign (warning only: the 16px glyph in status/warning-icon, space/6 above and below, so it sits
+   on the title's first 28px line), the title (Title, text/primary, filling the rest and wrapping, never shortened), and
+   the close button (a size/24 round target, space/2 above and below, the 16px close mark in text/primary; surface/hover
+   under the pointer, its focus ring 2px focus/ring outside it, 3px away), space/8 apart, at the top.
+   The content scrolls between the header and the footer when the dialog is too tall for the window. Its scroll box
+   reaches the dialog's sides and gives back what it takes (space/24 at the sides, space/6 above and below), so its
+   fields' focus rings aren't cut and the content sits where the spacing puts it.
+   The footer: the main Button, then the secondary one, both sm, space/8 apart, on the left. Only they follow the Density
+   mode. Warning: a stroke/accent stripe in status/warning-accent down the left edge, over the padding, so it never moves
+   the content. Closed, the dialog shows nothing (the browser hides it); the stories' "All variants" grid shows each
+   panel in place. */
+:host {
+  display: contents;
+}
+
+.cu-dialog {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-16);
+  max-width: none;
+  max-height: calc(100vh - 2 * var(--cu-space-24));
+  margin: auto;
+  padding: var(--cu-space-24);
+  overflow: hidden;
+  color: var(--cu-color-text-primary);
+  background: var(--cu-color-surface-raised);
+  border: 0;
+  border-radius: var(--cu-radius-md);
+}
+
+.cu-dialog:not([open]) {
+  display: none;
+}
+
+.cu-dialog::backdrop {
+  background: var(--cu-color-surface-scrim);
+}
+
+.cu-dialog--sm {
+  width: min(var(--cu-size-520), calc(100vw - 2 * var(--cu-space-24)));
+}
+
+.cu-dialog--md {
+  width: min(var(--cu-size-560), calc(100vw - 2 * var(--cu-space-24)));
+}
+
+.cu-dialog--lg {
+  width: min(var(--cu-size-800), calc(100vw - 2 * var(--cu-space-24)));
+}
+
+.cu-dialog--warning::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--cu-stroke-accent);
+  background: var(--cu-color-status-warning-accent);
+}
+
+.cu-dialog__header {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cu-space-8);
+}
+
+.cu-dialog__icon {
+  flex: none;
+  display: flex;
+  padding: var(--cu-space-6) 0;
+}
+
+.cu-dialog__sign {
+  display: block;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: var(--cu-color-status-warning-icon);
+}
+
+.cu-dialog__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cu-dialog__close-frame {
+  flex: none;
+  display: flex;
+  padding: var(--cu-space-2) 0;
+}
+
+.cu-dialog__close {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cu-size-24);
+  height: var(--cu-size-24);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cu-radius-pill);
+  background: transparent;
+  color: var(--cu-color-text-primary);
+  cursor: pointer;
+}
+
+.cu-dialog__close:hover {
+  background: var(--cu-color-surface-hover);
+}
+
+.cu-dialog__close:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}
+
+.cu-dialog__mark {
+  flex: none;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: currentColor;
+}
+
+/* The scroll box, then the stack of what the application places, space/12 apart: in a box of its own, so its items keep
+   their heights and the box scrolls, rather than shrinking them to fit. */
+.cu-dialog__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: calc(-1 * var(--cu-space-6)) calc(-1 * var(--cu-space-24));
+  padding: var(--cu-space-6) var(--cu-space-24);
+  overflow: auto;
+}
+
+.cu-dialog__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-12);
+}
+
+.cu-dialog__footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-8);
+  padding-top: var(--cu-space-8);
+}
