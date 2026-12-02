@@ -1,6 +1,6 @@
 // The Scenario card's plain data, shared by the two builds: its sections' words, the fund list's columns, the tax
 // summary's lines (which are bold, which muted, which colored by sign, which follow a rule), the Breakdown under the
-// total and what it opens, the mix table's rows and its headings' legend dots, the badge by mode, the actions' words, and
+// total and what it opens (the effective rate its last line), the mix table's rows and its headings' legend dots, the badge by mode, the actions' words, and
 // how the mix table writes a share and the gap to the target. The figures themselves come from definitions/sample.ts
 // (scenarioCard); code is given them by the application.
 
@@ -32,6 +32,7 @@ export interface ScenarioSummary {
   federalTax: string;
   stateTax: string;
   totalTax: string;
+  /** The effective rate: not a line of the card; the last line of what its Breakdown opens (scenarioBreakdown). */
   effectiveRate: string;
 }
 
@@ -71,8 +72,9 @@ export const SIGNED_COLUMNS: readonly FundColumn[] = ["shortTerm", "longTerm"];
 
 /**
  * The tax summary's lines, in order: each its key in ScenarioSummary and its label. strong: label and figure bold (the net
- * taxable gain, the total tax); muted: both in the muted text color (state tax, the rate); signed: the figure colored by
- * its sign (the gains and the losses); rule: a line above it (before the net and before the total).
+ * taxable gain, the total tax); muted: both in the muted text color (state tax); signed: the figure colored by its sign
+ * (the gains and the losses); rule: a line above it (before the net and before the total). The effective rate isn't a
+ * line: it is Breakdown's last line, so Breakdown, under the total, is the summary's last line.
  */
 export const SUMMARY_LINES: readonly { key: keyof ScenarioSummary; label: string; strong?: true; muted?: true; signed?: true; rule?: true }[] = [
   { key: "shortTermGains", label: "ST capital gains", signed: true },
@@ -82,7 +84,6 @@ export const SUMMARY_LINES: readonly { key: keyof ScenarioSummary; label: string
   { key: "federalTax", label: "Federal tax" },
   { key: "stateTax", label: "State tax", muted: true },
   { key: "totalTax", label: "Est. total tax", strong: true, rule: true },
-  { key: "effectiveRate", label: "Effective rate", muted: true },
 ];
 
 /** The line the tax summary's Breakdown sits under (its figure's right edge), and the Breakdown's words. */
@@ -91,8 +92,9 @@ export const BREAKDOWN_LABEL = "Breakdown";
 
 /**
  * What a scenario's Breakdown opens: the Summary banner's breakdown (definitions/words.ts, breakdownLines), from the
- * scenario's own tax summary: its gains by term (each when it has any), the losses harvested, the net taxable gain, and
- * the federal tax, in bold. The system recommendation's is the Summary banner's own (the same sale).
+ * scenario's own tax summary: its gains by term (each when it has any), the losses harvested, the net taxable gain, the
+ * federal tax, in bold, and the effective rate, for reference. The system recommendation's is the Summary banner's own
+ * (the same sale).
  */
 export const scenarioBreakdown = (summary: ScenarioSummary): BreakdownLine[] => breakdownLines(summary);
 

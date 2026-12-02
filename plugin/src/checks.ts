@@ -6,7 +6,7 @@
 //      Label, its value Body-numeric (tabular figures), its helper Label, or Label-strong in an error; Badge's label is
 //      Badge. Figure: its value in its Size's style (large Heading, medium Body-strong-numeric, small Label-strong).
 //      Details row: the details text Small-italic, the trigger's label Label. Fund row: the fund name Label, the
-//      symbol and the method Body-strong, eyebrow labels and the shares Eyebrow, the sell amount and the tax
+//      symbol Body-link (drawn as Link md; its color in row 9), the method Body-strong, eyebrow labels and the shares Eyebrow, the sell amount and the tax
 //      Body-strong-numeric (only the cells each mode shows). Lot detail header: every heading Label-strong. Lot detail
 //      row: the read-only shares Body-strong-numeric, the figures Label-numeric, the gain or loss Label-strong-numeric,
 //      the date Label; in hold-period rows the notice's title Body-strong and its sentence Label. Lot details table: the
@@ -119,13 +119,15 @@
 //      Row 8 holds the same looks for the set (success: status/info-surface, the success glyph in status/success-icon).
 //   9. Figure: its value in its Direction's color (none text/primary, gain finance/gain, loss finance/loss, toward
 //      finance/toward, away finance/away). Fund row: in automated and active rows the estimated gains and the Impact are
-//      exposed Figure instances (medium for the gains, small for the Impact), and the set has no text property for them.
+//      exposed Figure instances (medium for the gains, small for the Impact), and the set has no text property for them;
+//      in every row the symbol is drawn as Link md, Body-link (row 2) in text/link, still referenced by Symbol.
 //  22. Scenario card: in the set, its parts in order, its width (size/448), surface, edge and corners; the heading's
-//      surface and rule, its Name referenced by Name, its exposed Badge (by Mode's tone and words, no icon) and closed
-//      Kebab menu on the title line, the account under them (referenced by Account, the system recommendation's account,
-//      text/muted-on-tint, truncating); the Funds slot, its rows' cells as wide as the column headings, their gains colored by
-//      sign; the tax summary's lines in order, colored by sign or muted, the rules before the net and the total,
-//      Breakdown (an exposed, closed Expandable detail) at the right under the total; the three md bars, only the current
+//      surface and rule, horizontal and centering its items: the name and account (vertical: the Name referenced by Name,
+//      over the account, referenced by Account, the system recommendation's account, text/muted-on-tint, truncating), then
+//      its exposed Badge (by Mode's tone and words, no icon) and closed Kebab menu; the Funds slot, its rows' cells as wide
+//      as the column headings, each symbol drawn as Link md (Body-link, text/link), their gains colored by sign; the tax
+//      summary's lines in order (no Effective rate line), colored by sign or muted, the rules before the net and the
+//      total, and last Breakdown (an exposed, closed Expandable detail) at the right under the total; the three md bars, only the current
 //      one with its legend; each mix heading its legend dot (the class's chart color, a pill) then its words in
 //      text/primary, at its column's width (64, 64, 68); the gap row on surface/muted, the gaps finance/away unless
 //      0.0%; the narrative an exposed neutral Notice without title or action, filling; Edit scenario and Review order. Its
@@ -359,8 +361,8 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Feedback/Notice": () => ({ "Text › Title": "Body-strong", "Text › Body": "Small" }),
   "Data/Scenario card": () => {
     const styles: Record<string, string> = {
-      "Header › Title line › Name": "Body-strong",
-      "Header › Account": "Label",
+      "Header › Name and account › Name": "Body-strong",
+      "Header › Name and account › Account": "Label",
       "Tax summary › Title › Label": "Body-strong",
       "Asset mix › Title › Label": "Body-strong",
     };
@@ -400,7 +402,7 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   },
   "Data/Fund row": (p) => ({
     "Main row › Fund › Fund name": "Label",
-    "Main row › Fund › Content › Symbol": "Body-strong",
+    "Main row › Fund › Content › Symbol": "Body-link",
     "Main row › Position › Shares": "Eyebrow",
     "Main row › Position › Content › Balance": "Body-strong-numeric",
     ...(p.Mode === "inactive"
@@ -768,7 +770,7 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       [variant, "width", ...s("size/448")],
       [at("Header"), "height", ...d("row/nested-height")],
       ...sides(at("Header"), "space/16"),
-      [at("Header › Title line"), "itemSpacing", ...sp("space/8")],
+      [at("Header"), "itemSpacing", ...sp("space/8")],
       [at("Tax summary › Breakdown"), "height", ...s("size/16")],
       ...sides(at("Fund columns"), "space/16"),
       ...sides(slot, "space/16"),
@@ -1068,6 +1070,21 @@ function fundRowFigureProblems(set: ComponentNode | ComponentSetNode): string[] 
       if (!figure || figure.type !== "INSTANCE" || !figure.isExposedInstance) problems.push(`${set.name} / ${variant.name}: ${cell}'s value isn't an exposed Figure instance`);
       else if (typeof main === "string") problems.push(`${set.name} / ${variant.name}: ${cell}'s value: ${main}`);
       else if (main?.parent?.name !== "Data/Figure" || main.name.indexOf(`Size=${size}`) < 0) problems.push(`${set.name} / ${variant.name}: ${cell}'s value isn't a ${size} Figure`);
+    }
+  }
+  return problems;
+}
+
+/** The Fund row's symbol, in every row: drawn as Link md in text/link (its style is row 2's), still referenced by Symbol. */
+function fundRowSymbolProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const symbol = layerAt(variant, ["Main row", "Fund", "Content", "Symbol"]) as TextNode | null;
+    if (!symbol || symbol.type !== "TEXT") problems.push(`${set.name} / ${variant.name}: no Symbol text in the fund cell`);
+    else {
+      if (paintVar(symbol.fills) !== color(k, "text/link").id) problems.push(`${set.name} / ${variant.name}: the symbol isn't text/link (drawn as Link md)`);
+      if (symbol.componentPropertyReferences?.characters?.split("#")[0] !== "Symbol") problems.push(`${set.name} / ${variant.name}: the symbol isn't referenced by Symbol`);
     }
   }
   return problems;
@@ -1696,15 +1713,16 @@ const CARD_SUMMARY_LINES: [string, boolean, boolean, boolean, boolean][] = [
   ["Federal tax", false, false, false, false],
   ["State tax", false, true, false, false],
   ["Est. total tax", true, false, false, true],
-  ["Effective rate", false, true, false, false],
 ];
 const CARD_MIX_COLUMNS = ["Stocks", "Bonds", "Reserves"];
 /** Each mix column's width and its heading's legend dot color. Written here. */
 const CARD_MIX_WIDTHS: Record<string, number> = { Stocks: 64, Bonds: 64, Reserves: 68 };
 const CARD_MIX_DOTS: Record<string, string> = { Stocks: "chart/equity", Bonds: "chart/bonds", Reserves: "chart/reserves" };
 const CARD_MIX_ROWS = ["Current", "Target", "After sale", "Gap to target"];
-/** The tax summary's children after its title: its lines, and Breakdown right after the total. Written here. */
-const CARD_SUMMARY_CHILDREN = ["ST capital gains", "LT capital gains", "Losses harvested", "Net taxable gain", "Federal tax", "State tax", "Est. total tax", "Breakdown", "Effective rate"];
+/** The tax summary's children after its title: its lines, and last Breakdown, right after the total. Written here. */
+const CARD_SUMMARY_CHILDREN = ["ST capital gains", "LT capital gains", "Losses harvested", "Net taxable gain", "Federal tax", "State tax", "Est. total tax", "Breakdown"];
+/** The heading's items, left to right. Written here. */
+const CARD_HEADER = ["Name and account", "Badge", "Kebab menu"];
 /** The account every variant shows under the name: the system recommendation's, from definitions/sample.ts. */
 const CARD_ACCOUNT = scenarioCard("recommended").account;
 /** The card's parts, in order. */
@@ -1763,15 +1781,22 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
     if (!header || paintVar(header.fills) !== color(k, "surface/subtle").id || paintVar(header.strokes) !== color(k, "border/subtle").id || header.strokeBottomWeight !== 1 || header.strokeTopWeight !== 0) {
       problems.push(`${at}: the heading isn't on surface/subtle over a 1px border/subtle rule`);
     }
-    if (layerAt(variant, ["Header", "Title line", "Name"])?.componentPropertyReferences?.characters?.split("#")[0] !== "Name") problems.push(`${at}: the heading's Name isn't referenced by Name`);
-    const account = layerAt(variant, ["Header", "Account"]) as TextNode | null;
+    const items = header && "children" in header ? header.children.map((n) => n.name) : [];
+    if (items.join("|") !== CARD_HEADER.join("|")) problems.push(`${at}: the heading holds ${items.join(", ")}, not ${CARD_HEADER.join(", ")}`);
+    if (!header || header.layoutMode !== "HORIZONTAL" || header.counterAxisAlignItems !== "CENTER") problems.push(`${at}: the heading doesn't center its items on its height, in a row`);
+    const titles = layerAt(variant, ["Header", "Name and account"]) as FrameNode | null;
+    if (!titles || titles.layoutMode !== "VERTICAL" || titles.children.map((n) => n.name).join("|") !== "Name|Account" || titles.layoutSizingHorizontal !== "FILL") {
+      problems.push(`${at}: "Name and account" isn't the Name over the Account, filling the room the badge and the menu leave`);
+    }
+    if (layerAt(variant, ["Header", "Name and account", "Name"])?.componentPropertyReferences?.characters?.split("#")[0] !== "Name") problems.push(`${at}: the heading's Name isn't referenced by Name`);
+    const account = layerAt(variant, ["Header", "Name and account", "Account"]) as TextNode | null;
     if (!account || account.type !== "TEXT" || account.componentPropertyReferences?.characters?.split("#")[0] !== "Account") problems.push(`${at}: the account under the name isn't a text layer referenced by Account`);
     else {
       if (account.characters !== CARD_ACCOUNT) problems.push(`${at}: the account says "${account.characters}", not the system recommendation's "${CARD_ACCOUNT}"`);
       if (paintVar(account.fills) !== color(k, "text/muted-on-tint").id) problems.push(`${at}: the account isn't text/muted-on-tint`);
       if (account.textTruncation !== "ENDING") problems.push(`${at}: the account doesn't truncate`);
     }
-    const badge = nestedAt(variant, ["Header", "Title line", "Badge"], "Data/Badge", at, problems);
+    const badge = nestedAt(variant, ["Header", "Badge"], "Data/Badge", at, problems);
     if (badge) {
       const want = p.Mode === "automated" ? { tone: "info", label: "System recommendation · Tax-first" } : { tone: "neutral", label: "Custom" };
       if (!badge.instance.isExposedInstance) problems.push(`${at}: the Badge isn't exposed`);
@@ -1779,7 +1804,7 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
       if (textProp(badge.instance, "Label") !== want.label) problems.push(`${at}: the Badge says "${textProp(badge.instance, "Label")}", not "${want.label}"`);
       if (boolProp(badge.instance, "Show icon") !== false) problems.push(`${at}: the Badge shows its icon`);
     }
-    const kebab = nestedAt(variant, ["Header", "Title line", "Kebab menu"], "Controls/Kebab menu", at, problems);
+    const kebab = nestedAt(variant, ["Header", "Kebab menu"], "Controls/Kebab menu", at, problems);
     if (kebab && (!kebab.instance.isExposedInstance || kebab.props.Expanded !== "false")) problems.push(`${at}: the Kebab menu isn't exposed and closed`);
 
     const heads = layerAt(variant, ["Fund columns"]) as FrameNode | null;
@@ -1801,6 +1826,10 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
         for (const c of ["Short term", "Long term"]) {
           const value = layerAt(row, [c, "Value"]) as TextNode | null;
           if (!value || paintVar(value.fills) !== color(k, signInk(value.characters)).id) problems.push(`${at}: Funds › ${row.name} › ${c} isn't colored by its sign`);
+        }
+        const symbol = layerAt(row, ["Fund", "Symbol"]) as TextNode | null;
+        if (!symbol || symbol.type !== "TEXT" || symbol.textStyleId !== k.styles.get("Body-link")?.id || paintVar(symbol.fills) !== color(k, "text/link").id) {
+          problems.push(`${at}: Funds › ${row.name}'s symbol isn't drawn as Link md (Body-link, text/link)`);
         }
       }
     }
@@ -1904,6 +1933,7 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Data/Fund row"),
     { component: "Data/Fund row", problems: (set) => shownByProblems(set, SELL_AMOUNT_ACTIVE, (p) => p.Mode === "active") },
     { component: "Data/Fund row", problems: fundRowFigureProblems },
+    { component: "Data/Fund row", problems: fundRowSymbolProblems },
     ...rows("Data/Fund table header"),
     { component: "Data/Fund table header", problems: headerProblems },
     ...rows("Data/Summary banner"),

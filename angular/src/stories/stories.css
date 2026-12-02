@@ -133,11 +133,11 @@
 }
 
 /* The expandable detail's "All variants": each cell as wide as a panel, the trigger at its left; each row as tall as the
-   trigger (on its line, a few pixels down), the gap and a panel holding the breakdown's four lines, so an open panel
-   doesn't cover the next row. */
+   trigger (on its line, a few pixels down), the gap and a panel holding the breakdown's five lines (the effective rate
+   last), so an open panel doesn't cover the next row. */
 .cu-story-detail-grid td {
   width: calc(var(--cu-size-320) + var(--cu-space-16));
-  height: calc(var(--cu-size-16) + var(--cu-space-8) * 18);
+  height: calc(var(--cu-size-16) + var(--cu-space-8) * 21);
   text-align: left;
 }
 
@@ -157,10 +157,15 @@
   padding-bottom: calc(var(--cu-space-8) * 22);
 }
 
-/* What a story places in an expandable detail: a breakdown's lines, space/4 apart. */
+/* What a story places in an expandable detail: a breakdown's lines, space/4 apart; the effective rate, given for
+   reference, last, in text/muted (it passes on the panel's surface/raised in both themes). */
 .cu-story-breakdown {
   display: grid;
   gap: var(--cu-space-4);
+}
+
+.cu-story-breakdown__reference {
+  color: var(--cu-color-text-muted);
 }
 
 /* Scenario cards side by side, space/24 apart, as Scenario Analysis compares up to three in a 1440 frame: each card takes

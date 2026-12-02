@@ -20,6 +20,7 @@ import { TIPS } from "../../../definitions/tips";
 import { breakdownLines, SCENARIO_MENU } from "../../../definitions/words";
 import { CoachMark } from "../coach-mark/coach-mark";
 import { KebabMenu } from "../kebab-menu/kebab-menu";
+import { breakdownSpans } from "../stories/breakdown";
 import { withContent } from "../stories/measure";
 import { ExpandableDetail } from "./expandable-detail";
 
@@ -28,7 +29,7 @@ const def = COMPONENTS[NAME];
 const doc = docFor(NAME);
 
 /** The automated sale's breakdown, as an application places it in the panel. */
-const BREAKDOWN = `<div class="cu-story-breakdown">${breakdownLines().map((l) => `<span class="${l.total ? "cu-text-body-strong" : "cu-text-body"}">${l.label}: ${l.figure}</span>`).join("")}</div>`;
+const BREAKDOWN = `<div class="cu-story-breakdown">${breakdownSpans(breakdownLines())}</div>`;
 
 /** The panel that `trigger` controls. */
 const panelOf = (trigger: HTMLElement) => document.getElementById(trigger.getAttribute("aria-controls") ?? "") as HTMLElement;

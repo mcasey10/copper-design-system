@@ -1,6 +1,7 @@
 // Data/Fund row: one fund the user holds, from definitions/components.ts and definitions/contract.ts. A native row
 // group (tbody[cu-fund-row]): the main row, then the application's Details row in the details slot. Ten cells: the fund
-// (a row header: its name, which truncates, over its symbol), its position (shares over balance), the sell amount, Sell
+// (a row header: its name, which truncates, over its symbol, a Link (md) with no address, so a button, which the row
+// reports as fundPress with the symbol, as the Scenario card does), its position (shares over balance), the sell amount, Sell
 // all shares, the cost basis method, the estimated short- and long-term gains, the estimated tax, the impact on the
 // portfolio's mix, and the action. Mode sets what each cell holds:
 //   • automated: every figure as read-only text under its eyebrow label; the method muted; no control but the Details
@@ -22,10 +23,11 @@ import { AmountInput } from "../amount-input/amount-input";
 import { Button } from "../button/button";
 import { Checkbox } from "../checkbox/checkbox";
 import { Figure, directionOf } from "../figure/figure";
+import { Link } from "../link/link";
 
 @Component({
   selector: "tbody[cu-fund-row]",
-  imports: [AmountInput, Button, Checkbox, Figure],
+  imports: [AmountInput, Button, Checkbox, Figure, Link],
   templateUrl: "./fund-row.html",
   styleUrl: "./fund-row.css",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +40,7 @@ export class FundRow {
   readonly impactStatus = input<"neutral" | "toward" | "away">("neutral");
   /** Fund name (text property). Truncates with an ellipsis. */
   readonly fundName = input<string>("Fund name");
-  /** Symbol (text property): plain bold text. */
+  /** Symbol (text property): a Link (md), which reports fundPress with it. */
   readonly symbol = input<string>("SYMBL");
   /** Shares (text property), such as "1,234.567 SHARES". */
   readonly shares = input<string>("0.000 SHARES");
@@ -69,6 +71,8 @@ export class FundRow {
   readonly cancel = output<void>();
   /** The Edit link beside the cost basis method was activated (active rows). */
   readonly editMethod = output<void>();
+  /** The symbol (a Link) was activated: the fund's symbol, its identity. The application decides what opens. */
+  readonly fundPress = output<string>();
 
   /** The mode's class. */
   protected readonly classes = computed(() => `cu-fund-row--${this.mode()}`);

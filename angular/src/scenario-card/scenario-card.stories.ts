@@ -14,7 +14,8 @@ import {
   ACTIONS, BREAKDOWN_LABEL, FUND_COLUMNS, MIX_COLUMNS, PRIORITIES, SCENARIO_ACTIONS, SUMMARY_LINES, badgeOf, menuLabel, scenarioBreakdown,
   type ScenarioSummary,
 } from "../../../definitions/scenario";
-import { breakdownLines } from "../../../definitions/words";
+import { breakdownLines, EFFECTIVE_RATE_LABEL } from "../../../definitions/words";
+import { breakdownSpans } from "../stories/breakdown";
 import { ScenarioCard } from "./scenario-card";
 
 const NAME = "Data/Scenario card";
@@ -24,9 +25,8 @@ const KEYS: ScenarioKey[] = ["recommended", "stocksOnly", "withReserves"];
 const CARDS = KEYS.map((k) => scenarioCard(k));
 const [DUPLICATE, DELETE] = SCENARIO_ACTIONS;
 
-/** What a card's Breakdown opens, placed in its breakdown slot: its breakdown's lines, the tax in bold. */
-const breakdownOf = (summary: ScenarioSummary) =>
-  `<div breakdown class="cu-story-breakdown">${scenarioBreakdown(summary).map((l) => `<span class="${l.total ? "cu-text-body-strong" : "cu-text-body"}">${l.label}: ${l.figure}</span>`).join("")}</div>`;
+/** What a card's Breakdown opens, placed in its breakdown slot: its breakdown's lines, the tax in bold, the rate last, muted. */
+const breakdownOf = (summary: ScenarioSummary) => `<div breakdown class="cu-story-breakdown">${breakdownSpans(scenarioBreakdown(summary))}</div>`;
 
 /** A card's inputs bound from the story's props (`cards[i]`). */
 const bind = (i: number) =>
@@ -59,6 +59,7 @@ const meta: Meta<ScenarioCard> = {
     remove: fn(),
     edit: fn(),
     reviewOrder: fn(),
+    fundPress: fn(),
   },
   // The card alone fills the canvas's width, its tables, words and bars with it.
   render: (args) => ({ props: args, template: `<cu-scenario-card ${argsToTemplate(args)}>${breakdownOf(args.summary)}</cu-scenario-card>` }),
@@ -163,7 +164,7 @@ export const Contents: Story = {
       await expect(rows.length).toBe(card.funds.length);
       for (const [j, row] of rows.entries()) {
         const f = card.funds[j];
-        await expect(texts(row.querySelectorAll("th > span"))).toEqual([f.symbol, f.fundName]);
+        await expect(texts(row.querySelectorAll("th > cu-link, th > span"))).toEqual([f.symbol, f.fundName]);
         await expect(texts(row.querySelectorAll("td"))).toEqual([f.amount, f.method, f.shortTerm, f.longTerm, f.estTax]);
       }
       await expect(texts(el.querySelectorAll("dt"))).toEqual(SUMMARY_LINES.map((l) => l.label));
@@ -246,13 +247,49 @@ export const CompactIsShorter: Story = {
   },
 };
 
-/** Nothing in a card overflows it, and no figure, heading, label, symbol, name, account, badge or button is cut. */
-const NOT_CUT = "td, thead th, dt, dd, .cu-scenario-card__symbol, .cu-scenario-card__name, .cu-scenario-card__account, cu-badge span, cu-button button";
+/**
+ * Nothing in a card overflows it, and no figure, heading, label, symbol, name, account number, badge or button is cut.
+ * The account's name may be: beside the long automated badge, at 448, the account has less room than its words need, so
+ * its name truncates, the account keeping its full text in its title.
+ */
+const NOT_CUT =
+  "td, thead th, dt, dd, .cu-scenario-card__symbol, .cu-scenario-card__name, .cu-scenario-card__account, .cu-scenario-card__account-number, cu-badge span, cu-button button";
 async function nothingCut(card: Element) {
   await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
   const cut = [...card.querySelectorAll(NOT_CUT)].filter((e) => (e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 0.5);
   await expect(texts(cut)).toEqual([]);
+  const account = card.querySelector(".cu-scenario-card__account") as HTMLElement;
+  const name = account.querySelector(".cu-scenario-card__account-name") as HTMLElement;
+  if (name.scrollWidth > name.clientWidth + 0.5) {
+    await expect(getComputedStyle(name).textOverflow).toBe("ellipsis");
+    await expect(account.getAttribute("title")).toBe(account.textContent?.trim());
+  }
 }
+
+/**
+ * With too little room for the account (Scenario 1's long automated badge beside it, at 448: a third of 1440 and the
+ * card's minimum), only its name truncates: the masked number, which tells accounts apart, stays whole and inside the
+ * heading's name-and-account block; the account's full text is in its title. With room (800), nothing truncates.
+ */
+export const AccountKeepsItsNumber: Story = {
+  name: "Account keeps its number",
+  tags: ["play-fn"],
+  render: FillsItsWidth.render,
+  play: async ({ canvasElement }) => {
+    const cards = [...canvasElement.querySelectorAll("cu-scenario-card")];
+    for (const [i, el] of cards.entries()) {
+      const account = el.querySelector(".cu-scenario-card__account") as HTMLElement;
+      const [name, number] = [".cu-scenario-card__account-name", ".cu-scenario-card__account-number"].map((s) => account.querySelector(s) as HTMLElement);
+      const titles = (el.querySelector(".cu-scenario-card__titles") as HTMLElement).getBoundingClientRect();
+      await expect(account.textContent?.replace(/\s+/g, " ").trim()).toBe(CARDS[0].account);
+      await expect(account.getAttribute("title")).toBe(CARDS[0].account);
+      await expect(number.textContent?.trim()).toMatch(/^\.\.\.\d{4}$/);
+      await expect(number.scrollWidth).toBeLessThanOrEqual(number.clientWidth + 0.5);
+      await expect(number.getBoundingClientRect().right).toBeLessThanOrEqual(titles.right + 0.5);
+      await expect(name.scrollWidth > name.clientWidth + 0.5).toBe(i > 0);
+    }
+  },
+};
 
 /**
  * Side by side, a third of a 1440 frame each: nothing in a card overflows it; a long fund name truncates (its full name
@@ -377,24 +414,110 @@ export const BreakdownUnderTheTotal: Story = {
 };
 
 /**
- * The fund symbol is treated as the Fund row's: plain bold text in the primary text color, not a link or a button, so the
- * card has no inert links and reports no fund press.
+ * Each fund's symbol is a Link, as the Fund row's: one cu-link per fund cell, md (Body-link, underlined, the link
+ * color), with no address, so a button named by the symbol. Pressing it reports fundPress with that fund's symbol and
+ * nothing else: no other event, no pop-up, no navigation.
  */
-export const SymbolIsText: Story = {
-  name: "Symbol is text",
+export const SymbolIsALink: Story = {
+  name: "Symbol is a link",
+  tags: ["play-fn"],
+  play: async ({ canvasElement, args, userEvent }) => {
+    const cells = [...canvasElement.querySelectorAll(".cu-scenario-card__fund-cell")] as HTMLElement[];
+    await expect(cells.length).toBe(CARDS[0].funds.length);
+    const link = getComputedStyle(canvasElement.querySelector(".cu-scenario-card") as Element).getPropertyValue("--cu-color-text-link").trim();
+    const probe = document.createElement("span");
+    probe.style.color = link;
+    document.body.append(probe);
+    const linkColor = getComputedStyle(probe).color;
+    probe.remove();
+    for (const [i, cell] of cells.entries()) {
+      const symbol = CARDS[0].funds[i].symbol;
+      await expect(cell.querySelectorAll("cu-link").length).toBe(1);
+      await expect(cell.querySelectorAll("a[href]").length).toBe(0);
+      const button = within(cell).getByRole("button", { name: symbol });
+      await expect(button.matches(".cu-link.cu-link--md.cu-text-body-link")).toBe(true);
+      await expect(getComputedStyle(button).textDecorationLine).toContain("underline");
+      await expect(getComputedStyle(button).color).toBe(linkColor);
+      await userEvent.click(button);
+      await expect(args.fundPress).toHaveBeenLastCalledWith(symbol);
+    }
+    await expect(args.fundPress).toHaveBeenCalledTimes(cells.length);
+    for (const other of [args.duplicate, args.remove, args.edit, args.reviewOrder]) await expect(other).not.toHaveBeenCalled();
+    await expect(document.querySelectorAll(":popover-open").length).toBe(0);
+  },
+};
+
+/**
+ * The heading: the name over the account on the left, then the badge and the kebab menu, each centered on the
+ * two lines: their middles on the middle of the name-and-account block (and of the heading), within 0.5px, in every card,
+ * at the Default and the Compact density.
+ */
+export const HeadingCentered: Story = {
+  name: "Heading centered",
+  tags: ["play-fn"],
+  render: () => ({
+    props: { cards: CARDS },
+    template:
+      `<div class="cu-story-stack">` +
+      `<div class="cu-story-canvas-1440 cu-story-cards">${CARDS.map((_, i) => card(i)).join("")}</div>` +
+      `<div class="cu-story-canvas-1440 cu-story-cards cu-density-compact">${CARDS.map((_, i) => card(i)).join("")}</div>` +
+      `</div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const middle = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return (r.top + r.bottom) / 2;
+    };
+    const cards = [...canvasElement.querySelectorAll("cu-scenario-card")];
+    await expect(cards.length).toBe(6);
+    for (const el of cards) {
+      const header = el.querySelector(".cu-scenario-card__header") as HTMLElement;
+      const titles = header.querySelector(".cu-scenario-card__titles") as HTMLElement;
+      const name = titles.querySelector(".cu-scenario-card__name") as HTMLElement;
+      const account = titles.querySelector(".cu-scenario-card__account") as HTMLElement;
+      const badge = header.querySelector("cu-badge .cu-badge") as HTMLElement;
+      const kebab = header.querySelector(".cu-kebab__button") as HTMLElement;
+      await expect(account.getBoundingClientRect().top).toBeGreaterThanOrEqual(name.getBoundingClientRect().bottom - 0.5);
+      await expect(badge.getBoundingClientRect().left).toBeGreaterThanOrEqual(titles.getBoundingClientRect().right - 0.5);
+      await expect(kebab.getBoundingClientRect().left).toBeGreaterThanOrEqual(badge.getBoundingClientRect().right - 0.5);
+      const off = [["titles", titles], ["badge", badge], ["kebab menu", kebab]]
+        .map(([what, e]) => [what, Math.round((middle(e as Element) - middle(header)) * 100) / 100] as const)
+        .filter(([, d]) => Math.abs(d) > 0.5);
+      await expect(off).toEqual([]);
+    }
+  },
+};
+
+/**
+ * The card has no Effective rate line: the tax summary's last line is the estimated total tax with
+ * Breakdown under its figure, and nothing follows Breakdown in the summary. Breakdown's panel ends with "Effective rate
+ * (for reference)" and the scenario's own rate, in the muted text color, the tax before it.
+ */
+export const RateInTheBreakdown: Story = {
+  name: "Rate in the breakdown",
   tags: ["play-fn"],
   render: SideBySide.render,
-  play: async ({ canvasElement }) => {
-    for (const el of canvasElement.querySelectorAll("cu-scenario-card")) {
-      const cells = [...el.querySelectorAll(".cu-scenario-card__fund-cell")];
-      await expect(cells.length).toBeGreaterThan(0);
-      for (const cell of cells) {
-        await expect(cell.querySelectorAll("a, button, cu-link, [role=link], [role=button], [tabindex]").length).toBe(0);
-        const symbol = cell.querySelector(".cu-scenario-card__symbol") as HTMLElement;
-        await expect(Number(getComputedStyle(symbol).fontWeight)).toBeGreaterThanOrEqual(600);
-        await expect(getComputedStyle(symbol).textDecorationLine).toBe("none");
-        await expect(getComputedStyle(symbol).color).toBe(getComputedStyle(el.querySelector(".cu-scenario-card") as Element).color);
-      }
+  play: async ({ canvasElement, userEvent }) => {
+    for (const [i, el] of [...canvasElement.querySelectorAll("cu-scenario-card")].entries()) {
+      const summary = el.querySelector(".cu-scenario-card__summary") as HTMLElement;
+      await expect(texts(summary.querySelectorAll("dt")).filter((t) => /rate/i.test(t))).toEqual([]);
+      const last = summary.lastElementChild as HTMLElement;
+      await expect(texts(last.querySelectorAll("dt"))).toEqual(["Est. total tax"]);
+      await expect(last.lastElementChild?.classList.contains("cu-scenario-card__breakdown")).toBe(true);
+      const trigger = within(last).getByRole("button", { name: BREAKDOWN_LABEL });
+      const below = (last.lastElementChild as HTMLElement).getBoundingClientRect().top;
+      await expect([...summary.querySelectorAll("dt, dd:not(.cu-scenario-card__breakdown)")].filter((e) => e.getBoundingClientRect().bottom > below + 0.5).length).toBe(0);
+      await userEvent.click(trigger);
+      const panel = document.getElementById(trigger.getAttribute("aria-controls") ?? "") as HTMLElement;
+      await waitFor(() => expect(panel.matches(":popover-open")).toBe(true));
+      const spans = [...panel.querySelectorAll("span")];
+      const rate = spans[spans.length - 1];
+      await expect(rate.textContent?.trim()).toBe(`${EFFECTIVE_RATE_LABEL}: ${CARDS[i].summary.effectiveRate}`);
+      await expect(rate.classList.contains("cu-story-breakdown__reference")).toBe(true);
+      await expect(getComputedStyle(rate).color).toBe(getComputedStyle(el.querySelector(".cu-scenario-card__fund-name") as Element).color);
+      await expect(spans[spans.length - 2].textContent?.trim()).toBe(`Est. federal tax: ${CARDS[i].summary.federalTax}`);
+      await userEvent.click(trigger);
+      await waitFor(() => expect(panel.matches(":popover-open")).toBe(false));
     }
   },
 };

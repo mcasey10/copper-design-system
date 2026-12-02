@@ -14,11 +14,12 @@ import { BANNER_COLUMNS } from "../../../definitions/banner";
 import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
-import { bannerValues, fundRow } from "../../../definitions/sample";
-import { breakdownLines } from "../../../definitions/words";
+import { bannerValues, fundRow, orderValues } from "../../../definitions/sample";
+import { breakdownLines, EFFECTIVE_RATE_LABEL } from "../../../definitions/words";
 import { Figure } from "../figure/figure";
 import { FundRow } from "../fund-row/fund-row";
 import { FundTableHeader } from "../fund-table-header/fund-table-header";
+import { breakdownSpans } from "../stories/breakdown";
 import { attrs } from "../stories/lots";
 import { withContent } from "../stories/measure";
 import { stacked } from "../stories/stacked";
@@ -38,11 +39,11 @@ const WHY = "No early withdrawal penalty applies at the account owner's age.";
 
 /**
  * What Breakdown and Why? open, placed in the banner's breakdown and why slots: the automated sale's breakdown (the
- * gains, the losses, the net taxable gain, the federal tax), and why an IRA's penalty is N/A. Words from
- * definitions/words.ts, figures from definitions/sample.ts.
+ * gains, the losses, the net taxable gain, the federal tax, then the effective rate, for reference), and why an IRA's
+ * penalty is N/A. Words from definitions/words.ts, figures from definitions/sample.ts.
  */
 const DETAILS =
-  `<div breakdown class="cu-story-breakdown">${breakdownLines().map((l) => `<span class="${l.total ? "cu-text-body-strong" : "cu-text-body"}">${l.label}: ${l.figure}</span>`).join("")}</div>` +
+  `<div breakdown class="cu-story-breakdown">${breakdownSpans(breakdownLines())}</div>` +
   `<div why class="cu-story-breakdown"><span class="cu-text-body">${WHY}</span></div>`;
 
 /** A banner's values as template attributes (booleans bound). */
@@ -117,6 +118,34 @@ export const AllVariants: Story = {
 
 /** The panel a Breakdown or Why? trigger opens. */
 const panelOf = (trigger: Element) => document.getElementById(trigger.getAttribute("aria-controls") ?? "") as HTMLElement;
+
+/**
+ * Breakdown's panel holds the shared breakdown (definitions/words.ts), the Scenario card's too: its lines in order, the
+ * effective rate last, "Effective rate (for reference)" and the sale's rate, in the muted text color (the others in the
+ * primary), the line before it the tax.
+ */
+export const BreakdownEndsWithTheRate: Story = {
+  name: "Breakdown ends with the rate",
+  tags: ["play-fn"],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Breakdown" });
+    await userEvent.click(trigger);
+    const panel = panelOf(trigger);
+    await waitFor(() => expect(panel.matches(":popover-open")).toBe(true));
+    const lines = breakdownLines();
+    const spans = [...panel.querySelectorAll("span")];
+    await expect(spans.map((s) => s.textContent?.trim())).toEqual(lines.map((l) => `${l.label}: ${l.figure}`));
+    const last = spans[spans.length - 1];
+    await expect(last.textContent?.trim()).toBe(`${EFFECTIVE_RATE_LABEL}: ${orderValues().effectiveRate}`);
+    await expect(lines[lines.length - 2].total).toBe(true);
+    const muted = getComputedStyle(canvasElement.querySelector(".cu-summary-banner__label") as Element).getPropertyValue("--cu-color-text-muted").trim();
+    const rgb = (c: string) => { const e = document.createElement("span"); e.style.color = c; document.body.append(e); const v = getComputedStyle(e).color; e.remove(); return v; };
+    await expect(getComputedStyle(last).color).toBe(rgb(muted));
+    for (const s of spans.slice(0, -1)) await expect(getComputedStyle(s).color).not.toBe(rgb(muted));
+    await userEvent.click(trigger);
+    await waitFor(() => expect(panel.matches(":popover-open")).toBe(false));
+  },
+};
 
 /** In "All variants", each banner's Breakdown opens the breakdown and each Why? the reason, not an empty pop-up. */
 export const AllVariantsShowTheContent: Story = {

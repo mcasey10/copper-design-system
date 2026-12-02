@@ -1,5 +1,5 @@
-// The words Copper's previews and stories show in the Segmented control, the Kebab menu, the Expandable detail and the
-// success Notice. Plain data, shared by the Figma plugin (the Components page's previews) and the Angular stories. Every
+// The words Copper's previews and stories show in the Segmented control, the Kebab menu, the Expandable detail (the
+// breakdown, the Summary banner's and each Scenario card's) and the success Notice. Plain data, shared by the Figma plugin (the Components page's previews) and the Angular stories. Every
 // figure comes from definitions/sample.ts: the automated sale's breakdown and the sample order's confirmation.
 
 import { orderValues } from "./sample";
@@ -27,6 +27,8 @@ export interface BreakdownLine {
   figure: string;
   /** The line that gives the result, in bold. */
   total?: boolean;
+  /** A figure given for reference after the result (the effective rate), in the muted text color. */
+  reference?: boolean;
 }
 
 /** The figures a breakdown is written from, as text: a sale's tax summary (orderValues, a Scenario card's summary). */
@@ -36,13 +38,19 @@ export interface BreakdownFigures {
   lossesHarvested: string;
   netTaxableGain: string;
   federalTax: string;
+  /** The tax as a share of the amount sold, in two decimals: "0.26%". */
+  effectiveRate: string;
 }
 
+/** The breakdown's last line's words: the effective rate, given for reference. */
+export const EFFECTIVE_RATE_LABEL = "Effective rate (for reference)";
+
 /**
- * A sale's Breakdown: the gains, the losses, the net, the tax. Each term's gains when it has any (a zero term's line is
- * left out), then the losses harvested, the net taxable gain and the federal tax, in bold. By default the automated sale
- * (the sample order's sale), the Summary banner's: its long-term gains are zero, so its lines are short-term gains, losses
- * harvested, net taxable gain and the tax. A Scenario card's Breakdown is the same lines from its own summary.
+ * A sale's Breakdown: the gains, the losses, the net, the tax, then the rate. Each term's gains when it has any (a zero
+ * term's line is left out), then the losses harvested, the net taxable gain, the federal tax, in bold, and last the
+ * effective rate, for reference (muted). By default the automated sale (the sample order's sale), the Summary banner's:
+ * its long-term gains are zero, so its lines are short-term gains, losses harvested, net taxable gain, the tax and the
+ * rate. A Scenario card's Breakdown is the same lines from its own summary.
  */
 export function breakdownLines(v: BreakdownFigures = orderValues()): BreakdownLine[] {
   const any = (figure: string) => figure !== "$0.00";
@@ -52,6 +60,7 @@ export function breakdownLines(v: BreakdownFigures = orderValues()): BreakdownLi
     { label: "Losses harvested", figure: v.lossesHarvested },
     { label: "Net taxable gain", figure: v.netTaxableGain },
     { label: "Est. federal tax", figure: v.federalTax, total: true },
+    { label: EFFECTIVE_RATE_LABEL, figure: v.effectiveRate, reference: true },
   ];
 }
 

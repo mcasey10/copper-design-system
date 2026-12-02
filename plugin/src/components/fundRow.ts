@@ -14,7 +14,8 @@
 //     (Position, Sell amount, the gains, Tax, Impact) and Action are right-aligned; the others left-aligned.
 //   • "Details row" (automated and active): a Details row, exposed, filling the width; Show details row shows it.
 // What each Mode shows, cell by cell:
-//   Fund       fund name (Label, text/muted, truncates) over the symbol (Body-strong)        every mode
+//   Fund       fund name (Label, text/muted, truncates) over the symbol, drawn as Link md (Body-link, text/link), as
+//              in the Scenario card: in code a Link that reports a fund press                    every mode
 //   Position   shares (Eyebrow, text/muted) over the balance (Body-strong-numeric)           every mode
 //   Sell amount  "Sell amount" (Eyebrow), always, over Sell amount (Body-strong-numeric) in automated rows; in active
 //              rows over the read-only amount, shown by Show read-only amount (default off), and an Amount input
@@ -204,7 +205,8 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
       truncate(fundName, { fill: true });
       const fundContent = contentRow("Fund", 1);
       adopt(cells.Fund, fundContent, ["Symbol"]);
-      const symbol = await ensureText(kit, fundContent, "Symbol", defaultText(NAME, "Symbol"), "Body-strong", "text/primary", 0);
+      // The symbol drawn as Link md (Body-link, text/link): its own layer, so the Symbol property still references it.
+      const symbol = await ensureText(kit, fundContent, "Symbol", defaultText(NAME, "Symbol"), "Body-link", "text/link", 0);
       prune(fundContent, [symbol]);
       prune(cells.Fund, [fundName, fundContent]);
       const shares = await ensureText(kit, cells.Position, "Shares", defaultText(NAME, "Shares"), "Eyebrow", muted, 0);

@@ -185,8 +185,9 @@ const DEFINITIONS = {
   // the gains by their sign, the Impact toward or away from the target allocation, always with the signed percent and
   // the asset class as text. A figure not yet known is "—". In active rows the sell amount is either the Amount input (Show sell amount input) or
   // the amount as text (Show read-only amount, when the lots set it), always under its "Sell amount" label: one or the
-  // other, since a Figma boolean can only show a layer, not hide one and show another. The row isn't interactive; its
-  // controls are.
+  // other, since a Figma boolean can only show a layer, not hide one and show another. The symbol is a Link, as in the
+  // Scenario card, so a fund looks the same everywhere: in Figma the Symbol text drawn as Link md (Body-link, text/link),
+  // in code a Link that reports a fund press. The row isn't interactive; its controls are.
   "Data/Fund row": {
     variants: { Mode: ["automated", "active", "inactive"] },
     properties: [
@@ -246,9 +247,10 @@ const DEFINITIONS = {
     properties: [bool("Show label", true), bool("Show legend", false), bool("Show stocks", true), bool("Show bonds", true), bool("Show reserves", true)],
   },
   // 2 variants. One scenario of a sale, as a card the Scenario Analysis screen shows up to three of side by side: its name
-  // over its account (the account's name and masked number), a badge (automated: the system's recommendation with its
-  // priority; manual: custom) and a kebab menu (Duplicate, Delete); the funds sold (a slot of rows: as many as the
-  // scenario sells); the tax summary, with Breakdown under the total; the asset mix now, at the target and after the sale,
+  // over its account (the account's name and masked number), and beside them, centered on the two lines, a badge
+  // (automated: the system's recommendation with its priority; manual: custom) and a kebab menu (Duplicate, Delete); the
+  // funds sold (a slot of rows: as many as the scenario sells, each symbol a Link, as the Fund row's); the tax summary,
+  // its last line Breakdown under the total (the effective rate is Breakdown's last line, not the card's); the asset mix now, at the target and after the sale,
   // as three Allocation stacked bars over a table with the gap to the target, each class's heading after its legend dot;
   // the narrative, a neutral Notice; and Edit scenario and Review order. Read-only: its buttons and menu report what was
   // chosen. Mode is how the scenario was made, the badge its only difference. In Figma each variant shows the system

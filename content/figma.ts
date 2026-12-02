@@ -117,7 +117,7 @@ const content = {
         "condition or a status of a row or a value, 20px tall in both densities. Figure (Direction × Size) is a figure colored by " +
         "what it means, a gain or loss by its sign or an impact against the target, nested and exposed in the rows. Fund " +
         "row (Mode) is one fund in a " +
-        "fund list, under the list's Fund table header, with a Details row under it that explains the row and opens its " +
+        "fund list, its symbol drawn as a Link, under the list's Fund table header, with a Details row under it that explains the row and opens its " +
         "lot details (a slot): a Lot details table for each holding period (Term), its Lot detail header, and a slot of " +
         "Lot detail rows (Notice × Direction), one per lot, then the Lot detail totals (Direction) of the shares chosen. " +
         "Summary banner (Account type) is the sale's totals in one band above the fund list, its links Links, its " +
@@ -125,8 +125,9 @@ const content = {
         "Allocation stacked bar (Kind × Size) is a mix as one bar, each kind a fixed picture from the sample: the " +
         "current mix, the target (lighter) or the mix after the sale. Expandable detail (Expanded × State) is a label " +
         "with a chevron that opens a Popover below it; edit what it shows in the Popover's slot on the instance. " +
-        "Scenario card (Mode) is one scenario of a sale, 448 wide: its name over its account, its funds (a slot of " +
-        "rows), its tax summary with Breakdown under the total, its mix as three bars over a table whose headings carry " +
+        "Scenario card (Mode) is one scenario of a sale, 448 wide: its name over its account, its badge and kebab menu " +
+        "centered beside them, its funds (a slot of rows, each symbol drawn as a Link, as the Fund row's), its tax " +
+        "summary ending with Breakdown under the total, its mix as three bars over a table whose headings carry " +
         "the legend's dots, its narrative in a Notice, and its actions; each variant shows the system " +
         "recommendation's figures, so edit a copy's words on the instance and place its rows in the slot. " +
         "The rows' heights and paddings follow the Density mode; their column widths don't. Each usage note starts with " +

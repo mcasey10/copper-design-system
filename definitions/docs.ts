@@ -248,7 +248,8 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "Figures are bold, in tabular figures, right-aligned and never truncated; a figure not yet known shows a dash, " +
       "and per-fund tax in an IRA shows N/A. A gain is colored by its sign (none for zero or a dash), the Impact toward " +
       "or away from the target, always with its signed percent and asset class (none without a target). The fund name " +
-      "truncates. Every label is pinned " +
+      "truncates. The symbol is a Link (md), as in the Scenario card, so a fund looks the same everywhere: activating " +
+      "it reports a fund press with the symbol, and the application decides what opens. Every label is pinned " +
       "to the top of its cell, so the labels share one line, and every value is centered in a row as tall as the Amount " +
       "input, so the values, the input's text and the Sell all shares checkbox share one line too; the action is " +
       "centered. The row's height and paddings follow the Density mode. In code the row is a table row group holding " +
@@ -321,19 +322,20 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     description: "One scenario of a sale as a card: its funds, its tax, its impact on the asset mix, and its actions.",
     details:
       "Mode (automated / manual). Name and Account are text properties; Funds is a slot of fund rows. The heading holds " +
-      "the name, a Badge (automated: System recommendation and its priority, Tax-first or Balance-first, info; manual: " +
-      "Custom, neutral; no icon) and a Kebab menu with Duplicate and Delete, then the account under them (its name and " +
-      "masked number: cards side by side can belong to different accounts). Then the funds sold, a row each: the symbol (plain " +
-      "bold text, as the Fund row's: not a link) over the fund name (which truncates), the amount and the estimated tax " +
+      "the name over the account (its name and masked number: cards side by side can belong to different accounts), " +
+      "and beside them, centered on the two lines, a Badge (automated: System recommendation and its priority, " +
+      "Tax-first or Balance-first, info; manual: Custom, neutral; no icon) and a Kebab menu with Duplicate and Delete. " +
+      "Then the funds sold, a row each: the symbol (a Link, as the Fund row's: activating it reports a fund press with " +
+      "the symbol) over the fund name (which truncates), the amount and the estimated tax " +
       "in bold, the cost basis method, the short- and long-term gain or loss in whole dollars, colored by sign; the tax " +
-      "summary, the net taxable gain and the estimated total tax bold, each after a rule, Breakdown (an Expandable " +
-      "detail, as on the Summary banner) under the total, the gains and losses colored by sign, state tax and the " +
-      "effective rate muted; the asset mix impact: the current mix, the target and the mix after the sale as Allocation " +
+      "summary, the net taxable gain and the estimated total tax bold, each after a rule, the gains and losses colored " +
+      "by sign, state tax muted, and last Breakdown (an Expandable detail, as on the Summary banner) under the total, " +
+      "whose lines end with the effective rate, for reference; the asset mix impact: the current mix, the target and the mix after the sale as Allocation " +
       "stacked bars under their legend, then a table of the same shares to one decimal and the gap to the target, colored " +
       "away from it unless it is zero, each class's heading after its legend dot; the narrative in a neutral Notice; and " +
       "Edit scenario (secondary) and Review order (primary). Figures are right-aligned, in tabular figures, never " +
-      "truncated, and always carry their sign, so color is never the only sign. It is read-only: the kebab menu and the " +
-      "buttons report what was chosen, and Breakdown opens what the application places in it. 448 wide in Figma; in code " +
+      "truncated, and always carry their sign, so color is never the only sign. It is read-only: the kebab menu, the " +
+      "symbols and the buttons report what was chosen, and Breakdown opens what the application places in it. 448 wide in Figma; in code " +
       "it fills the width it's given, its tables, words and bars with it, so three sit side by side; 448 is also its " +
       "minimum (given less, it keeps 448 and its container scrolls). Its rows' heights follow the Density mode. In Figma the figures are " +
       "text layers: edit them on the instance, and place the scenario's rows in the Funds slot. In code an article named " +

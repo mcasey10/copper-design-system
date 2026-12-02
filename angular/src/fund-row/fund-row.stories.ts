@@ -77,6 +77,7 @@ const meta: Meta<FundRow> = {
     sell: fn(),
     cancel: fn(),
     editMethod: fn(),
+    fundPress: fn(),
   },
   render: (args) => ({
     props: args,
@@ -233,6 +234,47 @@ export const ColumnWidths: Story = {
         await expect(apart).toEqual([]);
       }
     }
+  },
+};
+
+/**
+ * The symbol is a Link in every mode, as the Scenario card's: a cu-link, md (Body-link, underlined, the link color),
+ * with no address, so a button named by the symbol, in the fund cell's value line. Pressing it reports fundPress with the
+ * row's symbol and nothing else: no other event, no pop-up, no navigation.
+ */
+export const SymbolIsALink: Story = {
+  name: "Symbol is a link",
+  tags: ["play-fn"],
+  render: (args) => ({
+    props: args,
+    template:
+      `<table class="cu-story-table">` +
+      (["automated", "active", "inactive"] as const)
+        .map((mode, i) => `<tbody cu-fund-row mode="${mode}" symbol="LNK0${i + 1}" (fundPress)="fundPress($event)" (sell)="sell()" (cancel)="cancel()" (editMethod)="editMethod()" (sellAllChange)="sellAllChange($event)" (sellAmountChange)="sellAmountChange($event)"></tbody>`)
+        .join("") +
+      `</table>`,
+  }),
+  play: async ({ canvas, canvasElement, args, userEvent }) => {
+    const link = getComputedStyle(canvasElement.querySelector("tbody[cu-fund-row]") as Element).getPropertyValue("--cu-color-text-link").trim();
+    const probe = document.createElement("span");
+    probe.style.color = link;
+    document.body.append(probe);
+    const linkColor = getComputedStyle(probe).color;
+    probe.remove();
+    for (const symbol of ["LNK01", "LNK02", "LNK03"]) {
+      const button = canvas.getByRole("button", { name: symbol });
+      await expect(button.closest(".cu-fund-row__fund .cu-fund-row__value")).toBeTruthy();
+      await expect(button.closest("cu-link")).toBeTruthy();
+      await expect(button.matches(".cu-link.cu-link--md.cu-text-body-link")).toBe(true);
+      await expect(getComputedStyle(button).textDecorationLine).toContain("underline");
+      await expect(getComputedStyle(button).color).toBe(linkColor);
+      await userEvent.click(button);
+      await expect(args.fundPress).toHaveBeenLastCalledWith(symbol);
+    }
+    await expect(args.fundPress).toHaveBeenCalledTimes(3);
+    await expect(canvasElement.querySelectorAll(".cu-fund-row__fund a[href]").length).toBe(0);
+    for (const other of [args.sell, args.cancel, args.editMethod, args.sellAllChange, args.sellAmountChange]) await expect(other).not.toHaveBeenCalled();
+    await expect(document.querySelectorAll(":popover-open").length).toBe(0);
   },
 };
 

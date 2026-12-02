@@ -2,8 +2,8 @@
    filling the width it's given, its tables, words and bars with it, down to its minimum, size/448 (its Figma width):
    given less, it keeps size/448 and overflows its container (which scrolls). Its parts stacked:
    • the heading, row/nested-height tall, space/16 at its sides, on surface/subtle over a 1px border/subtle rule: the
-     name (truncating), the badge and the kebab menu on one line, space/8 apart, then the account under them across the
-     width (24 + 16, so 40 tall: Compact's row/nested-height);
+     name over the account (20 + 16, so 36 tall, within Compact's 40), each truncating, then the badge and the kebab
+     menu, space/8 apart, centered on the two lines;
    • the funds, space/16 at the sides: the column headings in a row/details-height row (Eyebrow, text/muted), then a
      row/nested-height row per fund under a border/subtle rule; cells space/8 apart; the fund cell takes the rest and
      truncates the name, the figures hug theirs, right-aligned;
@@ -31,26 +31,27 @@
   color: var(--cu-color-text-primary);
 }
 
+/* The name and the account on the left, the badge and the kebab menu after them, each centered on the heading's height,
+   so on the two lines. */
 .cu-scenario-card__header {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  align-items: center;
+  gap: var(--cu-space-8);
   min-height: var(--cu-row-nested-height);
   padding: 0 var(--cu-space-16);
   border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
   background: var(--cu-color-surface-subtle);
 }
 
-/* The name, the badge and the kebab menu on one line (the badge wraps under the name when there's no room). */
-.cu-scenario-card__title-line {
+/* The name over the account: they take the room the badge and the kebab menu leave, and each truncates in it (the
+   account keeps its full text in its title). */
+.cu-scenario-card__titles {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cu-space-4) var(--cu-space-8);
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: var(--cu-size-64);
 }
 
-/* The name takes the room the badge and the kebab menu leave, and truncates; the account under it takes the full width
-   (so the badge never squeezes it) and truncates only when even that isn't enough. */
 .cu-scenario-card__name,
 .cu-scenario-card__account {
   margin: 0;
@@ -59,18 +60,27 @@
   white-space: nowrap;
 }
 
-.cu-scenario-card__name {
-  flex: 1 1 0;
-  min-width: var(--cu-size-64);
-}
-
 /* On the heading's surface/subtle: text/muted-on-tint, which passes there in both themes (text/muted doesn't in
-   Reference). */
+   Reference). Its name and its masked number space/4 apart (a space's width): with too little room, as beside the long
+   automated badge at size/448, only the name truncates; the number stays whole. */
 .cu-scenario-card__account {
+  display: flex;
+  gap: var(--cu-space-4);
   color: var(--cu-color-text-muted-on-tint);
 }
 
-.cu-scenario-card__badge {
+.cu-scenario-card__account-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cu-scenario-card__account-number {
+  flex: none;
+}
+
+.cu-scenario-card__badge,
+.cu-scenario-card__menu {
   flex: none;
 }
 
@@ -149,7 +159,11 @@
   max-width: 0;
 }
 
-.cu-scenario-card__symbol,
+/* The symbol, a Link, on its own line (never truncated, and nothing clips its focus ring); the name under it truncates. */
+.cu-scenario-card__symbol {
+  display: flex;
+}
+
 .cu-scenario-card__fund-name {
   display: block;
   overflow: hidden;

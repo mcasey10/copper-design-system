@@ -1,14 +1,16 @@
 // Data/Scenario card: one scenario of a sale, from definitions/components.ts, definitions/contract.ts and
 // definitions/scenario.ts. An article named by its heading, the scenario's name, stacked top to bottom:
-//   • the heading: the name, a Badge (automated: "System recommendation · <priority>", info; manual: "Custom", neutral;
-//     no icon) and a Kebab menu ("More options for <name>": Duplicate, Delete), which the card reports as duplicate and
-//     remove; then the account under them (its name and masked number);
-//   • the funds sold, a table (caption hidden): each fund a row headed by its symbol (plain bold text, as the Fund row's:
-//     not a link) over its name (which truncates), then its amount and estimated tax (bold), its cost basis method, and
-//     its short- and long-term gain or loss, colored by sign; the rows grow with the funds;
+//   • the heading: the name over the account (its name and masked number), and beside them, centered on the two lines, a
+//     Badge (automated: "System recommendation · <priority>", info; manual: "Custom", neutral; no icon) and a Kebab menu
+//     ("More options for <name>": Duplicate, Delete), which the card reports as duplicate and remove;
+//   • the funds sold, a table (caption hidden): each fund a row headed by its symbol (a Link, md, as the Fund row's: a
+//     button the card reports as fundPress, with the symbol) over its name (which truncates), then its amount and
+//     estimated tax (bold), its cost basis method, and its short- and long-term gain or loss, colored by sign; the rows
+//     grow with the funds;
 //   • the tax summary, a description list (definitions/scenario.ts's lines): the gains and losses colored by sign, the
-//     net taxable gain and the total tax bold after a rule, Breakdown under the total's figure (an Expandable detail, as
-//     on the Summary banner, opening what the application places in the breakdown slot), state tax and the rate muted;
+//     net taxable gain and the total tax bold after a rule, state tax muted, and last Breakdown under the total's figure
+//     (an Expandable detail, as on the Summary banner, opening what the application places in the breakdown slot, whose
+//     last line is the effective rate);
 //   • the asset mix impact: three Allocation stacked bars (current with the legend, target, after the sale), then a table
 //     of the same shares to one decimal and the gap to the target (target less after, signed, away from the target
 //     unless it rounds to zero), each class's heading after its legend dot, its words in the normal text color;
@@ -30,6 +32,7 @@ import { Badge } from "../badge/badge";
 import { Button } from "../button/button";
 import { ExpandableDetail } from "../expandable-detail/expandable-detail";
 import { KebabMenu } from "../kebab-menu/kebab-menu";
+import { Link } from "../link/link";
 import { Notice } from "../notice/notice";
 
 /** Each scenario card's heading gets its own id, which names the article. */
@@ -42,7 +45,7 @@ const NO_SUMMARY: ScenarioSummary = {
 
 @Component({
   selector: "cu-scenario-card",
-  imports: [AllocationStackedBar, Badge, Button, ExpandableDetail, KebabMenu, Notice],
+  imports: [AllocationStackedBar, Badge, Button, ExpandableDetail, KebabMenu, Link, Notice],
   templateUrl: "./scenario-card.html",
   styleUrl: "./scenario-card.css",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +76,8 @@ export class ScenarioCard {
   readonly edit = output<void>();
   /** Review order was activated. */
   readonly reviewOrder = output<void>();
+  /** A fund's symbol (a Link) was activated: that fund's symbol, its identity. The application decides what opens. */
+  readonly fundPress = output<string>();
 
   protected readonly headingId = `cu-scenario-card-${nextId++}`;
   protected readonly titles = SECTION_TITLES;
@@ -85,6 +90,16 @@ export class ScenarioCard {
   /** Breakdown's words, and the line it sits under (the estimated total tax). */
   protected readonly breakdownLabel = BREAKDOWN_LABEL;
   protected readonly breakdownUnder = BREAKDOWN_UNDER;
+
+  /**
+   * The account in two parts, its name and its masked number ("Taxable brokerage" and "...4782"), so that with too little
+   * room only the name truncates and the number, which tells accounts apart, stays whole. An account without a masked
+   * number at its end is all name.
+   */
+  protected readonly accountParts = computed(() => {
+    const m = /^(.*\S)\s+(\.\.\.\d+)$/.exec(this.account());
+    return m ? { name: m[1], number: m[2] } : { name: this.account(), number: "" };
+  });
 
   protected readonly badge = computed(() => badgeOf(this.mode(), this.priority()));
   protected readonly menuLabel = computed(() => menuLabel(this.name()));

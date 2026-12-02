@@ -3,13 +3,13 @@
 // One scenario of a sale as a card, size/448 wide (bound; code fills the width it's given, with 448 its minimum),
 // surface/raised, radius/md, clipping its content to its corners, a stroke/1 border/default edge on every side (inside,
 // not counted in the layout, as code's border-box isn't), its parts stacked with no gap:
-//   • "Header": vertical, row/nested-height tall, its content centered in it, space/16 at its sides, on surface/subtle
-//     over a stroke/1 border/subtle rule (bottom): "Title line" (horizontal, centered, space/8 between its items: "Name"
-//     (Body-strong, text/primary, filling the rest and truncating; Name references it), "Badge" (a Data/Badge instance,
-//     exposed: automated info "System recommendation · Tax-first", manual neutral "Custom", Show icon off) and "Kebab
-//     menu" (a Controls/Kebab menu instance, closed, exposed, so a designer can open it)), then "Account" (Label,
-//     text/muted-on-tint, which passes on surface/subtle in both themes, filling the width and truncating; Account
-//     references it): 24 + 16, so 40, Compact's height.
+//   • "Header": horizontal, row/nested-height tall, its items centered on its height, space/8 between them, space/16 at
+//     its sides, on surface/subtle over a stroke/1 border/subtle rule (bottom): "Name and account" (vertical, no gap,
+//     filling the rest: "Name" (Body-strong, text/primary, truncating; Name references it) over "Account" (Label,
+//     text/muted-on-tint, which passes on surface/subtle in both themes, truncating; Account references it): 20 + 16, so
+//     36, within Compact's 40), then "Badge" (a Data/Badge instance, exposed: automated info "System recommendation ·
+//     Tax-first", manual neutral "Custom", Show icon off) and "Kebab menu" (a Controls/Kebab menu instance, closed,
+//     exposed, so a designer can open it), both centered on the two lines.
 //   • "Fund columns": row/details-height tall, space/16 at its sides, space/8 between its cells, centered: one cell per
 //     column, each a frame holding its heading "Label" (Eyebrow, text/muted), named without a slash or a period: "Fund"
 //     fills the rest; "Amount" 72, "Basis" 40, "Short term" (ST G/L) 56, "Long term" (LT G/L) 56 and "Est tax" (Est.
@@ -18,7 +18,8 @@
 //     variants' slots reference; ensureFunds makes them once the set exists, as the Lot details table's. Its default
 //     content is one row per fund of the picture: "Fund 1", "Fund 2", each row/nested-height tall, centered, space/8
 //     between its cells (the columns' widths), a stroke/1 border/subtle rule on its top: "Fund" (vertical, filling:
-//     "Symbol" Label-strong text/primary, "Fund name" Caption text/muted, truncating), "Amount" and "Est tax"
+//     "Symbol" drawn as Link md, Body-link text/link, as the Fund row's (in code a Link that reports a fund press), over
+//     "Fund name" Caption text/muted, truncating), "Amount" and "Est tax"
 //     (Label-strong-numeric, text/primary), "Basis" (Label, text/muted), "Short term" and "Long term" (Label-numeric, colored by
 //     sign: finance/gain, finance/loss, or text/primary for zero). An instance places its own rows there.
 //   • "Tax summary": space/12 above and below, space/16 at its sides, no gap, a stroke/1 border/subtle rule on its top:
@@ -26,8 +27,9 @@
 //     named by its label, row/details-height tall, its "Label" and "Value" at either end (SPACE_BETWEEN): Body and
 //     Body-numeric, Body-strong and Body-strong-numeric for the strong lines, text/muted for the muted ones, the signed
 //     values colored by sign; the rule lines with a stroke/1 border/subtle rule on their top. Under "Est. total tax",
-//     "Breakdown": a size/16 line filling the width, its content at the right: "Trigger", a Data/Expandable detail
-//     instance (closed, Label "Breakdown", exposed so a designer can open it), as the Summary banner's Breakdown.
+//     last, "Breakdown": a size/16 line filling the width, its content at the right: "Trigger", a Data/Expandable detail
+//     instance (closed, Label "Breakdown", exposed so a designer can open it), as the Summary banner's Breakdown. The
+//     effective rate has no line: it ends what Breakdown opens.
 //   • "Asset mix": the same paddings and rule, space/8 between its parts: "Title" ("Asset mix impact"), "Bars" (vertical,
 //     space/8 apart: "Current", "Target", "After sale", Data/Allocation stacked bar instances of those kinds at md, the
 //     first with Show legend on; not exposed: their pictures are fixed), and "Table" (vertical, no gap): "Columns"
@@ -88,8 +90,8 @@ export const MIX_CELLS: Record<MixClass, number> = { Stocks: 64, Bonds: 64, Rese
 const INK: Record<string, string> = { none: "text/primary", gain: "finance/gain", loss: "finance/loss", away: "finance/away" };
 
 /** The Name's and the Account's layer paths. */
-const NAME_PATH = ["Header", "Title line", "Name"];
-const ACCOUNT_PATH = ["Header", "Account"];
+const NAME_PATH = ["Header", "Name and account", "Name"];
+const ACCOUNT_PATH = ["Header", "Name and account", "Account"];
 
 /** The sets the card nests. */
 export interface ScenarioCardDeps {
@@ -148,7 +150,8 @@ export async function ensureFundRow(kit: Kit, parent: FrameNode, name: string, i
   for (const [i, c] of FUND_CELLS.entries()) {
     if (c.key === "fund") {
       const cell = ensureCell(kit, row, c.name, i, undefined, false, true);
-      const symbol = await ensureText(kit, cell, "Symbol", fund.symbol, "Label-strong", "text/primary", 0);
+      // The symbol drawn as Link md (Body-link, text/link), as the Fund row's: a plain layer, as the rest of the row.
+      const symbol = await ensureText(kit, cell, "Symbol", fund.symbol, "Body-link", "text/link", 0);
       const fundName = await ensureText(kit, cell, "Fund name", fund.fundName, "Caption", "text/muted", 1);
       truncate(symbol, { fill: true });
       truncate(fundName, { fill: true });
@@ -244,29 +247,29 @@ export function scenarioCardSpec(kit: Kit, deps: ScenarioCardDeps): ComponentSet
         return frame;
       };
 
-      // The heading: the name, the badge and the kebab menu on one line, the account under them.
+      // The heading: the name over the account, then the badge and the kebab menu, centered on the two lines.
       const header = ensureFrame(
         comp,
         "Header",
         {
-          justify: "CENTER", gap: zero, padding: { x: space(kit, "space/16"), y: zero }, radius: none,
+          direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/8"), padding: { x: space(kit, "space/16"), y: zero }, radius: none,
           height: density(kit, "row/nested-height"), fillWidth: true, fill: color(kit, "surface/subtle"), stroke: rule, strokeSides: { bottom: 1 },
         },
         0
       );
-      const titleLine = ensureFrame(header, "Title line", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/8"), padding: zero, radius: none, fillWidth: true }, 0);
-      const name = await ensureText(kit, titleLine, "Name", defaultText(NAME, "Name"), "Body-strong", "text/primary", 0);
+      const titles = ensureFrame(header, "Name and account", { justify: "CENTER", gap: zero, padding: zero, radius: none, fillWidth: true }, 0);
+      const name = await ensureText(kit, titles, "Name", defaultText(NAME, "Name"), "Body-strong", "text/primary", 0);
       truncate(name, { fill: true });
+      const account = await ensureText(kit, titles, "Account", defaultText(NAME, "Account"), "Label", "text/muted-on-tint", 1);
+      truncate(account, { fill: true });
+      prune(titles, [name, account]);
       const look = badgeOf(p.Mode as "automated" | "manual", card.priority ?? "Tax-first");
-      const badge = await ensureInstance(titleLine, "Badge", variantOf(deps.badge, { Tone: look.tone, Icon: "info" }), 1);
+      const badge = await ensureInstance(header, "Badge", variantOf(deps.badge, { Tone: look.tone, Icon: "info" }), 1);
       setProps(badge, { Label: look.label, "Show icon": false });
       if (!badge.isExposedInstance) badge.isExposedInstance = true;
-      const kebab = await ensureInstance(titleLine, "Kebab menu", variantOf(deps.kebabMenu, { Expanded: "false", State: "default" }), 2);
+      const kebab = await ensureInstance(header, "Kebab menu", variantOf(deps.kebabMenu, { Expanded: "false", State: "default" }), 2);
       if (!kebab.isExposedInstance) kebab.isExposedInstance = true;
-      prune(titleLine, [name, badge, kebab]);
-      const account = await ensureText(kit, header, "Account", defaultText(NAME, "Account"), "Label", "text/muted-on-tint", 1);
-      truncate(account, { fill: true });
-      prune(header, [titleLine, account]);
+      prune(header, [titles, badge, kebab]);
 
       // The fund list's column headings.
       const columns = ensureFrame(

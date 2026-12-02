@@ -191,7 +191,8 @@ export const CONTRACT: Record<string, ComponentContract> = {
     // One row group per fund (<tbody cu-fund-row>): the main row, then its Details row. In Figma the Amount input, the
     // Checkbox, the Details row and the Figures (the gains, the Impact) are exposed instances; in code sellAmount is the
     // inner Amount input's [(value)], sellAll the inner Checkbox's checked, and each Figure's value and direction an input
-    // of the row (a gain's direction follows its sign).
+    // of the row (a gain's direction follows its sign). The symbol is a cu-link (md) with no address, so a button the row
+    // reports as fundPress, with the symbol; the Scenario card's symbols report the same event.
     host: "tbody",
     notInCode: {
       "Show details row": "In code the application places a Details row in the row's details slot, or doesn't.",
@@ -214,6 +215,12 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { event: "sell", note: "The Sell button was activated (inactive rows)." },
       { event: "cancel", note: "The Cancel button was activated (active rows)." },
       { event: "editMethod", note: "The Edit link beside the cost basis method was activated (active rows)." },
+      {
+        event: "fundPress",
+        note:
+          "The fund's symbol (a Link) was activated: reported with the fund's symbol, its identity. The application decides " +
+          "what opens; the row does nothing else.",
+      },
     ],
   },
   "Data/Summary banner": {
@@ -232,7 +239,7 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { input: "impact2", note: "The second impact line." },
       { input: "impact2Status", note: "neutral | toward | away: the second line's direction." },
       { event: "change", note: "Change was activated: the application opens the tax-bracket dialog." },
-      { slot: "breakdown", note: "What Breakdown opens (under the tax): how the tax is estimated, such as the gains, the losses and the net taxable gain." },
+      { slot: "breakdown", note: "What Breakdown opens (under the tax): how the tax is estimated, such as the gains, the losses and the net taxable gain, then the effective rate, for reference." },
       { slot: "why", note: "What Why? opens (under the penalty, IRAs): why there is or isn't an early withdrawal penalty." },
       { event: "targetAllocation", note: "Target allocation was activated: the application opens the target allocation dialog." },
     ],
@@ -264,11 +271,12 @@ export const CONTRACT: Record<string, ComponentContract> = {
     ],
   },
   "Data/Scenario card": {
-    // An article named by its heading (the scenario's name), the account under it, holding: the badge (a cu-badge, info
-    // or neutral by mode, no icon), a cu-kebab-menu (Duplicate, Delete) named "More options for" and the name; the funds
-    // sold as a table (its caption hidden), each fund a row headed by its symbol (plain bold text, as the Fund row's: not
-    // a link, so the card reports no fund press) and name; the tax summary as a description list, a cu-expandable-detail
-    // (Breakdown) under the estimated total tax; three cu-allocation-stacked-bars and the mix as a table, each class's
+    // An article named by its heading (the scenario's name), the account under it, then beside them, centered on both
+    // lines: the badge (a cu-badge, info or neutral by mode, no icon) and a cu-kebab-menu (Duplicate, Delete) named "More
+    // options for" and the name; the funds sold as a table (its caption hidden), each fund a row headed by its symbol (a
+    // cu-link, md, with no address, as the Fund row's: a button the card reports as fundPress, with the symbol) and name;
+    // the tax summary as a description list, its last line a cu-expandable-detail (Breakdown) under the estimated total
+    // tax; three cu-allocation-stacked-bars and the mix as a table, each class's
     // heading after its legend dot; the narrative in a neutral cu-notice without a title; and two cu-buttons. In Figma the
     // badge, the kebab menu, Breakdown and the notice are exposed instances, the rows layers in the Funds slot, and the
     // figures text layers edited on the instance; in code every figure is an input, as text, except the mix, which is
@@ -290,7 +298,8 @@ export const CONTRACT: Record<string, ComponentContract> = {
         slot: "breakdown",
         note:
           "What Breakdown opens (under the estimated total tax), as on the Summary banner: how the tax is estimated, such " +
-          "as the gains, the losses harvested, the net taxable gain and the federal tax.",
+          "as the gains, the losses harvested, the net taxable gain and the federal tax, then the effective rate, for " +
+          "reference.",
       },
       {
         input: "funds",
@@ -303,7 +312,8 @@ export const CONTRACT: Record<string, ComponentContract> = {
         input: "summary",
         note:
           "The tax summary, as text: the short- and long-term capital gains and the losses harvested (signed, colored by " +
-          "sign), the net taxable gain, the federal and state tax, the estimated total tax and the effective rate.",
+          "sign), the net taxable gain, the federal and state tax and the estimated total tax; and the effective rate, which " +
+          "isn't a line of the card: it ends what Breakdown opens (definitions/scenario.ts, scenarioBreakdown).",
       },
       {
         input: "mix",
@@ -317,6 +327,12 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { event: "remove", note: "Delete was chosen in the kebab menu: the application removes the scenario (and confirms it first)." },
       { event: "edit", note: "Edit scenario was activated: the application opens the scenario for editing." },
       { event: "reviewOrder", note: "Review order was activated: the application opens the order for review." },
+      {
+        event: "fundPress",
+        note:
+          "A fund's symbol (a Link) was activated: reported with that fund's symbol, its identity, as the Fund row reports " +
+          "it. The application decides what opens; the card does nothing else.",
+      },
     ],
   },
   "Feedback/Notice": {

@@ -2,7 +2,7 @@
   <th class="cu-fund-row__cell cu-fund-row__fund" scope="row">
     <div class="cu-fund-row__stack">
       <span class="cu-fund-row__name cu-fund-row__muted cu-text-label">{{ fundName() }}</span>
-      <div class="cu-fund-row__value"><span class="cu-fund-row__line cu-text-body-strong">{{ symbol() }}</span></div>
+      <div class="cu-fund-row__value"><cu-link class="cu-fund-row__symbol" size="md" [label]="symbol()" (press)="fundPress.emit(symbol())" /></div>
     </div>
   </th>
   <td class="cu-fund-row__cell cu-fund-row__position cu-fund-row__figure">
