@@ -108,7 +108,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "Label, Value, Placeholder, Helper, Show label and Show helper are component properties. The label is in the " +
       "primary text color. In an error, the border turns the critical color and the helper text becomes the error " +
       "message. Height and side padding follow the Density mode; the width doesn't.",
-    use: "the user types a short value, such as a name or a confirmation number.",
+    use: "the user types a short value, such as a name or an order number.",
     dont: "the user picks from a few fixed options, or writes more than one line.",
     related: [],
   },
@@ -345,6 +345,72 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the sale is being built or edited (use the Fund rows and the Summary banner), or only the totals are needed (use " +
       "a Summary banner).",
+    related: [],
+  },
+  "Data/Processing timeline": {
+    description: "What happens to an order after it's placed: four steps side by side, the ones done marked with a check.",
+    details:
+      "Progress (1 to 4) is how many steps are done. Each step is a 24px mark over its title (Body-strong) and a line " +
+      "(Label, muted): a done step's mark is the success fill with a white check, a step not done yet a ring with its " +
+      "number, so fill and shape tell them apart, not color alone; every title stays the normal text color. A thin line " +
+      "joins the marks. No properties: the four steps are the same for every order (submitted, executed at the day's " +
+      "price, settled, lot records updated); in Figma their words are text layers, edited in place on an instance. It " +
+      "fills the width it's given, the steps sharing it, the same in both densities; in code, narrower than four " +
+      "readable columns (480), the steps stack, one per line. In code an ordered list: each step's state is words a " +
+      "screen reader reads, and the first step not done is marked as the current one.",
+    use: "an order has been placed and the screen tells the user what happens next, and which steps are done.",
+    dont:
+      "the steps are choices the user makes (use the screens' own navigation), or only the order's status is needed (use " +
+      "a Badge: Processing on the order's screens, Executed in the transaction history).",
+    related: [],
+  },
+  "Data/Summary card": {
+    description: "A card with a header band over its content, for the summaries of an order's screens.",
+    details:
+      "Tone (neutral / success) sets the band: neutral is surface/subtle over a border/subtle rule; success is the " +
+      "success notice's surface and edge, for good news. Title is the band's heading (Body-strong, truncating); Show " +
+      "detail shows Detail at its right (Body, such as an account, never shortened); Show message shows Message under " +
+      "the title (Body, wrapping), with the success sign in the success tone, so the green is never the only sign. Content " +
+      "is a slot, space/16 inside: each use places its own (figures, a table, a Processing timeline). surface/raised, " +
+      "radius/md and a border/default edge, no shadow. It fills the width it's given (in Figma 560, resized on an " +
+      "instance). The band is 48 tall (40 in Compact) and grows with a message. In code an article named by its heading, " +
+      "at the heading level it's given.",
+    use: "a screen shows a summary in parts, each under its own heading: an order's summary, its tax, what happens next.",
+    dont:
+      "the summary is one band of totals above a list (use a Summary banner), or it's a message about the page (use a " +
+      "Notice), or it compares sale scenarios (use a Scenario card).",
+    related: [],
+  },
+  "Data/Order fund row": {
+    description: "One row of an order's fund table: the column headings, one fund sold, or the total.",
+    details:
+      "Kind header shows the headings (Fund, Method, Amount, Gain/loss, Est. tax; Label-strong on surface/subtle between " +
+      "two border/default rules). Kind row shows one fund: its symbol, a Link, over its name (Caption, muted, truncating); " +
+      "the method (muted); the amount (bold); the gain or loss, with its sign and term (+$1,322.31 ST), colored by sign " +
+      "(in Figma an exposed Figure); and the estimated tax; under a border/subtle rule. Kind total shows Total and the " +
+      "amount sold on surface/muted. Show est tax shows the last column. Fund fills the rest; Method 120, Amount 128, " +
+      "Gain/loss 168 and Est. tax 112 wide. Figures are right-aligned with tabular digits and never shortened. The rows' " +
+      "heights follow the Density mode (header 36, row 48, total 40; Compact 32, 40, 36). In code a table row.",
+    use: "a screen lists the funds of an order: Review order (with a total row), Order submitted (no est. tax), each transaction history entry.",
+    dont:
+      "the user is choosing the funds and amounts to sell (use the Fund rows), or a scenario's funds sit in its card (the " +
+      "Scenario card has its own).",
+    related: [],
+  },
+  "Data/Order entry": {
+    description: "One order in the transaction history: its date, order number and status, its funds, its totals and settlement.",
+    details:
+      "The date (Body-strong) over its order number (Label, muted), the status at the right (a Badge: Executed, success, " +
+      "with the check). Funds is a slot of Order fund rows: the header, then one row per fund. Under them a border/default " +
+      "rule and the totals line, row/totals-height tall: Total sold and Net taxable gain, then at the right Est. net tax " +
+      "and the effective rate (labels muted, figures bold and tabular). Last, where the proceeds settle (Label, muted). " +
+      "No surface of its own: it sits in a Summary card, entries one under another. It fills the width it's given (in " +
+      "Figma 800, resized on an instance); in code, in a narrow container the totals wrap and the funds scroll sideways. " +
+      "In code an article named by its date and order number, the date a heading at the level it's given.",
+    use: "a screen lists the orders placed, each with its funds and totals: the transaction history.",
+    dont:
+      "only the status of one order is needed (use a Badge), or the order is still being reviewed (use Order fund rows " +
+      "in a Summary card).",
     related: [],
   },
   "Feedback/Notice": {

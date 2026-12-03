@@ -1,0 +1,77 @@
+/* Data/Order fund row. Every value is a token. A native table row: its table keeps its borders separate with no spacing
+   (border-spacing 0), so the rules, inset shadows inside the cells as Figma draws its strokes, take no space and the
+   heights are exact. Each cell row/cell-padding-x at its sides, its content centered on the row's height:
+   • the columns: Fund takes the rest; Method 120, Amount 128, Gain/loss 168 and Est. tax 112 (space/8 × 15, 16, 21, 14),
+     the figures right-aligned with tabular digits (the numeric text styles), never shortened;
+   • header: row/header-height tall, surface/subtle between two 1px border/default rules, the headings in Label-strong,
+     text/primary;
+   • row: row/nested-height tall, a 1px border/subtle rule at its bottom; the fund cell the symbol (a Link md) over its
+     name (Caption, text/muted, truncating); the method text/muted;
+   • total: row/totals-height tall, surface/muted, no rule; "Total" in Body-strong.
+   The heights come from the Density collection; the widths and paddings don't. */
+.cu-order-fund-row__cell {
+  box-sizing: border-box;
+  height: var(--cu-row-nested-height);
+  padding: 0 var(--cu-row-cell-padding-x);
+  color: var(--cu-color-text-primary);
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+:host(.cu-order-fund-row--row) .cu-order-fund-row__cell {
+  box-shadow: inset 0 calc(-1 * var(--cu-stroke-1)) 0 var(--cu-color-border-subtle);
+}
+
+:host(.cu-order-fund-row--header) .cu-order-fund-row__cell {
+  height: var(--cu-row-header-height);
+  box-shadow:
+    inset 0 var(--cu-stroke-1) 0 var(--cu-color-border-default),
+    inset 0 calc(-1 * var(--cu-stroke-1)) 0 var(--cu-color-border-default);
+  background: var(--cu-color-surface-subtle);
+}
+
+:host(.cu-order-fund-row--total) .cu-order-fund-row__cell {
+  height: var(--cu-row-totals-height);
+  background: var(--cu-color-surface-muted);
+}
+
+.cu-order-fund-row__method {
+  width: calc(var(--cu-space-8) * 15);
+}
+
+.cu-order-fund-row__amount {
+  width: calc(var(--cu-space-8) * 16);
+}
+
+.cu-order-fund-row__gain {
+  width: calc(var(--cu-space-8) * 21);
+}
+
+.cu-order-fund-row__tax {
+  width: calc(var(--cu-space-8) * 14);
+}
+
+.cu-order-fund-row__number {
+  text-align: end;
+}
+
+.cu-order-fund-row__muted {
+  color: var(--cu-color-text-muted);
+}
+
+/* The symbol (a Link) on its own line, never truncated; the name under it truncates in the cell's width. */
+.cu-order-fund-row__fund-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.cu-order-fund-row__fund-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--cu-color-text-muted);
+}

@@ -59,7 +59,7 @@ export const SECTION_TITLES = { summary: "Tax summary", mix: "Asset mix impact" 
 export const FUND_COLUMNS = [
   { key: "fund", label: "Fund" },
   { key: "amount", label: "Amount" },
-  { key: "method", label: "Basis" },
+  { key: "method", label: "Method" }, // one label for the method everywhere (words.ts, METHOD_LABEL)
   { key: "shortTerm", label: "ST G/L" },
   { key: "longTerm", label: "LT G/L" },
   { key: "estTax", label: "Est. tax" },

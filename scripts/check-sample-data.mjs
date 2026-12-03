@@ -9,9 +9,10 @@
 //      each lot), its MinTax rows (on the lots MinTax chooses), its rows, tax summary and mix, the same total in each,
 //      its card's inputs (and its account's name and masked number; the card's Account name and Account number
 //      defaults the recommendation's),
-//      and the system recommendation being the automated sale; the order (on the pinned date, its status from its
-//      progress, its figures its scenario's, its net proceeds, the portfolio and the year's realized gains after it, the
-//      FIFO comparison netted the same way); the history (its rows the order's, the tax it totals theirs).
+//      and the system recommendation being the automated sale; the order (on the pinned date, its order number ORD- and
+//      six digits, "Processing" on the order screens, its figures its scenario's, its net proceeds, the portfolio and the
+//      year's realized gains after it, the FIFO comparison netted the same way); the history (one entry per order,
+//      "Executed", its fund rows and totals the order's, the tax it totals theirs).
 //   2. Scans angular/src, plugin/src, definitions and content for dates (MM/DD/YYYY), day counts ("N days"), the price
 //      note and the hold-period figures. Outside definitions/sample.ts only the definitions' placeholders are allowed
 //      (01/01/2000, 0 days, $0.00): every other sample date and figure comes from sample.ts, so nothing can disagree.
@@ -274,13 +275,13 @@ for (const [key, sc] of Object.entries(S.SCENARIOS)) {
 const rec = Object.entries(S.SCENARIOS).filter(([, sc]) => sc.kind === "System recommendation");
 if (rec.length !== 1) fail("scenarios", `${rec.length} system recommendations, want 1`);
 else if (JSON.stringify(rec[0][1].picks) !== JSON.stringify(S.SALES.automated)) fail(`scenario ${rec[0][0]}`, "the system recommendation isn't the automated sale (the Fund Selection recommendation)");
-// The order: on the pinned date, its status from its progress, its figures its scenario's, its outcome.
+// The order: on the pinned date, its order number, "Processing" on the order screens, its figures its scenario's, its
+// outcome.
 const O = S.ORDER, ov = S.orderValues();
 if (O.placed !== S.SAMPLE_AS_OF) fail("order", `placed ${O.placed}, not on the pinned date ${S.SAMPLE_AS_OF}`);
-if (!/^TXN-\d{6}$/.test(O.reference)) fail("order", `reference "${O.reference}" isn't TXN- and six digits`);
+if (!/^ORD-\d{6}$/.test(O.reference)) fail("order", `order number "${O.reference}" isn't ORD- and six digits`);
 if (!(Number.isInteger(O.progress) && O.progress >= 1 && O.progress <= S.ORDER_STEPS.length)) fail("order", `progress ${O.progress} isn't 1 to ${S.ORDER_STEPS.length}`);
-const wantStatus = O.progress === S.ORDER_STEPS.length ? "Completed" : "Processing";
-if (ov.status !== wantStatus) fail("order", `status "${ov.status}" with ${O.progress} of ${S.ORDER_STEPS.length} steps done; want "${wantStatus}"`);
+if (ov.status !== "Processing") fail("order", `status "${ov.status}" on the order screens; want "Processing"`);
 const sc = S.SCENARIOS[O.scenario], r = scenarioFigures[O.scenario];
 if (!sc) fail("order", `no scenario ${O.scenario}`);
 else {
@@ -304,14 +305,19 @@ else {
   };
   same("order", "outcome", Object.fromEntries(Object.keys(want).map((k) => [k, ov[k]])), want);
   say(`  order ${O.reference} ${O.placed} (${O.scenario}): ${money(r.amount)}, tax ${money(r.tax)}, net proceeds ${want.netProceeds}, ${ov.status} (${O.progress} of ${S.ORDER_STEPS.length}); after ${want.portfolioAfter}; YTD ST ${want.ytdShortTermAfter}, LT ${want.ytdLongTermAfter}; FIFO ${want.fifoTax} netted the same way, saved ${want.savedVsFifo}`);
-  // The history: its rows are the orders placed, each with the order's figures; the tax it totals is theirs.
+  // The history: one entry per order placed, "Executed", each with the order's fund rows and totals; the tax it totals
+  // is theirs.
   const hv = S.historyValues();
-  if (S.HISTORY.length !== hv.rows.length) fail("history", `${hv.rows.length} rows for ${S.HISTORY.length} orders`);
-  const wantRow = { date: O.placed, reference: O.reference, account: ov.account, funds: r.rows.map((x) => x.symbol).join(", "), amount: money(r.amount), estTax: money(r.tax), status: wantStatus };
-  hv.rows.forEach((row, i) => same(`history row ${i + 1}`, "values", row, wantRow));
+  if (S.HISTORY.length !== hv.entries.length) fail("history", `${hv.entries.length} entries for ${S.HISTORY.length} orders`);
+  const wantEntry = {
+    date: O.placed, reference: O.reference, status: "Executed", account: ov.account, rows: pickRows(ov.rows),
+    totalSold: money(r.amount), netTaxableGain: r.summary.netTaxableGain, estNetTax: money(r.tax), effectiveRate: r.summary.effectiveRate,
+  };
+  hv.entries.forEach((e, i) => same(`history entry ${i + 1}`, "values", { ...e, rows: pickRows(e.rows) }, wantEntry));
+  same(`history entry 1`, "rows", pickRows(hv.entries[0]?.rows ?? []), r.rows);
   same("history", "summary", { ytdShortTerm: hv.ytdShortTerm, ytdLongTerm: hv.ytdLongTerm, estTotalTaxYtd: hv.estTotalTaxYtd },
-    { ytdShortTerm: want.ytdShortTermAfter, ytdLongTerm: want.ytdLongTermAfter, estTotalTaxYtd: money(r2(hv.rows.reduce((s, x) => s + parseMoney(x.estTax), 0))) });
-  say(`  history: ${hv.rows.length} row(s); "Est. total tax YTD" ${hv.estTotalTaxYtd} (the sales listed); the year's realized gains ST ${hv.ytdShortTerm}, LT ${hv.ytdLongTerm}`);
+    { ytdShortTerm: want.ytdShortTermAfter, ytdLongTerm: want.ytdLongTermAfter, estTotalTaxYtd: money(r2(hv.entries.reduce((s, x) => s + parseMoney(x.estNetTax), 0))) });
+  say(`  history: ${hv.entries.length} entr${hv.entries.length === 1 ? "y" : "ies"}, ${hv.entries.map((e) => `${e.reference} ${e.status}`).join(", ")}; "Est. total tax YTD" ${hv.estTotalTaxYtd} (the sales listed); the year's realized gains ST ${hv.ytdShortTerm}, LT ${hv.ytdLongTerm}`);
 }
 
 // ---- 2. the sources: dates, day counts, the price note, the hold-period figures ----

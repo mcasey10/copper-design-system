@@ -1,0 +1,31 @@
+<article [class]="toneClass()" [attr.aria-labelledby]="headingId">
+  <div class="cu-summary-card__header">
+    <div class="cu-summary-card__heading">
+      @switch (headingLevel()) {
+        @case (3) {
+          <h3 class="cu-summary-card__title cu-text-body-strong" [id]="headingId">{{ title() }}</h3>
+        }
+        @case (4) {
+          <h4 class="cu-summary-card__title cu-text-body-strong" [id]="headingId">{{ title() }}</h4>
+        }
+        @default {
+          <h2 class="cu-summary-card__title cu-text-body-strong" [id]="headingId">{{ title() }}</h2>
+        }
+      }
+      @if (showMessage()) {
+        <p class="cu-summary-card__message cu-text-body">
+          @if (success()) {
+            <span class="cu-summary-card__icon">
+              <svg class="cu-summary-card__glyph" viewBox="0 0 16 16" role="img" aria-label="Success" focusable="false"><path fill-rule="evenodd" [attr.d]="sign" /></svg>
+            </span>
+          }
+          <span class="cu-summary-card__message-text">{{ message() }}</span>
+        </p>
+      }
+    </div>
+    @if (showDetail()) {
+      <p class="cu-summary-card__detail cu-text-body">{{ detail() }}</p>
+    }
+  </div>
+  <div class="cu-summary-card__content"><ng-content /></div>
+</article>

@@ -36,10 +36,17 @@
 // to read), and the automated sale's breakdown. The Scenario card, which nests a Badge, a Kebab menu, Allocation stacked
 // bars, a Notice and Buttons, is built last of all, at the end of the Data section; its previews show both modes side by
 // side, as Scenario Analysis compares cards. Badge's previews add an info badge
-// with the clock (Processing) and a success badge with the check (Completed); Notice's add the success notice for the
+// with the clock (Processing) and a success badge with the check (Executed); Notice's add the success notice for the
 // sample order. The Dialog, which nests Buttons, is built once the Controls section's Button exists, after the Popover
 // in the Overlay section; its Content slots are made once its set exists, before its previews, which show an sm dialog
-// in each tone side by side: the default one as the set draws it, and a warning one whose words name its action.
+// in each tone side by side: the default one as the set draws it, and a warning one whose words name its action. The
+// Processing timeline and then the Summary card follow the Scenario card at the end of the Data section; the timeline's
+// previews stack each Progress, and the card's stack the order's summary (with its account), the tax summary (success,
+// with its message) and what happens next, a wider card whose slot holds a timeline. The card's Content slots are made
+// once its set exists, before its previews. The Order fund row (which nests a Figure) and then the Order entry (a single
+// component, which nests a Badge and holds Order fund rows in its Funds slot) follow the Summary card: the row's previews
+// stack a header, a gain row, a loss row with no est. tax and a total, as Review order's table; the entry's preview is
+// the sample history's entry, its slot's default content the entry's rows.
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -74,8 +81,13 @@ import { kebabMenuSpec, MENU_X, MENU_Y } from "../components/kebabMenu";
 import { expandableDetailSpec, PANEL_Y } from "../components/expandableDetail";
 import { ensureFunds, scenarioCardSpec } from "../components/scenarioCard";
 import { dialogSpec, ensureContent } from "../components/dialog";
+import { processingTimelineSpec, TIMELINE_WIDTH } from "../components/processingTimeline";
+import { ensureCardContent, slotOf as cardSlot, summaryCardSpec } from "../components/summaryCard";
+import { orderFundRowSpec } from "../components/orderFundRow";
+import { ensureOrderEntry } from "../components/orderEntry";
 import { TIPS } from "../../../definitions/tips";
-import { breakdownLines, CHOICES, orderPlaced, SCENARIO_MENU, STATUS_BADGES } from "../../../definitions/words";
+import { ORDER } from "../../../definitions/sample";
+import { breakdownLines, CHOICES, orderEntries, orderPlaced, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
 import { space, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import content from "../../../content/figma";
 
@@ -102,6 +114,10 @@ export interface Library {
   allocationBar: ComponentSetNode;
   expandableDetail: ComponentSetNode;
   scenarioCard: ComponentSetNode;
+  processingTimeline: ComponentSetNode;
+  summaryCard: ComponentSetNode;
+  orderFundRow: ComponentSetNode;
+  orderEntry: ComponentNode;
   notice: ComponentSetNode;
   coachMark: ComponentSetNode;
   popover: ComponentNode;
@@ -239,6 +255,16 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   ],
   // Side by side, as Scenario Analysis compares cards: both show the system recommendation's figures, with each badge.
   "Data/Scenario card": [{ Mode: "automated" }, { Mode: "manual" }],
+  // Stacked: each Progress, from the sample order's one step done to all four.
+  "Data/Processing timeline": [{ Progress: "1" }, { Progress: "2" }, { Progress: "3" }, { Progress: "4" }],
+  // Stacked: the order's summary (its account as the Detail), the tax summary (success, with its message), and what
+  // happens next, holding a Processing timeline.
+  "Data/Summary card": [{ Tone: "neutral" }, { Tone: "success" }, { Tone: "neutral", [PREVIEW]: "what happens next" }],
+  // Stacked, as Review order's table: the headings, the sample order's gain row, its loss row (with no est. tax, as on
+  // Order submitted) and the total.
+  "Data/Order fund row": [{ Kind: "header" }, { Kind: "row" }, { Kind: "row", [PREVIEW]: "loss, no est. tax" }, { Kind: "total" }],
+  // The sample history's entry (its slot's default content is that entry's rows).
+  "Data/Order entry": [{}],
   "Feedback/Notice": [
     { Tone: "warning" },
     { Tone: "neutral" },
@@ -283,8 +309,60 @@ const NARROW_NOTICE = 448;
 /** Sets whose preview instances stack, as rows of a table, rather than sit side by side. */
 const STACKED_PREVIEWS = [
   "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals", "Data/Details row", "Data/Fund row",
-  "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar", "Feedback/Notice",
+  "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar", "Feedback/Notice", "Data/Processing timeline",
+  "Data/Summary card", "Data/Order fund row",
 ];
+
+/** An Order fund row preview's values (the sample history's entry, definitions/words.ts), by kind and preview. */
+function orderRowValues(p: Props): Record<string, string | boolean> | undefined {
+  const entry = orderEntries()[0];
+  if (p.Kind === "total") return { Amount: entry.totals.totalSold };
+  if (p.Kind !== "row") return undefined;
+  const loss = p[PREVIEW] !== undefined;
+  const r = entry.rows[loss ? 1 : 0];
+  return { Symbol: r.symbol, "Fund name": r.fundName, Method: r.method, Amount: r.amount, "Est tax": r.estTax, ...(loss ? { "Show est tax": false } : {}) };
+}
+
+/** An Order fund row preview's gain or loss: the nested Figure's value and its direction by sign. */
+const fillOrderRow: Fill = async (row, p) => {
+  if (p.Kind !== "row") return;
+  const r = orderEntries()[0].rows[p[PREVIEW] !== undefined ? 1 : 0];
+  const figure = row.findOne((n) => n.type === "INSTANCE" && n.name === "Value" && n.parent?.name === "Gain loss") as InstanceNode | null;
+  if (figure) setProps(figure, { Value: r.gainLoss, Direction: signDirection(r.gainLoss) });
+};
+
+/** The Order entry preview's words: the sample history's entry (its rows are the slot's default content). */
+function entryValues(): Record<string, string> {
+  const e = orderEntries()[0];
+  return {
+    Date: e.date, "Order number": e.reference, "Total sold": e.totals.totalSold, "Net taxable gain": e.totals.netTaxableGain,
+    "Est net tax": e.totals.estNetTax, "Effective rate": e.totals.effectiveRate, Settlement: e.settlement,
+  };
+}
+
+/** A Summary card preview's words and booleans (definitions/words.ts), by tone and preview. */
+function cardValues(p: Props): Record<string, string | boolean> {
+  const cards = summaryCards();
+  if (p[PREVIEW] === "what happens next") return { Title: cards.next.title };
+  if (p.Tone === "success") return { Title: cards.tax.title, Message: cards.tax.message, "Show message": true };
+  return { Title: cards.order.title, Detail: cards.order.detail, "Show detail": true };
+}
+
+/**
+ * The "what happens next" card preview: as wide as the timeline and the slot's space/16 sides (an instance of a card is
+ * resized to the width it's given; its width is no token), its slot holding a Processing timeline at the sample order's
+ * progress, filling the slot, in place of the placeholder.
+ */
+const fillCard = (timeline: ComponentSetNode): Fill => async (card, p) => {
+  if (p[PREVIEW] !== "what happens next") return;
+  const wide = TIMELINE_WIDTH + 2 * 16;
+  if (card.width !== wide) card.resize(wide, card.height);
+  const slot = cardSlot(card);
+  if (!slot) return;
+  const placed = await ensureInstance(slot, "Processing timeline", variantOf(timeline, { Progress: String(ORDER.progress) }), 0);
+  if (placed.layoutSizingHorizontal !== "FILL") placed.layoutSizingHorizontal = "FILL";
+  prune(slot, [placed]);
+};
 
 /** A notice preview's words and booleans: the degraded-mode notice, or an advisory note (no action). Fictional. */
 function noticeValues(p: Props): Record<string, string | boolean> {
@@ -437,7 +515,7 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   },
   "Data/Expandable detail": () => ({ Label: "Breakdown" }),
   "Data/Badge": (p) =>
-    p.Tone === "info" ? { Label: STATUS_BADGES.Processing.label } : p.Tone === "success" ? { Label: STATUS_BADGES.Completed.label } : undefined,
+    p.Tone === "info" ? { Label: STATUS_BADGES.Processing.label } : p.Tone === "success" ? { Label: STATUS_BADGES.Executed.label } : undefined,
   "Data/Allocation stacked bar": (p) => (p[PREVIEW] === "with legend" ? { "Show legend": true } : undefined),
   "Input/Amount input": (p) => (p.Unit === "shares" ? { Value: "12.500" } : undefined),
   "Data/Figure": (p) => ({ Value: FIGURE_PREVIEW[p.Direction] }),
@@ -448,6 +526,9 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Feedback/Notice": noticeValues,
   "Overlay/Popover": (p) => (p[PREVIEW] === "with accent" ? { "Show accent": true } : undefined),
   "Overlay/Dialog": (p) => (p.Tone === "warning" ? { Title: WARNING_DIALOG.title } : undefined),
+  "Data/Summary card": cardValues,
+  "Data/Order fund row": orderRowValues,
+  "Data/Order entry": entryValues,
 };
 
 /**
@@ -740,10 +821,22 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
     (set) => ensureFunds(kit, set)
   );
 
+  // The Processing timeline, a leaf, then the Summary card, whose "what happens next" preview holds a timeline: at the
+  // end of the Data section, after the Scenario card. The card's Content slots are made once its set exists, before its
+  // previews.
+  const processingTimeline = await component(kit, page, scaffold, data, 40, processingTimelineSpec(kit));
+  const summaryCard = await component(kit, page, scaffold, data, 43, summaryCardSpec(kit), (set) => ensureCardContent(kit, set), fillCard(processingTimeline));
+  // The Order fund row (which nests a Figure), then the Order entry (a single component: it nests a Badge and holds Order
+  // fund rows in its slot), after the Summary card.
+  const orderFundRow = await component(kit, page, scaffold, data, 46, orderFundRowSpec(kit, { figure }), undefined, fillOrderRow);
+  const orderEntry = await ensureOrderEntry(kit, page, data, 49, { row: orderFundRow, badge });
+  await previews(kit, data, 50, orderEntry);
+  await scaffold.usage(data, 51, orderEntry.name);
+
   return {
     button, checkbox, link, radio, segmentedControl, kebabMenu, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow,
     lotDetailsTable, lotDetailTotals, detailsRow, fundRow, fundTableHeader, summaryBanner, allocationBar, expandableDetail, scenarioCard,
-    notice, coachMark, popover, dialog,
+    processingTimeline, summaryCard, orderFundRow, orderEntry, notice, coachMark, popover, dialog,
   };
 }
 

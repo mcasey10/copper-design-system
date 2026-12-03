@@ -1,0 +1,156 @@
+/* Data/Processing timeline. Every value is a token. It fills its container's width, the four steps sharing it equally,
+   space/8 between each step's marker row and its words. The marker row: a line, the mark, a line, space/4 apart; each
+   line fills its side, size/12 tall with a stroke/1 border/default rule on its bottom, so the line runs through the
+   middle of the size/24 mark; the first step's line before and the last step's line after draw nothing, keeping every
+   mark centered in its step, and two steps' lines meet at the edge between them. A done step's mark: the
+   status/success-solid fill and the check (size/16) in text/on-solid. A step not done yet: a stroke/1 border/default ring
+   (decorative) and its number in Label-strong, text/muted. The words, space/8 at their sides and space/4 apart, centered
+   and wrapping: the title in Body-strong, text/primary (done or not: the mark says which), the line in Label,
+   text/muted. The state words before each title are for screen readers only, hidden on screen.
+   Narrower than four readable columns (four of size/120: 480), the steps stack, one per line: the marker becomes a
+   column at the left (the mark, then a vertical line down to space/4 above the next mark, size/12 wide with its rule on
+   its right, so it runs under the mark's middle), the words beside it, space/12 from the mark, left-aligned, their
+   first line centered on the mark (space/2 above), space/16 under each step but the last. A
+   container query can't read a custom property, so the 480 is written here; it is four of size/120.
+   Nothing follows the Density mode. */
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.cu-processing-timeline {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cu-processing-timeline__step {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cu-space-8);
+}
+
+.cu-processing-timeline__marker {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cu-space-4);
+}
+
+.cu-processing-timeline__line {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  height: var(--cu-size-12);
+  border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-default);
+}
+
+.cu-processing-timeline__step:first-child .cu-processing-timeline__line--before,
+.cu-processing-timeline__step:last-child .cu-processing-timeline__line--after {
+  border-bottom-color: transparent;
+}
+
+.cu-processing-timeline__mark {
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cu-size-24);
+  height: var(--cu-size-24);
+  border-radius: var(--cu-radius-pill);
+  border: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  color: var(--cu-color-text-muted);
+}
+
+.cu-processing-timeline__step--done .cu-processing-timeline__mark {
+  border-color: transparent;
+  background: var(--cu-color-status-success-solid);
+}
+
+.cu-processing-timeline__glyph {
+  display: block;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: var(--cu-color-text-on-solid);
+}
+
+.cu-processing-timeline__words {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-4);
+  padding: 0 var(--cu-space-8);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.cu-processing-timeline__title {
+  color: var(--cu-color-text-primary);
+}
+
+.cu-processing-timeline__text {
+  color: var(--cu-color-text-muted);
+}
+
+/* Read by screen readers, not shown: clipped to nothing, out of the flow. */
+.cu-processing-timeline__state {
+  position: absolute;
+  width: var(--cu-stroke-1);
+  height: var(--cu-stroke-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Narrow: one step per line, the marker a column at the left. */
+@container (width < 480px) {
+  .cu-processing-timeline {
+    flex-direction: column;
+  }
+
+  .cu-processing-timeline__step {
+    flex: none;
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--cu-space-12);
+  }
+
+  .cu-processing-timeline__marker {
+    align-self: stretch;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cu-processing-timeline__line--before {
+    display: none;
+  }
+
+  .cu-processing-timeline__line--after {
+    flex: 1 1 auto;
+    width: var(--cu-size-12);
+    height: auto;
+    margin-bottom: var(--cu-space-4);
+    border-bottom: 0;
+    border-right: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  }
+
+  .cu-processing-timeline__step:last-child .cu-processing-timeline__line--after {
+    border-right-color: transparent;
+  }
+
+  .cu-processing-timeline__words {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: var(--cu-space-2) 0 var(--cu-space-16);
+    text-align: start;
+  }
+
+  .cu-processing-timeline__step:last-child .cu-processing-timeline__words {
+    padding-bottom: 0;
+  }
+}

@@ -152,6 +152,55 @@
 //      slot's gap space/12; the footer's gap and top padding space/8; the bar's left stroke stroke/accent). Every Dialog
 //      instance on any page: surface/raised, its width bound to its Size's token and that wide, no stroke or effect it
 //      draws, the warning bar exactly in the warning tone. At least one instance of each tone.
+//  24. Processing timeline: in the set, every variant holds Step 1 to Step 4 in order, horizontal, with no fill; each step
+//      fills its share of the width and holds Marker then Words; each Marker holds Before, Mark, After, the lines filling
+//      the rest, a stroke/1 border/default rule on their bottom except the first step's Before and the last step's After
+//      (no stroke); each Mark a size/24 circle (radius/pill): the first Progress steps done (the status/success-solid fill,
+//      the check glyph in text/on-solid, no stroke), the rest not yet (no fill, a stroke/1 border/default ring, the step's
+//      number in text/muted); each title text/primary, centered and wrapping, each line text/muted, centered and wrapping.
+//      Its text styles (row 2: the titles Body-strong, the lines Label, the numbers Label-strong) and sizes (row 4: the
+//      steps' gap space/8, the markers' gap space/4, the lines size/12, the marks size/24, the glyphs size/16, the words'
+//      sides space/8 and gap space/4), the same in both densities. Every Processing timeline instance on any page: as
+//      many marks drawn done (filled status/success-solid) as its Progress, the rest a ring.
+//  25. Summary card: in the set, every variant's parts in order (Header, Content); surface/raised, radius/md, clipping, a
+//      stroke/1 border/default edge on every side, no effect; the band horizontal and centered, its tone's fill and its
+//      rule on the bottom only (neutral surface/subtle and border/subtle; success status/info-surface and
+//      status/success-border), holding Heading then Detail; the title referenced by Title, text/primary, truncating; the
+//      Message frame shown by Show message and hidden in the main, holding the success sign in the success tone only (the
+//      success glyph in status/success-icon, in a frame one line tall), then Text (referenced by Message, text/primary,
+//      filling and wrapping); Detail referenced by Detail and shown by Show detail, hidden in the main, text/primary, never
+//      shortened; Content a slot with the set's one Content property. Its text styles (row 2: the title Body-strong, the
+//      message and the detail Body, the placeholder Body) and sizes (row 4: the band at least row/nested-height tall,
+//      space/16 at its sides and space/8 above and below, space/8 between; the heading's and the message's gaps space/4;
+//      the sign's frame space/2 above and below its size/16 glyph; the slot space/16 inside and space/12 between). Every
+//      Summary card instance on any page: surface/raised, the border/default edge, its tone's band. At least one instance
+//      of each tone.
+//  26. Order fund row: in the set, every variant holds Fund, Method, Amount, Gain loss, Est tax in order, side by side;
+//      Fund fills the rest, Method 120, Amount 128, Gain loss 168 and Est tax 112 wide, the last three's content at the
+//      right; Est tax shown by Show est tax in every kind. header: surface/subtle between stroke/1 border/default rules
+//      (top and bottom only), each cell's Label its heading (Fund, Method, Amount, Gain/loss, Est. tax) in text/primary.
+//      row: no fill, a stroke/1 border/subtle rule on its bottom only; the symbol text/link (drawn as Link md) referenced
+//      by Symbol, over the fund's name in text/muted, truncating, referenced by Fund name; the method text/muted
+//      referenced by Method; the amount text/primary referenced by Amount; the gain or loss an exposed medium Figure; the
+//      tax text/primary referenced by Est tax; no figure truncates. total: surface/muted, no rule; "Total" in text/primary;
+//      the amount referenced by Amount; Method, Gain loss and Est tax empty. Its text styles (row 2: the headings
+//      Label-strong; the symbol Body-link, the name Caption, the method Body, the amount Body-strong-numeric, the tax
+//      Body-numeric; "Total" Body-strong) and sizes (row 4: each kind's height row/header-height, row/nested-height or
+//      row/totals-height; each cell row/cell-padding-x at its sides; the rules stroke/1). Every Order fund row instance on
+//      any page: its kind's fill, and a row's Figure drawn in the direction its value's sign gives (gain +, loss −). At
+//      least one instance of each kind.
+//  27. Order entry: the single component holds Header, Funds, Totals, Settlement in order, with no fill or stroke; the
+//      header horizontal and centered: Identity (the date referenced by Date, text/primary; then "Order number" and its
+//      value referenced by Order number, both text/muted) and Status, an exposed Badge (success, the check, "Executed");
+//      Funds a slot, the component's one Funds property, holding an Order fund row header and then at least one row;
+//      Totals horizontal, its two groups at either end, a stroke/1 border/default rule on its top only: Sale (Total sold,
+//      Net taxable gain) and Tax (Est net tax, Rate), each pair's label text/muted and value text/primary referenced by
+//      its property, the rate's value text/muted referenced by Effective rate, then "effective"; the settlement's text
+//      referenced by Settlement, text/muted, filling and wrapping. Its text styles (row 2: the date Body-strong, the order
+//      number Label, the totals' labels Body and values Body-strong-numeric, the rate Body, the settlement Label) and sizes
+//      (row 4: the header space/8 between and below, the number's space/4, the totals at least row/totals-height tall,
+//      space/16 between their groups and items, space/4 in each pair, the rule stroke/1, the settlement space/8 above).
+//      Every Order entry instance on any page: its slot holds an Order fund row header first, then rows.
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
@@ -230,7 +279,7 @@ interface PlacedInstance {
 const PLACED: Record<string, PlacedInstance[]> = {
   "Controls/Link": [], "Controls/Radio": [], "Data/Allocation stacked bar": [], "Overlay/Popover": [], "Feedback/Coach mark": [],
   "Data/Badge": [], "Controls/Segmented control": [], "Controls/Kebab menu": [], "Data/Expandable detail": [], "Feedback/Notice": [],
-  "Overlay/Dialog": [],
+  "Overlay/Dialog": [], "Data/Processing timeline": [], "Data/Summary card": [], "Data/Order fund row": [], "Data/Order entry": [],
 };
 
 async function readInstances(pages: readonly PageNode[]): Promise<void> {
@@ -338,6 +387,44 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Controls/Segmented control": () => ({ "Segment 1 › Label": "Body-strong", "Segment 2 › Label": "Body-strong" }),
   "Data/Expandable detail": () => ({ Label: "Label" }),
   "Overlay/Dialog": () => ({ "Header › Title": "Title", "Content › Text": "Body" }),
+  "Data/Processing timeline": (p) => {
+    const styles: Record<string, string> = {};
+    for (let n = 1; n <= 4; n++) {
+      styles[`Step ${n} › Words › Title`] = "Body-strong";
+      styles[`Step ${n} › Words › Text`] = "Label";
+      if (n > Number(p.Progress)) styles[`Step ${n} › Marker › Mark › Number`] = "Label-strong";
+    }
+    return styles;
+  },
+  "Data/Summary card": () => ({
+    "Header › Heading › Title": "Body-strong",
+    "Header › Heading › Message › Text": "Body",
+    "Header › Detail": "Body",
+    "Content › Text": "Body",
+  }),
+  "Data/Order fund row": (p) =>
+    p.Kind === "header"
+      ? ORDER_ROW_CELLS.reduce((all, cell) => ({ ...all, [`${cell} › Label`]: "Label-strong" }), {} as Record<string, string>)
+      : p.Kind === "row"
+        ? {
+            "Fund › Symbol": "Body-link", "Fund › Fund name": "Caption", "Method › Value": "Body", "Amount › Value": "Body-strong-numeric",
+            "Est tax › Value": "Body-numeric",
+          }
+        : { "Fund › Label": "Body-strong", "Amount › Value": "Body-strong-numeric" },
+  "Data/Order entry": () => ({
+    "Header › Identity › Date": "Body-strong",
+    "Header › Identity › Number › Label": "Label",
+    "Header › Identity › Number › Value": "Label",
+    "Totals › Sale › Total sold › Label": "Body",
+    "Totals › Sale › Total sold › Value": "Body-strong-numeric",
+    "Totals › Sale › Net taxable gain › Label": "Body",
+    "Totals › Sale › Net taxable gain › Value": "Body-strong-numeric",
+    "Totals › Tax › Est net tax › Label": "Body",
+    "Totals › Tax › Est net tax › Value": "Body-strong-numeric",
+    "Totals › Tax › Rate › Value": "Body",
+    "Totals › Tax › Rate › Word": "Body",
+    "Settlement › Text": "Label",
+  }),
   "Data/Allocation stacked bar": (p) => ({
     "Legend › Stocks › Label": "Caption",
     "Legend › Bonds › Label": "Caption",
@@ -803,6 +890,92 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       ...warning,
     ];
   }
+  if (setName === "Data/Processing timeline") {
+    const at = (path: string) => layerAt(variant, path.split(" › "));
+    const each: Binding[] = [];
+    for (let n = 1; n <= 4; n++) {
+      const step = `Step ${n}`;
+      each.push(
+        [at(step), "itemSpacing", ...sp("space/8")],
+        [at(`${step} › Marker`), "itemSpacing", ...sp("space/4")],
+        [at(`${step} › Marker › Before`), "height", ...s("size/12")],
+        [at(`${step} › Marker › After`), "height", ...s("size/12")],
+        [at(`${step} › Marker › Mark`), "width", ...s("size/24")],
+        [at(`${step} › Marker › Mark`), "height", ...s("size/24")],
+        [at(`${step} › Words`), "paddingLeft", ...sp("space/8")],
+        [at(`${step} › Words`), "paddingRight", ...sp("space/8")],
+        [at(`${step} › Words`), "itemSpacing", ...sp("space/4")]
+      );
+      if (n <= Number(p.Progress)) {
+        each.push([at(`${step} › Marker › Mark › Glyph`), "width", ...s("size/16")], [at(`${step} › Marker › Mark › Glyph`), "height", ...s("size/16")]);
+      } else {
+        each.push([at(`${step} › Marker › Mark`), "strokeTopWeight", ...s("stroke/1")]);
+      }
+      if (n > 1) each.push([at(`${step} › Marker › Before`), "strokeBottomWeight", ...s("stroke/1")]);
+      if (n < 4) each.push([at(`${step} › Marker › After`), "strokeBottomWeight", ...s("stroke/1")]);
+    }
+    return each;
+  }
+  if (setName === "Data/Summary card") {
+    const at = (path: string) => layerAt(variant, path.split(" › "));
+    const success: Binding[] =
+      p.Tone === "success"
+        ? [
+            [at("Header › Heading › Message › Icon"), "paddingTop", ...sp("space/2")],
+            [at("Header › Heading › Message › Icon"), "paddingBottom", ...sp("space/2")],
+            [at("Header › Heading › Message › Icon › Glyph"), "width", ...s("size/16")],
+            [at("Header › Heading › Message › Icon › Glyph"), "height", ...s("size/16")],
+          ]
+        : [];
+    return [
+      [variant, "strokeTopWeight", ...s("stroke/1")],
+      [at("Header"), "minHeight", ...d("row/nested-height")],
+      [at("Header"), "paddingLeft", ...sp("space/16")],
+      [at("Header"), "paddingRight", ...sp("space/16")],
+      [at("Header"), "paddingTop", ...sp("space/8")],
+      [at("Header"), "paddingBottom", ...sp("space/8")],
+      [at("Header"), "itemSpacing", ...sp("space/8")],
+      [at("Header"), "strokeBottomWeight", ...s("stroke/1")],
+      [at("Header › Heading"), "itemSpacing", ...sp("space/4")],
+      [at("Header › Heading › Message"), "itemSpacing", ...sp("space/4")],
+      [at("Content"), "paddingTop", ...sp("space/16")],
+      [at("Content"), "paddingBottom", ...sp("space/16")],
+      [at("Content"), "paddingLeft", ...sp("space/16")],
+      [at("Content"), "paddingRight", ...sp("space/16")],
+      [at("Content"), "itemSpacing", ...sp("space/12")],
+      ...success,
+    ];
+  }
+  if (setName === "Data/Order fund row") {
+    const at = (path: string) => layerAt(variant, path.split(" › "));
+    const height = ORDER_ROW_HEIGHTS[p.Kind];
+    const rules: Binding[] =
+      p.Kind === "header"
+        ? [[variant, "strokeTopWeight", ...s("stroke/1")], [variant, "strokeBottomWeight", ...s("stroke/1")]]
+        : p.Kind === "row"
+          ? [[variant, "strokeBottomWeight", ...s("stroke/1")]]
+          : [];
+    const cells: Binding[] = [];
+    for (const cell of ORDER_ROW_CELLS) cells.push([at(cell), "paddingLeft", ...d("row/cell-padding-x")], [at(cell), "paddingRight", ...d("row/cell-padding-x")]);
+    return [[variant, "height", ...d(height ?? "row/nested-height")], ...rules, ...cells];
+  }
+  if (setName === "Data/Order entry") {
+    const at = (path: string) => layerAt(variant, path.split(" › "));
+    const pairs: Binding[] = [];
+    for (const pair of ["Sale › Total sold", "Sale › Net taxable gain", "Tax › Est net tax", "Tax › Rate"]) pairs.push([at(`Totals › ${pair}`), "itemSpacing", ...sp("space/4")]);
+    return [
+      [at("Header"), "itemSpacing", ...sp("space/8")],
+      [at("Header"), "paddingBottom", ...sp("space/8")],
+      [at("Header › Identity › Number"), "itemSpacing", ...sp("space/4")],
+      [at("Totals"), "minHeight", ...d("row/totals-height")],
+      [at("Totals"), "itemSpacing", ...sp("space/16")],
+      [at("Totals"), "strokeTopWeight", ...s("stroke/1")],
+      [at("Totals › Sale"), "itemSpacing", ...sp("space/16")],
+      [at("Totals › Tax"), "itemSpacing", ...sp("space/16")],
+      ...pairs,
+      [at("Settlement"), "paddingTop", ...sp("space/8")],
+    ];
+  }
   if (setName === "Data/Scenario card") {
     const at = (path: string) => layerAt(variant, path.split(" › "));
     const slot = variant.findChild((n) => n.name === "Funds") as FrameNode | null;
@@ -879,13 +1052,25 @@ const FUND_ROW_VALUES: Record<string, string[]> = {
   inactive: ["Fund", "Position"],
 };
 
+/** The Order fund row's cells, left to right, their widths (none: fills the rest) and headings (written here). */
+const ORDER_ROW_CELLS = ["Fund", "Method", "Amount", "Gain loss", "Est tax"];
+const ORDER_ROW_WIDTHS: Record<string, number> = { Method: 120, Amount: 128, "Gain loss": 168, "Est tax": 112 };
+const ORDER_ROW_HEADINGS: Record<string, string> = { Fund: "Fund", Method: "Method", Amount: "Amount", "Gain loss": "Gain/loss", "Est tax": "Est. tax" };
+/** Each kind's height (a Density variable), fill and rule: [fill, rule, sides]. */
+const ORDER_ROW_HEIGHTS: Record<string, string> = { header: "row/header-height", row: "row/nested-height", total: "row/totals-height" };
+const ORDER_ROW_LOOK: Record<string, [string | null, string | null, string]> = {
+  header: ["surface/subtle", "border/default", "top,bottom"],
+  row: [null, "border/subtle", "bottom"],
+  total: ["surface/muted", null, ""],
+};
+
 /** The lot table's cells, left to right, in the Lot detail header and the Lot detail row (written here, not read from the spec). */
 const LOT_CELLS = ["Shares to sell", "Shares owned", "Total cost", "Est gain loss", "Per share", "Est proceeds", "Date acquired"];
 
 /** Components that are the same in both densities: nothing in them may be bound to a Density variable. */
 const SAME_IN_BOTH_DENSITIES = [
   "Controls/Checkbox", "Controls/Link", "Controls/Radio", "Data/Badge", "Data/Figure", "Data/Summary banner", "Data/Allocation stacked bar",
-  "Overlay/Popover", "Controls/Segmented control", "Controls/Kebab menu", "Data/Expandable detail",
+  "Overlay/Popover", "Controls/Segmented control", "Controls/Kebab menu", "Data/Expandable detail", "Data/Processing timeline",
 ];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -1754,7 +1939,7 @@ function noticeInstanceProblems(): string[] {
 
 /** The card's fund columns, left to right, with their widths (none: the fund column fills the rest). Written here. */
 const CARD_FUND_CELLS = ["Fund", "Amount", "Basis", "Short term", "Long term", "Est tax"];
-const CARD_FUND_WIDTHS: Record<string, number> = { Amount: 72, Basis: 40, "Short term": 56, "Long term": 56, "Est tax": 48 };
+const CARD_FUND_WIDTHS: Record<string, number> = { Amount: 72, Basis: 48, "Short term": 56, "Long term": 56, "Est tax": 48 }; // Basis is headed Method: 48
 /** The tax summary's lines: label, strong, muted, signed (colored by sign), a rule above. Written here. */
 const CARD_SUMMARY_LINES: [string, boolean, boolean, boolean, boolean][] = [
   ["ST capital gains", false, false, true, false],
@@ -2085,6 +2270,396 @@ function dialogInstanceProblems(): string[] {
   return problems;
 }
 
+// ---------------------------------------------------------------- 24. Processing timeline
+
+/** Whether a frame draws a fill (a visible paint). */
+const filled = (node: SceneNode | null) => !!node && "fills" in node && Array.isArray(node.fills) && (node.fills as Paint[]).some((f) => f.visible !== false);
+/** Whether a frame draws a stroke (a visible paint with a width). */
+const stroked = (node: SceneNode | null) => !!node && drawsStroke(node);
+
+/** Row 24, in the set: see the header. */
+function timelineProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const steps = ["Step 1", "Step 2", "Step 3", "Step 4"];
+  for (const variant of variantsOf(set)) {
+    const progress = Number(propsOf(variant).Progress);
+    const at = `${set.name} / ${variant.name}`;
+    if (!(progress >= 1 && progress <= 4)) {
+      problems.push(`${at}: no rule for Progress ${propsOf(variant).Progress}`);
+      continue;
+    }
+    if (variant.children.map((n) => n.name).join(",") !== steps.join(",")) problems.push(`${at}: its parts aren't ${steps.join(", ")}`);
+    if (variant.layoutMode !== "HORIZONTAL") problems.push(`${at}: its steps aren't side by side`);
+    if (filled(variant)) problems.push(`${at}: it has a fill; the timeline sits on its card's surface`);
+    for (const [i, name] of steps.entries()) {
+      const n = i + 1;
+      const step = layerAt(variant, [name]) as FrameNode | null;
+      const here = `${at} / ${name}`;
+      if (!step) continue;
+      if (step.layoutSizingHorizontal !== "FILL") problems.push(`${here}: it doesn't fill its share of the width`);
+      if (step.children.map((c) => c.name).join(",") !== "Marker,Words") problems.push(`${here}: it doesn't hold Marker, then Words`);
+      const marker = layerAt(variant, [name, "Marker"]) as FrameNode | null;
+      if (!marker || marker.layoutMode !== "HORIZONTAL" || marker.children.map((c) => c.name).join(",") !== "Before,Mark,After") {
+        problems.push(`${here}: its Marker isn't a horizontal frame holding Before, Mark, After`);
+      }
+      for (const [side, drawn] of [["Before", n > 1], ["After", n < 4]] as [string, boolean][]) {
+        const line = layerAt(variant, [name, "Marker", side]) as FrameNode | null;
+        if (!line) continue;
+        if (line.layoutSizingHorizontal !== "FILL") problems.push(`${here}: its ${side} line doesn't fill its side`);
+        if (drawn) {
+          if (paintVar(line.strokes) !== color(k, "border/default").id || line.strokeBottomWeight === 0 || line.strokeTopWeight + line.strokeLeftWeight + line.strokeRightWeight !== 0) {
+            problems.push(`${here}: its ${side} line isn't a border/default rule on its bottom only`);
+          }
+        } else if (stroked(line)) problems.push(`${here}: its ${side} line draws a rule; the ${n === 1 ? "first" : "last"} step has none on that side`);
+      }
+      const mark = layerAt(variant, [name, "Marker", "Mark"]) as FrameNode | null;
+      if (!mark) continue;
+      if (RADII.some((f) => boundId(mark, f) !== space(k, "radius/pill").id)) problems.push(`${here}: its mark isn't round (radius/pill)`);
+      if (n <= progress) {
+        if (paintVar(mark.fills) !== color(k, "status/success-solid").id || stroked(mark)) problems.push(`${here}: done, but its mark isn't the status/success-solid fill with no ring`);
+        const glyph = layerAt(variant, [name, "Marker", "Mark", "Glyph"]);
+        if (!drawsGlyph(glyph, "check") || glyphInk(glyph) !== color(k, "text/on-solid").id) problems.push(`${here}: done, but its mark doesn't hold the check glyph in text/on-solid`);
+      } else {
+        if (filled(mark) || paintVar(mark.strokes) !== color(k, "border/default").id) problems.push(`${here}: not done, but its mark isn't a border/default ring with no fill`);
+        const number = layerAt(variant, [name, "Marker", "Mark", "Number"]);
+        if (!number || number.type !== "TEXT" || number.characters !== String(n) || paintVar(number.fills) !== color(k, "text/muted").id) {
+          problems.push(`${here}: not done, but its mark doesn't hold its number (${n}) in text/muted`);
+        }
+      }
+      for (const [layer, ink] of [["Title", "text/primary"], ["Text", "text/muted"]]) {
+        const text = layerAt(variant, [name, "Words", layer]);
+        if (!text || text.type !== "TEXT") {
+          problems.push(`${here}: no ${layer} text in its Words`);
+          continue;
+        }
+        if (paintVar(text.fills) !== color(k, ink).id) problems.push(`${here}: its ${layer} isn't ${ink}`);
+        if (text.textAlignHorizontal !== "CENTER" || text.layoutSizingHorizontal !== "FILL" || text.textAutoResize !== "HEIGHT" || text.textTruncation === "ENDING") {
+          problems.push(`${here}: its ${layer} isn't centered, filling and wrapping`);
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+/** Row 24, in instances: every Processing timeline instance draws as many done marks as its Progress. */
+function timelineInstanceProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const { where, instance, props } of PLACED["Data/Processing timeline"]) {
+    const at = `Data/Processing timeline: ${where}`;
+    const progress = Number(props.Progress);
+    for (let n = 1; n <= 4; n++) {
+      const mark = layerAt(instance as unknown as ComponentNode, [`Step ${n}`, "Marker", "Mark"]);
+      const done = !!mark && paintVar((mark as FrameNode).fills) === color(k, "status/success-solid").id;
+      if (done !== n <= progress) problems.push(`${at}: step ${n} is drawn ${done ? "done" : "not done"} at Progress ${props.Progress}`);
+    }
+  }
+  return problems;
+}
+
+// ---------------------------------------------------------------- 25. Summary card
+
+/** Each tone's band: its fill and its rule. Written here. */
+const CARD_BAND: Record<string, [string, string]> = {
+  neutral: ["surface/subtle", "border/subtle"],
+  success: ["status/info-surface", "status/success-border"],
+};
+
+/** Row 25, in the set: see the header. */
+function summaryCardProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const slotProps = set.type === "COMPONENT_SET" ? Object.entries(set.componentPropertyDefinitions).filter(([key, d]) => d.type === "SLOT" && key.split("#")[0] === "Content") : [];
+  if (slotProps.length !== 1) problems.push(`${set.name}: ${slotProps.length} Content slot properties, not 1`);
+  const slotKey = slotProps[0]?.[0];
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const at = `${set.name} / ${variant.name}`;
+    const band = CARD_BAND[p.Tone];
+    if (!band) {
+      problems.push(`${at}: no rule for Tone ${p.Tone}`);
+      continue;
+    }
+    const success = p.Tone === "success";
+    if (variant.children.map((n) => n.name).join(",") !== "Header,Content") problems.push(`${at}: its parts aren't Header, Content`);
+    if (paintVar(variant.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
+    if (RADII.some((f) => boundId(variant, f) !== space(k, "radius/md").id)) problems.push(`${at}: its corners aren't radius/md`);
+    if (!variant.clipsContent) problems.push(`${at}: it doesn't clip its content (the band would pass its corners)`);
+    if (paintVar(variant.strokes) !== color(k, "border/default").id || STROKE_WIDTHS.some((f) => (variant as unknown as Record<string, number>)[f] !== 1)) {
+      problems.push(`${at}: no stroke/1 border/default edge on every side`);
+    }
+    if (variant.effects.length) problems.push(`${at}: it has an effect; a card has no shadow`);
+
+    const header = layerAt(variant, ["Header"]) as FrameNode | null;
+    if (!header || header.layoutMode !== "HORIZONTAL" || header.counterAxisAlignItems !== "CENTER") problems.push(`${at}: the band isn't a horizontal frame, its items centered`);
+    else {
+      if (paintVar(header.fills) !== color(k, band[0]).id) problems.push(`${at}: the band's fill isn't ${band[0]}`);
+      if (paintVar(header.strokes) !== color(k, band[1]).id || header.strokeBottomWeight === 0 || header.strokeTopWeight + header.strokeLeftWeight + header.strokeRightWeight !== 0) {
+        problems.push(`${at}: the band's rule isn't ${band[1]} on its bottom only`);
+      }
+      if (header.children.map((n) => n.name).join(",") !== "Heading,Detail") problems.push(`${at}: the band doesn't hold Heading, then Detail`);
+    }
+    const title = layerAt(variant, ["Header", "Heading", "Title"]);
+    if (!title || title.type !== "TEXT") problems.push(`${at}: no Title text in the band`);
+    else {
+      if (title.componentPropertyReferences?.characters?.split("#")[0] !== "Title") problems.push(`${at}: the title isn't referenced by Title`);
+      if (paintVar(title.fills) !== color(k, "text/primary").id) problems.push(`${at}: the title isn't text/primary`);
+      if (title.textTruncation !== "ENDING" || title.layoutSizingHorizontal !== "FILL") problems.push(`${at}: the title doesn't fill the heading and truncate`);
+    }
+    const message = layerAt(variant, ["Header", "Heading", "Message"]) as FrameNode | null;
+    if (!message) problems.push(`${at}: no Message in the heading`);
+    else {
+      if (message.componentPropertyReferences?.visible?.split("#")[0] !== "Show message") problems.push(`${at}: the message isn't shown by Show message`);
+      if (message.visible) problems.push(`${at}: the message shows in the main; Show message is off by default`);
+      const items = message.children.map((n) => n.name).join(",");
+      const want = success ? "Icon,Text" : "Text";
+      if (items !== want) problems.push(`${at}: the message holds ${items || "nothing"}, not ${want}`);
+      if (success) {
+        const glyph = layerAt(variant, ["Header", "Heading", "Message", "Icon", "Glyph"]);
+        if (!drawsGlyph(glyph, "success") || glyphInk(glyph) !== color(k, "status/success-icon").id) problems.push(`${at}: the message's sign isn't the success glyph in status/success-icon`);
+      }
+      const text = layerAt(variant, ["Header", "Heading", "Message", "Text"]);
+      if (!text || text.type !== "TEXT") problems.push(`${at}: no Text in the message`);
+      else {
+        if (text.componentPropertyReferences?.characters?.split("#")[0] !== "Message") problems.push(`${at}: the message's text isn't referenced by Message`);
+        if (paintVar(text.fills) !== color(k, "text/primary").id) problems.push(`${at}: the message's text isn't text/primary`);
+        if (text.layoutSizingHorizontal !== "FILL" || text.textAutoResize !== "HEIGHT" || text.textTruncation === "ENDING") problems.push(`${at}: the message's text doesn't fill and wrap`);
+      }
+    }
+    const detail = layerAt(variant, ["Header", "Detail"]);
+    if (!detail || detail.type !== "TEXT") problems.push(`${at}: no Detail text in the band`);
+    else {
+      const refs = detail.componentPropertyReferences;
+      if (refs?.characters?.split("#")[0] !== "Detail" || refs?.visible?.split("#")[0] !== "Show detail") problems.push(`${at}: the detail isn't referenced by Detail and shown by Show detail`);
+      if (detail.visible) problems.push(`${at}: the detail shows in the main; Show detail is off by default`);
+      if (paintVar(detail.fills) !== color(k, "text/primary").id) problems.push(`${at}: the detail isn't text/primary`);
+      if (detail.textTruncation === "ENDING") problems.push(`${at}: the detail truncates; it's never shortened`);
+    }
+    const slot = layerAt(variant, ["Content"]);
+    if (!slot || slot.type !== "SLOT") problems.push(`${at}: "Content" isn't a slot`);
+    else if ((slot as unknown as { componentPropertyReferences: { slotContentId?: string } | null }).componentPropertyReferences?.slotContentId !== slotKey) {
+      problems.push(`${at}: its slot doesn't reference the set's Content property`);
+    }
+  }
+  return problems;
+}
+
+/** Row 25, in instances: every Summary card instance's surface, edge and band. */
+function summaryCardInstanceProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const tones = new Set<string>();
+  for (const { where, instance, props } of PLACED["Data/Summary card"]) {
+    const at = `Data/Summary card: ${where}`;
+    const band = CARD_BAND[props.Tone];
+    if (!band) {
+      problems.push(`${at}: no rule for Tone ${props.Tone}`);
+      continue;
+    }
+    tones.add(props.Tone);
+    if (paintVar(instance.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
+    if (paintVar(instance.strokes) !== color(k, "border/default").id || !drawsStroke(instance)) problems.push(`${at}: it doesn't draw its border/default edge`);
+    const header = instance.findChild((n) => n.type === "FRAME" && n.name === "Header") as FrameNode | null;
+    if (!header || paintVar(header.fills) !== color(k, band[0]).id || paintVar(header.strokes) !== color(k, band[1]).id) problems.push(`${at}: its band isn't ${band[0]} over ${band[1]}`);
+  }
+  for (const tone of Object.keys(CARD_BAND)) if (!tones.has(tone)) problems.push(`Data/Summary card: no ${tone} instance on any page to read`);
+  return problems;
+}
+
+// ---------------------------------------------------------------- 26. Order fund row
+
+/** A text layer's property reference for `field`, without its key's suffix. */
+const refOf = (node: SceneNode | null, field: "characters" | "visible") => node?.componentPropertyReferences?.[field]?.split("#")[0];
+
+/** Whether a frame's rule is `rule` on exactly `sides` ("top,bottom", "bottom"), or no rule at all when `rule` is null. */
+function ruleProblem(node: FrameNode | ComponentNode, rule: string | null, sides: string): string | null {
+  const k = theKit();
+  if (rule === null) return stroked(node) ? "it draws a rule; this kind has none" : null;
+  const want = sides.split(",");
+  const weights: Record<string, number> = { top: node.strokeTopWeight, bottom: node.strokeBottomWeight, left: node.strokeLeftWeight, right: node.strokeRightWeight };
+  const ok = paintVar(node.strokes) === color(k, rule).id && Object.entries(weights).every(([side, w]) => (want.indexOf(side) >= 0) === w > 0);
+  return ok ? null : `its rule isn't ${rule} on its ${sides.replace(",", " and ")} only`;
+}
+
+/** Row 26, in the set: see the header. */
+function orderRowProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const kind = propsOf(variant).Kind;
+    const at = `${set.name} / ${variant.name}`;
+    const look = ORDER_ROW_LOOK[kind];
+    if (!look) {
+      problems.push(`${at}: no rule for Kind ${kind}`);
+      continue;
+    }
+    if (variant.children.map((n) => n.name).join(",") !== ORDER_ROW_CELLS.join(",")) problems.push(`${at}: its cells aren't ${ORDER_ROW_CELLS.join(", ")}`);
+    if (variant.layoutMode !== "HORIZONTAL") problems.push(`${at}: its cells aren't side by side`);
+    if (look[0] === null ? filled(variant) : paintVar(variant.fills) !== color(k, look[0]).id) problems.push(`${at}: its fill isn't ${look[0] ?? "none"}`);
+    const rule = ruleProblem(variant, look[1], look[2]);
+    if (rule) problems.push(`${at}: ${rule}`);
+    for (const name of ORDER_ROW_CELLS) {
+      const cell = layerAt(variant, [name]) as FrameNode | null;
+      if (!cell) continue;
+      const w = ORDER_ROW_WIDTHS[name];
+      if (w === undefined ? cell.layoutSizingHorizontal !== "FILL" : Math.abs(cell.width - w) > 0.05) problems.push(`${at}: ${name} isn't ${w ?? "filling the rest"}${w ? " wide" : ""}`);
+      if (["Amount", "Gain loss", "Est tax"].indexOf(name) >= 0 && cell.primaryAxisAlignItems !== "MAX") problems.push(`${at}: ${name}'s content isn't at the right`);
+    }
+    if (refOf(layerAt(variant, ["Est tax"]), "visible") !== "Show est tax") problems.push(`${at}: Est tax isn't shown by Show est tax`);
+    const text = (path: string[]) => {
+      const n = layerAt(variant, path);
+      return n && n.type === "TEXT" ? n : null;
+    };
+    if (kind === "header") {
+      for (const name of ORDER_ROW_CELLS) {
+        const label = text([name, "Label"]);
+        if (!label || label.characters !== ORDER_ROW_HEADINGS[name] || paintVar(label.fills) !== color(k, "text/primary").id) problems.push(`${at}: ${name}'s heading isn't "${ORDER_ROW_HEADINGS[name]}" in text/primary`);
+      }
+    } else if (kind === "row") {
+      const symbol = text(["Fund", "Symbol"]);
+      if (!symbol || paintVar(symbol.fills) !== color(k, "text/link").id || refOf(symbol, "characters") !== "Symbol") problems.push(`${at}: the symbol isn't text/link (drawn as Link md), referenced by Symbol`);
+      const fundName = text(["Fund", "Fund name"]);
+      if (!fundName || paintVar(fundName.fills) !== color(k, "text/muted").id || refOf(fundName, "characters") !== "Fund name" || fundName.textTruncation !== "ENDING") {
+        problems.push(`${at}: the fund's name isn't text/muted, truncating, referenced by Fund name`);
+      }
+      for (const [cell, ink, prop] of [["Method", "text/muted", "Method"], ["Amount", "text/primary", "Amount"], ["Est tax", "text/primary", "Est tax"]]) {
+        const value = text([cell, "Value"]);
+        if (!value || paintVar(value.fills) !== color(k, ink).id || refOf(value, "characters") !== prop) problems.push(`${at}: ${cell}'s value isn't ${ink}, referenced by ${prop}`);
+        else if (cell !== "Method" && value.textTruncation === "ENDING") problems.push(`${at}: ${cell}'s value truncates; figures never do`);
+      }
+      const figure = layerAt(variant, ["Gain loss", "Value"]) as InstanceNode | null;
+      const main = figure?.type === "INSTANCE" ? mainOf(figure) : null;
+      if (!figure || figure.type !== "INSTANCE" || !figure.isExposedInstance) problems.push(`${at}: the gain or loss isn't an exposed Figure instance`);
+      else if (typeof main === "string") problems.push(`${at}: the gain or loss: ${main}`);
+      else if (main?.parent?.name !== "Data/Figure" || main.name.indexOf("Size=medium") < 0) problems.push(`${at}: the gain or loss isn't a medium Figure`);
+    } else {
+      const label = text(["Fund", "Label"]);
+      if (!label || label.characters !== "Total" || paintVar(label.fills) !== color(k, "text/primary").id) problems.push(`${at}: the fund cell doesn't say "Total" in text/primary`);
+      const amount = text(["Amount", "Value"]);
+      if (!amount || refOf(amount, "characters") !== "Amount" || paintVar(amount.fills) !== color(k, "text/primary").id) problems.push(`${at}: the amount isn't text/primary, referenced by Amount`);
+      for (const name of ["Method", "Gain loss", "Est tax"]) if (((layerAt(variant, [name]) as FrameNode | null)?.children.length ?? 0) > 0) problems.push(`${at}: ${name} isn't empty in the total`);
+    }
+  }
+  return problems;
+}
+
+/** Row 26, in instances: each Order fund row instance's fill by kind, and a row's Figure in its value's direction. */
+function orderRowInstanceProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const kinds = new Set<string>();
+  for (const { where, instance, props } of PLACED["Data/Order fund row"]) {
+    const at = `Data/Order fund row: ${where}`;
+    const look = ORDER_ROW_LOOK[props.Kind];
+    if (!look) {
+      problems.push(`${at}: no rule for Kind ${props.Kind}`);
+      continue;
+    }
+    kinds.add(props.Kind);
+    if (look[0] === null ? filled(instance) : paintVar(instance.fills) !== color(k, look[0]).id) problems.push(`${at}: its fill isn't ${look[0] ?? "none"}`);
+    if (props.Kind !== "row") continue;
+    const figure = instance.findOne((n) => n.type === "INSTANCE" && n.name === "Value" && n.parent?.name === "Gain loss") as InstanceNode | null;
+    const main = figure ? mainOf(figure) : null;
+    const value = (figure?.findOne((n) => n.type === "TEXT" && n.name === "Value") as TextNode | null)?.characters ?? "";
+    const want = value.startsWith("+") ? "gain" : /^[−-]/.test(value) ? "loss" : "none";
+    if (!main || typeof main === "string") problems.push(`${at}: its gain or loss has no Figure to read`);
+    else if (main.name.indexOf(`Direction=${want}`) < 0) problems.push(`${at}: its gain or loss "${value}" is drawn ${main.name}, not Direction=${want}`);
+  }
+  for (const kind of Object.keys(ORDER_ROW_LOOK)) if (!kinds.has(kind)) problems.push(`Data/Order fund row: no ${kind} instance on any page to read`);
+  return problems;
+}
+
+// ---------------------------------------------------------------- 27. Order entry
+
+/** Row 27, in the component: see the header. */
+function orderEntryProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const at = set.name;
+  const entry = set.type === "COMPONENT" ? set : null;
+  if (!entry) return [`${at}: it isn't a single component`];
+  const slotProps = Object.entries(entry.componentPropertyDefinitions).filter(([, d]) => d.type === "SLOT");
+  if (slotProps.length !== 1 || slotProps[0][0].split("#")[0] !== "Funds") problems.push(`${at}: its slot properties are ${slotProps.map(([key]) => key.split("#")[0]).join(", ") || "none"}, not Funds`);
+  if (entry.children.map((n) => n.name).join(",") !== "Header,Funds,Totals,Settlement") problems.push(`${at}: its parts aren't Header, Funds, Totals, Settlement`);
+  if (filled(entry) || stroked(entry)) problems.push(`${at}: it has a fill or an edge; an entry sits on its card's surface`);
+  const text = (path: string[]) => {
+    const n = layerAt(entry, path);
+    return n && n.type === "TEXT" ? n : null;
+  };
+  const header = layerAt(entry, ["Header"]) as FrameNode | null;
+  if (!header || header.layoutMode !== "HORIZONTAL" || header.counterAxisAlignItems !== "CENTER" || header.children.map((n) => n.name).join(",") !== "Identity,Status") {
+    problems.push(`${at}: the header isn't a horizontal frame, centered, holding Identity, then Status`);
+  }
+  const date = text(["Header", "Identity", "Date"]);
+  if (!date || refOf(date, "characters") !== "Date" || paintVar(date.fills) !== color(k, "text/primary").id) problems.push(`${at}: the date isn't text/primary, referenced by Date`);
+  const numberLabel = text(["Header", "Identity", "Number", "Label"]);
+  const numberValue = text(["Header", "Identity", "Number", "Value"]);
+  if (!numberLabel || numberLabel.characters !== "Order number" || paintVar(numberLabel.fills) !== color(k, "text/muted").id) problems.push(`${at}: the number's label isn't "Order number" in text/muted`);
+  if (!numberValue || refOf(numberValue, "characters") !== "Order number" || paintVar(numberValue.fills) !== color(k, "text/muted").id) problems.push(`${at}: the order number isn't text/muted, referenced by Order number`);
+  const status = layerAt(entry, ["Header", "Status"]) as InstanceNode | null;
+  const statusMain = status?.type === "INSTANCE" ? mainOf(status) : null;
+  if (!status || status.type !== "INSTANCE" || !status.isExposedInstance) problems.push(`${at}: the status isn't an exposed Badge instance`);
+  else if (typeof statusMain === "string") problems.push(`${at}: the status: ${statusMain}`);
+  else if (statusMain?.parent?.name !== "Data/Badge" || statusMain.name !== "Tone=success, Icon=check") problems.push(`${at}: the status isn't a success Badge with the check`);
+  else {
+    const label = (status.findOne((n) => n.type === "TEXT" && n.name === "Label") as TextNode | null)?.characters;
+    if (label !== "Executed") problems.push(`${at}: the status says "${label}", not "Executed"`);
+  }
+  const slot = layerAt(entry, ["Funds"]);
+  if (!slot || slot.type !== "SLOT") problems.push(`${at}: "Funds" isn't a slot`);
+  else {
+    if ((slot as unknown as { componentPropertyReferences: { slotContentId?: string } | null }).componentPropertyReferences?.slotContentId !== slotProps[0]?.[0]) problems.push(`${at}: its slot doesn't reference the Funds property`);
+    problems.push(...slotRowProblems(at, slot as unknown as FrameNode));
+  }
+  const totals = layerAt(entry, ["Totals"]) as FrameNode | null;
+  if (!totals || totals.layoutMode !== "HORIZONTAL" || totals.primaryAxisAlignItems !== "SPACE_BETWEEN" || totals.children.map((n) => n.name).join(",") !== "Sale,Tax") {
+    problems.push(`${at}: the totals aren't a horizontal frame holding Sale and Tax at either end`);
+  } else {
+    const rule = ruleProblem(totals, "border/default", "top");
+    if (rule) problems.push(`${at}: the totals: ${rule}`);
+  }
+  for (const [path, prop] of [[["Sale", "Total sold"], "Total sold"], [["Sale", "Net taxable gain"], "Net taxable gain"], [["Tax", "Est net tax"], "Est net tax"]] as [string[], string][]) {
+    const label = text(["Totals", ...path, "Label"]);
+    const value = text(["Totals", ...path, "Value"]);
+    if (!label || paintVar(label.fills) !== color(k, "text/muted").id) problems.push(`${at}: ${prop}'s label isn't text/muted`);
+    if (!value || refOf(value, "characters") !== prop || paintVar(value.fills) !== color(k, "text/primary").id || value.textTruncation === "ENDING") {
+      problems.push(`${at}: ${prop}'s value isn't text/primary, whole, referenced by ${prop}`);
+    }
+  }
+  const rate = text(["Totals", "Tax", "Rate", "Value"]);
+  const word = text(["Totals", "Tax", "Rate", "Word"]);
+  if (!rate || refOf(rate, "characters") !== "Effective rate" || paintVar(rate.fills) !== color(k, "text/muted").id) problems.push(`${at}: the rate isn't text/muted, referenced by Effective rate`);
+  if (!word || word.characters !== "effective") problems.push(`${at}: the rate isn't followed by "effective"`);
+  const settlement = text(["Settlement", "Text"]);
+  if (!settlement || refOf(settlement, "characters") !== "Settlement" || paintVar(settlement.fills) !== color(k, "text/muted").id || settlement.layoutSizingHorizontal !== "FILL" || settlement.textAutoResize !== "HEIGHT") {
+    problems.push(`${at}: the settlement isn't text/muted, filling and wrapping, referenced by Settlement`);
+  }
+  return problems;
+}
+
+/** A Funds slot's rows: an Order fund row header first, then at least one row, nothing else. */
+function slotRowProblems(at: string, slot: FrameNode): string[] {
+  const kinds = slot.children.map((n) => {
+    const main = n.type === "INSTANCE" ? mainOf(n) : null;
+    return main && typeof main !== "string" && main.parent?.name === "Data/Order fund row" ? propsOf(main).Kind : `"${n.name}"`;
+  });
+  return kinds[0] === "header" && kinds.length > 1 && kinds.slice(1).every((x) => x === "row") ? [] : [`${at}: its Funds slot holds ${kinds.join(", ") || "nothing"}, not a header and then rows`];
+}
+
+/** Row 27, in instances: every Order entry instance's slot holds a header, then rows. */
+function orderEntryInstanceProblems(): string[] {
+  const problems: string[] = [];
+  for (const { where, instance } of PLACED["Data/Order entry"]) {
+    const slot = instance.findChild((n) => n.name === "Funds") as FrameNode | null;
+    if (!slot) problems.push(`Data/Order entry: ${where}: no Funds slot`);
+    else problems.push(...slotRowProblems(`Data/Order entry: ${where}`, slot));
+  }
+  if (!PLACED["Data/Order entry"].length) problems.push("Data/Order entry: no instance on any page to read");
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -2139,6 +2714,18 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Data/Expandable detail", problems: detailProblems },
     ...rows("Data/Scenario card"),
     { component: "Data/Scenario card", problems: scenarioCardProblems },
+    ...rows("Data/Processing timeline"),
+    { component: "Data/Processing timeline", problems: timelineProblems },
+    { component: "Data/Processing timeline", problems: timelineInstanceProblems },
+    ...rows("Data/Summary card"),
+    { component: "Data/Summary card", problems: summaryCardProblems },
+    { component: "Data/Summary card", problems: summaryCardInstanceProblems },
+    ...rows("Data/Order fund row"),
+    { component: "Data/Order fund row", problems: orderRowProblems },
+    { component: "Data/Order fund row", problems: orderRowInstanceProblems },
+    ...rows("Data/Order entry"),
+    { component: "Data/Order entry", problems: orderEntryProblems },
+    { component: "Data/Order entry", problems: orderEntryInstanceProblems },
     ...rows("Feedback/Notice"),
     { component: "Feedback/Notice", problems: noticeProblems },
     { component: "Feedback/Notice", problems: noticeInstanceProblems },

@@ -1,0 +1,106 @@
+/* Data/Order entry. Every value is a token. No fill or edge of its own (it sits in a Summary card), filling the width it's
+   given. Its parts stacked:
+   • the header: its items centered on its height, space/8 apart, space/8 below: the date (Body-strong) over the order
+     number (Label, text/muted), then the status at the right;
+   • the funds: the application's Order fund rows in the entry's table (full width, fixed columns, borders separate with
+     no spacing, so the rows' rules take no space). The table keeps at least its four fixed columns and size/160 for the
+     fund (688); in a narrower container the funds scroll sideways, in a group the keyboard reaches (its focus ring 2px
+     focus/ring, inside its edge);
+   • the totals: at least row/totals-height tall, over a 1px border/default rule (an inset shadow, as Figma draws its
+     stroke): Total sold and Net taxable gain, then Est. net tax and the rate at the right; space/16 between the pairs
+     (the rate space/16 after the tax), space/4 between a label (Body, text/muted) and its figure (Body-strong-numeric);
+     the rate Body, text/muted. Narrower than 480 (four readable columns, as the Processing timeline), the tax's pair
+     starts at the left on the line it wraps to;
+   • the settlement: Label, text/muted, wrapping, space/8 above.
+   Only the totals' height comes from the Density collection. */
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.cu-order-entry {
+  color: var(--cu-color-text-primary);
+}
+
+.cu-order-entry__header {
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-8);
+  padding-bottom: var(--cu-space-8);
+}
+
+.cu-order-entry__identity {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cu-order-entry__date,
+.cu-order-entry__number,
+.cu-order-entry__settlement {
+  margin: 0;
+}
+
+.cu-order-entry__number,
+.cu-order-entry__label,
+.cu-order-entry__rate,
+.cu-order-entry__settlement {
+  color: var(--cu-color-text-muted);
+}
+
+.cu-order-entry__funds {
+  overflow-x: auto;
+}
+
+.cu-order-entry__funds:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) * -1);
+}
+
+.cu-order-entry__table {
+  width: 100%;
+  min-width: calc(var(--cu-size-160) + var(--cu-space-8) * 66);
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.cu-order-entry__totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--cu-space-16);
+  min-height: var(--cu-row-totals-height);
+  margin: 0;
+  box-shadow: inset 0 var(--cu-stroke-1) 0 var(--cu-color-border-default);
+}
+
+.cu-order-entry__pair {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cu-space-4);
+  white-space: nowrap;
+}
+
+.cu-order-entry__pair--tax {
+  margin-inline-start: auto;
+}
+
+.cu-order-entry__value {
+  margin: 0;
+}
+
+.cu-order-entry__rate {
+  margin-inline-start: var(--cu-space-12);
+}
+
+.cu-order-entry__settlement {
+  padding-top: var(--cu-space-8);
+}
+
+@container (width < 480px) {
+  .cu-order-entry__pair--tax {
+    margin-inline-start: 0;
+  }
+}

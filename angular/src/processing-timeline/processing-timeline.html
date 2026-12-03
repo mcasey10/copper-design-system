@@ -1,0 +1,21 @@
+<ol class="cu-processing-timeline">
+  @for (step of steps(); track step.number) {
+    <li class="cu-processing-timeline__step" [class.cu-processing-timeline__step--done]="step.done" [attr.aria-current]="step.current ? 'step' : null">
+      <span class="cu-processing-timeline__marker" aria-hidden="true">
+        <span class="cu-processing-timeline__line cu-processing-timeline__line--before"></span>
+        <span class="cu-processing-timeline__mark">
+          @if (step.done) {
+            <svg class="cu-processing-timeline__glyph" viewBox="0 0 16 16" focusable="false"><path fill-rule="evenodd" [attr.d]="check" /></svg>
+          } @else {
+            <span class="cu-processing-timeline__number cu-text-label-strong">{{ step.number }}</span>
+          }
+        </span>
+        <span class="cu-processing-timeline__line cu-processing-timeline__line--after"></span>
+      </span>
+      <span class="cu-processing-timeline__words">
+        <span class="cu-processing-timeline__title cu-text-body-strong"><span class="cu-processing-timeline__state">{{ step.done ? "Done" : "Not yet" }}: </span>{{ step.title }}</span>
+        <span class="cu-processing-timeline__text cu-text-label">{{ step.line }}</span>
+      </span>
+    </li>
+  }
+</ol>

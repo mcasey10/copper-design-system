@@ -43,13 +43,13 @@ export const WithoutIcon: Story = { name: "Without icon", args: { showIcon: fals
 /** The clock icon, for a holding period. */
 export const Clock: Story = { args: { icon: "clock", label: WAIT_AND_SAVE } };
 
-/** An order's statuses: info with the clock while it's processing, success with the check once it's completed. */
+/** An order's statuses: info with the clock while it's processing (the order screens), success with the check once it's executed (the transaction history). */
 export const Statuses: Story = {
   render: () => ({
     template:
       `<div class="cu-story-row">` +
       `<cu-badge tone="${STATUS_BADGES.Processing.tone}" icon="${STATUS_BADGES.Processing.icon}" label="${STATUS_BADGES.Processing.label}"></cu-badge>` +
-      `<cu-badge tone="${STATUS_BADGES.Completed.tone}" icon="${STATUS_BADGES.Completed.icon}" label="${STATUS_BADGES.Completed.label}"></cu-badge>` +
+      `<cu-badge tone="${STATUS_BADGES.Executed.tone}" icon="${STATUS_BADGES.Executed.icon}" label="${STATUS_BADGES.Executed.label}"></cu-badge>` +
       `<cu-badge tone="neutral" icon="info" label="Note"></cu-badge></div>`,
   }),
 };

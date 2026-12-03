@@ -111,7 +111,7 @@ value for the same thing, Reference keeps one.
 |---|---|---|
 | `surface/page` | #FFFFFF | The page |
 | `surface/raised` | #FFFFFF | Cards, dialogs, popovers |
-| `surface/subtle` | #F8F8F8 | Table header rows, account headers |
+| `surface/subtle` | #F8F8F8 | Table header rows, account headers, a neutral summary card's band |
 | `surface/muted` | #FAFAFA | Inactive rows |
 | `surface/inset` | #F8F8F7 | Inset panels, advisory notices |
 | `surface/inset-strong` | #F0F0F0 | The header row of an inset panel |
@@ -120,7 +120,7 @@ value for the same thing, Reference keeps one.
 | `surface/pressed` | #E0E0E0 | A secondary button while it's pressed |
 | `surface/disabled` | #9B9B9B | A disabled primary button |
 | `surface/scrim` | #000000 at 30% | Behind a dialog |
-| `border/default` | #E0E0E0 | Frames, table headers, dialogs |
+| `border/default` | #E0E0E0 | Frames, table headers, cards, dialogs; a processing timeline's rings and line (decorative) |
 | `border/subtle` | #E8E9E9 | Row dividers, card borders |
 | `border/strong` | #040505 | Input fields, secondary buttons, segmented controls |
 | `border/summary` | #C8D8D4 | Dividers in a summary banner (decorative) |
@@ -140,8 +140,8 @@ value for the same thing, Reference keeps one.
 | `accent/beacon` | #007873 | The coach-mark beacon |
 | `focus/ring` | #1255CC | The 2px focus ring |
 | `status/info-surface` | #E8F5F0 | Summary banners and success notices |
-| `status/success-border` | #5DCAA5 | A success notice's edge |
-| `status/success-icon` | #007A00 | The success icon (a check in a ring) |
+| `status/success-border` | #5DCAA5 | A success notice's edge, the rule under a success summary card's band |
+| `status/success-icon` | #007A00 | The success icon (a check in a ring), in a success notice or summary card |
 | `status/warning-surface` | #FFF8E8 | Warning notices, a row that needs attention |
 | `status/warning-accent` | #FFAD00 | The decorative bar on a warning notice, row or dialog |
 | `status/warning-icon` | #A35B00 | The warning icon |
@@ -151,7 +151,7 @@ value for the same thing, Reference keeps one.
 | `status/neutral-icon` | #636969 | The information icon of a neutral notice |
 | `status/neutral-solid` | #717777 | Neutral badges (chosen for Copper, not measured: the muted grey) |
 | `status/info-solid` | #1255CC | Info badges (chosen for Copper, not measured: the link blue) |
-| `status/success-solid` | #007A00 | Success badges (chosen for Copper, not measured: the gain green) |
+| `status/success-solid` | #007A00 | Success badges, a processing timeline's done marks (chosen for Copper, not measured: the gain green) |
 | `finance/gain` | #007A00 | Gains, with + or an up arrow |
 | `finance/loss` | #A8132F | Losses, with − or a down arrow |
 | `finance/toward` | #007A00 | An impact toward the target allocation |

@@ -17,8 +17,9 @@
 //     exposed, so a designer can open it), both centered on the two lines.
 //   • "Fund columns": row/details-height tall, space/16 at its sides, space/8 between its cells, centered: one cell per
 //     column, each a frame holding its heading "Label" (Eyebrow, text/muted), named without a slash or a period: "Fund"
-//     fills the rest; "Amount" 72, "Basis" 40, "Short term" (ST G/L) 56, "Long term" (LT G/L) 56 and "Est tax" (Est.
-//     tax) 48 wide, the figures' headings right-aligned (the coded card's widths, its 8px gaps taken out).
+//     fills the rest; "Amount" 72, "Basis" (headed Method; the layer keeps its name) 48, "Short term" (ST G/L) 56, "Long
+//     term" (LT G/L) 56 and "Est tax" (Est. tax) 48 wide, the figures' headings right-aligned (the coded card's widths,
+//     its 8px gaps taken out; "METHOD" is 47.8 wide in Eyebrow and "Spec ID" 43.8 in Label, so 48).
 //   • "Funds": the slot, vertical, no gap, space/16 at its sides. The set has one SLOT property, "Funds", which both
 //     variants' slots reference; ensureFunds makes them once the set exists, as the Lot details table's. Its default
 //     content is one row per fund of the picture: "Fund 1", "Fund 2", each row/nested-height tall, centered, space/8
@@ -84,7 +85,7 @@ export const FUND_CELLS: { key: FundColumn; name: string; label: string; width?:
   key: c.key,
   name: CELL_NAMES[c.key],
   label: c.label,
-  width: ({ fund: undefined, amount: 72, method: 40, shortTerm: 56, longTerm: 56, estTax: 48 } as Record<FundColumn, number | undefined>)[c.key],
+  width: ({ fund: undefined, amount: 72, method: 48, shortTerm: 56, longTerm: 56, estTax: 48 } as Record<FundColumn, number | undefined>)[c.key],
   right: c.key !== "fund" && c.key !== "method",
 }));
 

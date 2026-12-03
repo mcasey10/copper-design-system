@@ -1,0 +1,38 @@
+<article class="cu-order-entry" [attr.aria-labelledby]="dateId + ' ' + numberId">
+  <div class="cu-order-entry__header">
+    <div class="cu-order-entry__identity">
+      @switch (headingLevel()) {
+        @case (2) {
+          <h2 class="cu-order-entry__date cu-text-body-strong" [id]="dateId">{{ date() }}</h2>
+        }
+        @case (4) {
+          <h4 class="cu-order-entry__date cu-text-body-strong" [id]="dateId">{{ date() }}</h4>
+        }
+        @default {
+          <h3 class="cu-order-entry__date cu-text-body-strong" [id]="dateId">{{ date() }}</h3>
+        }
+      }
+      <p class="cu-order-entry__number cu-text-label" [id]="numberId">{{ numberLabel }} {{ orderNumber() }}</p>
+    </div>
+    <div class="cu-order-entry__status"><ng-content select="[status]" /></div>
+  </div>
+  <div class="cu-order-entry__funds" tabindex="0" role="group" [attr.aria-label]="'Funds sold, ' + numberLabel + ' ' + orderNumber()">
+    <table class="cu-order-entry__table"><ng-content /></table>
+  </div>
+  <dl class="cu-order-entry__totals cu-text-body">
+    <div class="cu-order-entry__pair">
+      <dt class="cu-order-entry__label">{{ labels.totalSold }}</dt>
+      <dd class="cu-order-entry__value cu-text-body-strong-numeric">{{ totalSold() }}</dd>
+    </div>
+    <div class="cu-order-entry__pair">
+      <dt class="cu-order-entry__label">{{ labels.netTaxableGain }}</dt>
+      <dd class="cu-order-entry__value cu-text-body-strong-numeric">{{ netTaxableGain() }}</dd>
+    </div>
+    <div class="cu-order-entry__pair cu-order-entry__pair--tax">
+      <dt class="cu-order-entry__label">{{ labels.estNetTax }}</dt>
+      <dd class="cu-order-entry__value cu-text-body-strong-numeric">{{ estNetTax() }}</dd>
+      <dd class="cu-order-entry__value cu-order-entry__rate">{{ effectiveRate() }} {{ effectiveWord }}</dd>
+    </div>
+  </dl>
+  <p class="cu-order-entry__settlement cu-text-label">{{ settlement() }}</p>
+</article>

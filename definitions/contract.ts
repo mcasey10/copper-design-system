@@ -335,6 +335,43 @@ export const CONTRACT: Record<string, ComponentContract> = {
       },
     ],
   },
+  "Data/Processing timeline": {
+    // An ordered list (<ol>), one item per step, in definitions/words.ts's words. Each mark is a picture (hidden from
+    // screen readers); each step's state is words, hidden on screen ("Done" or "Not yet"), and the first step not done
+    // carries aria-current="step". Progress is the variant property, a step count as text ("1" to "4").
+    members: [{ input: "taxYear", note: "The tax year the last step's line names, such as 2026. Default: the sample's." }],
+  },
+  "Data/Summary card": {
+    // An <article> named by its heading (the Title), as the Scenario card: not a landmark, so a screen with several
+    // cards doesn't fill the landmark list, and the headings give the outline. The Figma slot Content is
+    // the default slot: the card's body. The Message's success sign (success tone) is a picture named "Success".
+    members: [{ input: "headingLevel", note: "The Title's heading level, 2 to 4, where the card sits in the page's outline. Default: 2." }],
+  },
+  "Data/Order fund row": {
+    // A row of the application's table (<tr cu-order-fund-row>; Order entry's table, or the table a screen places it in):
+    // header cells are column headings (th scope="col"), a row's fund cell is its row heading (th scope="row"), and the
+    // total row's "Total" too. In Figma the gain or loss is an exposed Figure; in code it's an input, its color following
+    // its sign. The symbol is a Link (md) with no address: a button that reports fundPress, as the Fund row's.
+    host: "tr",
+    members: [
+      { input: "gainLoss", note: "The gain or loss with its sign and term, such as +$1,322.31 ST. In Figma the exposed Figure's Value; its color follows the sign." },
+      {
+        event: "fundPress",
+        note: "The fund's symbol (a Link) was activated: reported with the fund's symbol, as the Fund row's. The application decides what opens.",
+      },
+    ],
+  },
+  "Data/Order entry": {
+    // An <article> named by its date and order number (the date a heading), as the Summary card and the Scenario card are
+    // named by theirs. The Figma slot Funds is the default slot: the Order fund rows (a header row in a <thead>, the rows
+    // in a <tbody>), inside the entry's own <table>, which scrolls sideways in a narrow container. The totals are a
+    // description list. In Figma the status is an exposed Badge; in code the application places a cu-badge in the status
+    // slot.
+    members: [
+      { slot: "status", note: "The order's status (a cu-badge: Executed, success, with the check), at the right of the date." },
+      { input: "headingLevel", note: "The date's heading level, 2 to 4, where the entry sits in the page's outline. Default: 3 (inside a Summary card's h2)." },
+    ],
+  },
   "Feedback/Notice": {
     // In Figma the action is an exposed Button (link, sm); in code the application places a cu-button in the action slot.
     notInCode: {

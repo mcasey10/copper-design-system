@@ -1,0 +1,36 @@
+@switch (kind()) {
+  @case ("header") {
+    <th scope="col" class="cu-order-fund-row__cell cu-order-fund-row__fund cu-text-label-strong">{{ headings.fund }}</th>
+    <th scope="col" class="cu-order-fund-row__cell cu-order-fund-row__method cu-text-label-strong">{{ headings.method }}</th>
+    <th scope="col" class="cu-order-fund-row__cell cu-order-fund-row__amount cu-order-fund-row__number cu-text-label-strong">{{ headings.amount }}</th>
+    <th scope="col" class="cu-order-fund-row__cell cu-order-fund-row__gain cu-order-fund-row__number cu-text-label-strong">{{ headings.gainLoss }}</th>
+    @if (showEstTax()) {
+      <th scope="col" class="cu-order-fund-row__cell cu-order-fund-row__tax cu-order-fund-row__number cu-text-label-strong">{{ headings.estTax }}</th>
+    }
+  }
+  @case ("total") {
+    <th scope="row" class="cu-order-fund-row__cell cu-order-fund-row__fund cu-text-body-strong">{{ totalLabel }}</th>
+    <td class="cu-order-fund-row__cell cu-order-fund-row__method"></td>
+    <td class="cu-order-fund-row__cell cu-order-fund-row__amount cu-order-fund-row__number cu-text-body-strong-numeric">{{ amount() }}</td>
+    <td class="cu-order-fund-row__cell cu-order-fund-row__gain"></td>
+    @if (showEstTax()) {
+      <td class="cu-order-fund-row__cell cu-order-fund-row__tax"></td>
+    }
+  }
+  @default {
+    <th scope="row" class="cu-order-fund-row__cell cu-order-fund-row__fund">
+      <span class="cu-order-fund-row__fund-stack">
+        <cu-link class="cu-order-fund-row__symbol" size="md" [label]="symbol()" (press)="fundPress.emit(symbol())" />
+        <span class="cu-order-fund-row__fund-name cu-text-caption" [attr.title]="fundName()">{{ fundName() }}</span>
+      </span>
+    </th>
+    <td class="cu-order-fund-row__cell cu-order-fund-row__method cu-order-fund-row__muted cu-text-body">{{ method() }}</td>
+    <td class="cu-order-fund-row__cell cu-order-fund-row__amount cu-order-fund-row__number cu-text-body-strong-numeric">{{ amount() }}</td>
+    <td class="cu-order-fund-row__cell cu-order-fund-row__gain cu-order-fund-row__number">
+      <cu-figure size="medium" [direction]="direction()" [value]="gainLoss()" />
+    </td>
+    @if (showEstTax()) {
+      <td class="cu-order-fund-row__cell cu-order-fund-row__tax cu-order-fund-row__number cu-text-body-numeric">{{ estTax() }}</td>
+    }
+  }
+}

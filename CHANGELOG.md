@@ -312,3 +312,48 @@ and versions follow [Semantic Versioning](https://semver.org/).
   `primary`, leaving the dialog open. Too tall for the window, its content scrolls between the title and the buttons.
   The Warning icon contrast rule gains `surface/raised`. A library check reads the variants, their nested Buttons, the
   slot and the warning bar, and every instance.
+- Processing timeline (Data): what happens to an order after it's placed, Progress (1 to 4 steps done), no properties.
+  Four steps side by side (`processingSteps()` in definitions/words.ts: submitted, executed at the day's price, settled,
+  lot records updated, the settlement time and tax year the sample's), each a 24px mark over its title (Body-strong,
+  text/primary) and a line (Label, text/muted), a thin `border/default` line joining the marks: done, the
+  `status/success-solid` fill with a white check; not yet, a `border/default` ring with the step's number. It fills the
+  width it's given (800 in Figma, not a token), the same in both densities. In Angular `cu-processing-timeline`, an
+  ordered list: each step's state in words for screen readers, the first step not done `aria-current="step"`; it takes
+  `taxYear`; narrower than 480 (four of `size/120`), the steps stack, one per line. A new contrast rule, Step marks
+  (`status/success-solid` on `surface/raised`, 3:1 for shapes). A library check reads the variants and every instance's
+  marks.
+- Summary card (Data): a card with a header band over its content, Tone (neutral / success), Title, Detail, Show detail,
+  Message, Show message (both off) and the slot Content. `surface/raised`, `radius/md`, a `border/default` edge; the band
+  at least `row/nested-height` tall, `surface/subtle` over `border/subtle`, or in the success tone `status/info-surface`
+  over `status/success-border` with the success sign before the message. It fills the width it's given (560 in Figma,
+  not a token). In Angular `cu-summary-card`, an article named by its heading (`headingLevel` 2 to 4), as the Scenario
+  card (not a landmark); given too little room, the detail moves under the title. A library check reads the variants,
+  the slot and every instance.
+- Order fund row (Data): one row of an order's fund table, the same on Review order, Order submitted and each
+  transaction history entry. Kind (header / row / total), Symbol, Fund name, Method, Amount, Est tax and Show est tax
+  (on). The headings Fund, Method, Amount, Gain/loss, Est. tax (Label-strong on `surface/subtle` between `border/default`
+  rules); a row's symbol a Link (md) over its name (Caption, muted, truncating), the method muted, the amount bold, the
+  gain or loss a Figure colored by its sign (exposed in Figma), the estimated tax; the total's "Total" and amount on
+  `surface/muted`. Method 120, Amount 128, Gain/loss 168, Est. tax 112, Fund the rest; the heights `row/header-height`,
+  `row/nested-height` and `row/totals-height`. In Angular `tr[cu-order-fund-row]`, a real table row (headings th
+  `scope="col"`, the fund the row's heading), reporting `fundPress`. A library check reads the variants and every
+  instance's Figure.
+- Order entry (Data): one order in the transaction history, a single component: its date (Body-strong) over its order
+  number, its status (a Badge, exposed in Figma: Executed), the slot Funds (Order fund rows: the header, then one per
+  fund), a totals line (Total sold and Net taxable gain, then Est. net tax and the effective rate at the right, over a
+  `border/default` rule, at least `row/totals-height` tall) and where the proceeds settle. Date, Order number, Total sold,
+  Net taxable gain, Est net tax, Effective rate and Settlement. It fills the width it's given (800 in Figma, not a
+  token). In Angular `cu-order-entry`, an article named by its date (a heading, `headingLevel` 2 to 4, 3 by default) and
+  its order number, the status in its `status` slot, the rows in its own table, the totals a description list; in a
+  container narrower than its table (688) the funds scroll sideways, and narrower than 480 the tax's pair wraps to the
+  left. A library check reads the component, its slot's rows and every instance.
+- Words follow the sale's state: "order" from Review order through Order submitted, "transaction" in the transaction
+  history (it lists recorded transactions, each an executed sell order). The reference is the order number everywhere:
+  the sample's is ORD-000123 (was TXN-000123; `check:sample-data` wants ORD- and six digits), and the success notice
+  says "Order number ORD-000123" (was "Confirmation # TXN-000123"). The order screens' status stays Processing; the
+  history's is Executed (success, the check; was Completed), since an order executes at once while settlement is still
+  1–2 business days away. The sample history is entries (`historyValues().entries`: the date, the order number, the
+  status, the fund rows, the totals), and words.ts gains `orderEntries()`.
+- The cost basis method is labeled "Method" everywhere: the Fund row's label (was "Cost basis method") and the Scenario
+  card's column heading (was "Basis"), as the Order fund row's. The Scenario card's method column is 48 wide in Figma
+  (was 40): "METHOD" is 47.8 wide in its heading style, and "Spec ID" 43.8 in its value's.

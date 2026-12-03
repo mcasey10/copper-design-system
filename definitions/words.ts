@@ -1,8 +1,13 @@
 // The words Copper's previews and stories show in the Segmented control, the Kebab menu, the Expandable detail (the
-// breakdown, the Summary banner's and each Scenario card's) and the success Notice. Plain data, shared by the Figma plugin (the Components page's previews) and the Angular stories. Every
-// figure comes from definitions/sample.ts: the automated sale's breakdown and the sample order's confirmation.
+// breakdown, the Summary banner's and each Scenario card's), the success Notice, the Processing timeline, the Summary
+// card, the Order entry and the Order fund row; and the labels several components share (the method's, the order
+// number's). Plain data, shared by the Figma plugin (the Components page's previews) and the Angular stories. Every
+// figure comes from definitions/sample.ts: the automated sale's breakdown, the sample order and the history.
+// The words follow the sale's state: "order" from Review order through the Order submitted screen; the
+// transaction history keeps "transaction" (it lists recorded transactions, each an executed sell order); the
+// reference is the order number everywhere.
 
-import { orderValues } from "./sample";
+import { historyValues, orderValues, SETTLEMENT, TAX_YEAR } from "./sample";
 
 /** A Segmented control's two options and its group's accessible name. */
 export interface Choice {
@@ -64,17 +69,87 @@ export function breakdownLines(v: BreakdownFigures = orderValues()): BreakdownLi
   ];
 }
 
-/** The success notice for the sample order: placed, processing, its confirmation number, settlement and account. */
+/** The success notice for the sample order: placed, processing, its order number, settlement and account. */
 export function orderPlaced(): { title: string; body: string } {
   const o = orderValues();
   return {
-    title: `Your sell order has been placed and is being processed. Confirmation # ${o.reference}`,
+    title: `Your sell order has been placed and is being processed. Order number ${o.reference}`,
     body: `Estimated settlement: ${o.settlement} · Proceeds to ${o.account} settlement fund`,
   };
 }
 
-/** An order's status as a badge (the Badge previews show both): label, tone and icon. */
+/** One step of the Processing timeline: its title and the line under it. */
+export interface ProcessingStep {
+  title: string;
+  line: string;
+}
+
+/**
+ * The Processing timeline's four steps, in ORDER_STEPS's order (definitions/sample.ts): submitted, executed at the day's
+ * price, settled, lot records updated. The settlement time is the sample's; the tax year the last line names is an input
+ * in code, the sample's by default.
+ */
+export function processingSteps(taxYear: string = TAX_YEAR): readonly ProcessingStep[] {
+  return [
+    { title: "Order submitted", line: "Sell order placed and confirmed" },
+    { title: "Execution at the day's price", line: "Trades execute at the next available price" },
+    { title: "Settlement", line: `Proceeds settle in ${SETTLEMENT}` },
+    { title: "Tax lot update", line: `Lot records updated for the ${taxYear} tax year` },
+  ];
+}
+
+/**
+ * The Summary card's sample words, for the previews and stories: the order's summary (its account as the Detail), the
+ * tax summary (success: what the sale saved against selling the oldest lots first), and what happens next (the
+ * Processing timeline).
+ */
+export function summaryCards() {
+  const o = orderValues();
+  return {
+    order: { title: "Order summary", detail: o.account },
+    tax: { title: "Tax summary", message: `You saved an estimated ${o.savedVsFifo} against selling the oldest lots first.` },
+    next: { title: "What happens next" },
+  };
+}
+
+/**
+ * An order's status as a badge (the Badge previews show both): label, tone and icon. Processing on the order screens;
+ * Executed in the transaction history (definitions/sample.ts, ORDER_STATUS and HISTORY_STATUS).
+ */
 export const STATUS_BADGES = {
   Processing: { label: "Processing", tone: "info", icon: "clock" },
-  Completed: { label: "Completed", tone: "success", icon: "check" },
+  Executed: { label: "Executed", tone: "success", icon: "check" },
 } as const;
+
+/**
+ * The cost basis method's label wherever a fund's method is shown: the Fund row, the Scenario card's fund list and the
+ * Order fund row: one label for the three.
+ */
+export const METHOD_LABEL = "Method";
+
+/** The Order fund row's column headings, left to right, and its total row's label. */
+export const ORDER_FUND_HEADINGS = { fund: "Fund", method: METHOD_LABEL, amount: "Amount", gainLoss: "Gain/loss", estTax: "Est. tax" } as const;
+export const ORDER_TOTAL_LABEL = "Total";
+
+/** The order number's label, wherever the reference is labeled. */
+export const ORDER_NUMBER_LABEL = "Order number";
+
+/**
+ * The transaction history's entries, for the Order entry's previews and stories: each order's date, its order number
+ * (labeled), its status badge (Executed), its fund rows, its totals line (Total sold, Net taxable gain, then at the
+ * right the estimated net tax and the effective rate) and where its proceeds settle.
+ */
+export function orderEntries() {
+  return historyValues().entries.map((e) => ({
+    date: e.date,
+    reference: e.reference,
+    status: STATUS_BADGES.Executed,
+    rows: e.rows,
+    totals: { totalSold: e.totalSold, netTaxableGain: e.netTaxableGain, estNetTax: e.estNetTax, effectiveRate: e.effectiveRate },
+    settlement: `Proceeds settle to the ${e.account} settlement fund · ${SETTLEMENT}`,
+  }));
+}
+
+/** The Order entry's totals' labels, and the word after the effective rate ("0.26% effective"). */
+export const ORDER_TOTALS_LABELS = { totalSold: "Total sold", netTaxableGain: "Net taxable gain", estNetTax: "Est. net tax" } as const;
+export const EFFECTIVE_WORD = "effective";

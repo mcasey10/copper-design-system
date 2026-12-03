@@ -1,0 +1,95 @@
+/* Data/Summary card. Every value is a token. A card on surface/raised with a 1px border/default edge and radius/md,
+   clipping its content to its corners, no shadow, filling the width it's given. Its parts stacked:
+   • the band: at least row/nested-height tall (48; 40 in Compact), space/8 above and below and space/16 at its sides,
+     over a 1px rule (an inset shadow, inside the band as Figma draws its stroke, so a band with a message is 60 tall in
+     both), its items centered on its height, space/8 apart: the heading (the title in Body-strong,
+     truncating in one line, then the message, space/4 under it) and the detail at the right (Body, never truncated).
+     The heading takes the room the detail leaves, down to size/200; given less, the detail moves under it (space/4
+     below), left-aligned. Neutral: surface/subtle over border/subtle. Success: status/info-surface over
+     status/success-border, the success notice's surface and edge. The message: Body, wrapping, text/primary; in the
+     success tone after the success sign (size/16, status/success-icon, in a frame one line tall: space/2 above and
+     below), space/4 apart, so the green is never the only sign.
+   • the content: the application's, space/16 inside, its items space/12 apart.
+   The band's height comes from the Density collection; nothing else follows the Density mode. */
+:host {
+  display: block;
+}
+
+.cu-summary-card {
+  box-sizing: border-box;
+  overflow: hidden;
+  border: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  border-radius: var(--cu-radius-md);
+  background: var(--cu-color-surface-raised);
+  color: var(--cu-color-text-primary);
+}
+
+.cu-summary-card__header {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cu-space-4) var(--cu-space-8);
+  min-height: var(--cu-row-nested-height);
+  padding: var(--cu-space-8) var(--cu-space-16);
+  box-shadow: inset 0 calc(-1 * var(--cu-stroke-1)) 0 var(--cu-color-border-subtle);
+  background: var(--cu-color-surface-subtle);
+}
+
+.cu-summary-card--success .cu-summary-card__header {
+  box-shadow: inset 0 calc(-1 * var(--cu-stroke-1)) 0 var(--cu-color-status-success-border);
+  background: var(--cu-color-status-info-surface);
+}
+
+.cu-summary-card__heading {
+  display: flex;
+  flex: 1 1 var(--cu-size-200);
+  flex-direction: column;
+  gap: var(--cu-space-4);
+  min-width: 0;
+}
+
+.cu-summary-card__title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cu-summary-card__message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cu-space-4);
+  margin: 0;
+}
+
+.cu-summary-card__icon {
+  flex: none;
+  display: flex;
+  padding: var(--cu-space-2) 0;
+}
+
+.cu-summary-card__glyph {
+  display: block;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: var(--cu-color-status-success-icon);
+}
+
+.cu-summary-card__message-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.cu-summary-card__detail {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.cu-summary-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-12);
+  padding: var(--cu-space-16);
+}

@@ -645,14 +645,19 @@ export function allocationPictures() {
 
 /** An order's steps, in order (the Processing timeline). */
 export const ORDER_STEPS = ["submitted", "executed", "settled", "lots updated"] as const;
-/** An order's status by how many of its steps are done: processing until the last is done. */
-export const orderStatus = (progress: number) => (progress >= ORDER_STEPS.length ? "Completed" : "Processing");
+/** The order's status on the order screens, whatever its progress: "Processing", the one word they use. */
+export const ORDER_STATUS = "Processing";
+/**
+ * Each order's status in the transaction history: "Executed". The application treats a submitted order as executed at
+ * once, while settlement is still 1–2 business days away, so "Completed" would overstate it.
+ */
+export const HISTORY_STATUS = "Executed";
 /**
  * The sample order: the recommended scenario, placed on the pinned date. That date is a Saturday, so the order executes
  * at the next price, on Monday, and settles 1–2 business days later; no screen shows an execution or settlement date.
- * One step is done (submitted).
+ * One step is done (submitted). Its reference is its order number, assigned at submission: ORD- and six digits.
  */
-export const ORDER = { reference: "TXN-000123", placed: SAMPLE_AS_OF, scenario: "recommended", progress: 1 } as const satisfies { reference: string; placed: string; scenario: ScenarioKey; progress: number };
+export const ORDER = { reference: "ORD-000123", placed: SAMPLE_AS_OF, scenario: "recommended", progress: 1 } as const satisfies { reference: string; placed: string; scenario: ScenarioKey; progress: number };
 /** How long settlement takes, as every screen says it. */
 export const SETTLEMENT = "1–2 business days";
 
@@ -671,7 +676,7 @@ export function fifoPicks(picks: readonly Pick[]): Pick[] {
   return out;
 }
 
-/** The order's values and its outcome (Order Confirmation, Execution Summary, the Success notice, the Processing timeline). */
+/** The order's values and its outcome (Review order, Order submitted, the Success notice, the Processing timeline). */
 export function orderValues() {
   const sc: Scenario = SCENARIOS[ORDER.scenario];
   const picks = sc.picks;
@@ -687,7 +692,7 @@ export function orderValues() {
     rows: saleRows(picks, sc.methods),
     ...taxSummary(picks),
     grossProceeds: dollars(amount), netProceeds: dollars(amount - tax),
-    settlement: SETTLEMENT, progress: ORDER.progress, status: orderStatus(ORDER.progress),
+    settlement: SETTLEMENT, progress: ORDER.progress, status: ORDER_STATUS,
     portfolioAfter: dollars(portfolioBalance() - amount),
     mixBefore: byClass(m.current, percent1), mixAfter: byClass(m.after, percent1), mixTarget: byClass(m.target, percent1),
     ytdShortTermAfter: dollars(YTD_REALIZED.shortTerm + g.shortTerm), ytdLongTermAfter: dollars(YTD_REALIZED.longTerm + g.longTerm),
@@ -698,13 +703,17 @@ export function orderValues() {
 
 /** The history: the orders placed, newest first. The sample has one, the order. */
 export const HISTORY = [ORDER] as const;
-/** The Transaction rows' values, and the history's summary: the year's realized gains and the tax on the sales listed. */
+/**
+ * The transaction history's values: one entry per order (the Order entry: its date, order number and status, its funds
+ * as Order fund rows, its totals and the account its proceeds settle to), and the history's summary: the year's
+ * realized gains and the tax on the sales listed.
+ */
 export function historyValues() {
   const o = orderValues();
   return {
-    rows: HISTORY.map(() => ({
-      date: o.placed, reference: o.reference, account: o.account,
-      funds: o.rows.map((r) => r.symbol).join(", "), amount: o.total, estTax: o.totalTax, status: o.status,
+    entries: HISTORY.map(() => ({
+      date: o.placed, reference: o.reference, status: HISTORY_STATUS, account: o.account,
+      rows: o.rows, totalSold: o.total, netTaxableGain: o.netTaxableGain, estNetTax: o.totalTax, effectiveRate: o.effectiveRate,
     })),
     taxYear: TAX_YEAR, taxBracket: RATES_LINE,
     ytdShortTerm: o.ytdShortTermAfter, ytdLongTerm: o.ytdLongTermAfter,

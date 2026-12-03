@@ -200,6 +200,25 @@
   width: var(--cu-size-320);
 }
 
+/* Four columns of size/120: the narrowest a Processing timeline stays across (narrower, its steps stack). */
+.cu-story-width-480 {
+  width: calc(var(--cu-size-120) * 4);
+}
+
+/* A Summary card's Figma width. */
+.cu-story-width-560 {
+  width: var(--cu-size-560);
+}
+
+/* A line of a Summary card's sample content: its words and its figure at either end, row/details-height tall. */
+.cu-story-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cu-space-8);
+  min-height: var(--cu-row-details-height);
+}
+
 .cu-story-scroll {
   overflow-x: auto;
 }

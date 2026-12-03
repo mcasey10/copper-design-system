@@ -113,7 +113,8 @@ const content = {
         "with the component's variants and properties.",
       Data:
         "Badge, Figure, the lot table (Lot detail header, Lot detail row, Lot details table, Lot detail totals), Details " +
-        "row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail and Scenario card. Badge (Tone × Icon) is a short uppercase label on a solid fill that flags a " +
+        "row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, " +
+        "Processing timeline, Summary card, Order fund row and Order entry. Badge (Tone × Icon) is a short uppercase label on a solid fill that flags a " +
         "condition or a status of a row or a value, 20px tall in both densities. Figure (Direction × Size) is a figure colored by " +
         "what it means, a gain or loss by its sign or an impact against the target, nested and exposed in the rows. Fund " +
         "row (Mode) is one fund in a " +
@@ -130,6 +131,14 @@ const content = {
         "summary ending with Breakdown under the total, its mix as three bars over a table whose headings carry " +
         "the legend's dots, its narrative in a Notice, and its actions; each variant shows the system " +
         "recommendation's figures, so edit a copy's words on the instance and place its rows in the slot. " +
+        "Processing timeline (Progress) is what happens to an order after it's placed, four steps side by side, the " +
+        "ones done marked with a check and the rest a ring with its number; edit its words on the instance. Summary " +
+        "card (Tone) is a card with a header band, its title, an optional detail at the right and an optional message " +
+        "under the title (with the success sign in the success tone), over its content (a slot). Order fund row (Kind) " +
+        "is one row of an order's fund table: its headings, one fund sold (its gain or loss a Figure, exposed) or the " +
+        "total; Show est tax shows the last column. Order entry is one order in the transaction history: its date and " +
+        "order number, its status (a Badge, exposed), its funds (a slot of Order fund rows), its totals and where its " +
+        "proceeds settle. All four fill the width they're given, so resize an instance. " +
         "The rows' heights and paddings follow the Density mode; their column widths don't. Each usage note starts with " +
         "the component's variants and properties.",
       Feedback:
@@ -187,7 +196,7 @@ const content = {
           ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing, Size and Density (Default and Compact)."],
           ["Text styles", "Every text style, in one font family."],
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
-          ["Components", "Button, Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Notice, Coach mark, Popover and Dialog, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
+          ["Components", "Button, Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Processing timeline, Summary card, Order fund row, Order entry, Notice, Coach mark, Popover and Dialog, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
           ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
         ],
       },

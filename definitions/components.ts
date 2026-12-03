@@ -263,6 +263,53 @@ const DEFINITIONS = {
     variants: { Mode: ["automated", "manual"] },
     properties: [text("Name", "Scenario 1"), text("Account name", "Taxable brokerage"), text("Account number", "...4782"), slot("Funds")],
   },
+  // 4 variants. What happens to an order after it's placed: four steps side by side (definitions/words.ts: submitted,
+  // executed at the day's price, settled, lot records updated), each a 24px mark over its title and a line. Progress is
+  // how many steps are done (1 to 4; an order on screen has been submitted): a done step's mark is the success fill with
+  // a check, a step not done yet a ring with its number, so fill and shape differ, never color alone. A thin line joins
+  // the marks. No properties: the steps' words are the process, the same for every order; in Figma they are text layers,
+  // edited in place on an instance; code takes the tax year. It fills the width it's given; in code, narrower than four
+  // readable columns, the steps stack. The same in both densities.
+  "Data/Processing timeline": {
+    variants: { Progress: ["1", "2", "3", "4"] },
+    properties: [],
+  },
+  // 2 variants. A card with a header band over its content (a slot), for the summaries of an order's screens. Tone sets
+  // the band: neutral (surface/subtle) or success (the success notice's surface and edge), for good news. Title is the
+  // band's heading; Detail (Show detail) sits at its right, such as an account; Message (Show message) is a line under the
+  // title, with the success sign in the success tone, so the tone is never told by color alone. The card fills the width
+  // it's given. Its band's height follows the Density mode.
+  "Data/Summary card": {
+    variants: { Tone: ["neutral", "success"] },
+    properties: [
+      text("Title", "Card title"), text("Detail", "Card detail"), bool("Show detail", false), text("Message", "Card message"),
+      bool("Show message", false), slot("Content"),
+    ],
+  },
+  // 3 variants. One row of an order's fund table, the same on Review order, Order submitted and each transaction history
+  // entry. Kind: header (the column headings), row (one fund sold: its symbol, drawn as a Link, over its name; the
+  // method; the amount; the gain or loss, a nested Figure, exposed, its color by sign and its sign and term in the text;
+  // the estimated tax) or total (Total and the amount sold). Show est tax shows the last column (off on Order submitted,
+  // which gives no tax per fund). A property with no layer in a variant does nothing there. Figures are right-aligned,
+  // tabular and never truncated; the fund's name truncates. The rows' heights follow the Density mode.
+  "Data/Order fund row": {
+    variants: { Kind: ["header", "row", "total"] },
+    properties: [
+      text("Symbol", "SYMBL"), text("Fund name", "Fund name"), text("Method", "MinTax"), text("Amount", "$0.00"), text("Est tax", "$0.00"),
+      bool("Show est tax", true),
+    ],
+  },
+  // A single component. One order in the transaction history: its date over its order number, its status (a Badge,
+  // exposed in Figma: Executed), its funds (a slot of Order fund rows: the header, then a row per fund), its totals line
+  // (Total sold and Net taxable gain, then at the right Est. net tax and the effective rate) and where its proceeds
+  // settle. It fills the width it's given; in code, in a narrow container the totals wrap and the funds scroll sideways.
+  "Data/Order entry": {
+    variants: {},
+    properties: [
+      text("Date", "01/01/2000"), text("Order number", "ORD-000000"), text("Total sold", "$0.00"), text("Net taxable gain", "$0.00"),
+      text("Est net tax", "$0.00"), text("Effective rate", "0.00%"), text("Settlement", "Settlement details"), slot("Funds"),
+    ],
+  },
   // 3 variants. A message about the page or the task, above the content it's about. Tone sets the surface, the bar or
   // border and the icon: warning (the warning sign, such as the degraded-mode notice), neutral (the information sign,
   // such as an advisory note) or success (a check in a ring, such as an order placed). The icon is never the only sign:
