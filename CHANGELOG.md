@@ -354,6 +354,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
   history's is Executed (success, the check; was Completed), since an order executes at once while settlement is still
   1–2 business days away. The sample history is entries (`historyValues().entries`: the date, the order number, the
   status, the fund rows, the totals), and words.ts gains `orderEntries()`.
-- The cost basis method is labeled "Method" everywhere: the Fund row's label (was "Cost basis method") and the Scenario
-  card's column heading (was "Basis"), as the Order fund row's. The Scenario card's method column is 48 wide in Figma
-  (was 40): "METHOD" is 47.8 wide in its heading style, and "Spec ID" 43.8 in its value's.
+- The cost basis method is labeled "Method" where a column is narrow: the Scenario card's column heading (was "Basis"),
+  as the Order fund row's. The Fund row has room and keeps "Cost basis method". The Scenario card's method column is
+  48 wide in Figma (was 40): "METHOD" is 47.8 wide in its heading style, and "Spec ID" 43.8 in its value's.

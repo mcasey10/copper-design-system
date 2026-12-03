@@ -22,7 +22,7 @@
 //              (dollars, sm, no label or helper), exposed, shown by Show sell amount input (default on): one or the
 //              other, as a Figma boolean can only show a layer, never hide one and show another
 //   Sell all shares  active: a Checkbox, "Sell all shares", exposed
-//   Cost basis "Method" (Eyebrow) over the method (Body-strong; text/muted in automated), with an "Edit" link
+//   Cost basis "Cost basis method" (Eyebrow) over the method (Body-strong; text/muted in automated), with an "Edit" link
 //              button in active                                                                  automated, active
 //   Short term gains, Long term gains  a label (Eyebrow) over a Figure (medium: Body-strong-numeric), exposed, its
 //              direction gain or loss by the figure's sign (none by default)                     automated, active
@@ -67,7 +67,7 @@ export const COLUMNS: { name: string; width?: number; align: "MIN" | "MAX"; tigh
 /** The eyebrow label of each labeled cell (the Eyebrow style shows it uppercase). */
 const LABELS: Record<string, string> = {
   "Sell amount": "Sell amount",
-  "Cost basis": "Method", // one label for the method, as the Scenario card's and the Order fund row's
+  "Cost basis": "Cost basis method", // the full label, as the cell has room; narrower places say "Method" (words.ts)
   "Short term gains": "Est. ST gains",
   "Long term gains": "Est. LT gains",
   Tax: "Est. tax",

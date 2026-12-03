@@ -122,8 +122,8 @@ export const STATUS_BADGES = {
 } as const;
 
 /**
- * The cost basis method's label wherever a fund's method is shown: the Fund row, the Scenario card's fund list and the
- * Order fund row: one label for the three.
+ * The cost basis method's short label, where a column is too narrow for the full one: the Scenario card's fund list and
+ * the Order fund row. The Fund row has room and says "Cost basis method".
  */
 export const METHOD_LABEL = "Method";
 
