@@ -24,6 +24,7 @@ export { ProcessingTimeline } from "./processing-timeline/processing-timeline";
 export { SummaryCard } from "./summary-card/summary-card";
 export { OrderFundRow } from "./order-fund-row/order-fund-row";
 export { OrderEntry } from "./order-entry/order-entry";
+export { AccountGroup } from "./account-group/account-group";
 export { Notice } from "./notice/notice";
 export { CoachMark } from "./coach-mark/coach-mark";
 export { Popover } from "./popover/popover";

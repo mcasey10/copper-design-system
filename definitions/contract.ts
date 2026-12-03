@@ -372,6 +372,41 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { input: "headingLevel", note: "The date's heading level, 2 to 4, where the entry sits in the page's outline. Default: 3 (inside a Summary card's h2)." },
     ],
   },
+  "Data/Account group": {
+    // <cu-account-group>: the band, then the funds. The radio is a native radio drawn as Copper's Radio, named by the
+    // account's name and "ending in" its number's digits, described by the badge, the mix and the balance; the parent
+    // gives every account of one list the same name and wraps them in a radiogroup (role radiogroup, named, such as
+    // Accounts), so Tab stops on the selected account and the arrow keys move and select. A click anywhere on the band but
+    // the chevron selects too. selected (the variant property Selected) and selectedChange, and expanded (Expanded) and
+    // expandedChange, form two two-way pairs: in Angular two model()s, [(selected)] and [(expanded)]. Selecting reports
+    // both (selected, then expanded true); when the parent then unselects the account selected before, that one closes
+    // and reports expanded false. The chevron is a native button with aria-expanded and aria-controls, named "Funds in"
+    // and the account's name. The Figma slot Funds is the default slot: a Fund table header in a <thead> and the Fund rows
+    // (each a <tbody>), inside the group's own table, which scrolls sideways in a narrow container, hidden while closed.
+    // Read only: no radio input; the circle is a picture with role radio, checked or not, which no key or click changes,
+    // and the parent's radiogroup carries aria-readonly="true", so screen readers announce the list as read-only. In
+    // Figma the badge is an exposed Badge; in code the application places a cu-badge in the badge slot.
+    notInCode: {
+      "Show badge": "In code the application places a Badge in the band's badge slot, or doesn't.",
+    },
+    members: [
+      {
+        event: "selectedChange",
+        note:
+          "The user selected this account: a click on the band (not the chevron) or the radio, or an arrow key in its group " +
+          "(always true). Never while read only. The user can't unselect an account: selecting another one does, which the " +
+          "parent sets.",
+      },
+      {
+        event: "expandedChange",
+        note:
+          "The account's funds opened or closed: the chevron (a click, Enter or Space), selecting the account (true), or the " +
+          "parent unselecting it (false).",
+      },
+      { input: "name", note: "The group's name: every account of one list shares it, so the arrow keys move between them." },
+      { slot: "badge", note: "The account's badge (a cu-badge, such as the traditional IRA's remaining RMD), after its number." },
+    ],
+  },
   "Feedback/Notice": {
     // In Figma the action is an exposed Button (link, sm); in code the application places a cu-button in the action slot.
     notInCode: {

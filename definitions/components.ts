@@ -310,6 +310,24 @@ const DEFINITIONS = {
       text("Est net tax", "$0.00"), text("Effective rate", "0.00%"), text("Settlement", "Settlement details"), slot("Funds"),
     ],
   },
+  // 2 × 2 × 2 × 3 = 24 variants. One account in a screen's list of accounts: its band over its funds; a screen stacks
+  // one per account. The band: a radio that selects the account, its name, its masked number, an optional badge (such
+  // as the traditional IRA's remaining RMD), its mix and its balance, and a chevron that opens and closes its funds (a
+  // slot, shown only when Expanded). Selected is the radio's value and Expanded the funds', as the Radio's Checked and
+  // the Details row's Expanded; selecting an account also opens it, and the one selected before closes. Read only (the
+  // lot page): the same look, the radio drawn but not a control. State is the pointer or the keyboard on the band's
+  // first control: the radio when it selects (its circle tints on hover, its ring on focus), the chevron when read only
+  // (its round area on hover, its ring on focus). Show chevron (on) shows the chevron: the sale pages turn it off, so
+  // only the selected account's funds show. Account name and Account number are two properties, as the Scenario card's,
+  // so the name can shorten and the number never does; the defaults are the taxable account's (definitions/sample.ts).
+  // The band's height and sides follow the Density mode.
+  "Data/Account group": {
+    variants: { Selected: ["false", "true"], Expanded: ["false", "true"], "Read only": ["false", "true"], State: ["default", "hover", "focus"] },
+    properties: [
+      text("Account name", "Taxable brokerage"), text("Account number", "...4782"), text("Allocation", "72% Stocks / 11% Bonds / 16% Reserves"),
+      text("Balance", "$513,802.40"), bool("Show badge", false), bool("Show chevron", true), slot("Funds"),
+    ],
+  },
   // 3 variants. A message about the page or the task, above the content it's about. Tone sets the surface, the bar or
   // border and the icon: warning (the warning sign, such as the degraded-mode notice), neutral (the information sign,
   // such as an advisory note) or success (a check in a ring, such as an order placed). The icon is never the only sign:

@@ -1,13 +1,14 @@
 // The words Copper's previews and stories show in the Segmented control, the Kebab menu, the Expandable detail (the
 // breakdown, the Summary banner's and each Scenario card's), the success Notice, the Processing timeline, the Summary
-// card, the Order entry and the Order fund row; and the labels several components share (the method's, the order
-// number's). Plain data, shared by the Figma plugin (the Components page's previews) and the Angular stories. Every
-// figure comes from definitions/sample.ts: the automated sale's breakdown, the sample order and the history.
+// card, the Order entry, the Order fund row and the Account group; and the labels several components share (the
+// method's, the order number's). Plain data, shared by the Figma plugin (the Components page's previews) and the Angular
+// stories. Every figure comes from definitions/sample.ts: the automated sale's breakdown, the sample order, the history
+// and the accounts.
 // The words follow the sale's state: "order" from Review order through the Order submitted screen; the
 // transaction history keeps "transaction" (it lists recorded transactions, each an executed sell order); the
 // reference is the order number everywhere.
 
-import { historyValues, orderValues, SETTLEMENT, TAX_YEAR } from "./sample";
+import { accountValues, historyValues, orderValues, SETTLEMENT, TAX_YEAR } from "./sample";
 
 /** A Segmented control's two options and its group's accessible name. */
 export interface Choice {
@@ -153,3 +154,17 @@ export function orderEntries() {
 /** The Order entry's totals' labels, and the word after the effective rate ("0.26% effective"). */
 export const ORDER_TOTALS_LABELS = { totalSold: "Total sold", netTaxableGain: "Net taxable gain", estNetTax: "Est. net tax" } as const;
 export const EFFECTIVE_WORD = "effective";
+
+/**
+ * An Account group's words that only screen readers hear: the radio's name says "ending in" and the number's digits
+ * (a screen reader reads "...4782" as dots), and the chevron and the funds are "Funds in" and the account's name.
+ */
+export const ACCOUNT_WORDS = { endingIn: "ending in", fundsIn: "Funds in" } as const;
+
+/** An account's badge: the traditional IRA's remaining RMD, a deadline to act on (warning, the clock). */
+export const ACCOUNT_BADGE = { tone: "warning", icon: "clock" } as const;
+
+/** The three accounts' bands, in the order a screen lists them: name, masked number, mix, balance and badge (sample.ts). */
+export function accountGroups() {
+  return (["taxable", "traditional IRA", "Roth IRA"] as const).map((key) => ({ key, ...accountValues(key) }));
+}

@@ -117,7 +117,7 @@ value for the same thing, Reference keeps one.
 | `surface/inset-strong` | #F0F0F0 | The header row of an inset panel |
 | `surface/selected` | #E1F5EE | A selected option or row, an account pill |
 | `surface/hover` | #F0F0F0 | A secondary button under the pointer |
-| `surface/pressed` | #E0E0E0 | A secondary button while it's pressed |
+| `surface/pressed` | #E0E0E0 | A secondary button while it's pressed; an account group's chevron under the pointer |
 | `surface/disabled` | #9B9B9B | A disabled primary button |
 | `surface/scrim` | #000000 at 30% | Behind a dialog |
 | `border/default` | #E0E0E0 | Frames, table headers, cards, dialogs; a processing timeline's rings and line (decorative) |

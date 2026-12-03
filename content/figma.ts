@@ -114,7 +114,7 @@ const content = {
       Data:
         "Badge, Figure, the lot table (Lot detail header, Lot detail row, Lot details table, Lot detail totals), Details " +
         "row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, " +
-        "Processing timeline, Summary card, Order fund row and Order entry. Badge (Tone × Icon) is a short uppercase label on a solid fill that flags a " +
+        "Processing timeline, Summary card, Order fund row, Order entry and Account group. Badge (Tone × Icon) is a short uppercase label on a solid fill that flags a " +
         "condition or a status of a row or a value, 20px tall in both densities. Figure (Direction × Size) is a figure colored by " +
         "what it means, a gain or loss by its sign or an impact against the target, nested and exposed in the rows. Fund " +
         "row (Mode) is one fund in a " +
@@ -138,7 +138,10 @@ const content = {
         "is one row of an order's fund table: its headings, one fund sold (its gain or loss a Figure, exposed) or the " +
         "total; Show est tax shows the last column. Order entry is one order in the transaction history: its date and " +
         "order number, its status (a Badge, exposed), its funds (a slot of Order fund rows), its totals and where its " +
-        "proceeds settle. All four fill the width they're given, so resize an instance. " +
+        "proceeds settle. All four fill the width they're given, so resize an instance. Account group (Selected × " +
+        "Expanded × Read only × State) is one account in a list of accounts: a band with its radio, name, masked " +
+        "number, an optional badge (exposed), its mix, its balance and a chevron (Show chevron), over its funds (a slot " +
+        "of a Fund table header and Fund rows, shown when open); stack one per account. " +
         "The rows' heights and paddings follow the Density mode; their column widths don't. Each usage note starts with " +
         "the component's variants and properties.",
       Feedback:
@@ -196,7 +199,7 @@ const content = {
           ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing, Size and Density (Default and Compact)."],
           ["Text styles", "Every text style, in one font family."],
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
-          ["Components", "Button, Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Processing timeline, Summary card, Order fund row, Order entry, Notice, Coach mark, Popover and Dialog, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
+          ["Components", "Button, Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Processing timeline, Summary card, Order fund row, Order entry, Account group, Notice, Coach mark, Popover and Dialog, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
           ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
         ],
       },

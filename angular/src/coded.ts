@@ -27,6 +27,7 @@ export const CODED = {
   "Data/Summary card": { component: "SummaryCard", source: "src/summary-card/summary-card.ts" },
   "Data/Order fund row": { component: "OrderFundRow", source: "src/order-fund-row/order-fund-row.ts" },
   "Data/Order entry": { component: "OrderEntry", source: "src/order-entry/order-entry.ts" },
+  "Data/Account group": { component: "AccountGroup", source: "src/account-group/account-group.ts" },
   "Feedback/Notice": { component: "Notice", source: "src/notice/notice.ts" },
   "Feedback/Coach mark": { component: "CoachMark", source: "src/coach-mark/coach-mark.ts" },
   "Overlay/Popover": { component: "Popover", source: "src/popover/popover.ts" },

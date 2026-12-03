@@ -413,6 +413,29 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "in a Summary card).",
     related: [],
   },
+  "Data/Account group": {
+    description: "One account in a list of accounts: a band to select it and open its funds, over the funds.",
+    details:
+      "Selected (false / true) × Expanded (false / true) × Read only (false / true) × State (default / hover / focus). " +
+      "Account name, Account number, Allocation and Balance are text properties; Show badge (off) and Show chevron (on) are " +
+      "booleans; Funds is a slot. The band, row/height tall with row/details-padding-x at its sides, on surface/subtle: a " +
+      "Radio, the name (Body-strong), the masked number (Label, muted, never shortened), an optional Badge (exposed: such as " +
+      "the traditional IRA's remaining RMD), then at the right the mix (Label, muted), the balance (Body-strong-numeric) and " +
+      "the chevron (a 24px round area, the 16px chevron turned over when open). Selecting an account (the radio, or a click " +
+      "anywhere on its band but the chevron) also opens it, and the account selected before closes: one active account at " +
+      "a time, since each account type is taxed differently. The chevron only opens and closes. Hover tints the radio's " +
+      "circle; the chevron's area takes surface/pressed under the pointer. Read only (the lot page): the same look, the " +
+      "radio drawn but not a control, the chevron still working. Funds, shown only when open, holds a Fund table header " +
+      "and the account's Fund rows. A 1px border/subtle edge, square corners; a screen stacks one group per account. In " +
+      "code the accounts are one radio group the parent names (Tab to the selected account, the arrow keys move and " +
+      "select; the parent marks it read-only on the lot page); narrower than 640 the badge and the mix move to a second " +
+      "line and the funds scroll sideways.",
+    use: "a screen lists the user's accounts to choose the one to act on (Show chevron off), or shows them read-only with previews of each one's funds (Show chevron on).",
+    dont:
+      "only one account is shown (show its name and number in a heading or a Summary card), or the choice isn't of an " +
+      "account (use Radios).",
+    related: [],
+  },
   "Feedback/Notice": {
     description: "A message about the page or the task, with an icon by tone and an optional action.",
     details:

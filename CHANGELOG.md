@@ -357,3 +357,20 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The cost basis method is labeled "Method" where a column is narrow: the Scenario card's column heading (was "Basis"),
   as the Order fund row's. The Fund row has room and keeps "Cost basis method". The Scenario card's method column is
   48 wide in Figma (was 40): "METHOD" is 47.8 wide in its heading style, and "Spec ID" 43.8 in its value's.
+- Account group (Data): one account in a list of accounts, a band over its funds. Selected × Expanded × Read only ×
+  State (default / hover / focus), 24 variants; Account name, Account number, Allocation, Balance, Show badge (off),
+  Show chevron (on) and the slot Funds. The band, `row/height` tall with `row/details-padding-x` at its sides, on
+  `surface/subtle`: a Radio, the name (Body-strong), the masked number (Label, `text/muted-on-tint`), an optional Badge
+  (exposed in Figma: the traditional IRA's remaining RMD, warning with the clock), then the mix and the balance and a
+  chevron in a 24px round area, turned over when open. Selecting an account (its radio, or a click anywhere on its band
+  but the chevron) opens it and closes the one selected before; the chevron only opens and closes. Hover tints the
+  radio's circle; the chevron's area takes `surface/pressed` (in Patina `surface/hover` is the band's own color). Read
+  only (the lot page): the same look, the radio a picture, the chevron still working. Funds, shown when open, holds a
+  Fund table header and Fund rows; a `border/subtle` edge, square corners. 1375 wide in Figma (not a token). In Angular
+  `cu-account-group`: a native radio named by the account and "ending in" its number's digits, described by the badge,
+  the mix and the balance (the parent names the radiogroup, gives the accounts one name, and marks the group
+  `aria-readonly` on the lot page); `[(selected)]` and `[(expanded)]`; the chevron a button named "Funds in" and the
+  account; the funds in the group's own table; read only, a picture with role radio; narrower than 640 the badge and the
+  mix move to a second line and the funds scroll sideways; in a stack each group moves up by its edge. The Selected
+  radio contrast rule gains `surface/subtle`; `surface/pressed`, `row/height` and `row/details-padding-x` describe their
+  new use. A library check reads the variants, the slot and every instance.

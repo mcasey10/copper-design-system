@@ -46,7 +46,12 @@
 // once its set exists, before its previews. The Order fund row (which nests a Figure) and then the Order entry (a single
 // component, which nests a Badge and holds Order fund rows in its Funds slot) follow the Summary card: the row's previews
 // stack a header, a gain row, a loss row with no est. tax and a total, as Review order's table; the entry's preview is
-// the sample history's entry, its slot's default content the entry's rows.
+// the sample history's entry, its slot's default content the entry's rows. The Account group (which nests a Radio and a
+// Badge and holds a Fund table header and Fund rows in its Funds slot) follows the Order entry, its Funds slots made once
+// its set exists, before its previews: stacked, as a screen lists the accounts, the sale page's three (no chevron: the
+// taxable account selected and open, the traditional IRA with its RMD badge, the Roth IRA under the pointer), then the lot
+// page's read-only two (chevrons on: the taxable account selected and open, the traditional IRA's chevron under the
+// pointer).
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -85,9 +90,10 @@ import { processingTimelineSpec, TIMELINE_WIDTH } from "../components/processing
 import { ensureCardContent, slotOf as cardSlot, summaryCardSpec } from "../components/summaryCard";
 import { orderFundRowSpec } from "../components/orderFundRow";
 import { ensureOrderEntry } from "../components/orderEntry";
+import { accountGroupSpec, ensureAccountFunds } from "../components/accountGroup";
 import { TIPS } from "../../../definitions/tips";
 import { ORDER } from "../../../definitions/sample";
-import { breakdownLines, CHOICES, orderEntries, orderPlaced, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
+import { accountGroups, breakdownLines, CHOICES, orderEntries, orderPlaced, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
 import { space, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import content from "../../../content/figma";
 
@@ -118,6 +124,7 @@ export interface Library {
   summaryCard: ComponentSetNode;
   orderFundRow: ComponentSetNode;
   orderEntry: ComponentNode;
+  accountGroup: ComponentSetNode;
   notice: ComponentSetNode;
   coachMark: ComponentSetNode;
   popover: ComponentNode;
@@ -265,6 +272,14 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   "Data/Order fund row": [{ Kind: "header" }, { Kind: "row" }, { Kind: "row", [PREVIEW]: "loss, no est. tax" }, { Kind: "total" }],
   // The sample history's entry (its slot's default content is that entry's rows).
   "Data/Order entry": [{}],
+  // Stacked, as a screen lists the accounts: the sale page's three (no chevron), then the lot page's read-only two.
+  "Data/Account group": [
+    { Selected: "true", Expanded: "true", "Read only": "false", State: "default" },
+    { Selected: "false", Expanded: "false", "Read only": "false", State: "default" },
+    { Selected: "false", Expanded: "false", "Read only": "false", State: "hover" },
+    { Selected: "true", Expanded: "true", "Read only": "true", State: "default" },
+    { Selected: "false", Expanded: "false", "Read only": "true", State: "hover" },
+  ],
   "Feedback/Notice": [
     { Tone: "warning" },
     { Tone: "neutral" },
@@ -310,8 +325,24 @@ const NARROW_NOTICE = 448;
 const STACKED_PREVIEWS = [
   "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals", "Data/Details row", "Data/Fund row",
   "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar", "Feedback/Notice", "Data/Processing timeline",
-  "Data/Summary card", "Data/Order fund row",
+  "Data/Summary card", "Data/Order fund row", "Data/Account group",
 ];
+
+/**
+ * An Account group preview's words and booleans (definitions/words.ts, from definitions/sample.ts): the selected one is
+ * the taxable account (its slot's default rows are that account's); an unselected one at rest, or read only, the
+ * traditional IRA with its RMD badge; under the pointer on the sale page, the Roth IRA. The chevron shows only on the lot
+ * page (read only).
+ */
+function accountValues(p: Props): Record<string, string | boolean> {
+  const readOnly = p["Read only"] === "true";
+  const key = p.Selected === "true" ? "taxable" : p.State === "hover" && !readOnly ? "Roth IRA" : "traditional IRA";
+  const a = accountGroups().find((x) => x.key === key)!;
+  return {
+    "Account name": a.accountName, "Account number": a.accountNumber, Allocation: a.allocation, Balance: a.balance,
+    "Show badge": !!a.badge, "Show chevron": readOnly,
+  };
+}
 
 /** An Order fund row preview's values (the sample history's entry, definitions/words.ts), by kind and preview. */
 function orderRowValues(p: Props): Record<string, string | boolean> | undefined {
@@ -529,6 +560,7 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Data/Summary card": cardValues,
   "Data/Order fund row": orderRowValues,
   "Data/Order entry": entryValues,
+  "Data/Account group": accountValues,
 };
 
 /**
@@ -832,11 +864,15 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const orderEntry = await ensureOrderEntry(kit, page, data, 49, { row: orderFundRow, badge });
   await previews(kit, data, 50, orderEntry);
   await scaffold.usage(data, 51, orderEntry.name);
+  // The Account group (which nests a Radio and a Badge and holds a Fund table header and Fund rows in its slot), after the
+  // Order entry. Its Funds slots are made once the set exists, before its previews.
+  const accountDeps = { radio, badge, header: fundTableHeader, fundRow };
+  const accountGroup = await component(kit, page, scaffold, data, 52, accountGroupSpec(kit, accountDeps), (set) => ensureAccountFunds(kit, set, accountDeps));
 
   return {
     button, checkbox, link, radio, segmentedControl, kebabMenu, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow,
     lotDetailsTable, lotDetailTotals, detailsRow, fundRow, fundTableHeader, summaryBanner, allocationBar, expandableDetail, scenarioCard,
-    processingTimeline, summaryCard, orderFundRow, orderEntry, notice, coachMark, popover, dialog,
+    processingTimeline, summaryCard, orderFundRow, orderEntry, accountGroup, notice, coachMark, popover, dialog,
   };
 }
 

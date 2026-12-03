@@ -1,0 +1,50 @@
+<div class="cu-account-group__band" [class.cu-account-group__band--read-only]="isReadOnly()" (click)="onBandClick($event)">
+  <span class="cu-account-group__circle">
+    @if (isReadOnly()) {
+      <span
+        class="cu-account-group__input"
+        role="radio"
+        [attr.aria-checked]="isSelected() ? 'true' : 'false'"
+        [attr.aria-label]="radioLabel()"
+        [attr.aria-describedby]="description"
+      ></span>
+    } @else {
+      <input
+        #radio
+        class="cu-account-group__input"
+        type="radio"
+        [attr.name]="name() ?? null"
+        [checked]="isSelected()"
+        [attr.aria-label]="radioLabel()"
+        [attr.aria-describedby]="description"
+        (change)="onChange($event)"
+      />
+    }
+    @if (isSelected()) {
+      <span class="cu-account-group__dot" aria-hidden="true"></span>
+    }
+  </span>
+  <span class="cu-account-group__name cu-text-body-strong">{{ accountName() }}</span>
+  <span class="cu-account-group__number cu-text-label" aria-hidden="true">{{ accountNumber() }}</span>
+  <span class="cu-account-group__details">
+    <span class="cu-account-group__badge" [id]="badgeId"><ng-content select="[badge]" /></span>
+    <span class="cu-account-group__allocation cu-text-label" [id]="allocationId">{{ allocation() }}</span>
+  </span>
+  <span class="cu-account-group__balance cu-text-body-strong-numeric" [id]="balanceId">{{ balance() }}</span>
+  @if (showChevron()) {
+    <button
+      class="cu-account-group__chevron"
+      type="button"
+      [class.cu-account-group__chevron--open]="open()"
+      [attr.aria-expanded]="open() ? 'true' : 'false'"
+      [attr.aria-controls]="fundsId"
+      [attr.aria-label]="fundsLabel()"
+      (click)="toggle()"
+    >
+      <svg class="cu-account-group__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
+    </button>
+  }
+</div>
+<div class="cu-account-group__funds" role="group" tabindex="0" [id]="fundsId" [hidden]="!open()" [attr.aria-label]="fundsLabel()">
+  <table class="cu-account-group__table"><ng-content /></table>
+</div>

@@ -201,13 +201,30 @@
 //      (row 4: the header space/8 between and below, the number's space/4, the totals at least row/totals-height tall,
 //      space/16 between their groups and items, space/4 in each pair, the rule stroke/1, the settlement space/8 above).
 //      Every Order entry instance on any page: its slot holds an Order fund row header first, then rows.
+//  28. Account group: in the set, every variant holds Band, then Funds exactly when Expanded; 1375 wide, no fill, a
+//      stroke/1 border/subtle edge on every side, not counted in the layout, square corners. The band: horizontal,
+//      centered, its groups at either end, surface/subtle, no stroke, holding Identity then Summary. Identity: Radio, a
+//      Controls/Radio instance, not exposed, Checked as Selected and State as the variant's State (default when read
+//      only), its label hidden; Account: Name (text/primary, referenced by Account name) then Number (text/muted-on-tint,
+//      referenced by Account number), both whole, saying the taxable account's name and number; Badge, an exposed Data/Badge
+//      (warning, the clock) saying the remaining RMD, shown by Show badge and hidden in the main. Summary: Allocation
+//      (text/muted-on-tint, whole, referenced by Allocation, the taxable account's mix), then End: Balance (text/primary,
+//      whole, referenced by Balance, the taxable account's) and Chevron, shown by Show chevron: the chevron glyph in
+//      text/primary, turned over exactly when Expanded; surface/pressed exactly when read only and hovered (no fill
+//      otherwise); its focus ring exactly when read only and focused. Funds a slot with the set's one Funds property,
+//      holding a Fund table header first and then at least one Fund row. Its text styles (row 2: the name Body-strong, the
+//      number and the mix Label, the balance Body-strong-numeric) and sizes (row 4: the edge stroke/1; the band row/height
+//      tall with row/details-padding-x at its sides, space/16 between its groups and in Summary, space/8 in Identity,
+//      space/4 in Account, space/12 in End; the chevron size/24 and its glyph size/16). Every Account group instance on any
+//      page: its band surface/subtle, its slot shown exactly when expanded, its Radio's Checked its Selected; at least one
+//      selected, one unselected and one read-only instance.
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
 import { Kit, color, density, size, space } from "@mcasey10/foundry/plugin/core/helpers";
 import { layerAt } from "./layers";
 import { GLYPHS } from "../../definitions/glyphs";
-import { allocationPictures, scenarioCard } from "../../definitions/sample";
+import { accountValues, allocationPictures, scenarioCard } from "../../definitions/sample";
 
 /** The build's variables and text styles, set when the Components page is built (the checks run after it). */
 let kit: Kit | undefined;
@@ -280,6 +297,7 @@ const PLACED: Record<string, PlacedInstance[]> = {
   "Controls/Link": [], "Controls/Radio": [], "Data/Allocation stacked bar": [], "Overlay/Popover": [], "Feedback/Coach mark": [],
   "Data/Badge": [], "Controls/Segmented control": [], "Controls/Kebab menu": [], "Data/Expandable detail": [], "Feedback/Notice": [],
   "Overlay/Dialog": [], "Data/Processing timeline": [], "Data/Summary card": [], "Data/Order fund row": [], "Data/Order entry": [],
+  "Data/Account group": [],
 };
 
 async function readInstances(pages: readonly PageNode[]): Promise<void> {
@@ -411,6 +429,12 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
             "Est tax › Value": "Body-numeric",
           }
         : { "Fund › Label": "Body-strong", "Amount › Value": "Body-strong-numeric" },
+  "Data/Account group": () => ({
+    "Band › Identity › Account › Name": "Body-strong",
+    "Band › Identity › Account › Number": "Label",
+    "Band › Summary › Allocation": "Label",
+    "Band › Summary › End › Balance": "Body-strong-numeric",
+  }),
   "Data/Order entry": () => ({
     "Header › Identity › Date": "Body-strong",
     "Header › Identity › Number › Label": "Label",
@@ -958,6 +982,27 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     const cells: Binding[] = [];
     for (const cell of ORDER_ROW_CELLS) cells.push([at(cell), "paddingLeft", ...d("row/cell-padding-x")], [at(cell), "paddingRight", ...d("row/cell-padding-x")]);
     return [[variant, "height", ...d(height ?? "row/nested-height")], ...rules, ...cells];
+  }
+  if (setName === "Data/Account group") {
+    const at = (path: string) => layerAt(variant, path.split(" › "));
+    return [
+      [variant, "strokeTopWeight", ...s("stroke/1")],
+      [variant, "strokeBottomWeight", ...s("stroke/1")],
+      [variant, "strokeLeftWeight", ...s("stroke/1")],
+      [variant, "strokeRightWeight", ...s("stroke/1")],
+      [at("Band"), "height", ...d("row/height")],
+      [at("Band"), "paddingLeft", ...d("row/details-padding-x")],
+      [at("Band"), "paddingRight", ...d("row/details-padding-x")],
+      [at("Band"), "itemSpacing", ...sp("space/16")],
+      [at("Band › Identity"), "itemSpacing", ...sp("space/8")],
+      [at("Band › Identity › Account"), "itemSpacing", ...sp("space/4")],
+      [at("Band › Summary"), "itemSpacing", ...sp("space/16")],
+      [at("Band › Summary › End"), "itemSpacing", ...sp("space/12")],
+      [at("Band › Summary › End › Chevron"), "width", ...s("size/24")],
+      [at("Band › Summary › End › Chevron"), "height", ...s("size/24")],
+      [at("Band › Summary › End › Chevron › Icon"), "width", ...s("size/16")],
+      [at("Band › Summary › End › Chevron › Icon"), "height", ...s("size/16")],
+    ];
   }
   if (setName === "Data/Order entry") {
     const at = (path: string) => layerAt(variant, path.split(" › "));
@@ -2660,6 +2705,130 @@ function orderEntryInstanceProblems(): string[] {
   return problems;
 }
 
+// ---------------------------------------------------------------- 28. Account group
+
+/** The taxable account's band and the traditional IRA's badge, the set's defaults (definitions/sample.ts). */
+const ACCOUNT = accountValues("taxable");
+const ACCOUNT_RMD = accountValues("traditional IRA").badge;
+
+/** The account's texts: path under the band, property, ink, the default it says. */
+const ACCOUNT_TEXTS: [string[], string, string, string][] = [
+  [["Identity", "Account", "Name"], "Account name", "text/primary", ACCOUNT.accountName],
+  [["Identity", "Account", "Number"], "Account number", "text/muted-on-tint", ACCOUNT.accountNumber],
+  [["Summary", "Allocation"], "Allocation", "text/muted-on-tint", ACCOUNT.allocation],
+  [["Summary", "End", "Balance"], "Balance", "text/primary", ACCOUNT.balance],
+];
+
+/** Row 28, in the set: see the header. */
+function accountGroupProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const slotProps = set.type === "COMPONENT_SET" ? Object.entries(set.componentPropertyDefinitions).filter(([, d]) => d.type === "SLOT") : [];
+  if (slotProps.length !== 1 || slotProps[0][0].split("#")[0] !== "Funds") problems.push(`${set.name}: its slot properties are ${slotProps.map(([key]) => key.split("#")[0]).join(", ") || "none"}, not Funds`);
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const at = `${set.name} / ${variant.name}`;
+    const expanded = p.Expanded === "true";
+    const readOnly = p["Read only"] === "true";
+    const want = expanded ? "Band,Funds" : "Band";
+    if (variant.children.map((n) => n.name).join(",") !== want) problems.push(`${at}: its parts aren't ${want.replace(",", ", ")}`);
+    if (Math.abs(variant.width - 1375) > 0.05) problems.push(`${at}: it isn't 1375 wide`);
+    if (filled(variant)) problems.push(`${at}: it has a fill; the band and the rows have their own`);
+    const edge = ruleProblem(variant, "border/subtle", "top,right,bottom,left");
+    if (edge) problems.push(`${at}: its edge: ${edge}`);
+    if (variant.strokesIncludedInLayout) problems.push(`${at}: its edge counts in the layout`);
+    if (RADII.some((r) => boundId(variant, r) !== space(k, "radius/none").id)) problems.push(`${at}: its corners aren't square (radius/none)`);
+    const band = layerAt(variant, ["Band"]) as FrameNode | null;
+    if (!band || band.type !== "FRAME" || band.layoutMode !== "HORIZONTAL" || band.counterAxisAlignItems !== "CENTER" || band.primaryAxisAlignItems !== "SPACE_BETWEEN" || band.children.map((n) => n.name).join(",") !== "Identity,Summary") {
+      problems.push(`${at}: the band isn't a horizontal frame, centered, holding Identity and Summary at either end`);
+      continue;
+    }
+    if (paintVar(band.fills) !== color(k, "surface/subtle").id || stroked(band)) problems.push(`${at}: the band isn't surface/subtle with no stroke`);
+    if (layerAt(band, ["Identity"])?.type !== "FRAME" || (layerAt(band, ["Identity"]) as FrameNode).children.map((n) => n.name).join(",") !== "Radio,Account,Badge") {
+      problems.push(`${at}: Identity doesn't hold Radio, Account, Badge`);
+    }
+    const radio = nestedAt(variant, ["Band", "Identity", "Radio"], "Controls/Radio", at, problems);
+    if (radio) {
+      const state = readOnly ? "default" : p.State;
+      if (radio.props.Checked !== p.Selected || radio.props.State !== state) problems.push(`${at}: its Radio is Checked=${radio.props.Checked}, State=${radio.props.State}, not Checked=${p.Selected}, State=${state}`);
+      if (radio.instance.isExposedInstance) problems.push(`${at}: its Radio is exposed; its value is the variant's`);
+      if (radio.instance.findChild((n) => n.name === "Label")?.visible) problems.push(`${at}: its Radio shows its label`);
+    }
+    for (const [path, prop, ink, words] of ACCOUNT_TEXTS) {
+      const t = layerAt(band, path);
+      if (!t || t.type !== "TEXT" || refOf(t, "characters") !== prop) {
+        problems.push(`${at}: ${path[path.length - 1]} isn't a text layer referenced by ${prop}`);
+        continue;
+      }
+      if (paintVar(t.fills) !== color(k, ink).id) problems.push(`${at}: ${path[path.length - 1]} isn't ${ink}`);
+      if (t.textTruncation === "ENDING") problems.push(`${at}: ${path[path.length - 1]} truncates; Figma shows the wide form, whole`);
+      if (t.characters !== words) problems.push(`${at}: ${path[path.length - 1]} says "${t.characters}", not the taxable account's "${words}"`);
+    }
+    const badge = nestedAt(variant, ["Band", "Identity", "Badge"], "Data/Badge", at, problems);
+    if (badge) {
+      if (!badge.instance.isExposedInstance) problems.push(`${at}: its Badge isn't exposed`);
+      if (badge.props.Tone !== "warning" || badge.props.Icon !== "clock") problems.push(`${at}: its Badge isn't warning with the clock`);
+      const label = (badge.instance.findOne((n) => n.type === "TEXT" && n.name === "Label") as TextNode | null)?.characters;
+      if (label !== ACCOUNT_RMD) problems.push(`${at}: its Badge says "${label}", not "${ACCOUNT_RMD}"`);
+      if (refOf(badge.instance, "visible") !== "Show badge" || badge.instance.visible) problems.push(`${at}: its Badge isn't shown by Show badge and hidden in the main`);
+    }
+    const chevron = layerAt(band, ["Summary", "End", "Chevron"]) as FrameNode | null;
+    if (layerAt(band, ["Summary"])?.type !== "FRAME" || (layerAt(band, ["Summary"]) as FrameNode).children.map((n) => n.name).join(",") !== "Allocation,End") problems.push(`${at}: Summary doesn't hold Allocation, End`);
+    if (layerAt(band, ["Summary", "End"])?.type !== "FRAME" || (layerAt(band, ["Summary", "End"]) as FrameNode).children.map((n) => n.name).join(",") !== "Balance,Chevron") problems.push(`${at}: End doesn't hold Balance, Chevron`);
+    if (!chevron || chevron.type !== "FRAME") {
+      problems.push(`${at}: no Chevron frame`);
+      continue;
+    }
+    if (refOf(chevron, "visible") !== "Show chevron" || !chevron.visible) problems.push(`${at}: the chevron isn't shown by Show chevron, on in the main`);
+    const icon = chevron.findChild((n) => n.name === "Icon") as FrameNode | null;
+    if (!icon || glyphInk(icon) !== color(k, "text/primary").id || !drawsGlyph(icon, "chevron")) problems.push(`${at}: the chevron's Icon isn't the chevron glyph in text/primary`);
+    else if ((Math.abs(icon.rotation) > 90) !== expanded) problems.push(`${at}: the chevron is ${expanded ? "not turned over though open" : "turned over though closed"}`);
+    const pressed = readOnly && p.State === "hover";
+    if (pressed ? paintVar(chevron.fills) !== color(k, "surface/pressed").id : filled(chevron)) problems.push(`${at}: the chevron's area ${pressed ? "isn't surface/pressed" : "has a fill"}`);
+    if (hasRing(chevron) !== (readOnly && p.State === "focus")) problems.push(`${at}: the chevron's focus ring doesn't follow Read only and State`);
+    if (expanded) {
+      const slot = layerAt(variant, ["Funds"]);
+      if (!slot || slot.type !== "SLOT") problems.push(`${at}: "Funds" isn't a slot`);
+      else {
+        if ((slot as unknown as { componentPropertyReferences: { slotContentId?: string } | null }).componentPropertyReferences?.slotContentId !== slotProps[0]?.[0]) problems.push(`${at}: its slot doesn't reference the Funds property`);
+        problems.push(...fundsSlotProblems(at, slot as unknown as FrameNode));
+      }
+    }
+  }
+  return problems;
+}
+
+/** A Funds slot's rows: a Fund table header first, then at least one Fund row, nothing else. */
+function fundsSlotProblems(at: string, slot: FrameNode): string[] {
+  const kinds = slot.children.map((n) => {
+    const main = n.type === "INSTANCE" ? mainOf(n) : null;
+    if (!main || typeof main === "string") return `"${n.name}"`;
+    return main.name === "Data/Fund table header" ? "header" : main.parent?.name === "Data/Fund row" ? "row" : `"${n.name}"`;
+  });
+  return kinds[0] === "header" && kinds.length > 1 && kinds.slice(1).every((x) => x === "row") ? [] : [`${at}: its Funds slot holds ${kinds.join(", ") || "nothing"}, not a Fund table header and then Fund rows`];
+}
+
+/** Row 28, in instances: every Account group instance's band, its slot by Expanded, its Radio by Selected. */
+function accountGroupInstanceProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const { where, instance, props } of PLACED["Data/Account group"]) {
+    const at = `Data/Account group: ${where}`;
+    seen.add(props.Selected === "true" ? "selected" : "unselected");
+    if (props["Read only"] === "true") seen.add("read only");
+    const band = instance.findChild((n) => n.name === "Band") as FrameNode | null;
+    if (!band || paintVar(band.fills) !== color(k, "surface/subtle").id) problems.push(`${at}: its band isn't surface/subtle`);
+    const slot = instance.findChild((n) => n.name === "Funds");
+    if (!!slot !== (props.Expanded === "true")) problems.push(`${at}: its funds ${slot ? "show though closed" : "don't show though open"}`);
+    const radio = band?.findOne((n) => n.type === "INSTANCE" && n.name === "Radio") as InstanceNode | null;
+    const main = radio ? mainOf(radio) : null;
+    if (!main || typeof main === "string" || propsOf(main).Checked !== props.Selected) problems.push(`${at}: its Radio isn't Checked=${props.Selected}`);
+  }
+  for (const what of ["selected", "unselected", "read only"]) if (!seen.has(what)) problems.push(`Data/Account group: no ${what} instance on any page to read`);
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -2726,6 +2895,9 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Data/Order entry"),
     { component: "Data/Order entry", problems: orderEntryProblems },
     { component: "Data/Order entry", problems: orderEntryInstanceProblems },
+    ...rows("Data/Account group"),
+    { component: "Data/Account group", problems: accountGroupProblems },
+    { component: "Data/Account group", problems: accountGroupInstanceProblems },
     ...rows("Feedback/Notice"),
     { component: "Feedback/Notice", problems: noticeProblems },
     { component: "Feedback/Notice", problems: noticeInstanceProblems },
