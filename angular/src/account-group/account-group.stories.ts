@@ -6,6 +6,7 @@
 import { argsToTemplate, moduleMetadata, type Meta, type StoryObj } from "@storybook/angular";
 import { expect, fn } from "storybook/test";
 import { angularArgTypes, angularDefaultArgs, angularVariantGrid, docsText, variantsTemplate } from "@mcasey10/foundry/targets/angular/stories";
+import config from "../../../foundry.config.json";
 import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
@@ -14,6 +15,7 @@ import { ACCOUNT_BADGE, ACCOUNT_WORDS, accountGroups } from "../../../definition
 import { Badge } from "../badge/badge";
 import { FundRow } from "../fund-row/fund-row";
 import { FundTableHeader } from "../fund-table-header/fund-table-header";
+import { Radio } from "../radio/radio";
 import { withContent } from "../stories/measure";
 import { stacked } from "../stories/stacked";
 import { AccountGroup } from "./account-group";
@@ -53,7 +55,7 @@ const meta: Meta<AccountGroup> = {
   title: "Components/Data/Account group",
   component: AccountGroup,
   tags: ["autodocs"],
-  decorators: [moduleMetadata({ imports: [AccountGroup, Badge, FundRow, FundTableHeader] })],
+  decorators: [moduleMetadata({ imports: [AccountGroup, Badge, FundRow, FundTableHeader, Radio] })],
   parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
   argTypes: angularArgTypes(def, CONTRACT[NAME]),
   args: { ...angularDefaultArgs(def, CONTRACT[NAME]), selected: "true", expanded: "true", name: "accounts", selectedChange: fn(), expandedChange: fn() },
@@ -368,5 +370,146 @@ export const HoverRules: Story = {
     await expect(getComputedStyle(part("selectable", ".cu-account-group__band")).pointerEvents).toBe("auto");
     await expect(getComputedStyle(part("read-only", ".cu-account-group__band")).pointerEvents).toBe("none");
     await expect(getComputedStyle(part("read-only", ".cu-account-group__chevron")).pointerEvents).toBe("auto");
+  },
+};
+
+/** The themes' data-theme values, from foundry.config.json: Patina, then Reference. */
+const THEMES = Object.values(config.css.groups.color.modes).map((m) => m.attribute.value);
+
+/**
+ * The band's circle is drawn in the group, not a nested cu-radio (its hover follows the whole band, and read only needs a
+ * picture), so this test holds it to Copper's Radio, side by side, in both themes and both densities: the circle's size;
+ * its ring's size, width, style, color and roundness; its fill; the dot's size, place, roundness and color; unchecked and
+ * checked; at rest, under the pointer, and with keyboard focus (the focus ring's style, width, color and offset). Hover
+ * and focus are forced as the pseudo-states addon forces them: each :hover and :focus-visible rule of the two components
+ * is copied, right after itself, with a class in place of the pseudo-class. A read-only band's picture is the Radio at
+ * rest, under the pointer too. A change to the Radio that the band doesn't follow fails here.
+ */
+export const RadioLook: Story = {
+  name: "Radio look",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    template: ["default", "compact"]
+      .map((d) => {
+        const groupFor = (key: Key, more: string) => `<cu-account-group ${words(key)} [showChevron]="false" ${more}></cu-account-group>`;
+        return (
+          `<div class="${d === "compact" ? "cu-density-compact " : ""}cu-story-stack" data-density="${d}">` +
+          `<div class="cu-story-row" role="radiogroup" aria-label="Radios, ${d}">` +
+          `<cu-radio data-case="radio-false" name="look-radio-${d}" label="Unchecked"></cu-radio>` +
+          `<cu-radio data-case="radio-true" name="look-radio-${d}" label="Checked" checked="true"></cu-radio></div>` +
+          `<div role="radiogroup" aria-label="Accounts, ${d}">` +
+          groupFor("taxable", `data-case="group-false" name="look-group-${d}"`) +
+          groupFor("Roth IRA", `data-case="group-true" name="look-group-${d}" selected="true"`) +
+          `</div>` +
+          `<div role="radiogroup" aria-label="Accounts, read only, ${d}" aria-readonly="true">` +
+          groupFor("taxable", `data-case="read-only-false" readOnly="true"`) +
+          groupFor("Roth IRA", `data-case="read-only-true" readOnly="true" selected="true"`) +
+          `</div></div>`
+        );
+      })
+      .join(""),
+  }),
+  play: async ({ canvasElement }) => {
+    // Hover and focus forced: each rule of the two components with :hover or :focus-visible copied right after itself.
+    const added: { list: CSSStyleSheet | CSSGroupingRule; rule: CSSRule }[] = [];
+    const force = (list: CSSStyleSheet | CSSGroupingRule) => {
+      for (let i = list.cssRules.length - 1; i >= 0; i--) {
+        const rule = list.cssRules[i];
+        if (rule instanceof CSSGroupingRule) force(rule);
+        else if (rule instanceof CSSStyleRule && /\.cu-radio|\.cu-account-group__/.test(rule.selectorText) && /:hover|:focus-visible/.test(rule.selectorText)) {
+          const selector = rule.selectorText.replace(/:hover/g, ".cu-look-hover").replace(/:focus-visible/g, ".cu-look-focus");
+          list.insertRule(`${selector} { ${rule.style.cssText} }`, i + 1);
+          added.push({ list, rule: list.cssRules[i + 1] });
+        }
+      }
+    };
+    for (const sheet of [...document.styleSheets]) {
+      try {
+        force(sheet);
+      } catch {
+        // A sheet from another origin can't be read; the components' styles are the page's own.
+      }
+    }
+    const root = document.documentElement;
+    const themeBefore = root.getAttribute("data-theme");
+    type Look = Record<string, string>;
+    /** What a circle draws: its size, its ring and fill, its focus ring when focused, and its dot. */
+    const look = (circle: HTMLElement, focused: boolean): Look => {
+      const input = circle.querySelector(":scope > [class*='__input']") as HTMLElement;
+      const dot = circle.querySelector(":scope > [class*='__dot']") as HTMLElement | null;
+      const c = circle.getBoundingClientRect();
+      const r = input.getBoundingClientRect();
+      const s = getComputedStyle(input);
+      const sides = (p: (side: string) => string) => ["Top", "Right", "Bottom", "Left"].map(p).join(" ");
+      const out: Look = {
+        circle: `${c.width} × ${c.height}`,
+        ring: `${r.width} × ${r.height} at ${r.left - c.left}, ${r.top - c.top}`,
+        ringWidth: sides((side) => s.getPropertyValue(`border-${side.toLowerCase()}-width`)),
+        ringStyle: sides((side) => s.getPropertyValue(`border-${side.toLowerCase()}-style`)),
+        ringColor: sides((side) => s.getPropertyValue(`border-${side.toLowerCase()}-color`)),
+        round: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].join(" "),
+        fill: s.backgroundColor,
+        focusRing: focused ? `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} ${s.outlineOffset}` : s.outlineStyle,
+      };
+      if (dot) {
+        const d = dot.getBoundingClientRect();
+        const ds = getComputedStyle(dot);
+        out["dot"] = `${d.width} × ${d.height} at ${d.left - c.left}, ${d.top - c.top}, ${ds.borderRadius}, ${ds.backgroundColor}`;
+      } else out["dot"] = "none";
+      return out;
+    };
+    try {
+      const radio: Record<string, Look> = {};
+      const group: Record<string, Look> = {};
+      for (const theme of THEMES) {
+        root.setAttribute("data-theme", theme);
+        for (const block of [...canvasElement.querySelectorAll("[data-density]")] as HTMLElement[]) {
+          for (const checked of ["false", "true"]) {
+            const at = (c: string) => block.querySelector(`[data-case="${c}-${checked}"]`) as HTMLElement;
+            const circle = (c: string) => at(c).querySelector("[class*='__circle']") as HTMLElement;
+            const hoverTarget = (c: string) => at(c).querySelector(".cu-radio, .cu-account-group__band") as HTMLElement;
+            const key = `${theme} · ${block.dataset["density"]} · ${checked === "true" ? "checked" : "unchecked"}`;
+            for (const state of ["at rest", "under the pointer", "focused"]) {
+              const set = (on: boolean) => {
+                for (const c of ["radio", "group"]) {
+                  if (state === "under the pointer") hoverTarget(c).classList.toggle("cu-look-hover", on);
+                  if (state === "focused") circle(c).querySelector("[class*='__input']")!.classList.toggle("cu-look-focus", on);
+                }
+                if (state === "under the pointer") hoverTarget("read-only").classList.toggle("cu-look-hover", on);
+              };
+              set(true);
+              radio[`${key} · ${state}`] = look(circle("radio"), state === "focused");
+              group[`${key} · ${state}`] = look(circle("group"), state === "focused");
+              if (state !== "focused") group[`${key} · read only, ${state}`] = look(circle("read-only"), false);
+              set(false);
+            }
+            radio[`${key} · read only, at rest`] = radio[`${key} · at rest`];
+            radio[`${key} · read only, under the pointer`] = radio[`${key} · at rest`];
+          }
+        }
+      }
+      // The forcing took hold (the Radio's hover tints, its focus ring shows) and the themes differ, so the match means something.
+      const [first, second] = THEMES;
+      for (const theme of THEMES) {
+        await expect(radio[`${theme} · default · unchecked · under the pointer`]["fill"]).not.toBe(radio[`${theme} · default · unchecked · at rest`]["fill"]);
+        await expect(radio[`${theme} · default · checked · focused`]["focusRing"]).toMatch(/^solid 2px /);
+      }
+      await expect(radio[`${first} · default · checked · at rest`]["ringColor"]).not.toBe(radio[`${second} · default · checked · at rest`]["ringColor"]);
+      await expect(Object.keys(group).length).toBe(THEMES.length * 2 * 2 * 5);
+      await expect(Object.keys(group).sort()).toEqual(Object.keys(radio).sort());
+      // Every difference named: the case, the part, the band's value and the Radio's.
+      const differences = Object.keys(radio).flatMap((k) =>
+        Object.keys(radio[k]).filter((p) => group[k][p] !== radio[k][p]).map((p) => `${k}: ${p} ${group[k][p]} (the Radio's ${radio[k][p]})`)
+      );
+      await expect(differences.length, `${differences.length} differences, the first: ${differences.slice(0, 3).join("; ")}`).toBe(0);
+    } finally {
+      if (themeBefore === null) root.removeAttribute("data-theme");
+      else root.setAttribute("data-theme", themeBefore);
+      for (const { list, rule } of added) {
+        const i = [...list.cssRules].indexOf(rule);
+        if (i >= 0) list.deleteRule(i);
+      }
+    }
   },
 };

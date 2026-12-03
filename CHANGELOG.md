@@ -374,3 +374,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   mix move to a second line and the funds scroll sideways; in a stack each group moves up by its edge. The Selected
   radio contrast rule gains `surface/subtle`; `surface/pressed`, `row/height` and `row/details-padding-x` describe their
   new use. A library check reads the variants, the slot and every instance.
+- The Account group's radio is drawn in the group (its hover follows the whole band, and read only needs a picture),
+  so a story test, "Radio look", holds it to the Radio side by side, in both themes and both densities: the circle's
+  size, its ring, its fill, the dot, unchecked and checked, at rest, under the pointer and focused, and the read-only
+  picture against the Radio at rest. A change to the Radio the band doesn't follow fails it.
