@@ -13,9 +13,11 @@ import { docFor } from "../../../definitions/docs";
 import { FUNDS, fundRow, type FundKey } from "../../../definitions/sample";
 import { ACCOUNT_BADGE, ACCOUNT_WORDS, accountGroups } from "../../../definitions/words";
 import { Badge } from "../badge/badge";
+import { DetailsRow } from "../details-row/details-row";
 import { FundRow } from "../fund-row/fund-row";
 import { FundTableHeader } from "../fund-table-header/fund-table-header";
 import { Radio } from "../radio/radio";
+import { attrs } from "../stories/lots";
 import { withContent } from "../stories/measure";
 import { stacked } from "../stories/stacked";
 import { AccountGroup } from "./account-group";
@@ -55,7 +57,7 @@ const meta: Meta<AccountGroup> = {
   title: "Components/Data/Account group",
   component: AccountGroup,
   tags: ["autodocs"],
-  decorators: [moduleMetadata({ imports: [AccountGroup, Badge, FundRow, FundTableHeader, Radio] })],
+  decorators: [moduleMetadata({ imports: [AccountGroup, Badge, DetailsRow, FundRow, FundTableHeader, Radio] })],
   parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
   argTypes: angularArgTypes(def, CONTRACT[NAME]),
   args: { ...angularDefaultArgs(def, CONTRACT[NAME]), selected: "true", expanded: "true", name: "accounts", selectedChange: fn(), expandedChange: fn() },
@@ -98,6 +100,46 @@ export const ReadOnly: Story = {
       ACCOUNTS.map((a) => group(a.key, `readOnly="true" selected="${a.key === "taxable"}" expanded="${a.key === "taxable"}"`)).join("") +
       `</div>`,
   }),
+};
+
+/** The sample sale's rows (as the Fund row's stories): the growth fund automated, the bond fund active, the international fund inactive. */
+const EVERY_MODE = [
+  { mode: "automated", row: fundRow("growth", "automated"), details: "Sells the short-term lot with the lowest gain to keep this year's tax low." },
+  { mode: "active", row: fundRow("bond", "automated"), details: "Sells the long-term lot with the largest loss." },
+  { mode: "inactive", row: fundRow("international"), details: "" },
+] as const;
+
+/** The taxable account's funds in every mode: the Fund table header, then an automated, an active and an inactive row. */
+const everyModeFunds = () =>
+  `<thead><tr cu-fund-table-header></tr></thead>` +
+  EVERY_MODE.map(
+    ({ mode, row, details }) =>
+      `<tbody cu-fund-row mode="${mode}" ${attrs(row)}>${details ? `<tr cu-details-row details [columns]="10" detailsText="${details}"></tr>` : ""}</tbody>`
+  ).join("");
+
+/**
+ * The taxable account open, its funds in every mode: an automated, an active and an inactive Fund row, so every column of
+ * a fund shows inside a group. A screen opens with its funds inactive (the default content, as the other stories show);
+ * this is the same account once a sale is under way.
+ */
+export const EveryFundMode: Story = {
+  name: "Open, with a fund in each mode",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    template:
+      `<div role="radiogroup" aria-label="Accounts">` +
+      `<cu-account-group data-key="taxable" name="accounts" ${words("taxable")} selected="true" expanded="true">${everyModeFunds()}</cu-account-group>` +
+      `</div>`,
+  }),
+  // The open group holds the header, then one row of each mode, in that order.
+  play: async ({ canvasElement }) => {
+    const panel = canvasElement.querySelector(".cu-account-group__funds") as HTMLElement;
+    await expect(panel.hidden).toBe(false);
+    await expect(panel.querySelectorAll(":scope > table > thead > tr[cu-fund-table-header]").length).toBe(1);
+    const modes = [...panel.querySelectorAll(":scope > table > tbody[cu-fund-row]")].map((b) => b.getAttribute("mode"));
+    await expect(modes).toEqual(EVERY_MODE.map((m) => m.mode));
+  },
 };
 
 /** Narrow (320): the badge and the mix on a second line, the balance and the chevron on the first; the funds scroll. */

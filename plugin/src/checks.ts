@@ -143,7 +143,8 @@
 //      clipping, no stroke and no effect; the header horizontal and aligned to the top, holding the warning sign (warning
 //      only: the warning glyph in status/warning-icon, in a frame one line tall), the Title (referenced by Title, text/primary,
 //      filling and wrapping) and the Close frame (shown by Show close: a size/24 round button, no fill, the close glyph in
-//      text/primary); Content a slot with the set's one Content property; the footer horizontal and left-aligned: Primary,
+//      text/primary); Content a slot with the set's one Content property, its placeholder "Text" filling the slot's width
+//      and wrapping, no wider than the slot; the footer horizontal and left-aligned: Primary,
 //      an exposed primary sm Button labeled Apply, then Secondary, an exposed secondary sm Button labeled Cancel, shown by
 //      Show secondary button; the warning bar a status/warning-accent line on the left edge, absolute, as tall as the
 //      dialog and stretching with it. Its text styles (row 2: the title Title, the placeholder Body) and sizes (row 4:
@@ -151,7 +152,8 @@
 //      and below its size/16 glyph; the close frame space/2 above and below its size/24 button and size/16 glyph; the
 //      slot's gap space/12; the footer's gap and top padding space/8; the bar's left stroke stroke/accent). Every Dialog
 //      instance on any page: surface/raised, its width bound to its Size's token and that wide, no stroke or effect it
-//      draws, the warning bar exactly in the warning tone. At least one instance of each tone.
+//      draws, the warning bar exactly in the warning tone, every text in its slot wrapping and no wider than the slot. At
+//      least one instance of each tone.
 //  24. Processing timeline: in the set, every variant holds Step 1 to Step 4 in order, horizontal, with no fill; each step
 //      fills its share of the width and holds Marker then Words; each Marker holds Before, Mark, After, the lines filling
 //      the rest, a stroke/1 border/default rule on their bottom except the first step's Before and the last step's After
@@ -188,7 +190,8 @@
 //      Body-numeric; "Total" Body-strong) and sizes (row 4: each kind's height row/header-height, row/nested-height or
 //      row/totals-height; each cell row/cell-padding-x at its sides; the rules stroke/1). Every Order fund row instance on
 //      any page: its kind's fill, and a row's Figure drawn in the direction its value's sign gives (gain +, loss −). At
-//      least one instance of each kind.
+//      least one instance of each kind. Rows that share a frame are one table: they all show Est. tax or all hide it
+//      (Review order shows it, Order submitted doesn't); at least one table of each.
 //  27. Order entry: the single component holds Header, Funds, Totals, Settlement in order, with no fill or stroke; the
 //      header horizontal and centered: Identity (the date referenced by Date, text/primary; then "Order number" and its
 //      value referenced by Order number, both text/muted) and Status, an exposed Badge (success, the check, "Executed");
@@ -217,7 +220,8 @@
 //      tall with row/details-padding-x at its sides, space/16 between its groups and in Summary, space/8 in Identity,
 //      space/4 in Account, space/12 in End; the chevron size/24 and its glyph size/16). Every Account group instance on any
 //      page: its band surface/subtle, its slot shown exactly when expanded, its Radio's Checked its Selected; at least one
-//      selected, one unselected and one read-only instance.
+//      selected, one unselected and one read-only instance, and one whose slot holds an automated, an active and an
+//      inactive Fund row (so every column of a fund shows inside a group).
 //  29. Page title: the single component holds Title then Mode, horizontal, its parts at either end, centered, 1375 wide,
 //      no fill or stroke; Title referenced by Title, text/primary, never shortened; Mode horizontal and centered, shown by
 //      Show mode toggle, holding Toggle (an exposed Controls/Segmented control, md, its labels Automated and Manual) then
@@ -236,7 +240,8 @@
 //      when hovered (the others Body), Item 1's focus ring exactly when focused. Its text style (row 2: the label Body, or
 //      Body-strong when current) and sizes (row 4: size/40 tall, space/16 at its sides, the content's gap space/4, the
 //      chevron size/16, the line stroke/2). Every Top item instance on any page: its line by its Current, Expanded and
-//      State. At least one current, one closed and one open instance.
+//      State. At least one current, one closed and one open instance, and one plain link: Show chevron off, its chevron
+//      hidden (a boolean, so it doesn't show when browsing variants).
 //  32. App header: the single component holds Row 1, Rule, Row 2, 1375 wide, surface/raised, exactly one drop shadow,
 //      its color and blur bound to shadow/header and elevation/header-blur, its offsets and spread 0. Row 1: Identity
 //      then Features, at either end, centered; Identity holds Mark (accent/default, holding Letter, referenced by Letter,
@@ -2368,6 +2373,12 @@ function dialogProblems(set: ComponentNode | ComponentSetNode): string[] {
     else if ((slot as unknown as { componentPropertyReferences: { slotContentId?: string } | null }).componentPropertyReferences?.slotContentId !== slotKey) {
       problems.push(`${at}: its slot doesn't reference the set's Content property`);
     }
+    // The placeholder fills the slot's width and wraps, as the Title does, so it is never wider than the slot.
+    const words = slot && "children" in slot ? ((slot as FrameNode).findChild((n) => n.type === "TEXT" && n.name === "Text") as TextNode | null) : null;
+    if (slot && !words) problems.push(`${at}: its Content slot has no placeholder "Text"`);
+    else if (slot && words && (words.layoutSizingHorizontal !== "FILL" || words.textAutoResize !== "HEIGHT" || words.width > slot.width + 0.05)) {
+      problems.push(`${at}: its Content slot's "Text" doesn't fill the slot's width and wrap (${Math.round(words.width)} wide in a ${Math.round(slot.width)} slot)`);
+    }
 
     const footer = layerAt(variant, ["Footer"]) as FrameNode | null;
     if (!footer || footer.layoutMode !== "HORIZONTAL" || footer.primaryAxisAlignItems !== "MIN") problems.push(`${at}: the footer isn't a horizontal frame, its buttons on the left`);
@@ -2415,6 +2426,14 @@ function dialogInstanceProblems(): string[] {
     const bar = instance.findChild((n) => n.type === "FRAME" && n.name === "Accent");
     if (!!bar && bar.visible !== (props.Tone === "warning")) problems.push(`${at}: its warning bar is ${bar.visible ? "shown" : "hidden"} in the ${props.Tone} tone`);
     if (!bar && props.Tone === "warning") problems.push(`${at}: the warning tone, but no warning bar`);
+    // What a use puts in the slot wraps inside it: no text wider than the slot, none sized to its words.
+    const slot = instance.findChild((n) => n.name === "Content") as FrameNode | null;
+    for (const words of slot && "children" in slot ? slot.children : []) {
+      if (words.type !== "TEXT") continue;
+      if (words.textAutoResize === "WIDTH_AND_HEIGHT" || words.width > slot!.width + 0.05) {
+        problems.push(`${at}: its slot's "${words.name}" ${words.textAutoResize === "WIDTH_AND_HEIGHT" ? "doesn't wrap" : "is wider than the slot"} (${Math.round(words.width)} wide in a ${Math.round(slot!.width)} slot)`);
+      }
+    }
   }
   for (const tone of ["default", "warning"]) if (!tones.has(tone)) problems.push(`Overlay/Dialog: no ${tone} instance on any page to read`);
   return problems;
@@ -2700,8 +2719,15 @@ function orderRowInstanceProblems(): string[] {
   const k = theKit();
   const problems: string[] = [];
   const kinds = new Set<string>();
+  // A table: the rows that share a frame, and whether each shows Est. tax.
+  const tables = new Map<string, { where: string; shown: Set<boolean> }>();
   for (const { where, instance, props } of PLACED["Data/Order fund row"]) {
     const at = `Data/Order fund row: ${where}`;
+    if (instance.parent) {
+      const table = tables.get(instance.parent.id) ?? { where: where.slice(0, where.lastIndexOf(" › ")), shown: new Set<boolean>() };
+      table.shown.add(boolProp(instance, "Show est tax") !== false);
+      tables.set(instance.parent.id, table);
+    }
     const look = ORDER_ROW_LOOK[props.Kind];
     if (!look) {
       problems.push(`${at}: no rule for Kind ${props.Kind}`);
@@ -2718,6 +2744,13 @@ function orderRowInstanceProblems(): string[] {
     else if (main.name.indexOf(`Direction=${want}`) < 0) problems.push(`${at}: its gain or loss "${value}" is drawn ${main.name}, not Direction=${want}`);
   }
   for (const kind of Object.keys(ORDER_ROW_LOOK)) if (!kinds.has(kind)) problems.push(`Data/Order fund row: no ${kind} instance on any page to read`);
+  for (const { where, shown } of tables.values()) {
+    if (shown.size > 1) problems.push(`Data/Order fund row: ${where}: its rows mix Est. tax shown and hidden; a table shows it in every row or in none`);
+  }
+  const whole = [...tables.values()].filter((t) => t.shown.size === 1);
+  for (const shows of [true, false]) {
+    if (!whole.some((t) => t.shown.has(shows))) problems.push(`Data/Order fund row: no table ${shows ? "with" : "without"} Est. tax on any page to read`);
+  }
   return problems;
 }
 
@@ -2926,11 +2959,18 @@ function accountGroupInstanceProblems(): string[] {
     if (!band || paintVar(band.fills) !== color(k, "surface/subtle").id) problems.push(`${at}: its band isn't surface/subtle`);
     const slot = instance.findChild((n) => n.name === "Funds");
     if (!!slot !== (props.Expanded === "true")) problems.push(`${at}: its funds ${slot ? "show though closed" : "don't show though open"}`);
+    const modes = new Set<string>();
+    for (const row of slot && "children" in slot ? slot.children : []) {
+      const main = row.type === "INSTANCE" ? mainOf(row) : null;
+      if (main && typeof main !== "string" && main.parent?.name === "Data/Fund row") modes.add(propsOf(main).Mode);
+    }
+    if (["automated", "active", "inactive"].every((m) => modes.has(m))) seen.add("every fund mode");
     const radio = band?.findOne((n) => n.type === "INSTANCE" && n.name === "Radio") as InstanceNode | null;
     const main = radio ? mainOf(radio) : null;
     if (!main || typeof main === "string" || propsOf(main).Checked !== props.Selected) problems.push(`${at}: its Radio isn't Checked=${props.Selected}`);
   }
   for (const what of ["selected", "unselected", "read only"]) if (!seen.has(what)) problems.push(`Data/Account group: no ${what} instance on any page to read`);
+  if (!seen.has("every fund mode")) problems.push("Data/Account group: no instance on any page whose funds include an automated, an active and an inactive Fund row");
   return problems;
 }
 
@@ -3072,8 +3112,13 @@ function topItemInstanceProblems(): string[] {
     const line = instance.findChild((n) => n.name === "Line");
     const ink = topLineShown(props) ? color(k, "text/primary").id : undefined;
     if (!line || (ink ? paintVar((line as FrameNode).fills) !== ink : filled(line))) problems.push(`Navigation/Top item: ${where}: its line ${ink ? "isn't text/primary" : "has a fill"}`);
+    if (boolProp(instance, "Show chevron") === false && props.Expanded !== "true") {
+      const chevron = instance.findOne((n) => n.name === "Chevron" && n.parent?.name === "Content");
+      if (chevron && chevron.visible) problems.push(`Navigation/Top item: ${where}: Show chevron is off but its chevron shows`);
+      else seen.add("plain link");
+    }
   }
-  for (const what of ["current", "closed", "open"]) if (!seen.has(what)) problems.push(`Navigation/Top item: no ${what} instance on any page to read`);
+  for (const what of ["current", "closed", "open", "plain link"]) if (!seen.has(what)) problems.push(`Navigation/Top item: no ${what} instance on any page to read`);
   return problems;
 }
 

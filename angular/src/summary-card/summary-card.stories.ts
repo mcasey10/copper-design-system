@@ -18,6 +18,7 @@ import { GLYPHS } from "../../../definitions/glyphs";
 import { orderValues } from "../../../definitions/sample";
 import { summaryCards } from "../../../definitions/words";
 import { ProcessingTimeline } from "../processing-timeline/processing-timeline";
+import { caption, captionOf } from "../stories/captions";
 import { stacked } from "../stories/stacked";
 import { withContent } from "../stories/measure";
 import { SummaryCard } from "./summary-card";
@@ -49,11 +50,26 @@ const meta: Meta<SummaryCard> = {
 export default meta;
 type Story = StoryObj<SummaryCard>;
 
+/** Each story's description, as its Docs entry shows it: the screen it comes from and what its body is. */
+const SCREEN_USE = {
+  order:
+    "A screen's real use: the order's summary on the order screens, neutral, its account as the Detail. The body (what " +
+    "was sold, the net taxable gain and the tax) is that screen's content, placed in the card's slot.",
+  tax:
+    "A screen's real use: the tax summary, success, the band's message saying what the sale saved after the success " +
+    "sign. Its body (the net and the tax) is that screen's content, so it differs from the order summary's: the card " +
+    "draws only the band and the frame around the body.",
+  next:
+    "A screen's real use: what happens next, its body a Processing timeline at the sample order's progress, as wide as " +
+    "the page gives it.",
+};
+
 /** The order's summary: neutral, its account as the Detail. */
-export const Default: Story = { name: "Neutral (default)" };
+export const Default: Story = { name: "Neutral (default)", parameters: { docs: { description: { story: SCREEN_USE.order } } } };
 
 /** The tax summary: success, the band's message saying what the sale saved, after the success sign. */
 export const Success: Story = {
+  parameters: { docs: { description: { story: SCREEN_USE.tax } } },
   args: { tone: "success", title: cards.tax.title, message: cards.tax.message, showMessage: true, showDetail: false },
   render: (args) => ({ props: args, template: `<div class="cu-story-width-560"><cu-summary-card ${argsToTemplate(args)}>${TAX_BODY}</cu-summary-card></div>` }),
 };
@@ -61,6 +77,7 @@ export const Success: Story = {
 /** What happens next: the card holds a Processing timeline at the sample order's progress, as wide as the page gives it. */
 export const WhatHappensNext: Story = {
   name: "What happens next",
+  parameters: { docs: { description: { story: SCREEN_USE.next } } },
   args: { title: cards.next.title, showDetail: false },
   render: (args) => ({
     props: args,
@@ -96,6 +113,23 @@ export const AllVariants: Story = {
     ),
 };
 
+/**
+ * The stories say what they show: the documentation says the body is the screen's content, not the card's, and each
+ * story that shows a body (Neutral, Success, What happens next) is described as a screen's real use, so two cards'
+ * different bodies read as two screens, not as a difference in the card.
+ */
+export const ScreenUses: Story = {
+  name: "Each story is a screen's real use",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  play: async () => {
+    await expect(doc?.details ?? "").toContain("the body is the screen's content");
+    for (const [name, story] of [["Neutral", Default], ["Success", Success], ["What happens next", WhatHappensNext]] as const) {
+      await expect(String(story.parameters?.["docs"]?.description?.story ?? ""), `${name}'s description`).toMatch(/^A screen's real use: /);
+    }
+  },
+};
+
 /** The probe's computed color for a token, to compare with an element's. */
 function tokenColor(root: HTMLElement, token: string): string {
   const probe = document.createElement("span");
@@ -106,22 +140,33 @@ function tokenColor(root: HTMLElement, token: string): string {
   return value;
 }
 
+/** The Structure story's cases' captions. */
+const STRUCTURE_CAPTIONS = {
+  neutral: "Neutral, heading level 2 (the default): the Detail and a message shown, no sign; the order summary's body",
+  success: "Success, heading level 3: the message after the success sign; the tax summary's body",
+  plain: "Neutral, heading level 4: neither the Detail nor a message",
+};
+
 /**
  * An article named by its heading (not a landmark, as the Scenario card): aria-labelledby is the heading's id, and the heading is an h2 by default, an h3 or h4
  * by headingLevel. The success sign is an image named "Success", in the success tone's message only; a neutral message
  * has none. Each tone's band: neutral surface/subtle over border/subtle, success status/info-surface over
- * status/success-border. The detail and the message show only when asked.
+ * status/success-border. The detail and the message show only when asked. Each case is captioned with what it shows.
  */
 export const Structure: Story = {
   tags: ["play-fn"],
   render: () => ({
     template:
+      caption(STRUCTURE_CAPTIONS.neutral) +
       `<cu-summary-card data-case="neutral" title="${cards.order.title}" detail="${cards.order.detail}" [showDetail]="true" message="A neutral line" [showMessage]="true">${ORDER_BODY}</cu-summary-card>` +
+      caption(STRUCTURE_CAPTIONS.success) +
       `<cu-summary-card data-case="success" tone="success" title="${cards.tax.title}" message="${cards.tax.message}" [showMessage]="true" [headingLevel]="3">${TAX_BODY}</cu-summary-card>` +
+      caption(STRUCTURE_CAPTIONS.plain) +
       `<cu-summary-card data-case="plain" title="${cards.next.title}" [headingLevel]="4">${TAX_BODY}</cu-summary-card>`,
   }),
   play: async ({ canvasElement }) => {
     const card = (c: string) => canvasElement.querySelector(`cu-summary-card[data-case="${c}"]`) as HTMLElement;
+    for (const [c, text] of Object.entries(STRUCTURE_CAPTIONS)) await expect(captionOf(card(c)), `${c}'s caption`).toBe(text);
     for (const [c, level, title] of [["neutral", "H2", cards.order.title], ["success", "H3", cards.tax.title], ["plain", "H4", cards.next.title]]) {
       const article = card(c).querySelector("article") as HTMLElement;
       const heading = article.querySelector(".cu-summary-card__title") as HTMLElement;
@@ -150,29 +195,46 @@ export const Structure: Story = {
   },
 };
 
+/** The Layout story's cases' captions, after the density's name. */
+const LAYOUT_CAPTIONS = {
+  title: "560 wide: a title alone",
+  detail: "560 wide: the Detail at the right of the title",
+  message: "560 wide: a message, which grows the band",
+  long: "560 wide: a long title, truncated in one line",
+  narrow: "320 wide: the Detail under the title",
+};
+
 /**
  * At 560, in both densities: a band with a title alone is row/nested-height tall (48 Default, 40 Compact); the detail
  * sits on the title's line at the right, centered on it; a message grows the band (8 + 20 + 4 + 20 + 8 = 60, its rule
  * inside, as Figma draws it); a long title truncates in one line. At 320 the detail moves under the title, left-aligned
- * with it.
+ * with it. Each case is captioned with its density and what it shows.
  */
 export const Layout: Story = {
   tags: ["play-fn"],
   render: () => ({
-    template: ["", "cu-density-compact"]
+    template: [["", "Default"], ["cu-density-compact", "Compact"]]
       .map(
-        (d) =>
+        ([d, name]) =>
           `<div class="${d} cu-story-stack">` +
+          caption(`${name} density, ${LAYOUT_CAPTIONS.title}`) +
           `<div class="cu-story-width-560"><cu-summary-card data-case="title" title="${cards.next.title}"></cu-summary-card></div>` +
+          caption(`${name} density, ${LAYOUT_CAPTIONS.detail}`) +
           `<div class="cu-story-width-560"><cu-summary-card data-case="detail" title="${cards.order.title}" detail="${cards.order.detail}" [showDetail]="true"></cu-summary-card></div>` +
+          caption(`${name} density, ${LAYOUT_CAPTIONS.message}`) +
           `<div class="cu-story-width-560"><cu-summary-card data-case="message" tone="success" title="${cards.tax.title}" message="Saved." [showMessage]="true"></cu-summary-card></div>` +
+          caption(`${name} density, ${LAYOUT_CAPTIONS.long}`) +
           `<div class="cu-story-width-560"><cu-summary-card data-case="long" title="${"A title much too long for its band ".repeat(4)}" detail="${cards.order.detail}" [showDetail]="true"></cu-summary-card></div>` +
+          caption(`${name} density, ${LAYOUT_CAPTIONS.narrow}`) +
           `<div class="cu-story-narrow"><cu-summary-card data-case="narrow" title="${cards.order.title}" detail="${cards.order.detail}" [showDetail]="true"></cu-summary-card></div>` +
           `</div>`
       )
       .join(""),
   }),
   play: async ({ canvasElement }) => {
+    const wanted = ["Default", "Compact"].flatMap((name) => Object.values(LAYOUT_CAPTIONS).map((words) => `${name} density, ${words}`));
+    const got = [...canvasElement.querySelectorAll("cu-summary-card")].map((c) => captionOf(c.parentElement as HTMLElement));
+    await expect(got).toEqual(wanted);
     const box = (e: Element) => e.getBoundingClientRect();
     for (const block of [...canvasElement.querySelectorAll(".cu-story-stack")] as HTMLElement[]) {
       const compact = block.classList.contains("cu-density-compact");

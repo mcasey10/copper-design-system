@@ -39,24 +39,28 @@
 // with the clock (Processing) and a success badge with the check (Executed); Notice's add the success notice for the
 // sample order. The Dialog, which nests Buttons, is built once the Controls section's Button exists, after the Popover
 // in the Overlay section; its Content slots are made once its set exists, before its previews, which show an sm dialog
-// in each tone side by side: the default one as the set draws it, and a warning one whose words name its action. The
+// in each tone side by side: the default one as the set draws it, and a warning one whose words name its action (the
+// slot's text fills the slot's width and wraps, so a longer sentence stays inside the panel). The
 // Processing timeline and then the Summary card follow the Scenario card at the end of the Data section; the timeline's
 // previews stack each Progress, and the card's stack the order's summary (with its account), the tax summary (success,
 // with its message) and what happens next, a wider card whose slot holds a timeline. The card's Content slots are made
 // once its set exists, before its previews. The Order fund row (which nests a Figure) and then the Order entry (a single
 // component, which nests a Badge and holds Order fund rows in its Funds slot) follow the Summary card: the row's previews
-// stack a header, a gain row, a loss row with no est. tax and a total, as Review order's table; the entry's preview is
-// the sample history's entry, its slot's default content the entry's rows. The Account group (which nests a Radio and a
+// are two tables as screens show them, each under its screen's name, a header, the gain row, the loss row and the total
+// with no gap: Review order's (Est. tax in every row) and Order submitted's (Show est tax off in every row); the entry's
+// preview is the sample history's entry, its slot's default content the entry's rows. The Account group (which nests a Radio and a
 // Badge and holds a Fund table header and Fund rows in its Funds slot) follows the Order entry, its Funds slots made once
 // its set exists, before its previews: stacked, as a screen lists the accounts, the sale page's three (no chevron: the
 // taxable account selected and open, the traditional IRA with its RMD badge, the Roth IRA under the pointer), then the lot
 // page's read-only two (chevrons on: the taxable account selected and open, the traditional IRA's chevron under the
-// pointer).
+// pointer), then the taxable account open again, its slot holding the Fund table header and an automated, an active and
+// an inactive Fund row, so every column of a fund shows inside a group (its default content stays the inactive rows).
 // The Navigation section, last on the page, holds the shell: Page title (a single component that nests a Segmented
 // control and a Coach mark, so it's built once the Controls and Feedback sections exist; its previews stacked, with and
 // without the mode toggle), Header link (each icon at rest, then Messages under the pointer and focused), Top item (its
 // set not clipping its open variants' menus, which lie below and to the right; its previews current, at rest, under the
-// pointer and focused, then the open ones in a frame of their own that leaves room for each menu), App header (a single
+// pointer and focused, then a plain link (Show chevron off: a boolean, so browsing variants doesn't show it), then the
+// open ones in a frame of their own that leaves room for each menu), App header (a single
 // component nesting Header links and Top items), Section tab (selected, at rest, under the pointer, focused) and Section
 // tabs (a single component nesting Section tabs; its previews stacked, two tabs and six). The library's words are
 // placeholders (definitions/words.ts).
@@ -288,18 +292,20 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   // Stacked: the order's summary (its account as the Detail), the tax summary (success, with its message), and what
   // happens next, holding a Processing timeline.
   "Data/Summary card": [{ Tone: "neutral" }, { Tone: "success" }, { Tone: "neutral", [PREVIEW]: "what happens next" }],
-  // Stacked, as Review order's table: the headings, the sample order's gain row, its loss row (with no est. tax, as on
-  // Order submitted) and the total.
-  "Data/Order fund row": [{ Kind: "header" }, { Kind: "row" }, { Kind: "row", [PREVIEW]: "loss, no est. tax" }, { Kind: "total" }],
+  // None of its own: its previews are two tables, added in frames of their own (orderTables): Review order's, with
+  // Est. tax in every row, and Order submitted's, with Show est tax off in every row.
+  "Data/Order fund row": [],
   // The sample history's entry (its slot's default content is that entry's rows).
   "Data/Order entry": [{}],
-  // Stacked, as a screen lists the accounts: the sale page's three (no chevron), then the lot page's read-only two.
+  // Stacked, as a screen lists the accounts: the sale page's three (no chevron), then the lot page's read-only two; last,
+  // the taxable account open with an automated, an active and an inactive fund (fillAccount), so every column shows.
   "Data/Account group": [
     { Selected: "true", Expanded: "true", "Read only": "false", State: "default" },
     { Selected: "false", Expanded: "false", "Read only": "false", State: "default" },
     { Selected: "false", Expanded: "false", "Read only": "false", State: "hover" },
     { Selected: "true", Expanded: "true", "Read only": "true", State: "default" },
     { Selected: "false", Expanded: "false", "Read only": "true", State: "hover" },
+    { Selected: "true", Expanded: "true", "Read only": "false", State: "default", [PREVIEW]: "every fund mode" },
   ],
   "Feedback/Notice": [
     { Tone: "warning" },
@@ -334,12 +340,14 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Icon: "messages", State: "hover" },
     { Icon: "messages", State: "focus" },
   ],
-  // The open menus are added after these, in a frame of their own (openNavMenu), so they cover nothing.
+  // Then a plain link: Show chevron off (a boolean, not a variant). The open menus are added after these, in a frame of
+  // their own (openNavMenu), so they cover nothing.
   "Navigation/Top item": [
     { Current: "true", Expanded: "false", State: "default" },
     { Current: "false", Expanded: "false", State: "default" },
     { Current: "false", Expanded: "false", State: "hover" },
     { Current: "false", Expanded: "false", State: "focus" },
+    { Current: "false", Expanded: "false", State: "default", [PREVIEW]: "plain link" },
   ],
   "Navigation/App header": [{}],
   "Navigation/Section tab": [
@@ -359,12 +367,18 @@ const WARNING_DIALOG = {
   primary: "Discard changes",
 };
 
-/** A warning Dialog preview's words in its slot and on its main Button; the default preview keeps the set's. */
+/**
+ * A Dialog preview's slot text fills the slot's width and wraps, as the main's placeholder does (written only where the
+ * instance's text differs: a preview made before the placeholder wrapped). A warning preview's words in its slot and on
+ * its main Button; the default preview keeps the set's.
+ */
 const fillDialog: Fill = async (dialog, props) => {
+  const words = slotIn(dialog, "Content")?.findChild((n) => n.type === "TEXT" && n.name === "Text") as TextNode | null;
+  if (words && words.layoutSizingHorizontal !== "FILL") words.layoutSizingHorizontal = "FILL";
+  if (words && words.textAutoResize !== "HEIGHT") words.textAutoResize = "HEIGHT";
   if (props.Tone !== "warning") return;
   const primary = dialog.findOne((n) => n.type === "INSTANCE" && n.name === "Primary") as InstanceNode | null;
   if (primary) setProps(primary, { Label: WARNING_DIALOG.primary });
-  const words = slotIn(dialog, "Content")?.findChild((n) => n.type === "TEXT" && n.name === "Text") as TextNode | null;
   if (words && words.characters !== WARNING_DIALOG.text) words.characters = WARNING_DIALOG.text;
 };
 
@@ -394,22 +408,78 @@ function accountValues(p: Props): Record<string, string | boolean> {
   };
 }
 
-/** An Order fund row preview's values (the sample history's entry, definitions/words.ts), by kind and preview. */
-function orderRowValues(p: Props): Record<string, string | boolean> | undefined {
+/**
+ * The Order fund row's preview tables, as screens show them: Review order's, with Est. tax in every row, and Order
+ * submitted's, with Show est tax off in every row (the code's "Without est. tax" story). Each row of a table: its name,
+ * its kind and the sample history's fund it shows (definitions/words.ts): the gain row, then the loss row.
+ */
+const ORDER_TABLES: { name: string; estTax: boolean }[] = [
+  { name: "Review order", estTax: true },
+  { name: "Order submitted", estTax: false },
+];
+const ORDER_TABLE_ROWS: { name: string; kind: string; fund?: number }[] = [
+  { name: "Header", kind: "header" },
+  { name: "Fund 1", kind: "row", fund: 0 },
+  { name: "Fund 2", kind: "row", fund: 1 },
+  { name: "Total", kind: "total" },
+];
+
+/** An Order fund row preview's values (the sample history's entry), by kind and fund, and its Show est tax. */
+function orderRowValues(kind: string, fund: number | undefined, estTax: boolean): Record<string, string | boolean> {
   const entry = orderEntries()[0];
-  if (p.Kind === "total") return { Amount: entry.totals.totalSold };
-  if (p.Kind !== "row") return undefined;
-  const loss = p[PREVIEW] !== undefined;
-  const r = entry.rows[loss ? 1 : 0];
-  return { Symbol: r.symbol, "Fund name": r.fundName, Method: r.method, Amount: r.amount, "Est tax": r.estTax, ...(loss ? { "Show est tax": false } : {}) };
+  if (kind === "total") return { Amount: entry.totals.totalSold, "Show est tax": estTax };
+  if (kind !== "row" || fund === undefined) return { "Show est tax": estTax };
+  const r = entry.rows[fund];
+  return { Symbol: r.symbol, "Fund name": r.fundName, Method: r.method, Amount: r.amount, "Est tax": r.estTax, "Show est tax": estTax };
 }
 
-/** An Order fund row preview's gain or loss: the nested Figure's value and its direction by sign. */
-const fillOrderRow: Fill = async (row, p) => {
-  if (p.Kind !== "row") return;
-  const r = orderEntries()[0].rows[p[PREVIEW] !== undefined ? 1 : 0];
-  const figure = row.findOne((n) => n.type === "INSTANCE" && n.name === "Value" && n.parent?.name === "Gain loss") as InstanceNode | null;
-  if (figure) setProps(figure, { Value: r.gainLoss, Direction: signDirection(r.gainLoss) });
+/**
+ * The two tables, each in a frame of its own under its screen's name (Caption, as a preview row's), its rows stacked with
+ * no gap, as the table draws them; a row's nested Figure takes its gain or loss and the direction its sign gives.
+ */
+const orderTables = (row: ComponentSetNode): More => async (kit, items, from) => {
+  const frames: SceneNode[] = [];
+  for (const [t, table] of ORDER_TABLES.entries()) {
+    const frame = ensureFrame(items, table.name, { gap: space(kit, "space/8") }, from + t);
+    const caption = await ensureText(kit, frame, "Caption", table.name, roleStyle("textLabel"), roleVar(kit, "textMuted"), 0);
+    const rows = ensureFrame(frame, "Rows", { gap: space(kit, "space/0") }, 1);
+    const placed: InstanceNode[] = [];
+    for (const [i, r] of ORDER_TABLE_ROWS.entries()) {
+      const inst = await ensureInstance(rows, r.name, variantOf(row, { Kind: r.kind }), i);
+      setProps(inst, orderRowValues(r.kind, r.fund, table.estTax));
+      if (r.kind === "row" && r.fund !== undefined) {
+        const value = orderEntries()[0].rows[r.fund].gainLoss;
+        const figure = inst.findOne((n) => n.type === "INSTANCE" && n.name === "Value" && n.parent?.name === "Gain loss") as InstanceNode | null;
+        if (figure) setProps(figure, { Value: value, Direction: signDirection(value) });
+      }
+      placed.push(inst);
+    }
+    prune(rows, placed);
+    prune(frame, [caption, rows]);
+    frames.push(frame);
+  }
+  return frames;
+};
+
+/**
+ * The last Account group preview ("every fund mode"): the taxable account open, its slot holding the Fund table header,
+ * then an automated, an active and an inactive Fund row (the sample sale's, as the Fund row's own previews), each filling
+ * the slot, in place of the default inactive rows, so every column of a fund shows inside a group. New names, so the
+ * default rows ("Fund 1", "Fund 2") are removed rather than swapped.
+ */
+const fillAccount = (header: ComponentNode, fundRow: ComponentSetNode): Fill => async (group, p) => {
+  if (p[PREVIEW] !== "every fund mode") return;
+  const slot = slotIn(group, "Funds");
+  if (!slot) return;
+  const placed: InstanceNode[] = [await ensureInstance(slot, "Header", header, 0)];
+  for (const [i, mode] of ["automated", "active", "inactive"].entries()) {
+    const inst = await ensureInstance(slot, `${mode[0].toUpperCase()}${mode.slice(1)} fund`, variantOf(fundRow, { Mode: mode }), i + 1);
+    setProps(inst, fundRowValues({ Mode: mode }));
+    await fillFundRow(inst, { Mode: mode });
+    placed.push(inst);
+  }
+  for (const inst of placed) if (inst.layoutSizingHorizontal !== "FILL") inst.layoutSizingHorizontal = "FILL";
+  prune(slot, placed);
 };
 
 /** The Order entry preview's words: the sample history's entry (its rows are the slot's default content). */
@@ -608,12 +678,12 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Overlay/Popover": (p) => (p[PREVIEW] === "with accent" ? { "Show accent": true } : undefined),
   "Overlay/Dialog": (p) => (p.Tone === "warning" ? { Title: WARNING_DIALOG.title } : undefined),
   "Data/Summary card": cardValues,
-  "Data/Order fund row": orderRowValues,
   "Data/Order entry": entryValues,
   "Data/Account group": accountValues,
   "Navigation/Page title": (p) => (p[PREVIEW] === "without mode toggle" ? { "Show mode toggle": false } : undefined),
   "Navigation/Header link": (p) => ({ Label: HEADER_FEATURES.find((f) => f.icon === p.Icon)?.label ?? "Label" }),
-  "Navigation/Top item": (p) => ({ Label: p.Current === "true" ? TOP_ITEMS[0] : TOP_ITEMS[1] }),
+  "Navigation/Top item": (p): Record<string, string | boolean> =>
+    p[PREVIEW] === "plain link" ? { Label: TOP_ITEMS[2], "Show chevron": false } : { Label: p.Current === "true" ? TOP_ITEMS[0] : TOP_ITEMS[1] },
   "Navigation/Section tab": (p) => ({ Label: p.Selected === "true" ? SECTION_TABS[0] : SECTION_TABS[1] }),
   "Navigation/Section tabs": (p) =>
     p[PREVIEW] === "six tabs" ? { "Show tab 3": true, "Show tab 4": true, "Show tab 5": true, "Show tab 6": true } : undefined,
@@ -942,14 +1012,19 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const summaryCard = await component(kit, page, scaffold, data, 43, summaryCardSpec(kit), (set) => ensureCardContent(kit, set), fillCard(processingTimeline));
   // The Order fund row (which nests a Figure), then the Order entry (a single component: it nests a Badge and holds Order
   // fund rows in its slot), after the Summary card.
-  const orderFundRow = await component(kit, page, scaffold, data, 46, orderFundRowSpec(kit, { figure }), undefined, fillOrderRow);
+  // Its previews are two tables, Review order's and Order submitted's, in frames of their own (orderTables).
+  const orderFundRow = await ensureComponentSet(kit, page, data, 46, orderFundRowSpec(kit, { figure }));
+  await previews(kit, data, 47, orderFundRow, undefined, orderTables(orderFundRow));
+  await scaffold.usage(data, 48, orderFundRow.name);
   const orderEntry = await ensureOrderEntry(kit, page, data, 49, { row: orderFundRow, badge });
   await previews(kit, data, 50, orderEntry);
   await scaffold.usage(data, 51, orderEntry.name);
   // The Account group (which nests a Radio and a Badge and holds a Fund table header and Fund rows in its slot), after the
   // Order entry. Its Funds slots are made once the set exists, before its previews.
   const accountDeps = { radio, badge, header: fundTableHeader, fundRow };
-  const accountGroup = await component(kit, page, scaffold, data, 52, accountGroupSpec(kit, accountDeps), (set) => ensureAccountFunds(kit, set, accountDeps));
+  const accountGroup = await component(
+    kit, page, scaffold, data, 52, accountGroupSpec(kit, accountDeps), (set) => ensureAccountFunds(kit, set, accountDeps), fillAccount(fundTableHeader, fundRow)
+  );
 
   // The Navigation section, last: the shell. Page title nests the Segmented control and the Coach mark; the App header
   // nests Header links and Top items (whose menus are Popovers); the Section tabs nest Section tabs.

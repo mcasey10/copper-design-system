@@ -11,12 +11,11 @@ define is checked for contrast in both themes.
 ## Status
 
 In progress. Today Copper holds its design tokens: primitives, the semantic colors in both themes,
-spacing, sizes, the Default and Compact densities, text styles and the contrast rules. Its components, Button,
-Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure, the lot table's parts,
-Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Processing timeline,
-Summary card, Order fund row, Order entry, Account group, Notice, Coach mark, Popover, Dialog, and the shell (Page title,
-Header link, Top item, App header, Section tab and Section tabs), are coded in Angular (`angular/`), with their Storybook, and built in Figma by Copper's plugin
-from the same definitions. In Figma, a component's documentation link shows in Dev Mode, not in
+spacing, sizes, the Default and Compact densities, text styles and the contrast rules. It has
+36 components: Controls (6), Input (2), Data (18), Feedback (2), Overlay (2) and Navigation (6).
+They are coded in Angular (`angular/`), with their Storybook, and built in Figma by Copper's plugin from the same
+definitions; Storybook and the Figma file's Components page list each one. `npm run check:readme` keeps the counts above
+in step with `definitions/components.ts`. In Figma, a component's documentation link shows in Dev Mode, not in
 Design mode's properties panel.
 [docs/themes.md](docs/themes.md) describes each theme.
 
@@ -35,6 +34,7 @@ npm run tokens:dtcg        # writes dist/tokens.dtcg.json
 npm run contrast           # every contrast pair, in both themes
 npm run check:tokens       # every published token has a description; the versions agree
 npm run check:sample-data  # the sample figures add up, and come only from definitions/sample.ts
+npm run check:readme       # this README's component counts match definitions/components.ts
 npm run check:plugin       # the plugin's manifest agrees with foundry.config.json
 ```
 

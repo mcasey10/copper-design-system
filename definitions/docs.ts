@@ -371,7 +371,8 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "success notice's surface and edge, for good news. Title is the band's heading (Body-strong, truncating); Show " +
       "detail shows Detail at its right (Body, such as an account, never shortened); Show message shows Message under " +
       "the title (Body, wrapping), with the success sign in the success tone, so the green is never the only sign. Content " +
-      "is a slot, space/16 inside: each use places its own (figures, a table, a Processing timeline). surface/raised, " +
+      "is a slot, space/16 inside: the body is the screen's content, not the card's, so each use places its own (figures, " +
+      "a table, a Processing timeline) and two cards' bodies differ as their screens do. surface/raised, " +
       "radius/md and a border/default edge, no shadow. It fills the width it's given (in Figma 560, resized on an " +
       "instance). The band is 48 tall (40 in Compact) and grows with a message. In code an article named by its heading, " +
       "at the heading level it's given.",
@@ -535,7 +536,9 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "links 32 tall in Body, the one under the pointer underlined. In Figma the links are text layers in the menu's slot: " +
       "edit them on the instance. Focus rings the item inside its edge. The same in both densities. In code a link, or a " +
       "disclosure (a button and a list of links): Escape or a click outside closes the menu.",
-    use: "the App header's top row: a few areas of the application, each a link or a short menu of its pages.",
+    use:
+      "the App header's top row: a few areas of the application, each a short menu of its pages or a link; a plain " +
+      "link: Show chevron off.",
     dont: "the second level of navigation (use the Section tabs), or actions (use a Kebab menu or Buttons).",
     related: [],
   },

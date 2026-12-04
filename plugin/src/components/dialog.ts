@@ -12,7 +12,8 @@
 //         size/24 target, radius/pill, no fill (at rest; hover and focus show in code), centering its "Icon", the
 //         "close" glyph (an ×) in text/primary, as the kebab menu's button draws its dots.
 //   • "Content": the slot, vertical, filling the width, space/12 between items, its default content a placeholder text
-//     (Body, text/primary). The set has one SLOT property, "Content", which every variant's slot references; ensureContent
+//     (Body, text/primary, filling the slot's width and wrapping, as the Title). The set has one SLOT property, "Content",
+//     which every variant's slot references; ensureContent
 //     makes the slots once the set exists, as the Lot details table's, and a rebuild restyles them in build().
 //   • "Footer": horizontal, centering its items, space/8 apart and space/8 above (none at the sides or below), on the
 //     left: "Primary", a Controls/Button (primary, sm), then "Secondary" (secondary, sm), shown by Show secondary button.
@@ -88,10 +89,17 @@ function fitAccent(comp: ComponentNode, bar: FrameNode): void {
   if (bar.y !== 0) bar.y = 0;
 }
 
-/** Styles a variant's slot in place, puts it at index 1 (under the header) and gives it its placeholder. */
+/**
+ * Styles a variant's slot in place, puts it at index 1 (under the header) and gives it its placeholder. The placeholder
+ * fills the slot's width and grows in height, as the Title does, so longer words wrap inside the panel instead of running
+ * past it; a rebuild sets that on a placeholder made before.
+ */
 async function styleSlot(kit: Kit, comp: ComponentNode, slot: FrameNode): Promise<FrameNode> {
   configureFrame(slot, { gap: space(kit, "space/12"), padding: space(kit, "space/0"), radius: space(kit, "radius/none"), fillWidth: true });
   if (slot.children.length === 0) await ensureText(kit, slot, "Text", "Dialog content", "Body", "text/primary", 0);
+  const text = slot.findChild((n) => n.type === "TEXT" && n.name === "Text") as TextNode | null;
+  if (text && text.layoutSizingHorizontal !== "FILL") text.layoutSizingHorizontal = "FILL";
+  if (text && text.textAutoResize !== "HEIGHT") text.textAutoResize = "HEIGHT";
   if (comp.children.indexOf(slot) !== 1) comp.insertChild(1, slot);
   return slot;
 }

@@ -83,6 +83,12 @@
   gap: var(--cu-space-24);
 }
 
+/* A test story's caption over each case (stories/captions.ts): what the case shows, in muted Caption text. */
+.cu-story-caption {
+  margin: var(--cu-space-12) 0 var(--cu-space-4);
+  color: var(--cu-color-text-muted);
+}
+
 .cu-story-row {
   display: flex;
   flex-wrap: wrap;

@@ -449,3 +449,27 @@ export const defaultText = (component: string, property: string) => String(prope
 
 /** How many variants a component has: the product of its variant properties' value counts (1 if it has none). */
 export const variantCount = (def: ComponentDef) => Object.values(def.variants).reduce((n, values) => n * values.length, 1);
+
+/**
+ * The components by category (the first part of each name: Controls, Input, Data, …), in the order the definitions
+ * first name each, with how many each holds.
+ */
+export function componentCategories(): { category: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const name of Object.keys(COMPONENTS)) {
+    const category = name.split("/")[0];
+    counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
+  return [...counts].map(([category, count]) => ({ category, count }));
+}
+
+/**
+ * The components in one line, counted from the definitions, for the Figma file's Read me and the README (scripts/
+ * check-readme.mjs fails if the README's line isn't this one): "36 components: Controls (6), Input (2), … and
+ * Navigation (6)".
+ */
+export function componentSummary(): string {
+  const parts = componentCategories().map(({ category, count }) => `${category} (${count})`);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts.join("");
+  return `${Object.keys(COMPONENTS).length} components: ${list}`;
+}

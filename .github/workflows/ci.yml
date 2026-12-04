@@ -61,6 +61,7 @@ jobs:
       - run: npm run contrast
       - run: npm run check:tokens
       - run: npm run check:sample-data
+      - run: npm run check:readme
       - run: npm run check:plugin
       - name: Plugin, npm ci
         working-directory: plugin

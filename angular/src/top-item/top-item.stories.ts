@@ -44,18 +44,52 @@ export const Link: Story = { args: { links: [], href: "#menu-2" } };
 /** Open: the menu below the item, its links. */
 export const Open: Story = { args: { expanded: "true" } };
 
-/** Every variant, laid out like the Figma variant set, with hover and focus forced (the open ones show their menus). */
+/** The "All variants" row heading of the plain links (no links, so no chevron and no menu). */
+const PLAIN_ROW = "plain link (no links; in Figma Show chevron off)";
+
+/**
+ * The variant grid, then a row of plain links in each State (closed, not current): a boolean in Figma (Show chevron off)
+ * and a top item with no links in code, so neither shows when browsing variants without this row.
+ */
+function gridWithPlainLinks() {
+  const grid = angularVariantGrid(def, CONTRACT[NAME]);
+  const closed = grid.rows.find((r) => r.cells.every((c) => c.props["current"] === "false" && c.props["expanded"] === "false"));
+  if (!closed) throw new Error(`${NAME}: no closed, not current row in the variant grid`);
+  const plain = { label: PLAIN_ROW, cells: closed.cells.map((c) => ({ ...c, props: { ...c.props, plain: true } })) };
+  return { ...grid, rows: [...grid.rows, plain] };
+}
+
+/**
+ * Every variant, laid out like the Figma variant set, with hover and focus forced (the open ones show their menus), then
+ * a row of plain links: the App header's items include one on every screen.
+ */
 export const AllVariants: Story = {
   name: "All variants",
+  tags: ["play-fn"],
   parameters: { pseudo: FORCED_STATES, controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: angularVariantGrid(def, CONTRACT[NAME]),
+      grid: gridWithPlainLinks(),
       selector: "cu-top-item",
-      inputs: (props) => ({ ...props, label: props["current"] === "true" ? TOP_ITEMS[0] : TOP_ITEMS[1], links: LINKS }),
+      inputs: ({ plain, ...props }) =>
+        plain
+          ? { ...props, label: TOP_ITEMS[2], links: [], href: "#menu-3" }
+          : { ...props, label: props["current"] === "true" ? TOP_ITEMS[0] : TOP_ITEMS[1], links: LINKS },
       className: "cu-variants cu-story-top-item-grid",
       captionClass: "cu-text-caption",
     }),
+  // The plain-link row is there: in each State a link with no chevron and no menu button.
+  play: async ({ canvasElement }) => {
+    const row = [...canvasElement.querySelectorAll("tbody tr")].find((tr) => tr.querySelector("th")?.textContent?.trim() === PLAIN_ROW);
+    await expect(row, `a row headed "${PLAIN_ROW}"`).toBeTruthy();
+    const items = [...row!.querySelectorAll("cu-top-item")];
+    await expect(items.length).toBe(def.variants["State"].length);
+    for (const item of items) {
+      await expect(item.querySelector("a")?.textContent?.trim()).toBe(TOP_ITEMS[2]);
+      await expect(item.querySelector("button")).toBeNull();
+      await expect(item.querySelector("svg")).toBeNull();
+    }
+  },
 };
 
 /**

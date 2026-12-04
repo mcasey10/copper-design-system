@@ -4,6 +4,7 @@
 // show comes from tokens/tokens.json, definitions/components.ts and definitions/docs.ts. Every sample here is fictional.
 
 import type { FigmaContent } from "@mcasey10/foundry/format/figma";
+import { componentSummary } from "../definitions/components";
 
 const content = {
   foundations: {
@@ -210,7 +211,9 @@ const content = {
           ["Variables", "Primitives, Color (two themes: Patina and Reference), Spacing, Size and Density (Default and Compact)."],
           ["Text styles", "Every text style, in one font family."],
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
-          ["Components", "Button, Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Processing timeline, Summary card, Order fund row, Order entry, Account group, Notice, Coach mark, Popover and Dialog, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities."],
+          // Counted from definitions/components.ts, so the count and the categories stay right by themselves; the
+          // Components page and Storybook list every name.
+          ["Components", `${componentSummary()}, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities.`],
           ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
         ],
       },
