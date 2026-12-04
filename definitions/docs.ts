@@ -503,6 +503,76 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "a Notice), or the action can be undone easily (just do it).",
     related: [],
   },
+  "Navigation/Page title": {
+    description: "A screen's title row: the title and, where the screen has a mode, the mode toggle with its tip's beacon.",
+    details:
+      "A single component. Title is the page's one heading, in Display; it wraps, never shortened. Show mode toggle shows " +
+      "the toggle (a Segmented control, md: Automated and Manual) and its Coach mark's beacon at the right; Show coach " +
+      "mark the beacon alone. It hugs its content: the space above and below is the page's. The same in both densities. In " +
+      "code the title is an h1; narrow, the toggle moves under the title.",
+    use: "every screen's title, with the toggle on the screens where the user chooses how the sale is made.",
+    dont: "a section's heading inside a page (use a heading in the content), or a dialog's title (the Dialog has its own).",
+    related: [],
+  },
+  "Navigation/Header link": {
+    description: "One of the header's global features: a thin-line icon over its label, going to a page.",
+    details:
+      "Icon (search / help / messages / documents / profile / sign-out) × State (default / hover / focus). Label is a " +
+      "component property. The icon is 24px on its own grid, text/primary, over the label in Body. Under the pointer the " +
+      "label is underlined, as every navigation item marks the pointer; focus rings it outside. No badge. The same in both " +
+      "densities. In code a link named by its label; narrow, the label hides on screen and stays its name.",
+    use: "the App header's global features, each going to its page.",
+    dont: "an action on the page (use a Button), or a link in text (use a Link).",
+    related: [],
+  },
+  "Navigation/Top item": {
+    description: "One item of the header's top row: a link, or a button that opens a menu of links.",
+    details:
+      "Current (false / true) × Expanded (false / true) × State (default / hover / focus). Label and Show chevron are " +
+      "component properties. Body words, 16 on each side; with Show chevron, a chevron after them opens a menu. Current: " +
+      "bold words and a 2px ink line under them. Under the pointer, and while its menu is open, the 2px ink line shows; " +
+      "open, the chevron turns over and the menu shows below, left edges aligned, outside its box: a Popover 200 wide, its " +
+      "links 32 tall in Body, the one under the pointer underlined. In Figma the links are text layers in the menu's slot: " +
+      "edit them on the instance. Focus rings the item inside its edge. The same in both densities. In code a link, or a " +
+      "disclosure (a button and a list of links): Escape or a click outside closes the menu.",
+    use: "the App header's top row: a few areas of the application, each a link or a short menu of its pages.",
+    dont: "the second level of navigation (use the Section tabs), or actions (use a Kebab menu or Buttons).",
+    related: [],
+  },
+  "Navigation/App header": {
+    description: "The application's header: its mark and name, its global features, and the top row of navigation.",
+    details:
+      "A single component, 1375 wide in Figma. Row 1, 64 tall: the mark (Letter in a 36 tile, accent with text on solid " +
+      "fills), a divider, the Product name (Small, muted), then the global features at the right (Header links, exposed). " +
+      "Row 2, 40 tall, under a light line: the top items (Top items, exposed). The header's shadow is under both. Show " +
+      "features and Show top items show each part; Show item 5 and Show item 6 the fifth and sixth items. Every item goes " +
+      "to a page. The same in both densities. In code a header; the mark and the name link to the first screen when given " +
+      "its address; narrow, the features' labels hide, then the name, and the top items scroll sideways.",
+    use: "the top of every screen of an application.",
+    dont: "a section's heading or toolbar inside a page.",
+    related: [],
+  },
+  "Navigation/Section tab": {
+    description: "One tab of the Section tabs: a link to a section, marked when selected.",
+    details:
+      "Selected (false / true) × State (default / hover / focus). Label is a component property. Body words, 12 on each " +
+      "side; selected, bold words and a 2px accent line under them, so never color alone. Under the pointer a 2px ink line " +
+      "shows. Focus rings the tab inside its edge. The same in both densities. In code a link; selected, it is the current page.",
+    use: "inside the Section tabs.",
+    dont: "on its own (use the Section tabs), or for switching panels within a page (the tabs go to pages).",
+    related: [],
+  },
+  "Navigation/Section tabs": {
+    description: "The second row of navigation: a bar of tabs, each going to a section, one of them selected.",
+    details:
+      "A single component, 1375 wide in Figma, 48 tall, with a light line under it. Its tabs are Section tabs, exposed: " +
+      "set each one's Label and which is Selected on the instance. Two show by default; Show tab 3 to Show tab 8 show the " +
+      "others. The same in both densities. In code a navigation list of links, the selected one the current page, not a " +
+      "tab list (they go to pages); narrow, the bar scrolls sideways with the selected tab in view.",
+    use: "the sections of the area the page is in, under the App header.",
+    dont: "switching panels within one page, or a long list of destinations (use a menu).",
+    related: [],
+  },
 };
 
 /** A component's default documentation target: while DOCS_TARGET is "figma", its own Component usage entry. */

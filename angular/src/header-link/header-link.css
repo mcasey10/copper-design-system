@@ -1,0 +1,48 @@
+/* Navigation/Header link. Every value is a token. A column, centered: the icon (size/24, text/primary) over the label
+   (Body, text/primary), space/4 between, space/4 above and below and space/8 at its sides, radius/sm. Under the pointer
+   the label is underlined (as Body-link), as every navigation item marks the pointer; the focus ring is 2px focus/ring
+   outside it (3px away). Nothing follows the Density mode. */
+:host {
+  display: inline-flex;
+}
+
+.cu-header-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cu-space-4);
+  padding: var(--cu-space-4) var(--cu-space-8);
+  border-radius: var(--cu-radius-sm);
+  color: var(--cu-color-text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cu-header-link__icon {
+  flex: none;
+  width: var(--cu-size-24);
+  height: var(--cu-size-24);
+  fill: currentColor;
+}
+
+/* Under the pointer: on the host, which is exactly the link's box (so Storybook's forced hover, set on the host, shows it). */
+:host(:hover) .cu-header-link__label {
+  text-decoration: underline;
+}
+
+.cu-header-link:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}
+
+/* Inside a narrow App header: the label is read by screen readers, not shown (clipped to nothing, out of the flow). */
+@container cu-app-header (width < 900px) {
+  .cu-header-link__label {
+    position: absolute;
+    width: var(--cu-stroke-1);
+    height: var(--cu-stroke-1);
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

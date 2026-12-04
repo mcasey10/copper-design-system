@@ -364,6 +364,59 @@ const DEFINITIONS = {
     variants: { Size: ["sm", "md", "lg"], Tone: ["default", "warning"] },
     properties: [text("Title", "Dialog title"), bool("Show close", true), bool("Show secondary button", true), slot("Content")],
   },
+  // A single component. A screen's title row: the title (the page's one heading, Display) at the left and, on the screens
+  // that choose a mode, the mode toggle at the right (a Segmented control, md) with its Coach mark's beacon after it. Show
+  // mode toggle shows the toggle and its beacon; Show coach mark the beacon alone. Every screen uses it, the toggle off
+  // where there's no mode. The same in both densities.
+  "Navigation/Page title": {
+    variants: {},
+    properties: [text("Title", "Page title"), bool("Show mode toggle", true), bool("Show coach mark", true)],
+  },
+  // 6 × 3 = 18 variants. One of the App header's global features, such as Search or Messages: a 24px thin-line icon over
+  // its label (Body), going to a page. Icon is the feature's icon; under the pointer the label is underlined, as every
+  // navigation item marks the pointer; focus rings it. The same in both densities.
+  "Navigation/Header link": {
+    variants: { Icon: ["search", "help", "messages", "documents", "profile", "sign-out"], State: ["default", "hover", "focus"] },
+    properties: [text("Label", "Label")],
+  },
+  // 2 × 2 × 3 = 12 variants. One item of the App header's top row: a link, or (Show chevron) a button that opens a menu of
+  // links below it. Current marks the section the page is in: its words bold and a 2px ink line under them. Expanded is
+  // the menu's value: open, the line shows, the chevron turns over, and the menu (a Popover 200 wide, left edges aligned,
+  // outside its box) lists its links; its items are layers in the Popover's slot, edited in place on an instance. Under
+  // the pointer the 2px ink line shows; in an open menu the item under the pointer is underlined. Focus rings the item
+  // inside its edge. The same in both densities.
+  "Navigation/Top item": {
+    variants: { Current: ["false", "true"], Expanded: ["false", "true"], State: ["default", "hover", "focus"] },
+    properties: [text("Label", "Menu"), bool("Show chevron", true)],
+  },
+  // A single component. The application's header, across the top of every screen: row 1, the mark (a letter in a tile,
+  // in the theme's accent), the product's name after a divider, and the global features at the right (Header links,
+  // exposed); row 2, the top items (Top items, exposed). The header's shadow is under both. Letter and Product name are its
+  // words; Show features and Show top items show each part; Show item 5 and Show item 6 the fifth and sixth top items. The
+  // same in both densities.
+  "Navigation/App header": {
+    variants: {},
+    properties: [
+      text("Letter", "P"), text("Product name", "Product name"), bool("Show features", true), bool("Show top items", true),
+      bool("Show item 5", true), bool("Show item 6", false),
+    ],
+  },
+  // 2 × 3 = 6 variants. One tab of the Section tabs: a link to a section. Selected marks the section the page is in: its
+  // words bold and a 2px accent line under them, so never told by color alone. Under the pointer a 2px ink line shows;
+  // focus rings the tab inside its edge. The same in both densities.
+  "Navigation/Section tab": {
+    variants: { Selected: ["false", "true"], State: ["default", "hover", "focus"] },
+    properties: [text("Label", "Tab")],
+  },
+  // A single component. The second row of navigation, under the App header: a bar of Section tabs (exposed), one of them
+  // selected. Figma holds up to eight (Show tab 3 to Show tab 8); code takes a list. The same in both densities.
+  "Navigation/Section tabs": {
+    variants: {},
+    properties: [
+      bool("Show tab 3", false), bool("Show tab 4", false), bool("Show tab 5", false), bool("Show tab 6", false), bool("Show tab 7", false),
+      bool("Show tab 8", false),
+    ],
+  },
 } as const satisfies Record<string, ComponentDef>;
 
 /** Every definition, by component name. */

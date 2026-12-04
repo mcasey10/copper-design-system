@@ -1,0 +1,11 @@
+<div class="cu-page-title">
+  <h1 class="cu-page-title__title cu-text-display">{{ title() }}</h1>
+  @if (showModeToggle()) {
+    <div class="cu-page-title__mode">
+      <cu-segmented-control size="md" [(selected)]="mode" [label1]="choices.options[0]" [label2]="choices.options[1]" [label]="choices.label" />
+      @if (showCoachMark()) {
+        <cu-coach-mark [tip]="tip.words" [label]="tip.label" />
+      }
+    </div>
+  }
+</div>

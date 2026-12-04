@@ -1,0 +1,27 @@
+/* Navigation/Section tabs. Every value is a token. The bar: surface/raised, its row of tabs size/48 tall with space/20
+   at its sides (each tab has space/12 more, so the first tab's words start 32 from the edge), then a stroke/1
+   border/default line under it. Narrower than its tabs, the row scrolls sideways. Nothing follows the Density mode. */
+:host {
+  display: block;
+}
+
+.cu-section-tabs {
+  background: var(--cu-color-surface-raised);
+  border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-default);
+}
+
+.cu-section-tabs__row {
+  box-sizing: border-box;
+  display: flex;
+  height: var(--cu-size-48);
+  margin: 0;
+  padding: 0 var(--cu-space-20);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.cu-section-tabs__item {
+  display: flex;
+  flex: none;
+}

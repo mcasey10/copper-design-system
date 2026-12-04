@@ -378,3 +378,29 @@ and versions follow [Semantic Versioning](https://semver.org/).
   so a story test, "Radio look", holds it to the Radio side by side, in both themes and both densities: the circle's
   size, its ring, its fill, the dot, unchecked and checked, at rest, under the pointer and focused, and the read-only
   picture against the Radio at rest. A change to the Radio the band doesn't follow fails it.
+- The shell, a new Navigation section, six components, the same in both densities; the library's words are
+  placeholders. Page title (a single component): the page's one heading (Display) and, with Show mode toggle, the mode
+  toggle (a Segmented control, md, Automated and Manual) and its Coach mark's beacon at the right (Show coach mark);
+  in Angular `cu-page-title`, an h1 and `[(mode)]`; narrow, the toggle wraps under the title. Header link (Icon × State,
+  18 variants; Label): a global feature, a 24px thin-line icon over its label; under the pointer the label is
+  underlined; in Angular `cu-header-link`, a link. Top item (Current × Expanded × State, 12 variants; Label, Show
+  chevron): a top-row item, a link or a button that opens a menu of links (a Popover 200 wide, `size/200`, left edges
+  aligned); current, bold words and a 2px `text/primary` line; under the pointer and while open the line shows; in an
+  open menu the link under the pointer is underlined, never tinted; in Angular `cu-top-item`, a link or a disclosure
+  (a button and a list of links, not an application menu), `[(expanded)]`, Escape, a click outside or Tab past the last
+  link closing it, one pop-up at a time. App header (a single component; Letter, Product name, Show features, Show top
+  items, Show item 5, Show item 6): row 1, 64 tall, the mark (a letter in a 36 tile, `accent/default` with
+  `text/on-solid`), a divider, the product's name (Small, `text/muted`) and six Header links; a `border/subtle` line;
+  row 2, 40 tall, the Top items; the header's shadow (`shadow/header`, `elevation/header-blur`, no offset); in Angular
+  `cu-app-header`, a header whose mark and name link to the first screen when given its address, the features and the
+  top items as lists; narrower than 900 the features' labels hide (they still name their links), narrower than 560 the
+  name hides, and the top items scroll sideways. Section tab (Selected × State, 6 variants; Label): a link to a
+  section; selected, bold words and a 2px `accent/default` line; under the pointer a 2px `text/primary` line; in
+  Angular `cu-section-tab`, the selected one `aria-current="page"`. Section tabs (a single component; Show tab 3 to
+  Show tab 8): a bar of up to eight Section tabs, 48 tall over a `border/default` line; in Angular `cu-section-tabs`, a
+  navigation list of links, not a tab list; narrow, it scrolls sideways with the selected tab in view. The header and the
+  bar are 1375 wide in Figma (not a token), the title row too. Six header icons, original thin-line shapes on a 24 grid
+  (`HEADER_ICONS` in `definitions/glyphs.ts`), drawn at 24 in both builds. Library checks rows 29 to 34 read every
+  variant and the instances; the Popover check knows a top item's menu (`size/200`). No new token or contrast rule:
+  `size/24`, `size/36`, `size/40`, `size/64`, `size/200`, `stroke/2`, `space/20`, `border/default`, `border/subtle` and
+  `text/muted` describe their new uses.

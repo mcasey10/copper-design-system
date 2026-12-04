@@ -32,4 +32,10 @@ export const CODED = {
   "Feedback/Coach mark": { component: "CoachMark", source: "src/coach-mark/coach-mark.ts" },
   "Overlay/Popover": { component: "Popover", source: "src/popover/popover.ts" },
   "Overlay/Dialog": { component: "Dialog", source: "src/dialog/dialog.ts" },
+  "Navigation/Page title": { component: "PageTitle", source: "src/page-title/page-title.ts" },
+  "Navigation/Header link": { component: "HeaderLink", source: "src/header-link/header-link.ts" },
+  "Navigation/Top item": { component: "TopItem", source: "src/top-item/top-item.ts" },
+  "Navigation/App header": { component: "AppHeader", source: "src/app-header/app-header.ts" },
+  "Navigation/Section tab": { component: "SectionTab", source: "src/section-tab/section-tab.ts" },
+  "Navigation/Section tabs": { component: "SectionTabs", source: "src/section-tabs/section-tabs.ts" },
 };

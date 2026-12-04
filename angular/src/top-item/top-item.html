@@ -1,0 +1,36 @@
+@if (hasMenu()) {
+  <button
+    #trigger
+    class="cu-top-item"
+    [class.cu-top-item--current]="isCurrent()"
+    [class.cu-top-item--open]="open()"
+    type="button"
+    [attr.aria-expanded]="open() ? 'true' : 'false'"
+    [attr.aria-controls]="menuId"
+    [attr.aria-current]="isCurrent() ? 'true' : null"
+    [style.anchor-name]="anchor"
+    (click)="toggle()"
+  >
+    <span class="cu-top-item__words">
+      <span [class.cu-text-body-strong]="isCurrent()" [class.cu-text-body]="!isCurrent()">{{ label() }}</span>
+      <svg class="cu-top-item__chevron" [class.cu-top-item__chevron--open]="open()" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
+    </span>
+    <span class="cu-top-item__line" aria-hidden="true"></span>
+  </button>
+  <cu-popover class="cu-top-item__menu" popover="manual" [id]="menuId" [style.position-anchor]="anchor">
+    <ul class="cu-top-item__links" [attr.aria-label]="label()">
+      @for (link of links(); track $index) {
+        <li class="cu-top-item__entry">
+          <a class="cu-top-item__link cu-text-body" [href]="link.href" [attr.aria-current]="link.current ? 'page' : null">{{ link.label }}</a>
+        </li>
+      }
+    </ul>
+  </cu-popover>
+} @else {
+  <a class="cu-top-item" [class.cu-top-item--current]="isCurrent()" [attr.href]="href() ?? null" [attr.aria-current]="isCurrent() ? 'page' : null">
+    <span class="cu-top-item__words">
+      <span [class.cu-text-body-strong]="isCurrent()" [class.cu-text-body]="!isCurrent()">{{ label() }}</span>
+    </span>
+    <span class="cu-top-item__line" aria-hidden="true"></span>
+  </a>
+}

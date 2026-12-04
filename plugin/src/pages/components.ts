@@ -52,6 +52,14 @@
 // taxable account selected and open, the traditional IRA with its RMD badge, the Roth IRA under the pointer), then the lot
 // page's read-only two (chevrons on: the taxable account selected and open, the traditional IRA's chevron under the
 // pointer).
+// The Navigation section, last on the page, holds the shell: Page title (a single component that nests a Segmented
+// control and a Coach mark, so it's built once the Controls and Feedback sections exist; its previews stacked, with and
+// without the mode toggle), Header link (each icon at rest, then Messages under the pointer and focused), Top item (its
+// set not clipping its open variants' menus, which lie below and to the right; its previews current, at rest, under the
+// pointer and focused, then the open ones in a frame of their own that leaves room for each menu), App header (a single
+// component nesting Header links and Top items), Section tab (selected, at rest, under the pointer, focused) and Section
+// tabs (a single component nesting Section tabs; its previews stacked, two tabs and six). The library's words are
+// placeholders (definitions/words.ts).
 
 import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -91,6 +99,13 @@ import { ensureCardContent, slotOf as cardSlot, summaryCardSpec } from "../compo
 import { orderFundRowSpec } from "../components/orderFundRow";
 import { ensureOrderEntry } from "../components/orderEntry";
 import { accountGroupSpec, ensureAccountFunds } from "../components/accountGroup";
+import { ensurePageTitle } from "../components/pageTitle";
+import { headerLinkSpec } from "../components/headerLink";
+import { topItemSpec, NAV_MENU_WIDTH, NAV_MENU_Y } from "../components/topItem";
+import { ensureAppHeader } from "../components/appHeader";
+import { sectionTabSpec } from "../components/sectionTab";
+import { ensureSectionTabs } from "../components/sectionTabs";
+import { HEADER_FEATURES, SECTION_TABS, TOP_ITEMS } from "../../../definitions/words";
 import { TIPS } from "../../../definitions/tips";
 import { ORDER } from "../../../definitions/sample";
 import { accountGroups, breakdownLines, CHOICES, orderEntries, orderPlaced, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
@@ -129,6 +144,12 @@ export interface Library {
   coachMark: ComponentSetNode;
   popover: ComponentNode;
   dialog: ComponentSetNode;
+  pageTitle: ComponentNode;
+  headerLink: ComponentSetNode;
+  topItem: ComponentSetNode;
+  appHeader: ComponentNode;
+  sectionTab: ComponentSetNode;
+  sectionTabs: ComponentNode;
 }
 
 /** The preview rows under each set: a label, and the modes of its frame by token group. */
@@ -300,6 +321,35 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Size: "sm", Tone: "default" },
     { Size: "sm", Tone: "warning" },
   ],
+  // Stacked: the title with the mode toggle and its beacon, then without (the order screens and the history).
+  "Navigation/Page title": [{}, { [PREVIEW]: "without mode toggle" }],
+  // Each icon at rest, then Messages under the pointer (its label underlined) and focused.
+  "Navigation/Header link": [
+    { Icon: "search", State: "default" },
+    { Icon: "help", State: "default" },
+    { Icon: "messages", State: "default" },
+    { Icon: "documents", State: "default" },
+    { Icon: "profile", State: "default" },
+    { Icon: "sign-out", State: "default" },
+    { Icon: "messages", State: "hover" },
+    { Icon: "messages", State: "focus" },
+  ],
+  // The open menus are added after these, in a frame of their own (openNavMenu), so they cover nothing.
+  "Navigation/Top item": [
+    { Current: "true", Expanded: "false", State: "default" },
+    { Current: "false", Expanded: "false", State: "default" },
+    { Current: "false", Expanded: "false", State: "hover" },
+    { Current: "false", Expanded: "false", State: "focus" },
+  ],
+  "Navigation/App header": [{}],
+  "Navigation/Section tab": [
+    { Selected: "true", State: "default" },
+    { Selected: "false", State: "default" },
+    { Selected: "false", State: "hover" },
+    { Selected: "false", State: "focus" },
+  ],
+  // Stacked: two tabs (the default), then six.
+  "Navigation/Section tabs": [{}, { [PREVIEW]: "six tabs" }],
 };
 
 /** The warning preview's words: a question, a sentence in its slot, and a main button that names the action. Generic. */
@@ -325,7 +375,7 @@ const NARROW_NOTICE = 448;
 const STACKED_PREVIEWS = [
   "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals", "Data/Details row", "Data/Fund row",
   "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar", "Feedback/Notice", "Data/Processing timeline",
-  "Data/Summary card", "Data/Order fund row", "Data/Account group",
+  "Data/Summary card", "Data/Order fund row", "Data/Account group", "Navigation/Page title", "Navigation/App header", "Navigation/Section tabs",
 ];
 
 /**
@@ -561,6 +611,12 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Data/Order fund row": orderRowValues,
   "Data/Order entry": entryValues,
   "Data/Account group": accountValues,
+  "Navigation/Page title": (p) => (p[PREVIEW] === "without mode toggle" ? { "Show mode toggle": false } : undefined),
+  "Navigation/Header link": (p) => ({ Label: HEADER_FEATURES.find((f) => f.icon === p.Icon)?.label ?? "Label" }),
+  "Navigation/Top item": (p) => ({ Label: p.Current === "true" ? TOP_ITEMS[0] : TOP_ITEMS[1] }),
+  "Navigation/Section tab": (p) => ({ Label: p.Selected === "true" ? SECTION_TABS[0] : SECTION_TABS[1] }),
+  "Navigation/Section tabs": (p) =>
+    p[PREVIEW] === "six tabs" ? { "Show tab 3": true, "Show tab 4": true, "Show tab 5": true, "Show tab 6": true } : undefined,
 };
 
 /**
@@ -695,6 +751,32 @@ const openDetail = (detail: ComponentSetNode): More => async (kit, items, from) 
   // Positions, not design values: the room the panel takes right of and below the trigger's line.
   setNum(frame, "paddingRight", Math.max(0, (panel ? panel.width : 0) - instance.width));
   setNum(frame, "paddingBottom", Math.max(0, PANEL_Y + (panel ? panel.height : 0) - instance.height));
+  return [frame];
+};
+
+/**
+ * The open top items: an expanded instance in each State (at rest, the pointer on Link 2, Link 1 focused as a menu opened
+ * by the keyboard), side by side in a frame of their own that leaves room for each menu, on the right (a menu's left
+ * edge is its item's) and below, so no menu covers anything in the row. Their links keep the main's placeholder words.
+ */
+const openNavMenu = (topItem: ComponentSetNode): More => async (kit, items, from) => {
+  const zero = space(kit, "space/0");
+  const frame = ensureFrame(items, "Open menu", { direction: "HORIZONTAL", align: "MIN", gap: zero, padding: zero }, from);
+  const placed: InstanceNode[] = [];
+  let tallest = 0;
+  for (const [i, state] of ["default", "hover", "focus"].entries()) {
+    const variant = variantOf(topItem, { Current: "false", Expanded: "true", State: state });
+    const instance = await ensureInstance(frame, variant.name, variant, i);
+    setProps(instance, { Label: TOP_ITEMS[1] });
+    const menu = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Menu") as InstanceNode | null;
+    tallest = Math.max(tallest, NAV_MENU_Y + (menu ? menu.height : 0) - instance.height);
+    placed.push(instance);
+  }
+  prune(frame, placed);
+  // Positions, not design values: the room each menu takes right of and below its item.
+  setNum(frame, "itemSpacing", NAV_MENU_WIDTH);
+  setNum(frame, "paddingRight", NAV_MENU_WIDTH);
+  setNum(frame, "paddingBottom", Math.max(0, tallest));
   return [frame];
 };
 
@@ -869,10 +951,31 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const accountDeps = { radio, badge, header: fundTableHeader, fundRow };
   const accountGroup = await component(kit, page, scaffold, data, 52, accountGroupSpec(kit, accountDeps), (set) => ensureAccountFunds(kit, set, accountDeps));
 
+  // The Navigation section, last: the shell. Page title nests the Segmented control and the Coach mark; the App header
+  // nests Header links and Top items (whose menus are Popovers); the Section tabs nest Section tabs.
+  const navigation = await scaffold.section(6, "Navigation");
+  const pageTitle = await ensurePageTitle(kit, page, navigation, 1, { segmentedControl, coachMark });
+  await previews(kit, navigation, 2, pageTitle);
+  await scaffold.usage(navigation, 3, pageTitle.name);
+  const headerLink = await component(kit, page, scaffold, navigation, 4, headerLinkSpec(kit));
+  // The top item's set doesn't clip its open variants' menus.
+  const topItem = await ensureComponentSet(kit, page, navigation, 7, topItemSpec(kit, { popover }));
+  if (topItem.clipsContent) topItem.clipsContent = false;
+  await previews(kit, navigation, 8, topItem, undefined, openNavMenu(topItem));
+  await scaffold.usage(navigation, 9, topItem.name);
+  const appHeader = await ensureAppHeader(kit, page, navigation, 10, { headerLink, topItem });
+  await previews(kit, navigation, 11, appHeader);
+  await scaffold.usage(navigation, 12, appHeader.name);
+  const sectionTab = await component(kit, page, scaffold, navigation, 13, sectionTabSpec(kit));
+  const sectionTabs = await ensureSectionTabs(kit, page, navigation, 16, { sectionTab });
+  await previews(kit, navigation, 17, sectionTabs);
+  await scaffold.usage(navigation, 18, sectionTabs.name);
+
   return {
     button, checkbox, link, radio, segmentedControl, kebabMenu, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow,
     lotDetailsTable, lotDetailTotals, detailsRow, fundRow, fundTableHeader, summaryBanner, allocationBar, expandableDetail, scenarioCard,
-    processingTimeline, summaryCard, orderFundRow, orderEntry, accountGroup, notice, coachMark, popover, dialog,
+    processingTimeline, summaryCard, orderFundRow, orderEntry, accountGroup, notice, coachMark, popover, dialog, pageTitle, headerLink,
+    topItem, appHeader, sectionTab, sectionTabs,
   };
 }
 

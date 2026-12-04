@@ -234,6 +234,25 @@
   outline: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
 }
 
+/* A top item on surface/raised, as in the App header's row, with room below and to its right for its menu (Popover 200
+   wide, 4 links of 32 with its space/16 inside). */
+.cu-story-top-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cu-space-16);
+  width: calc(var(--cu-size-200) + var(--cu-size-160));
+  padding-bottom: calc(var(--cu-space-8) * 22);
+  background: var(--cu-color-surface-raised);
+}
+
+/* The top item's "All variants": each cell as wide as a menu and as tall as an open one, so no menu covers another
+   variant (each menu's left edge is its item's). */
+.cu-story-top-item-grid td {
+  width: calc(var(--cu-size-200) + var(--cu-space-16));
+  height: calc(var(--cu-size-40) + var(--cu-space-8) * 22);
+  vertical-align: top;
+}
+
 /* Content taller than any window, so a dialog's content scrolls between its header and footer. */
 .cu-story-dialog-long {
   height: calc(2 * 100vh);

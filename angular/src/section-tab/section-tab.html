@@ -1,0 +1,9 @@
+<a
+  class="cu-section-tab"
+  [class.cu-section-tab--selected]="isSelected()"
+  [attr.href]="href() ?? null"
+  [attr.aria-current]="isSelected() ? 'page' : null"
+>
+  <span class="cu-section-tab__words" [class.cu-text-body-strong]="isSelected()" [class.cu-text-body]="!isSelected()">{{ label() }}</span>
+  <span class="cu-section-tab__line" aria-hidden="true"></span>
+</a>

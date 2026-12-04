@@ -159,7 +159,18 @@ const content = {
         "does. It is the same in both densities. Dialog (Size × Tone) is a panel that asks for a decision: 520, 560 or " +
         "800 wide, its title, a close button, its content (a slot), then the main action and the secondary one, both sm " +
         "Buttons whose words are set on the dialog. Warning adds the warning sign and a stripe down its left edge. Figma " +
-        "draws the panel only; in code it opens over a scrim. Only its Buttons follow the Density mode."
+        "draws the panel only; in code it opens over a scrim. Only its Buttons follow the Density mode.",
+      Navigation:
+        "Page title, Header link, Top item, App header, Section tab and Section tabs, the shell of every screen. Page title " +
+        "is the screen's title, with the mode toggle and its beacon where the screen has a mode (Show mode toggle). App " +
+        "header is the application's header, 1375 wide: its mark (a letter in a tile, in the theme's accent), its name, its " +
+        "global features (Header links: Icon × State, a thin-line icon over its label) and its top row (Top items: Current × " +
+        "Expanded × State, a link or a button that opens a 200-wide Popover of links; edit the links in the menu's slot on " +
+        "the instance). Section tabs is the second row of navigation, 1375 wide, its Section tabs (Selected × State) exposed: " +
+        "set each tab's words and which is selected on the instance. The current item is marked by bold words and a 2px line " +
+        "(ink in the top row, the accent for a section tab), never color alone; under the pointer, every navigation item " +
+        "shows an underline. The library's words are placeholders. All are the same in both densities. Each usage note " +
+        "starts with the component's variants and properties.",
     },
     usage: { use: "Use when", dont: "Don't use when", guidance: "Full guidance" },
   },

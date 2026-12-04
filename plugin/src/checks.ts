@@ -218,12 +218,51 @@
 //      space/4 in Account, space/12 in End; the chevron size/24 and its glyph size/16). Every Account group instance on any
 //      page: its band surface/subtle, its slot shown exactly when expanded, its Radio's Checked its Selected; at least one
 //      selected, one unselected and one read-only instance.
+//  29. Page title: the single component holds Title then Mode, horizontal, its parts at either end, centered, 1375 wide,
+//      no fill or stroke; Title referenced by Title, text/primary, never shortened; Mode horizontal and centered, shown by
+//      Show mode toggle, holding Toggle (an exposed Controls/Segmented control, md, its labels Automated and Manual) then
+//      Beacon (a closed Feedback/Coach mark at rest, not exposed, shown by Show coach mark). Its text style (row 2: the
+//      title Display) and sizes (row 4: Mode's gap space/8).
+//  30. Header link: in the set, each variant holds Icon then Label (and the focus ring when focused); the icon is its
+//      Icon's header icon (definitions/glyphs.ts's HEADER_ICONS, on its 24 grid) in text/primary; the label referenced by
+//      Label in text/primary; no fill; the focus ring exactly when focused. Its text style (row 2: Body, Body-link under
+//      the pointer) and sizes (row 4: space/4 between and above and below, space/8 at its sides, the icon size/24).
+//  31. Top item: in the set, each variant holds Content then Line (then the focus ring when focused and closed, then the
+//      menu when expanded); Content holds Label (referenced by Label, text/primary) then Chevron (the chevron glyph in
+//      text/primary, shown by Show chevron, turned over exactly when expanded); Line text/primary exactly when current,
+//      expanded or under the pointer, no fill otherwise; no fill on the item. Expanded: a visible Popover instance "Menu",
+//      exposed, its width bound to size/200 and 200 wide, absolute at (0, 48) (left edges aligned, 8 below the item), no
+//      accent, its slot's "Items" holding Item 1 to Item 4, each size/32 tall with words, Item 2's label Body-link exactly
+//      when hovered (the others Body), Item 1's focus ring exactly when focused. Its text style (row 2: the label Body, or
+//      Body-strong when current) and sizes (row 4: size/40 tall, space/16 at its sides, the content's gap space/4, the
+//      chevron size/16, the line stroke/2). Every Top item instance on any page: its line by its Current, Expanded and
+//      State. At least one current, one closed and one open instance.
+//  32. App header: the single component holds Row 1, Rule, Row 2, 1375 wide, surface/raised, exactly one drop shadow,
+//      its color and blur bound to shadow/header and elevation/header-blur, its offsets and spread 0. Row 1: Identity
+//      then Features, at either end, centered; Identity holds Mark (accent/default, holding Letter, referenced by Letter,
+//      text/on-solid), Divider (border/default) and Name (referenced by Product name, text/muted); Features, shown by Show
+//      features, holds Feature 1 to Feature 6, exposed Navigation/Header links with the icons search, help, messages,
+//      documents, profile, sign-out in order. Rule (border/subtle) and Row 2 shown by Show top items; Row 2 holds Item 1
+//      to Item 6, exposed Navigation/Top items, Item 1 current, Item 5 shown by Show item 5, Item 6 by Show item 6 and
+//      hidden in the main. Its text styles (row 2: the letter Title, the name Small) and sizes (row 4: Row 1 size/64 tall,
+//      space/32 on the left and space/24 on the right; Identity's gap space/12; the mark size/36; the divider stroke/1 by
+//      size/24; the rule stroke/1; Row 2 size/40 tall, space/16 at its sides).
+//  33. Section tab: in the set, each variant holds Content then Line (and the focus ring when focused); the label
+//      referenced by Label, text/primary; Line accent/default when selected, text/primary under the pointer, no fill
+//      otherwise; no fill on the tab; the focus ring exactly when focused. Its text style (row 2: Body, Body-strong when
+//      selected) and sizes (row 4: size/48 tall, space/12 at its sides, the line stroke/2). Every Section tab instance on
+//      any page: its line by its Selected and State. At least one selected and one unselected instance.
+//  34. Section tabs: the single component holds Tabs then Rule, 1375 wide, surface/raised; Tabs holds Tab 1 to Tab 8,
+//      exposed Navigation/Section tabs, Tab 1 selected and the others not; Tab 3 to Tab 8 each shown by its Show tab
+//      boolean and hidden in the main; Rule border/default. Its sizes (row 4: Tabs size/48 tall, space/20 at its sides;
+//      the rule stroke/1).
+//  15 also: a Top item's menu is a Popover 200 wide (size/200).
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
 import { Kit, color, density, size, space } from "@mcasey10/foundry/plugin/core/helpers";
 import { layerAt } from "./layers";
-import { GLYPHS } from "../../definitions/glyphs";
+import { GLYPHS, HEADER_ICONS } from "../../definitions/glyphs";
 import { accountValues, allocationPictures, scenarioCard } from "../../definitions/sample";
 
 /** The build's variables and text styles, set when the Components page is built (the checks run after it). */
@@ -297,7 +336,7 @@ const PLACED: Record<string, PlacedInstance[]> = {
   "Controls/Link": [], "Controls/Radio": [], "Data/Allocation stacked bar": [], "Overlay/Popover": [], "Feedback/Coach mark": [],
   "Data/Badge": [], "Controls/Segmented control": [], "Controls/Kebab menu": [], "Data/Expandable detail": [], "Feedback/Notice": [],
   "Overlay/Dialog": [], "Data/Processing timeline": [], "Data/Summary card": [], "Data/Order fund row": [], "Data/Order entry": [],
-  "Data/Account group": [],
+  "Data/Account group": [], "Navigation/Top item": [], "Navigation/Section tab": [],
 };
 
 async function readInstances(pages: readonly PageNode[]): Promise<void> {
@@ -429,6 +468,11 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
             "Est tax › Value": "Body-numeric",
           }
         : { "Fund › Label": "Body-strong", "Amount › Value": "Body-strong-numeric" },
+  "Navigation/Page title": () => ({ Title: "Display" }),
+  "Navigation/Header link": (p) => ({ Label: p.State === "hover" ? "Body-link" : "Body" }),
+  "Navigation/Top item": (p) => ({ "Content › Label": p.Current === "true" ? "Body-strong" : "Body" }),
+  "Navigation/App header": () => ({ "Row 1 › Identity › Mark › Letter": "Title", "Row 1 › Identity › Name": "Small" }),
+  "Navigation/Section tab": (p) => ({ "Content › Label": p.Selected === "true" ? "Body-strong" : "Body" }),
   "Data/Account group": () => ({
     "Band › Identity › Account › Name": "Body-strong",
     "Band › Identity › Account › Number": "Label",
@@ -983,6 +1027,63 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     for (const cell of ORDER_ROW_CELLS) cells.push([at(cell), "paddingLeft", ...d("row/cell-padding-x")], [at(cell), "paddingRight", ...d("row/cell-padding-x")]);
     return [[variant, "height", ...d(height ?? "row/nested-height")], ...rules, ...cells];
   }
+  // The shell (row 4): every size its own Size or Spacing step, nothing bound to a Density variable.
+  const nav = (path: string) => layerAt(variant, path.split(" › "));
+  if (setName === "Navigation/Page title") return [[nav("Mode"), "itemSpacing", ...sp("space/8")]];
+  if (setName === "Navigation/Header link") {
+    return [
+      [variant, "itemSpacing", ...sp("space/4")],
+      [variant, "paddingTop", ...sp("space/4")],
+      [variant, "paddingBottom", ...sp("space/4")],
+      [variant, "paddingLeft", ...sp("space/8")],
+      [variant, "paddingRight", ...sp("space/8")],
+      [nav("Icon"), "width", ...s("size/24")],
+      [nav("Icon"), "height", ...s("size/24")],
+    ];
+  }
+  if (setName === "Navigation/Top item") {
+    return [
+      [variant, "height", ...s("size/40")],
+      [variant, "paddingLeft", ...sp("space/16")],
+      [variant, "paddingRight", ...sp("space/16")],
+      [nav("Content"), "itemSpacing", ...sp("space/4")],
+      [nav("Content › Chevron"), "width", ...s("size/16")],
+      [nav("Content › Chevron"), "height", ...s("size/16")],
+      [nav("Line"), "height", ...s("stroke/2")],
+    ];
+  }
+  if (setName === "Navigation/App header") {
+    return [
+      [nav("Row 1"), "height", ...s("size/64")],
+      [nav("Row 1"), "paddingLeft", ...sp("space/32")],
+      [nav("Row 1"), "paddingRight", ...sp("space/24")],
+      [nav("Row 1 › Identity"), "itemSpacing", ...sp("space/12")],
+      [nav("Row 1 › Identity › Mark"), "width", ...s("size/36")],
+      [nav("Row 1 › Identity › Mark"), "height", ...s("size/36")],
+      [nav("Row 1 › Identity › Divider"), "width", ...s("stroke/1")],
+      [nav("Row 1 › Identity › Divider"), "height", ...s("size/24")],
+      [nav("Rule"), "height", ...s("stroke/1")],
+      [nav("Row 2"), "height", ...s("size/40")],
+      [nav("Row 2"), "paddingLeft", ...sp("space/16")],
+      [nav("Row 2"), "paddingRight", ...sp("space/16")],
+    ];
+  }
+  if (setName === "Navigation/Section tab") {
+    return [
+      [variant, "height", ...s("size/48")],
+      [variant, "paddingLeft", ...sp("space/12")],
+      [variant, "paddingRight", ...sp("space/12")],
+      [nav("Line"), "height", ...s("stroke/2")],
+    ];
+  }
+  if (setName === "Navigation/Section tabs") {
+    return [
+      [nav("Tabs"), "height", ...s("size/48")],
+      [nav("Tabs"), "paddingLeft", ...sp("space/20")],
+      [nav("Tabs"), "paddingRight", ...sp("space/20")],
+      [nav("Rule"), "height", ...s("stroke/1")],
+    ];
+  }
   if (setName === "Data/Account group") {
     const at = (path: string) => layerAt(variant, path.split(" › "));
     return [
@@ -1116,6 +1217,8 @@ const LOT_CELLS = ["Shares to sell", "Shares owned", "Total cost", "Est gain los
 const SAME_IN_BOTH_DENSITIES = [
   "Controls/Checkbox", "Controls/Link", "Controls/Radio", "Data/Badge", "Data/Figure", "Data/Summary banner", "Data/Allocation stacked bar",
   "Overlay/Popover", "Controls/Segmented control", "Controls/Kebab menu", "Data/Expandable detail", "Data/Processing timeline",
+  "Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab",
+  "Navigation/Section tabs",
 ];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -1600,15 +1703,17 @@ const boolProp = (instance: InstanceNode, name: string): boolean | undefined => 
   return key === undefined ? undefined : props[key].value === true;
 };
 
-/** Whether a Popover instance is a Kebab menu's menu: its parent is a Kebab menu variant or an instance of one. */
-function inKebabMenu(instance: InstanceNode): boolean {
+/** Whether a Popover instance is the menu of a `setName` (a Kebab menu, a Top item): its parent is a variant of that set
+ *  or an instance of one. */
+function menuOf(instance: InstanceNode, setName: string): boolean {
   const parent = instance.parent;
   if (!parent || instance.name !== "Menu") return false;
-  if (parent.type === "COMPONENT") return parent.parent?.type === "COMPONENT_SET" && parent.parent.name === "Controls/Kebab menu";
+  if (parent.type === "COMPONENT") return parent.parent?.type === "COMPONENT_SET" && parent.parent.name === setName;
   if (parent.type !== "INSTANCE") return false;
   const main = mainOf(parent);
-  return typeof main !== "string" && main.parent?.name === "Controls/Kebab menu";
+  return typeof main !== "string" && main.parent?.name === setName;
 }
+const inKebabMenu = (instance: InstanceNode) => menuOf(instance, "Controls/Kebab menu");
 
 /** Row 15: every Popover instance on any page, nested ones included (the coach mark's tips), draws the surface. */
 function popoverProblems(): string[] {
@@ -1623,7 +1728,7 @@ function popoverProblems(): string[] {
     const oneEach = STROKE_WIDTHS.every((f) => boundId(instance, f) === size(k, "stroke/1").id);
     if (paintVar(instance.strokes) !== color(k, "border/subtle").id || !oneEach) problems.push(`${at}: its edge isn't a 1px (stroke/1) border/subtle stroke on every side`);
     if (RADII.some((f) => boundId(instance, f) !== space(k, "radius/md").id)) problems.push(`${at}: its corners aren't radius/md`);
-    const width = inKebabMenu(instance) ? "size/160" : "size/320";
+    const width = inKebabMenu(instance) ? "size/160" : menuOf(instance, "Navigation/Top item") ? "size/200" : "size/320";
     if (boundId(instance, "width") !== size(k, width).id) problems.push(`${at}: its width isn't ${width}`);
     if (!instance.findChild((n) => n.name === "Content")) problems.push(`${at}: it has no Content slot`);
     const accent = instance.findChild((n) => n.type === "FRAME" && n.name === "Accent") as FrameNode | null;
@@ -2829,6 +2934,263 @@ function accountGroupInstanceProblems(): string[] {
   return problems;
 }
 
+// ---------------------------------------------------------------- 29–34. The shell
+
+/** A frame's children's names, comma-joined, for "holds A, B" rules. */
+const childNames = (node: SceneNode | null) => (node && "children" in node ? (node as FrameNode).children.map((n) => n.name).join(",") : "");
+
+/** Whether a text layer at `path` is referenced by `prop` and drawn in `ink`; problems otherwise. */
+function textAt(owner: ComponentNode, path: string[], prop: string, ink: string, at: string, problems: string[]): TextNode | null {
+  const k = theKit();
+  const t = layerAt(owner, path);
+  const name = path[path.length - 1];
+  if (!t || t.type !== "TEXT" || refOf(t, "characters") !== prop) {
+    problems.push(`${at}: ${name} isn't a text layer referenced by ${prop}`);
+    return null;
+  }
+  if (paintVar(t.fills) !== color(k, ink).id) problems.push(`${at}: ${name} isn't ${ink}`);
+  return t;
+}
+
+/** Row 29: the Page title's parts, its words and its nested toggle and beacon. */
+function pageTitleProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const at = set.name;
+    if (childNames(variant) !== "Title,Mode") problems.push(`${at}: its parts aren't Title, Mode`);
+    if (variant.layoutMode !== "HORIZONTAL" || variant.primaryAxisAlignItems !== "SPACE_BETWEEN" || variant.counterAxisAlignItems !== "CENTER") {
+      problems.push(`${at}: it isn't horizontal with its parts at either end, centered`);
+    }
+    if (Math.abs(variant.width - 1375) > 0.05) problems.push(`${at}: it isn't 1375 wide`);
+    if (filled(variant) || stroked(variant)) problems.push(`${at}: it has a fill or a stroke`);
+    const title = textAt(variant, ["Title"], "Title", "text/primary", at, problems);
+    if (title && title.textTruncation === "ENDING") problems.push(`${at}: the title truncates; it wraps, never shortened`);
+    const mode = layerAt(variant, ["Mode"]) as FrameNode | null;
+    if (!mode || mode.type !== "FRAME" || mode.layoutMode !== "HORIZONTAL" || mode.counterAxisAlignItems !== "CENTER" || childNames(mode) !== "Toggle,Beacon") {
+      problems.push(`${at}: Mode isn't a horizontal frame, centered, holding Toggle, Beacon`);
+      continue;
+    }
+    if (refOf(mode, "visible") !== "Show mode toggle") problems.push(`${at}: Mode isn't shown by Show mode toggle`);
+    const toggle = nestedAt(variant, ["Mode", "Toggle"], "Controls/Segmented control", at, problems);
+    if (toggle) {
+      if (!toggle.instance.isExposedInstance) problems.push(`${at}: its toggle isn't exposed`);
+      if (toggle.props.Size !== "md") problems.push(`${at}: its toggle isn't md`);
+      const labels = ["Segment 1", "Segment 2"].map((s) => (toggle.instance.findOne((n) => n.type === "TEXT" && n.name === "Label" && n.parent?.name === s) as TextNode | null)?.characters);
+      if (labels.join(",") !== "Automated,Manual") problems.push(`${at}: its toggle says ${labels.join(" / ")}, not Automated / Manual`);
+    }
+    const beacon = nestedAt(variant, ["Mode", "Beacon"], "Feedback/Coach mark", at, problems);
+    if (beacon) {
+      if (beacon.props.Expanded !== "false" || beacon.props.State !== "default") problems.push(`${at}: its beacon isn't closed and at rest`);
+      if (beacon.instance.isExposedInstance) problems.push(`${at}: its beacon is exposed`);
+      if (refOf(beacon.instance, "visible") !== "Show coach mark") problems.push(`${at}: its beacon isn't shown by Show coach mark`);
+    }
+  }
+  return problems;
+}
+
+/** Row 30: each Header link variant's icon, label and focus ring. */
+function headerLinkProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const at = `${set.name} / ${variant.name}`;
+    const want = p.State === "focus" ? "Icon,Label,Focus ring" : "Icon,Label";
+    if (childNames(variant) !== want) problems.push(`${at}: its parts aren't ${want.split(",").join(", ")}`);
+    if (filled(variant)) problems.push(`${at}: it has a fill`);
+    const icon = layerAt(variant, ["Icon"]);
+    const path = HEADER_ICONS[p.Icon as keyof typeof HEADER_ICONS];
+    if (!icon || icon.type !== "FRAME" || !path || icon.getPluginData("svg").indexOf(path) < 0) problems.push(`${at}: its Icon isn't the ${p.Icon} header icon`);
+    else if (glyphInk(icon) !== color(k, "text/primary").id) problems.push(`${at}: its icon isn't text/primary`);
+    textAt(variant, ["Label"], "Label", "text/primary", at, problems);
+  }
+  return problems;
+}
+
+/** Whether a Top item's line shows: current, open or under the pointer (written here, not read from the spec). */
+const topLineShown = (p: Record<string, string>) => p.Current === "true" || p.Expanded === "true" || p.State === "hover";
+
+/** Row 31, in the set: each Top item variant's parts, line, chevron, focus ring and menu. */
+function topItemProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const at = `${set.name} / ${variant.name}`;
+    const expanded = p.Expanded === "true";
+    const want = ["Content", "Line", ...(p.State === "focus" && !expanded ? ["Focus ring"] : []), ...(expanded ? ["Menu"] : [])].join(",");
+    if (childNames(variant) !== want) problems.push(`${at}: its parts aren't ${want.split(",").join(", ")}`);
+    if (filled(variant)) problems.push(`${at}: it has a fill`);
+    if (childNames(layerAt(variant, ["Content"])) !== "Label,Chevron") problems.push(`${at}: Content doesn't hold Label, Chevron`);
+    textAt(variant, ["Content", "Label"], "Label", "text/primary", at, problems);
+    const chevron = layerAt(variant, ["Content", "Chevron"]);
+    if (!drawsGlyph(chevron, "chevron") || glyphInk(chevron) !== color(k, "text/primary").id) problems.push(`${at}: Chevron isn't the chevron glyph in text/primary`);
+    else {
+      if (refOf(chevron, "visible") !== "Show chevron") problems.push(`${at}: Chevron isn't shown by Show chevron`);
+      if ((Math.abs((chevron as FrameNode).rotation) > 90) !== expanded) problems.push(`${at}: the chevron is ${expanded ? "not turned over though open" : "turned over though closed"}`);
+    }
+    const line = layerAt(variant, ["Line"]);
+    const ink = topLineShown(p) ? color(k, "text/primary").id : undefined;
+    if (!line || (ink ? paintVar((line as FrameNode).fills) !== ink : filled(line))) problems.push(`${at}: its line ${ink ? "isn't text/primary" : "has a fill"}`);
+    if (!expanded) continue;
+    const menu = layerAt(variant, ["Menu"]) as InstanceNode | null;
+    if (!menu || menu.type !== "INSTANCE" || !menu.visible) {
+      problems.push(`${at}: no visible Popover instance "Menu"`);
+      continue;
+    }
+    const main = mainOf(menu);
+    if (typeof main === "string" || main.name !== "Overlay/Popover") problems.push(`${at}: its Menu isn't an Overlay/Popover instance`);
+    if (!menu.isExposedInstance) problems.push(`${at}: its Menu isn't exposed`);
+    if (boundId(menu, "width") !== size(k, "size/200").id || Math.abs(menu.width - 200) > 0.05) problems.push(`${at}: its Menu isn't 200 wide, bound to size/200`);
+    if (menu.layoutPositioning !== "ABSOLUTE" || menu.x !== 0 || menu.y !== 48) problems.push(`${at}: its Menu isn't absolute at (0, 48)`);
+    if (boolProp(menu, "Show accent")) problems.push(`${at}: its Menu shows the accent`);
+    const items = menu.findOne((n) => n.name === "Items") as FrameNode | null;
+    if (!items || childNames(items) !== "Item 1,Item 2,Item 3,Item 4") {
+      problems.push(`${at}: its Menu's Items don't hold Item 1 to Item 4`);
+      continue;
+    }
+    for (const [i, item] of (items.children as FrameNode[]).entries()) {
+      const label = item.findChild((n) => n.type === "TEXT" && n.name === "Label") as TextNode | null;
+      const style = p.State === "hover" && i === 1 ? "Body-link" : "Body";
+      if (boundId(item, "height") !== size(k, "size/32").id) problems.push(`${at}: Item ${i + 1} isn't size/32 tall`);
+      if (!label || !label.characters || label.textStyleId !== k.styles.get(style)?.id) problems.push(`${at}: Item ${i + 1}'s label isn't words in ${style}`);
+      if (filled(item)) problems.push(`${at}: Item ${i + 1} has a fill; a pointed link is underlined, not tinted`);
+      if (hasRing(item) !== (p.State === "focus" && i === 0)) problems.push(`${at}: Item ${i + 1}'s focus ring doesn't follow State`);
+    }
+  }
+  return problems;
+}
+
+/** Row 31, in instances: every Top item instance's line by its props; one current, one closed, one open. */
+function topItemInstanceProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const { where, instance, props } of PLACED["Navigation/Top item"]) {
+    if (props.Current === "true") seen.add("current");
+    seen.add(props.Expanded === "true" ? "open" : "closed");
+    const line = instance.findChild((n) => n.name === "Line");
+    const ink = topLineShown(props) ? color(k, "text/primary").id : undefined;
+    if (!line || (ink ? paintVar((line as FrameNode).fills) !== ink : filled(line))) problems.push(`Navigation/Top item: ${where}: its line ${ink ? "isn't text/primary" : "has a fill"}`);
+  }
+  for (const what of ["current", "closed", "open"]) if (!seen.has(what)) problems.push(`Navigation/Top item: no ${what} instance on any page to read`);
+  return problems;
+}
+
+/** The header's global features' icons, in order (written here, not read from definitions/words.ts). */
+const HEADER_ICON_ORDER = ["search", "help", "messages", "documents", "profile", "sign-out"];
+
+/** Row 32: the App header's parts, surface, shadow, identity, features and top items. */
+function appHeaderProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const at = set.name;
+    if (childNames(variant) !== "Row 1,Rule,Row 2") problems.push(`${at}: its parts aren't Row 1, Rule, Row 2`);
+    if (Math.abs(variant.width - 1375) > 0.05) problems.push(`${at}: it isn't 1375 wide`);
+    if (paintVar(variant.fills) !== color(k, "surface/raised").id || stroked(variant)) problems.push(`${at}: it isn't surface/raised with no stroke`);
+    const effects = variant.effects;
+    const e = effects[0] as (DropShadowEffect & { boundVariables?: Record<string, VariableAlias | undefined> }) | undefined;
+    if (effects.length !== 1 || !e || e.type !== "DROP_SHADOW" || e.offset.x !== 0 || e.offset.y !== 0 || e.spread !== 0) {
+      problems.push(`${at}: it hasn't exactly one drop shadow with no offset or spread`);
+    } else if (e.boundVariables?.color?.id !== color(k, "shadow/header").id || e.boundVariables?.radius?.id !== size(k, "elevation/header-blur").id) {
+      problems.push(`${at}: its shadow's color and blur aren't bound to shadow/header and elevation/header-blur`);
+    }
+    if (childNames(layerAt(variant, ["Row 1"])) !== "Identity,Features") problems.push(`${at}: Row 1 doesn't hold Identity, Features`);
+    if (childNames(layerAt(variant, ["Row 1", "Identity"])) !== "Mark,Divider,Name") problems.push(`${at}: Identity doesn't hold Mark, Divider, Name`);
+    const mark = layerAt(variant, ["Row 1", "Identity", "Mark"]);
+    if (!mark || paintVar((mark as FrameNode).fills) !== color(k, "accent/default").id) problems.push(`${at}: the mark isn't accent/default`);
+    textAt(variant, ["Row 1", "Identity", "Mark", "Letter"], "Letter", "text/on-solid", at, problems);
+    const divider = layerAt(variant, ["Row 1", "Identity", "Divider"]);
+    if (!divider || paintVar((divider as FrameNode).fills) !== color(k, "border/default").id) problems.push(`${at}: the divider isn't border/default`);
+    textAt(variant, ["Row 1", "Identity", "Name"], "Product name", "text/muted", at, problems);
+    const features = layerAt(variant, ["Row 1", "Features"]);
+    if (refOf(features, "visible") !== "Show features") problems.push(`${at}: Features isn't shown by Show features`);
+    if (childNames(features) !== [1, 2, 3, 4, 5, 6].map((n) => `Feature ${n}`).join(",")) problems.push(`${at}: Features doesn't hold Feature 1 to Feature 6`);
+    for (const [i, icon] of HEADER_ICON_ORDER.entries()) {
+      const f = nestedAt(variant, ["Row 1", "Features", `Feature ${i + 1}`], "Navigation/Header link", at, problems);
+      if (!f) continue;
+      if (!f.instance.isExposedInstance) problems.push(`${at}: Feature ${i + 1} isn't exposed`);
+      if (f.props.Icon !== icon || f.props.State !== "default") problems.push(`${at}: Feature ${i + 1} isn't ${icon} at rest`);
+    }
+    const rule = layerAt(variant, ["Rule"]);
+    if (!rule || paintVar((rule as FrameNode).fills) !== color(k, "border/subtle").id) problems.push(`${at}: the rule isn't border/subtle`);
+    if (refOf(rule, "visible") !== "Show top items" || refOf(layerAt(variant, ["Row 2"]), "visible") !== "Show top items") problems.push(`${at}: the rule and Row 2 aren't shown by Show top items`);
+    if (childNames(layerAt(variant, ["Row 2"])) !== [1, 2, 3, 4, 5, 6].map((n) => `Item ${n}`).join(",")) problems.push(`${at}: Row 2 doesn't hold Item 1 to Item 6`);
+    for (let n = 1; n <= 6; n++) {
+      const item = nestedAt(variant, ["Row 2", `Item ${n}`], "Navigation/Top item", at, problems);
+      if (!item) continue;
+      if (!item.instance.isExposedInstance) problems.push(`${at}: Item ${n} isn't exposed`);
+      if (item.props.Current !== (n === 1 ? "true" : "false") || item.props.Expanded !== "false") problems.push(`${at}: Item ${n} isn't closed${n === 1 ? " and current" : " and not current"}`);
+      if (n >= 5 && refOf(item.instance, "visible") !== `Show item ${n}`) problems.push(`${at}: Item ${n} isn't shown by Show item ${n}`);
+      if (n === 6 && item.instance.visible) problems.push(`${at}: Item 6 shows in the main; its default is off`);
+    }
+  }
+  return problems;
+}
+
+/** A Section tab's line: accent/default when selected, text/primary under the pointer (written here). */
+const tabLineInk = (p: Record<string, string>) => (p.Selected === "true" ? "accent/default" : p.State === "hover" ? "text/primary" : undefined);
+
+/** Row 33, in the set: each Section tab variant's parts, label, line and focus ring. */
+function sectionTabProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const at = `${set.name} / ${variant.name}`;
+    const want = p.State === "focus" ? "Content,Line,Focus ring" : "Content,Line";
+    if (childNames(variant) !== want) problems.push(`${at}: its parts aren't ${want.split(",").join(", ")}`);
+    if (filled(variant)) problems.push(`${at}: it has a fill`);
+    textAt(variant, ["Content", "Label"], "Label", "text/primary", at, problems);
+    const ink = tabLineInk(p);
+    const line = layerAt(variant, ["Line"]);
+    if (!line || (ink ? paintVar((line as FrameNode).fills) !== color(k, ink).id : filled(line))) problems.push(`${at}: its line ${ink ? `isn't ${ink}` : "has a fill"}`);
+  }
+  return problems;
+}
+
+/** Row 33, in instances: every Section tab instance's line by its props; one selected, one not. */
+function sectionTabInstanceProblems(): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const { where, instance, props } of PLACED["Navigation/Section tab"]) {
+    seen.add(props.Selected === "true" ? "selected" : "unselected");
+    const ink = tabLineInk(props);
+    const line = instance.findChild((n) => n.name === "Line");
+    if (!line || (ink ? paintVar((line as FrameNode).fills) !== color(k, ink).id : filled(line))) problems.push(`Navigation/Section tab: ${where}: its line ${ink ? `isn't ${ink}` : "has a fill"}`);
+  }
+  for (const what of ["selected", "unselected"]) if (!seen.has(what)) problems.push(`Navigation/Section tab: no ${what} instance on any page to read`);
+  return problems;
+}
+
+/** Row 34: the Section tabs' parts, surface, tabs and rule. */
+function sectionTabsProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const at = set.name;
+    if (childNames(variant) !== "Tabs,Rule") problems.push(`${at}: its parts aren't Tabs, Rule`);
+    if (Math.abs(variant.width - 1375) > 0.05) problems.push(`${at}: it isn't 1375 wide`);
+    if (paintVar(variant.fills) !== color(k, "surface/raised").id) problems.push(`${at}: it isn't surface/raised`);
+    if (childNames(layerAt(variant, ["Tabs"])) !== [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Tab ${n}`).join(",")) problems.push(`${at}: Tabs doesn't hold Tab 1 to Tab 8`);
+    for (let n = 1; n <= 8; n++) {
+      const tab = nestedAt(variant, ["Tabs", `Tab ${n}`], "Navigation/Section tab", at, problems);
+      if (!tab) continue;
+      if (!tab.instance.isExposedInstance) problems.push(`${at}: Tab ${n} isn't exposed`);
+      if (tab.props.Selected !== (n === 1 ? "true" : "false")) problems.push(`${at}: Tab ${n} is${n === 1 ? "n't" : ""} selected`);
+      if (n >= 3) {
+        if (refOf(tab.instance, "visible") !== `Show tab ${n}`) problems.push(`${at}: Tab ${n} isn't shown by Show tab ${n}`);
+        if (tab.instance.visible) problems.push(`${at}: Tab ${n} shows in the main; its default is off`);
+      }
+    }
+    const rule = layerAt(variant, ["Rule"]);
+    if (!rule || paintVar((rule as FrameNode).fills) !== color(k, "border/default").id) problems.push(`${at}: the rule isn't border/default`);
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -2908,6 +3270,20 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Overlay/Dialog"),
     { component: "Overlay/Dialog", problems: dialogProblems },
     { component: "Overlay/Dialog", problems: dialogInstanceProblems },
+    ...rows("Navigation/Page title"),
+    { component: "Navigation/Page title", problems: pageTitleProblems },
+    ...rows("Navigation/Header link"),
+    { component: "Navigation/Header link", problems: headerLinkProblems },
+    ...rows("Navigation/Top item"),
+    { component: "Navigation/Top item", problems: topItemProblems },
+    { component: "Navigation/Top item", problems: topItemInstanceProblems },
+    ...rows("Navigation/App header"),
+    { component: "Navigation/App header", problems: appHeaderProblems },
+    ...rows("Navigation/Section tab"),
+    { component: "Navigation/Section tab", problems: sectionTabProblems },
+    { component: "Navigation/Section tab", problems: sectionTabInstanceProblems },
+    ...rows("Navigation/Section tabs"),
+    { component: "Navigation/Section tabs", problems: sectionTabsProblems },
   ],
   linkPages: [],
 };

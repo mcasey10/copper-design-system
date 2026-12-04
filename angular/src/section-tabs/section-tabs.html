@@ -1,0 +1,7 @@
+<nav class="cu-section-tabs" [attr.aria-label]="label()">
+  <ul class="cu-section-tabs__row">
+    @for (tab of tabs(); track $index) {
+      <li class="cu-section-tabs__item"><cu-section-tab [label]="tab.label" [href]="tab.href" [selected]="$index === selected() ? 'true' : 'false'" /></li>
+    }
+  </ul>
+</nav>

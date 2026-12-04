@@ -1,6 +1,6 @@
 // The words Copper's previews and stories show in the Segmented control, the Kebab menu, the Expandable detail (the
 // breakdown, the Summary banner's and each Scenario card's), the success Notice, the Processing timeline, the Summary
-// card, the Order entry, the Order fund row and the Account group; and the labels several components share (the
+// card, the Order entry, the Order fund row, the Account group and the shell (placeholders); and the labels several components share (the
 // method's, the order number's). Plain data, shared by the Figma plugin (the Components page's previews) and the Angular
 // stories. Every figure comes from definitions/sample.ts: the automated sale's breakdown, the sample order, the history
 // and the accounts.
@@ -9,6 +9,7 @@
 // reference is the order number everywhere.
 
 import { accountValues, historyValues, orderValues, SETTLEMENT, TAX_YEAR } from "./sample";
+import type { HeaderIconName } from "./glyphs";
 
 /** A Segmented control's two options and its group's accessible name. */
 export interface Choice {
@@ -168,3 +169,29 @@ export const ACCOUNT_BADGE = { tone: "warning", icon: "clock" } as const;
 export function accountGroups() {
   return (["taxable", "traditional IRA", "Roth IRA"] as const).map((key) => ({ key, ...accountValues(key) }));
 }
+
+// The shell's words in the library: placeholders, since the library stays neutral and an application (Vantage) gives its
+// own. The global features are named by their icons.
+
+/** The App header's six global features, in order: each Header link's icon and words. */
+export const HEADER_FEATURES: readonly { icon: HeaderIconName; label: string }[] = [
+  { icon: "search", label: "Search" },
+  { icon: "help", label: "Help" },
+  { icon: "messages", label: "Messages" },
+  { icon: "documents", label: "Documents" },
+  { icon: "profile", label: "Profile" },
+  { icon: "sign-out", label: "Sign out" },
+];
+
+/** The App header's placeholder mark letter and product name. */
+export const HEADER_IDENTITY = { letter: "P", productName: "Product name" } as const;
+
+/** The App header's top items (Menu 1 to Menu 6) and the links in an open menu (Link 1 to Link 4). */
+export const TOP_ITEMS: readonly string[] = ["Menu 1", "Menu 2", "Menu 3", "Menu 4", "Menu 5", "Menu 6"];
+export const MENU_LINKS: readonly string[] = ["Link 1", "Link 2", "Link 3", "Link 4"];
+
+/** The Section tabs' tabs (Tab 1 to Tab 8). */
+export const SECTION_TABS: readonly string[] = ["Tab 1", "Tab 2", "Tab 3", "Tab 4", "Tab 5", "Tab 6", "Tab 7", "Tab 8"];
+
+/** The navigation landmarks' names for screen readers: the top items' and the section tabs'. */
+export const NAV_LABELS = { main: "Main", sections: "Sections" } as const;

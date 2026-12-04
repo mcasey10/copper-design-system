@@ -1,0 +1,45 @@
+/* Navigation/Section tab. Every value is a token. A column size/48 tall with space/12 at its sides: the words (Body, or
+   Body-strong when selected, text/primary) centered in the height left over, then the line, stroke/2 tall across the
+   words' width: accent/default when selected, text/primary under the pointer, transparent otherwise. The focus ring is
+   2px focus/ring inside the tab (a packed row, so nothing clips it). Nothing follows the Density mode. */
+:host {
+  display: flex;
+  flex: none;
+}
+
+.cu-section-tab {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: var(--cu-size-48);
+  padding: 0 var(--cu-space-12);
+  color: var(--cu-color-text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cu-section-tab__words {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.cu-section-tab__line {
+  flex: none;
+  height: var(--cu-stroke-2);
+  background: transparent;
+}
+
+/* Under the pointer: on the host, which is exactly the link's box (so Storybook's forced hover, set on the host, shows it). */
+:host(:hover) .cu-section-tab__line {
+  background: var(--cu-color-text-primary);
+}
+
+:host .cu-section-tab--selected .cu-section-tab__line {
+  background: var(--cu-color-accent-default);
+}
+
+.cu-section-tab:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) * -1);
+}

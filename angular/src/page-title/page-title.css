@@ -1,0 +1,26 @@
+/* Navigation/Page title. Every value is a token. A row, its two parts at either end, centered on its height: the title
+   (Display, text/primary; it wraps, never shortened) and the mode group (the toggle, then space/8, the beacon). When
+   they don't fit side by side, the group wraps under the title at the left, space/12 below it. Nothing follows the
+   Density mode. */
+:host {
+  display: block;
+}
+
+.cu-page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cu-space-12) var(--cu-space-24);
+}
+
+.cu-page-title__title {
+  margin: 0;
+  color: var(--cu-color-text-primary);
+}
+
+.cu-page-title__mode {
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-8);
+}

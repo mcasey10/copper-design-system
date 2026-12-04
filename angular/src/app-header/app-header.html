@@ -1,0 +1,32 @@
+<header class="cu-app-header">
+  <div class="cu-app-header__row1">
+    <ng-template #identity>
+      <span class="cu-app-header__mark" aria-hidden="true"><span class="cu-text-title">{{ letter() }}</span></span>
+      <span class="cu-app-header__divider" aria-hidden="true"></span>
+      <span class="cu-app-header__name cu-text-small">{{ productName() }}</span>
+    </ng-template>
+    @if (homeHref(); as home) {
+      <a class="cu-app-header__identity cu-app-header__identity--link" [href]="home"><ng-container [ngTemplateOutlet]="identity" /></a>
+    } @else {
+      <span class="cu-app-header__identity"><ng-container [ngTemplateOutlet]="identity" /></span>
+    }
+    @if (showFeatures()) {
+      <ul class="cu-app-header__features">
+        @for (feature of features(); track $index) {
+          <li class="cu-app-header__feature"><cu-header-link [icon]="feature.icon" [label]="feature.label" [href]="feature.href" /></li>
+        }
+      </ul>
+    }
+  </div>
+  @if (showTopItems()) {
+    <nav class="cu-app-header__row2" [attr.aria-label]="label()">
+      <ul class="cu-app-header__items">
+        @for (item of items(); track $index) {
+          <li class="cu-app-header__item">
+            <cu-top-item [label]="item.label" [href]="item.href" [links]="item.links ?? []" [current]="item.current ? 'true' : 'false'" />
+          </li>
+        }
+      </ul>
+    </nav>
+  }
+</header>

@@ -465,4 +465,82 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { event: "primary", note: "The main button was activated. The dialog stays open: the application decides what follows, and closes it." },
     ],
   },
+  "Navigation/Page title": {
+    // The title is the page's one h1. The mode toggle is a cu-segmented-control (md, its options CHOICES.modes's words,
+    // named Mode) and the beacon a cu-coach-mark with the modes' tip (definitions/tips.ts). mode and modeChange form a
+    // two-way pair: in Angular one model(), [(mode)]. Narrower than the title and the toggle side by side, the toggle and
+    // its beacon move under the title, at the left.
+    members: [
+      { input: "mode", note: "Which mode is selected: first (Automated) or second (Manual), the Segmented control's Selected." },
+      { event: "modeChange", note: "The user chose the other mode on the toggle: first | second. With mode, one two-way pair." },
+    ],
+  },
+  "Navigation/Header link": {
+    // A native link: the icon (a picture, hidden from screen readers) over its label, which names it. Narrow, inside the
+    // App header, the label is hidden on screen and stays its name.
+    members: [{ input: "href", note: "The address it goes to, such as the application's messages page or its placeholder page." }],
+  },
+  "Navigation/Top item": {
+    // A native link when it has no links (Show chevron off); otherwise a disclosure: a native button (aria-expanded,
+    // aria-controls) with the label and the chevron, and a cu-popover 200 wide shown as a native pop-up below it (left
+    // edges aligned) holding a list of links, not an application menu. expanded (the variant property Expanded) and
+    // expandedChange form a two-way pair: in Angular one model(), [(expanded)]. Current marks it with aria-current="true"
+    // (its section holds the page); the link in its menu to the page itself carries aria-current="page".
+    notInCode: {
+      "Show chevron": "Code shows the chevron exactly when the item has links (a menu); an item without links is a plain link.",
+    },
+    members: [
+      {
+        event: "expandedChange",
+        note:
+          "The user opened or closed the menu: a click, Enter or Space on the item; Escape, a click outside, Tab past its " +
+          "last link or opening another pop-up closes it. Focus returns to the item after Escape.",
+      },
+      { input: "href", note: "Where the item goes when it has no links." },
+      {
+        input: "links",
+        note:
+          "The menu's links, in order: each its words and address, one of them marked current when it is the page itself. " +
+          "With links, the item opens a menu; without, it is a link.",
+      },
+    ],
+  },
+  "Navigation/App header": {
+    // A <header> (the page's banner). The mark and the name are one link when the screen gives a home address, plain
+    // otherwise; the mark is a picture (its letter isn't read), the name its words. The global features are a list of
+    // cu-header-link; the top items a <nav> (named by label) of cu-top-item. In Figma the features and the items are
+    // exposed instances; in code they are lists. Narrow, the features hide their labels, then the product's name hides
+    // (the mark stays), and the top items scroll sideways.
+    notInCode: {
+      "Show item 5": "Code takes a list of top items, as many as given.",
+      "Show item 6": "Code takes a list of top items, as many as given.",
+    },
+    members: [
+      { input: "homeHref", note: "The address of the application's first screen. With one, the mark and the name link to it." },
+      { input: "features", note: "The global features, in order: each its icon (a Header link's Icon), words and address." },
+      { input: "items", note: "The top items, in order: each its words and either an address or links (a menu), and whether it is current." },
+      { input: "label", note: "The top items' navigation name for screen readers. Default: Main." },
+    ],
+  },
+  "Navigation/Section tab": {
+    // A native link. Selected gives it aria-current="page".
+    members: [{ input: "href", note: "The address of its section." }],
+  },
+  "Navigation/Section tabs": {
+    // A <nav> (named by label) of cu-section-tab, as a list. Narrow, the bar scrolls sideways with the selected tab in
+    // view.
+    notInCode: {
+      "Show tab 3": "Code takes a list of tabs, as many as given.",
+      "Show tab 4": "Code takes a list of tabs, as many as given.",
+      "Show tab 5": "Code takes a list of tabs, as many as given.",
+      "Show tab 6": "Code takes a list of tabs, as many as given.",
+      "Show tab 7": "Code takes a list of tabs, as many as given.",
+      "Show tab 8": "Code takes a list of tabs, as many as given.",
+    },
+    members: [
+      { input: "tabs", note: "The tabs, in order: each its words and address." },
+      { input: "selected", note: "The selected tab's position in tabs, from 0." },
+      { input: "label", note: "The tabs' navigation name for screen readers. Default: Sections." },
+    ],
+  },
 };
