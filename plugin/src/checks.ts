@@ -344,12 +344,32 @@ const PLACED: Record<string, PlacedInstance[]> = {
   "Data/Account group": [], "Navigation/Top item": [], "Navigation/Section tab": [],
 };
 
+/**
+ * Walks every layer under `node` once (its name, visibility and children; each instance's main component), reading only.
+ * Figma fills some layers in only once something has touched them: in real Figma, rows a build had just placed in a
+ * preview instance's slot weren't read by the same run's page-wide search, and the next run read them. Walking the page
+ * first lets the search below read what this run placed.
+ */
+async function walkOnce(node: BaseNode): Promise<void> {
+  void node.name;
+  if ("visible" in node) void (node as SceneNode).visible;
+  if (node.type === "INSTANCE") {
+    try {
+      await node.getMainComponentAsync();
+    } catch {
+      // Unreadable here; the search below records it as unreadable.
+    }
+  }
+  if ("children" in node) for (const child of (node as ChildrenMixin).children) await walkOnce(child);
+}
+
 async function readInstances(pages: readonly PageNode[]): Promise<void> {
   BUTTON_STROKES.length = 0;
   for (const list of Object.values(PLACED)) list.length = 0;
   const means = new Map<string, boolean>();
   for (const page of pages) {
     await page.loadAsync();
+    await walkOnce(page);
     for (const instance of page.findAllWithCriteria({ types: ["INSTANCE"] })) {
       let main: ComponentNode | null = null;
       try {
