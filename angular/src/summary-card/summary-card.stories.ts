@@ -19,7 +19,7 @@ import { orderValues } from "../../../definitions/sample";
 import { summaryCards } from "../../../definitions/words";
 import { ProcessingTimeline } from "../processing-timeline/processing-timeline";
 import { caption, captionOf } from "../stories/captions";
-import { stacked } from "../stories/stacked";
+import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { withContent } from "../stories/measure";
 import { SummaryCard } from "./summary-card";
 
@@ -102,7 +102,7 @@ export const AllVariants: Story = {
   render: () =>
     withContent(
       variantsTemplate({
-        grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Summary card"),
+        grid: stackedGrid(angularVariantGrid(def, CONTRACT[NAME]), "Summary card"),
         selector: "cu-summary-card",
         inputs: (props) => ({ ...props, showDetail: true, showMessage: true }),
         className: "cu-variants cu-variants--stacked",

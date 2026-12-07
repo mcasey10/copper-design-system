@@ -265,7 +265,7 @@
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
 import type { ComponentCheck, LibraryChecks } from "@mcasey10/foundry/plugin/core/setup";
-import { Kit, color, density, size, space } from "@mcasey10/foundry/plugin/core/helpers";
+import { Kit, color, density, size, space, isDontExample } from "@mcasey10/foundry/plugin/core/helpers";
 import { layerAt } from "./layers";
 import { GLYPHS, HEADER_ICONS } from "../../definitions/glyphs";
 import { accountValues, allocationPictures, scenarioCard } from "../../definitions/sample";
@@ -280,28 +280,6 @@ const theKit = (): Kit => {
   return kit;
 };
 
-/**
- * Each instance's main component inside the component sets, read from the built file with getMainComponentAsync() by
- * readMainComponents, the plugin's last step before Foundry runs these rows. The rows are synchronous, and under
- * documentAccess "dynamic-page" Figma refuses the synchronous instance.mainComponent. Filled by real reads, never from
- * what a builder meant to create, so the rows still test the file as it is.
- */
-const MAINS = new Map<string, ComponentNode | null>();
-export async function readMainComponents(sets: readonly (ComponentNode | ComponentSetNode)[], pages: readonly PageNode[]): Promise<void> {
-  MAINS.clear();
-  for (const set of sets) {
-    for (const instance of set.findAllWithCriteria({ types: ["INSTANCE"] })) {
-      let main: ComponentNode | null = null;
-      try {
-        main = await instance.getMainComponentAsync();
-      } catch {
-        main = null;
-      }
-      MAINS.set(instance.id, main);
-    }
-  }
-  await readInstances(pages);
-}
 
 // ---------------------------------------------------------------- 11. Button instances' strokes
 
@@ -345,40 +323,26 @@ const PLACED: Record<string, PlacedInstance[]> = {
 };
 
 /**
- * Walks every layer under `node` once (its name, visibility and children; each instance's main component), reading only.
- * Figma fills some layers in only once something has touched them: in real Figma, rows a build had just placed in a
- * preview instance's slot weren't read by the same run's page-wide search, and the next run read them. Walking the page
- * first lets the search below read what this run placed.
+ * Lists the instances rows 11 to 28 read, on every page, each with its main component read from the instance itself
+ * (getMainComponentAsync, as dynamic-page requires). Nothing is keyed by a node's id: in the build that places rows in an
+ * instance's slot, the slot's children and a page search give the same rows different ids (a real Figma probe), so
+ * each row reads every main where it walks the node. Instances inside an annotation block's "Don't" frame are a
+ * deliberate misuse and are skipped (Foundry's isDontExample). The plugin's last step before Foundry runs the rows.
  */
-async function walkOnce(node: BaseNode): Promise<void> {
-  void node.name;
-  if ("visible" in node) void (node as SceneNode).visible;
-  if (node.type === "INSTANCE") {
-    try {
-      await node.getMainComponentAsync();
-    } catch {
-      // Unreadable here; the search below records it as unreadable.
-    }
-  }
-  if ("children" in node) for (const child of (node as ChildrenMixin).children) await walkOnce(child);
-}
-
-async function readInstances(pages: readonly PageNode[]): Promise<void> {
+export async function readInstances(pages: readonly PageNode[]): Promise<void> {
   BUTTON_STROKES.length = 0;
   for (const list of Object.values(PLACED)) list.length = 0;
   const means = new Map<string, boolean>();
   for (const page of pages) {
     await page.loadAsync();
-    await walkOnce(page);
     for (const instance of page.findAllWithCriteria({ types: ["INSTANCE"] })) {
+      if (isDontExample(instance)) continue;
       let main: ComponentNode | null = null;
       try {
         main = await instance.getMainComponentAsync();
       } catch {
         main = null;
       }
-      // Every instance's main, for the rows that check what an instance nests (row 16's tip and Got it).
-      if (!MAINS.has(instance.id)) MAINS.set(instance.id, main);
       // A single component (Popover) is placed under its own name; a variant under its set's.
       const single = !!main && main.parent?.type !== "COMPONENT_SET";
       if (!main || (single && !PLACED[main.name])) continue;
@@ -407,10 +371,16 @@ function buttonStrokeProblems(): string[] {
   return BUTTON_STROKES.filter((b) => b.draws && !b.means).map((b) => `Controls/Button: ${b.where} draws a stroke its main component (${b.main}) doesn't`);
 }
 
-/** An instance's main component as read before the checks, or why it can't be checked (a failure, never a throw). */
-function mainOf(instance: InstanceNode): ComponentNode | string {
-  if (!MAINS.has(instance.id)) return "its main component wasn't read before the checks";
-  return MAINS.get(instance.id) ?? "its main component can't be read";
+/**
+ * An instance's main component, read from the node itself (getMainComponentAsync), or why it can't be checked (a
+ * failure, never a throw). Never through an id gathered elsewhere.
+ */
+async function mainOf(instance: InstanceNode): Promise<ComponentNode | string> {
+  try {
+    return (await instance.getMainComponentAsync()) ?? "its main component can't be read";
+  } catch {
+    return "its main component can't be read";
+  }
 }
 
 type Bound = SceneNode & { boundVariables?: Record<string, unknown> };
@@ -1315,19 +1285,25 @@ function shownByProblems(
 const paintVar = (paints: ReadonlyArray<Paint> | PluginAPI["mixed"] | undefined): string | undefined =>
   Array.isArray(paints) && paints[0]?.type === "SOLID" ? (paints[0] as SolidPaint).boundVariables?.color?.id : undefined;
 
-/** A sibling component or set in the same section, by name. */
-const sibling = (set: BaseNode, name: string) =>
-  (set.parent && "children" in set.parent ? (set.parent as ChildrenMixin).children.find((n) => n.name === name) : undefined) as
-    | ComponentNode
-    | ComponentSetNode
-    | undefined;
+/**
+ * Another published component or set on the same page, by name (each component has its own section on its category's
+ * page, so the Fund row and its header, or the lot table's header and totals, are in sections side by side).
+ */
+function sibling(set: BaseNode, name: string): ComponentNode | ComponentSetNode | undefined {
+  let page: BaseNode | null = set;
+  while (page && page.type !== "PAGE") page = page.parent;
+  if (!page) return undefined;
+  return (page as PageNode).findOne(
+    (n) => n.name === name && (n.type === "COMPONENT_SET" || (n.type === "COMPONENT" && n.parent?.type !== "COMPONENT_SET"))
+  ) as ComponentNode | ComponentSetNode | null ?? undefined;
+}
 
 function headerProblems(set: ComponentNode | ComponentSetNode): string[] {
   const k = theKit();
   const problems: string[] = [];
   const fundRow = sibling(set, "Data/Fund row");
   const rowMain = fundRow ? (variantsOf(fundRow)[0].findChild((n) => n.name === "Main row") as FrameNode | null) : null;
-  if (!rowMain) problems.push(`${set.name}: no Fund row in its section to compare the columns with`);
+  if (!rowMain) problems.push(`${set.name}: no Fund row on its page to compare the columns with`);
   for (const variant of variantsOf(set)) {
     if (paintVar(variant.fills) !== color(k, "surface/subtle").id) problems.push(`${set.name}: its fill isn't surface/subtle`);
     if (paintVar(variant.strokes) !== color(k, "border/default").id) problems.push(`${set.name}: its line isn't border/default`);
@@ -1358,7 +1334,7 @@ function totalsProblems(set: ComponentNode | ComponentSetNode): string[] {
   const k = theKit();
   const problems: string[] = [];
   const header = sibling(set, "Data/Lot detail header");
-  if (!header) problems.push(`${set.name}: no Lot detail header in its section to compare the columns with`);
+  if (!header) problems.push(`${set.name}: no Lot detail header on its page to compare the columns with`);
   for (const variant of variantsOf(set)) {
     const p = propsOf(variant);
     for (const name of LOT_CELLS) {
@@ -1392,7 +1368,7 @@ const NOTICE_LOOK: Record<string, { fill: string; glyph: keyof typeof GLYPHS; in
   success: { fill: "status/info-surface", glyph: "success", ink: "status/success-icon", border: "status/success-border" },
 };
 
-function noticeProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function noticeProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   for (const variant of variantsOf(set)) {
@@ -1429,7 +1405,7 @@ function noticeProblems(set: ComponentNode | ComponentSetNode): string[] {
       problems.push(`${at}: the action's line isn't 16 tall, fixed, hugging its width and centering the link (the link would set the notice's height or leave the first line)`);
     }
     const button = layerAt(variant, ["Action", "Line", "Button"]) as InstanceNode | null;
-    const main = button?.type === "INSTANCE" ? mainOf(button) : null;
+    const main = button?.type === "INSTANCE" ? await mainOf(button) : null;
     if (!button || button.type !== "INSTANCE" || !button.isExposedInstance) problems.push(`${at}: the action isn't an exposed Button instance`);
     else if (typeof main === "string") problems.push(`${at}: the action's Button: ${main}`);
     else if (main?.parent?.name !== "Controls/Button" || main.name.indexOf("Kind=link") < 0 || main.name.indexOf("Size=sm") < 0) problems.push(`${at}: the action isn't a link sm Button`);
@@ -1463,7 +1439,7 @@ function figureProblems(set: ComponentNode | ComponentSetNode): string[] {
 /** The Fund row's cells that hold a Figure, and its Size (written here, not read from the spec). */
 const FUND_ROW_FIGURES: Record<string, string> = { "Short term gains": "medium", "Long term gains": "medium", Impact: "small" };
 
-function fundRowFigureProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function fundRowFigureProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const problems: string[] = [];
   if (set.type === "COMPONENT_SET") {
     for (const key of Object.keys(set.componentPropertyDefinitions)) {
@@ -1475,7 +1451,7 @@ function fundRowFigureProblems(set: ComponentNode | ComponentSetNode): string[] 
     if (propsOf(variant).Mode === "inactive") continue;
     for (const [cell, size] of Object.entries(FUND_ROW_FIGURES)) {
       const figure = layerAt(variant, ["Main row", cell, "Content", "Value"]) as InstanceNode | null;
-      const main = figure?.type === "INSTANCE" ? mainOf(figure) : null;
+      const main = figure?.type === "INSTANCE" ? await mainOf(figure) : null;
       if (!figure || figure.type !== "INSTANCE" || !figure.isExposedInstance) problems.push(`${set.name} / ${variant.name}: ${cell}'s value isn't an exposed Figure instance`);
       else if (typeof main === "string") problems.push(`${set.name} / ${variant.name}: ${cell}'s value: ${main}`);
       else if (main?.parent?.name !== "Data/Figure" || main.name.indexOf(`Size=${size}`) < 0) problems.push(`${set.name} / ${variant.name}: ${cell}'s value isn't a ${size} Figure`);
@@ -1508,20 +1484,20 @@ const BANNER: Record<string, [string, string][]> = {
   "Roth IRA": [["Sale total", "Sale total"], ["Tax rate", "Tax status"], ["Gain loss", "Est. gain/loss (no tax impact)"], ["Tax", "Est. net tax"], ["Penalty", "Early withdrawal penalty"], ["Impact", "Impact"]],
 };
 
-function bannerProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function bannerProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
-  const figureAt = (variant: ComponentNode, path: string[], size: string) => {
+  const figureAt = async (variant: ComponentNode, path: string[], size: string) => {
     const f = layerAt(variant, path) as InstanceNode | null;
-    const main = f?.type === "INSTANCE" ? mainOf(f) : null;
+    const main = f?.type === "INSTANCE" ? await mainOf(f) : null;
     if (typeof main === "string") problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")}: ${main}`);
     else if (!f || f.type !== "INSTANCE" || !f.isExposedInstance || main?.parent?.name !== "Data/Figure" || main.name.indexOf(`Size=${size}`) < 0) {
       problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} isn't an exposed ${size} Figure`);
     }
   };
-  const linkAt = (variant: ComponentNode, path: string[]) => {
+  const linkAt = async (variant: ComponentNode, path: string[]) => {
     const l = layerAt(variant, path) as InstanceNode | null;
-    const main = l?.type === "INSTANCE" ? mainOf(l) : null;
+    const main = l?.type === "INSTANCE" ? await mainOf(l) : null;
     if (typeof main === "string") problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")}: ${main}`);
     else if (!l || l.type !== "INSTANCE" || main?.parent?.name !== "Controls/Link" || main.name.indexOf("Size=sm") < 0) {
       problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} isn't a Link (sm) instance`);
@@ -1533,9 +1509,9 @@ function bannerProblems(set: ComponentNode | ComponentSetNode): string[] {
     else if (node.componentPropertyReferences?.visible?.split("#")[0] !== prop) problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} isn't shown by ${prop}`);
   };
   // Breakdown and Why?: closed Expandable detail instances, exposed, with their words.
-  const detailAt = (variant: ComponentNode, path: string[], words: string) => {
+  const detailAt = async (variant: ComponentNode, path: string[], words: string) => {
     const d = layerAt(variant, path) as InstanceNode | null;
-    const main = d?.type === "INSTANCE" ? mainOf(d) : null;
+    const main = d?.type === "INSTANCE" ? await mainOf(d) : null;
     if (typeof main === "string") problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")}: ${main}`);
     else if (!d || d.type !== "INSTANCE" || !d.isExposedInstance || main?.parent?.name !== "Data/Expandable detail" || main.name.indexOf("Expanded=false") < 0) {
       problems.push(`${set.name} / ${variant.name}: ${path.join(" › ")} isn't an exposed, closed Expandable detail instance`);
@@ -1562,19 +1538,19 @@ function bannerProblems(set: ComponentNode | ComponentSetNode): string[] {
       if (i > 0 && !divider) problems.push(`${at}: ${c.name} has no 1px border/summary divider on its left`);
     }
     if (type === "taxable") {
-      figureAt(variant, ["Short term gains", "Value", "Figure"], "large");
-      figureAt(variant, ["Long term gains", "Value", "Figure"], "large");
+      await figureAt(variant, ["Short term gains", "Value", "Figure"], "large");
+      await figureAt(variant, ["Long term gains", "Value", "Figure"], "large");
       if (layerAt(variant, ["Penalty"])) problems.push(`${at}: a taxable account has no penalty (no Why?)`);
     } else {
-      figureAt(variant, ["Gain loss", "Value", "Figure"], "large");
+      await figureAt(variant, ["Gain loss", "Value", "Figure"], "large");
       shownBy(variant, ["Penalty", "Detail", "Trigger"], "Show why");
-      detailAt(variant, ["Penalty", "Detail", "Trigger"], "Why?");
+      await detailAt(variant, ["Penalty", "Detail", "Trigger"], "Why?");
     }
-    detailAt(variant, ["Tax", "Detail", "Trigger"], "Breakdown");
-    figureAt(variant, ["Impact", "Value", "Line 1"], "small");
-    figureAt(variant, ["Impact", "Value", "Line 2"], "small");
-    linkAt(variant, ["Impact", "Detail", "Link"]);
-    if (type !== "Roth IRA") linkAt(variant, ["Tax rate", "Detail", "Link"]);
+    await detailAt(variant, ["Tax", "Detail", "Trigger"], "Breakdown");
+    await figureAt(variant, ["Impact", "Value", "Line 1"], "small");
+    await figureAt(variant, ["Impact", "Value", "Line 2"], "small");
+    await linkAt(variant, ["Impact", "Detail", "Link"]);
+    if (type !== "Roth IRA") await linkAt(variant, ["Tax rate", "Detail", "Link"]);
     shownBy(variant, ["Tax", "Detail", "Trigger"], "Show breakdown");
     if (type === "Roth IRA") {
       if (layerAt(variant, ["Tax rate", "Detail", "Link"])) problems.push(`${at}: a Roth IRA has no Change link`);
@@ -1730,18 +1706,18 @@ const boolProp = (instance: InstanceNode, name: string): boolean | undefined => 
 
 /** Whether a Popover instance is the menu of a `setName` (a Kebab menu, a Top item): its parent is a variant of that set
  *  or an instance of one. */
-function menuOf(instance: InstanceNode, setName: string): boolean {
+async function menuOf(instance: InstanceNode, setName: string): Promise<boolean> {
   const parent = instance.parent;
   if (!parent || instance.name !== "Menu") return false;
   if (parent.type === "COMPONENT") return parent.parent?.type === "COMPONENT_SET" && parent.parent.name === setName;
   if (parent.type !== "INSTANCE") return false;
-  const main = mainOf(parent);
+  const main = await mainOf(parent);
   return typeof main !== "string" && main.parent?.name === setName;
 }
 const inKebabMenu = (instance: InstanceNode) => menuOf(instance, "Controls/Kebab menu");
 
 /** Row 15: every Popover instance on any page, nested ones included (the coach mark's tips), draws the surface. */
-function popoverProblems(): string[] {
+async function popoverProblems(): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   let withAccent = 0;
@@ -1753,7 +1729,7 @@ function popoverProblems(): string[] {
     const oneEach = STROKE_WIDTHS.every((f) => boundId(instance, f) === size(k, "stroke/1").id);
     if (paintVar(instance.strokes) !== color(k, "border/subtle").id || !oneEach) problems.push(`${at}: its edge isn't a 1px (stroke/1) border/subtle stroke on every side`);
     if (RADII.some((f) => boundId(instance, f) !== space(k, "radius/md").id)) problems.push(`${at}: its corners aren't radius/md`);
-    const width = inKebabMenu(instance) ? "size/160" : menuOf(instance, "Navigation/Top item") ? "size/200" : "size/320";
+    const width = (await inKebabMenu(instance)) ? "size/160" : (await menuOf(instance, "Navigation/Top item")) ? "size/200" : "size/320";
     if (boundId(instance, "width") !== size(k, width).id) problems.push(`${at}: its width isn't ${width}`);
     if (!instance.findChild((n) => n.name === "Content")) problems.push(`${at}: it has no Content slot`);
     const accent = instance.findChild((n) => n.type === "FRAME" && n.name === "Accent") as FrameNode | null;
@@ -1778,7 +1754,7 @@ function popoverProblems(): string[] {
 const TIP_AT = { x: 24 - 320, y: 24 + 8 };
 
 /** Row 16: every Coach mark instance on any page draws its beacon, and its tip exactly when expanded. */
-function coachMarkProblems(): string[] {
+async function coachMarkProblems(): Promise<string[]> {
   const k = theKit();
   const styles = k.styles;
   const problems: string[] = [];
@@ -1807,7 +1783,7 @@ function coachMarkProblems(): string[] {
       problems.push(`${at}: expanded, but it shows no tip`);
       continue;
     }
-    const main = mainOf(tip);
+    const main = await mainOf(tip);
     if (typeof main === "string") problems.push(`${at}: its tip: ${main}`);
     else if (!main || main.name !== "Overlay/Popover" || main.parent?.type === "COMPONENT_SET") problems.push(`${at}: its tip isn't a Popover instance`);
     if (tip.layoutPositioning !== "ABSOLUTE" || tip.x !== TIP_AT.x || tip.y !== TIP_AT.y) {
@@ -1822,7 +1798,7 @@ function coachMarkProblems(): string[] {
       if (paintVar(words.fills) !== color(k, "text/primary").id) problems.push(`${at}: its tip's words aren't text/primary`);
     }
     const got = slot?.findChild((n) => n.type === "INSTANCE" && n.name === "Got it") as InstanceNode | null;
-    const gotMain = got ? mainOf(got) : null;
+    const gotMain = got ? await mainOf(got) : null;
     const label = got ? got.componentProperties[Object.keys(got.componentProperties).find((key) => key.split("#")[0] === "Label") ?? ""]?.value : undefined;
     if (!got || typeof gotMain === "string" || gotMain?.parent?.name !== "Controls/Button" || gotMain.name.indexOf("Kind=primary") < 0 || gotMain.name.indexOf("Size=sm") < 0) {
       problems.push(`${at}: its tip's Got it isn't a primary sm Button`);
@@ -1971,7 +1947,7 @@ function kebabGlyphProblems(set: ComponentNode | ComponentSetNode): string[] {
 }
 
 /** Row 19, in instances: every Kebab menu instance draws its button, and its menu exactly when expanded. */
-function kebabProblems(): string[] {
+async function kebabProblems(): Promise<string[]> {
   const k = theKit();
   const styles = k.styles;
   const problems: string[] = [];
@@ -2001,7 +1977,7 @@ function kebabProblems(): string[] {
       problems.push(`${at}: expanded, but it shows no menu`);
       continue;
     }
-    const main = mainOf(menu);
+    const main = await mainOf(menu);
     if (typeof main === "string") problems.push(`${at}: its menu: ${main}`);
     else if (!main || main.name !== "Overlay/Popover" || main.parent?.type === "COMPONENT_SET") problems.push(`${at}: its menu isn't a Popover instance`);
     if (boundId(menu, "width") !== size(k, "size/160").id || Math.abs(menu.width - 160) > 0.05) problems.push(`${at}: its menu isn't 160 wide, bound to size/160`);
@@ -2045,7 +2021,7 @@ function detailGlyphProblems(set: ComponentNode | ComponentSetNode): string[] {
 }
 
 /** Row 20, in instances: every Expandable detail instance (the banner's included) draws its trigger, and its panel exactly when expanded. */
-function detailProblems(): string[] {
+async function detailProblems(): Promise<string[]> {
   const k = theKit();
   const styles = k.styles;
   const problems: string[] = [];
@@ -2071,7 +2047,7 @@ function detailProblems(): string[] {
       problems.push(`${at}: expanded, but it shows no panel`);
       continue;
     }
-    const main = mainOf(panel);
+    const main = await mainOf(panel);
     if (typeof main === "string") problems.push(`${at}: its panel: ${main}`);
     else if (!main || main.name !== "Overlay/Popover" || main.parent?.type === "COMPONENT_SET") problems.push(`${at}: its panel isn't a Popover instance`);
     if (panel.layoutPositioning !== "ABSOLUTE" || panel.x !== PANEL_AT.x || panel.y !== PANEL_AT.y) {
@@ -2143,13 +2119,13 @@ const CARD_PARTS =["Header", "Fund columns", "Funds", "Tax summary", "Asset mix"
 const signInk = (text: string) => (text.startsWith("+") ? "finance/gain" : text.startsWith("−") ? "finance/loss" : "text/primary");
 
 /** An instance at `path` in `variant`: its main's set and variant properties, or a problem. */
-function nestedAt(variant: ComponentNode, path: string[], setName: string, at: string, problems: string[]): { instance: InstanceNode; props: Record<string, string> } | null {
+async function nestedAt(variant: ComponentNode, path: string[], setName: string, at: string, problems: string[]): Promise<{ instance: InstanceNode; props: Record<string, string> } | null> {
   const node = layerAt(variant, path);
   if (!node || node.type !== "INSTANCE") {
     problems.push(`${at}: no ${setName} instance "${path.join(" › ")}"`);
     return null;
   }
-  const main = mainOf(node);
+  const main = await mainOf(node);
   if (typeof main === "string") {
     problems.push(`${at}: "${path.join(" › ")}": ${main}`);
     return null;
@@ -2174,7 +2150,7 @@ function nestedAt(variant: ComponentNode, path: string[], setName: string, at: s
  * unless it is 0.0%; the narrative an exposed neutral Notice without title or action, filling the width; Edit scenario
  * (secondary md) and Review order (primary md).
  */
-function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function scenarioCardProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   const slotProps = set.type === "COMPONENT_SET" ? Object.entries(set.componentPropertyDefinitions).filter(([key, d]) => d.type === "SLOT" && key.split("#")[0] === "Funds") : [];
@@ -2222,7 +2198,7 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
       if (fills && (t.layoutSizingHorizontal !== "FILL" || t.textTruncation !== "ENDING")) problems.push(`${at}: the account's name doesn't fill the room and truncate`);
       if (!fills && (t.layoutSizingHorizontal !== "HUG" || t.textTruncation !== "DISABLED")) problems.push(`${at}: the account's number doesn't hug its words, whole`);
     }
-    const badge = nestedAt(variant, ["Header", "Badge"], "Data/Badge", at, problems);
+    const badge = await nestedAt(variant, ["Header", "Badge"], "Data/Badge", at, problems);
     if (badge) {
       const want = p.Mode === "automated" ? { tone: "info", label: "System recommendation · Tax-first" } : { tone: "neutral", label: "Custom" };
       if (!badge.instance.isExposedInstance) problems.push(`${at}: the Badge isn't exposed`);
@@ -2230,7 +2206,7 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
       if (textProp(badge.instance, "Label") !== want.label) problems.push(`${at}: the Badge says "${textProp(badge.instance, "Label")}", not "${want.label}"`);
       if (boolProp(badge.instance, "Show icon") !== false) problems.push(`${at}: the Badge shows its icon`);
     }
-    const kebab = nestedAt(variant, ["Header", "Kebab menu"], "Controls/Kebab menu", at, problems);
+    const kebab = await nestedAt(variant, ["Header", "Kebab menu"], "Controls/Kebab menu", at, problems);
     if (kebab && (!kebab.instance.isExposedInstance || kebab.props.Expanded !== "false")) problems.push(`${at}: the Kebab menu isn't exposed and closed`);
 
     const heads = layerAt(variant, ["Fund columns"]) as FrameNode | null;
@@ -2265,7 +2241,7 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
     if (lineNames.join("|") !== CARD_SUMMARY_CHILDREN.join("|")) problems.push(`${at}: the tax summary's lines are ${lineNames.join(", ")}`);
     const breakdownLine = layerAt(variant, ["Tax summary", "Breakdown"]) as FrameNode | null;
     if (!breakdownLine || breakdownLine.layoutMode !== "HORIZONTAL" || breakdownLine.primaryAxisAlignItems !== "MAX") problems.push(`${at}: Breakdown's line doesn't hold its content at the right`);
-    const breakdown = nestedAt(variant, ["Tax summary", "Breakdown", "Trigger"], "Data/Expandable detail", at, problems);
+    const breakdown = await nestedAt(variant, ["Tax summary", "Breakdown", "Trigger"], "Data/Expandable detail", at, problems);
     if (breakdown && (!breakdown.instance.isExposedInstance || breakdown.props.Expanded !== "false" || textProp(breakdown.instance, "Label") !== "Breakdown")) {
       problems.push(`${at}: Breakdown isn't an exposed, closed Expandable detail labeled Breakdown`);
     }
@@ -2280,7 +2256,7 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
     }
 
     for (const [i, [name, kind]] of [["Current", "current"], ["Target", "target"], ["After sale", "after"]].entries()) {
-      const bar = nestedAt(variant, ["Asset mix", "Bars", name], "Data/Allocation stacked bar", at, problems);
+      const bar = await nestedAt(variant, ["Asset mix", "Bars", name], "Data/Allocation stacked bar", at, problems);
       if (!bar) continue;
       if (bar.props.Kind !== kind || bar.props.Size !== "md") problems.push(`${at}: the "${name}" bar is ${bar.props.Kind} ${bar.props.Size}, not ${kind} md`);
       if (boolProp(bar.instance, "Show legend") !== (i === 0)) problems.push(`${at}: the "${name}" bar ${i === 0 ? "has no" : "has a"} legend`);
@@ -2303,14 +2279,14 @@ function scenarioCardProblems(set: ComponentNode | ComponentSetNode): string[] {
       if (!value || paintVar(value.fills) !== color(k, ink).id) problems.push(`${at}: the ${c} gap isn't ${ink}`);
     }
 
-    const notice = nestedAt(variant, ["Narrative", "Notice"], "Feedback/Notice", at, problems);
+    const notice = await nestedAt(variant, ["Narrative", "Notice"], "Feedback/Notice", at, problems);
     if (notice) {
       if (!notice.instance.isExposedInstance || notice.props.Tone !== "neutral") problems.push(`${at}: the narrative isn't an exposed neutral Notice`);
       if (boolProp(notice.instance, "Show title") !== false || boolProp(notice.instance, "Show action") !== false) problems.push(`${at}: the narrative's Notice shows its title or its action`);
       if (notice.instance.layoutSizingHorizontal !== "FILL") problems.push(`${at}: the narrative's Notice doesn't fill the width`);
     }
     for (const [name, kind] of [["Edit scenario", "secondary"], ["Review order", "primary"]]) {
-      const button = nestedAt(variant, ["Actions", name], "Controls/Button", at, problems);
+      const button = await nestedAt(variant, ["Actions", name], "Controls/Button", at, problems);
       if (button && (button.props.Kind !== kind || button.props.Size !== "md" || textProp(button.instance, "Label") !== name)) problems.push(`${at}: "${name}" isn't a ${kind} md Button labeled ${name}`);
     }
   }
@@ -2335,7 +2311,7 @@ const drawsStroke = (node: SceneNode) =>
 const drawsEffect = (node: SceneNode) => "effects" in node && (node as BlendMixin).effects.some((e) => e.visible !== false);
 
 /** Row 23, in the set: see the header. */
-function dialogProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function dialogProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   const slotProps = set.type === "COMPONENT_SET" ? Object.entries(set.componentPropertyDefinitions).filter(([key, d]) => d.type === "SLOT" && key.split("#")[0] === "Content") : [];
@@ -2404,7 +2380,7 @@ function dialogProblems(set: ComponentNode | ComponentSetNode): string[] {
     if (!footer || footer.layoutMode !== "HORIZONTAL" || footer.primaryAxisAlignItems !== "MIN") problems.push(`${at}: the footer isn't a horizontal frame, its buttons on the left`);
     if ((footer?.children.map((n) => n.name).join(",") ?? "") !== "Primary,Secondary") problems.push(`${at}: the footer doesn't hold Primary, then Secondary (the main action first)`);
     for (const [name, kind, label, shownBy] of DIALOG_BUTTONS) {
-      const nested = nestedAt(variant, ["Footer", name], "Controls/Button", at, problems);
+      const nested = await nestedAt(variant, ["Footer", name], "Controls/Button", at, problems);
       if (!nested) continue;
       if (!nested.instance.isExposedInstance) problems.push(`${at}: "${name}" isn't exposed (its words couldn't be set on the dialog)`);
       if (nested.props.Kind !== kind || nested.props.Size !== "sm" || nested.props.State !== "default" || textProp(nested.instance, "Label") !== label) {
@@ -2673,7 +2649,7 @@ function ruleProblem(node: FrameNode | ComponentNode, rule: string | null, sides
 }
 
 /** Row 26, in the set: see the header. */
-function orderRowProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function orderRowProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   for (const variant of variantsOf(set)) {
@@ -2719,7 +2695,7 @@ function orderRowProblems(set: ComponentNode | ComponentSetNode): string[] {
         else if (cell !== "Method" && value.textTruncation === "ENDING") problems.push(`${at}: ${cell}'s value truncates; figures never do`);
       }
       const figure = layerAt(variant, ["Gain loss", "Value"]) as InstanceNode | null;
-      const main = figure?.type === "INSTANCE" ? mainOf(figure) : null;
+      const main = figure?.type === "INSTANCE" ? await mainOf(figure) : null;
       if (!figure || figure.type !== "INSTANCE" || !figure.isExposedInstance) problems.push(`${at}: the gain or loss isn't an exposed Figure instance`);
       else if (typeof main === "string") problems.push(`${at}: the gain or loss: ${main}`);
       else if (main?.parent?.name !== "Data/Figure" || main.name.indexOf("Size=medium") < 0) problems.push(`${at}: the gain or loss isn't a medium Figure`);
@@ -2735,7 +2711,7 @@ function orderRowProblems(set: ComponentNode | ComponentSetNode): string[] {
 }
 
 /** Row 26, in instances: each Order fund row instance's fill by kind, and a row's Figure in its value's direction. */
-function orderRowInstanceProblems(): string[] {
+async function orderRowInstanceProblems(): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   const kinds = new Set<string>();
@@ -2757,7 +2733,7 @@ function orderRowInstanceProblems(): string[] {
     if (look[0] === null ? filled(instance) : paintVar(instance.fills) !== color(k, look[0]).id) problems.push(`${at}: its fill isn't ${look[0] ?? "none"}`);
     if (props.Kind !== "row") continue;
     const figure = instance.findOne((n) => n.type === "INSTANCE" && n.name === "Value" && n.parent?.name === "Gain loss") as InstanceNode | null;
-    const main = figure ? mainOf(figure) : null;
+    const main = figure ? await mainOf(figure) : null;
     const value = (figure?.findOne((n) => n.type === "TEXT" && n.name === "Value") as TextNode | null)?.characters ?? "";
     const want = value.startsWith("+") ? "gain" : /^[−-]/.test(value) ? "loss" : "none";
     if (!main || typeof main === "string") problems.push(`${at}: its gain or loss has no Figure to read`);
@@ -2777,7 +2753,7 @@ function orderRowInstanceProblems(): string[] {
 // ---------------------------------------------------------------- 27. Order entry
 
 /** Row 27, in the component: see the header. */
-function orderEntryProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function orderEntryProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   const at = set.name;
@@ -2802,7 +2778,7 @@ function orderEntryProblems(set: ComponentNode | ComponentSetNode): string[] {
   if (!numberLabel || numberLabel.characters !== "Order number" || paintVar(numberLabel.fills) !== color(k, "text/muted").id) problems.push(`${at}: the number's label isn't "Order number" in text/muted`);
   if (!numberValue || refOf(numberValue, "characters") !== "Order number" || paintVar(numberValue.fills) !== color(k, "text/muted").id) problems.push(`${at}: the order number isn't text/muted, referenced by Order number`);
   const status = layerAt(entry, ["Header", "Status"]) as InstanceNode | null;
-  const statusMain = status?.type === "INSTANCE" ? mainOf(status) : null;
+  const statusMain = status?.type === "INSTANCE" ? await mainOf(status) : null;
   if (!status || status.type !== "INSTANCE" || !status.isExposedInstance) problems.push(`${at}: the status isn't an exposed Badge instance`);
   else if (typeof statusMain === "string") problems.push(`${at}: the status: ${statusMain}`);
   else if (statusMain?.parent?.name !== "Data/Badge" || statusMain.name !== "Tone=success, Icon=check") problems.push(`${at}: the status isn't a success Badge with the check`);
@@ -2814,7 +2790,7 @@ function orderEntryProblems(set: ComponentNode | ComponentSetNode): string[] {
   if (!slot || slot.type !== "SLOT") problems.push(`${at}: "Funds" isn't a slot`);
   else {
     if ((slot as unknown as { componentPropertyReferences: { slotContentId?: string } | null }).componentPropertyReferences?.slotContentId !== slotProps[0]?.[0]) problems.push(`${at}: its slot doesn't reference the Funds property`);
-    problems.push(...slotRowProblems(at, slot as unknown as FrameNode));
+    problems.push(...(await slotRowProblems(at, slot as unknown as FrameNode)));
   }
   const totals = layerAt(entry, ["Totals"]) as FrameNode | null;
   if (!totals || totals.layoutMode !== "HORIZONTAL" || totals.primaryAxisAlignItems !== "SPACE_BETWEEN" || totals.children.map((n) => n.name).join(",") !== "Sale,Tax") {
@@ -2842,22 +2818,23 @@ function orderEntryProblems(set: ComponentNode | ComponentSetNode): string[] {
   return problems;
 }
 
-/** A Funds slot's rows: an Order fund row header first, then at least one row, nothing else. */
-function slotRowProblems(at: string, slot: FrameNode): string[] {
-  const kinds = slot.children.map((n) => {
-    const main = n.type === "INSTANCE" ? mainOf(n) : null;
-    return main && typeof main !== "string" && main.parent?.name === "Data/Order fund row" ? propsOf(main).Kind : `"${n.name}"`;
-  });
+/** A Funds slot's rows: an Order fund row header first, then at least one row, nothing else (each row's main read from it). */
+async function slotRowProblems(at: string, slot: FrameNode): Promise<string[]> {
+  const kinds: string[] = [];
+  for (const n of slot.children) {
+    const main = n.type === "INSTANCE" ? await mainOf(n) : null;
+    kinds.push(main && typeof main !== "string" && main.parent?.name === "Data/Order fund row" ? propsOf(main).Kind : `"${n.name}"`);
+  }
   return kinds[0] === "header" && kinds.length > 1 && kinds.slice(1).every((x) => x === "row") ? [] : [`${at}: its Funds slot holds ${kinds.join(", ") || "nothing"}, not a header and then rows`];
 }
 
 /** Row 27, in instances: every Order entry instance's slot holds a header, then rows. */
-function orderEntryInstanceProblems(): string[] {
+async function orderEntryInstanceProblems(): Promise<string[]> {
   const problems: string[] = [];
   for (const { where, instance } of PLACED["Data/Order entry"]) {
     const slot = instance.findChild((n) => n.name === "Funds") as FrameNode | null;
     if (!slot) problems.push(`Data/Order entry: ${where}: no Funds slot`);
-    else problems.push(...slotRowProblems(`Data/Order entry: ${where}`, slot));
+    else problems.push(...(await slotRowProblems(`Data/Order entry: ${where}`, slot)));
   }
   if (!PLACED["Data/Order entry"].length) problems.push("Data/Order entry: no instance on any page to read");
   return problems;
@@ -2878,7 +2855,7 @@ const ACCOUNT_TEXTS: [string[], string, string, string][] = [
 ];
 
 /** Row 28, in the set: see the header. */
-function accountGroupProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function accountGroupProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   const slotProps = set.type === "COMPONENT_SET" ? Object.entries(set.componentPropertyDefinitions).filter(([, d]) => d.type === "SLOT") : [];
@@ -2905,7 +2882,7 @@ function accountGroupProblems(set: ComponentNode | ComponentSetNode): string[] {
     if (layerAt(band, ["Identity"])?.type !== "FRAME" || (layerAt(band, ["Identity"]) as FrameNode).children.map((n) => n.name).join(",") !== "Radio,Account,Badge") {
       problems.push(`${at}: Identity doesn't hold Radio, Account, Badge`);
     }
-    const radio = nestedAt(variant, ["Band", "Identity", "Radio"], "Controls/Radio", at, problems);
+    const radio = await nestedAt(variant, ["Band", "Identity", "Radio"], "Controls/Radio", at, problems);
     if (radio) {
       const state = readOnly ? "default" : p.State;
       if (radio.props.Checked !== p.Selected || radio.props.State !== state) problems.push(`${at}: its Radio is Checked=${radio.props.Checked}, State=${radio.props.State}, not Checked=${p.Selected}, State=${state}`);
@@ -2922,7 +2899,7 @@ function accountGroupProblems(set: ComponentNode | ComponentSetNode): string[] {
       if (t.textTruncation === "ENDING") problems.push(`${at}: ${path[path.length - 1]} truncates; Figma shows the wide form, whole`);
       if (t.characters !== words) problems.push(`${at}: ${path[path.length - 1]} says "${t.characters}", not the taxable account's "${words}"`);
     }
-    const badge = nestedAt(variant, ["Band", "Identity", "Badge"], "Data/Badge", at, problems);
+    const badge = await nestedAt(variant, ["Band", "Identity", "Badge"], "Data/Badge", at, problems);
     if (badge) {
       if (!badge.instance.isExposedInstance) problems.push(`${at}: its Badge isn't exposed`);
       if (badge.props.Tone !== "warning" || badge.props.Icon !== "clock") problems.push(`${at}: its Badge isn't warning with the clock`);
@@ -2949,25 +2926,30 @@ function accountGroupProblems(set: ComponentNode | ComponentSetNode): string[] {
       if (!slot || slot.type !== "SLOT") problems.push(`${at}: "Funds" isn't a slot`);
       else {
         if ((slot as unknown as { componentPropertyReferences: { slotContentId?: string } | null }).componentPropertyReferences?.slotContentId !== slotProps[0]?.[0]) problems.push(`${at}: its slot doesn't reference the Funds property`);
-        problems.push(...fundsSlotProblems(at, slot as unknown as FrameNode));
+        problems.push(...(await fundsSlotProblems(at, slot as unknown as FrameNode)));
       }
     }
   }
   return problems;
 }
 
-/** A Funds slot's rows: a Fund table header first, then at least one Fund row, nothing else. */
-function fundsSlotProblems(at: string, slot: FrameNode): string[] {
-  const kinds = slot.children.map((n) => {
-    const main = n.type === "INSTANCE" ? mainOf(n) : null;
-    if (!main || typeof main === "string") return `"${n.name}"`;
-    return main.name === "Data/Fund table header" ? "header" : main.parent?.name === "Data/Fund row" ? "row" : `"${n.name}"`;
-  });
+/** A Funds slot's rows: a Fund table header first, then at least one Fund row, nothing else (each row's main read from it). */
+async function fundsSlotProblems(at: string, slot: FrameNode): Promise<string[]> {
+  const kinds: string[] = [];
+  for (const n of slot.children) {
+    const main = n.type === "INSTANCE" ? await mainOf(n) : null;
+    if (!main || typeof main === "string") kinds.push(`"${n.name}"`);
+    else kinds.push(main.name === "Data/Fund table header" ? "header" : main.parent?.name === "Data/Fund row" ? "row" : `"${n.name}"`);
+  }
   return kinds[0] === "header" && kinds.length > 1 && kinds.slice(1).every((x) => x === "row") ? [] : [`${at}: its Funds slot holds ${kinds.join(", ") || "nothing"}, not a Fund table header and then Fund rows`];
 }
 
-/** Row 28, in instances: every Account group instance's band, its slot by Expanded, its Radio by Selected. */
-function accountGroupInstanceProblems(): string[] {
+/**
+ * Row 28, in instances: every Account group instance's band, its slot by Expanded, its Radio by Selected. Each slot row's
+ * main is read from the row itself as the slot's children give it (in the build that places the rows, their ids by this
+ * route differ from a page search's, so an id-keyed lookup missed them on first builds).
+ */
+async function accountGroupInstanceProblems(): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   const seen = new Set<string>();
@@ -2981,12 +2963,12 @@ function accountGroupInstanceProblems(): string[] {
     if (!!slot !== (props.Expanded === "true")) problems.push(`${at}: its funds ${slot ? "show though closed" : "don't show though open"}`);
     const modes = new Set<string>();
     for (const row of slot && "children" in slot ? slot.children : []) {
-      const main = row.type === "INSTANCE" ? mainOf(row) : null;
+      const main = row.type === "INSTANCE" ? await mainOf(row) : null;
       if (main && typeof main !== "string" && main.parent?.name === "Data/Fund row") modes.add(propsOf(main).Mode);
     }
     if (["automated", "active", "inactive"].every((m) => modes.has(m))) seen.add("every fund mode");
     const radio = band?.findOne((n) => n.type === "INSTANCE" && n.name === "Radio") as InstanceNode | null;
-    const main = radio ? mainOf(radio) : null;
+    const main = radio ? await mainOf(radio) : null;
     if (!main || typeof main === "string" || propsOf(main).Checked !== props.Selected) problems.push(`${at}: its Radio isn't Checked=${props.Selected}`);
   }
   for (const what of ["selected", "unselected", "read only"]) if (!seen.has(what)) problems.push(`Data/Account group: no ${what} instance on any page to read`);
@@ -3013,7 +2995,7 @@ function textAt(owner: ComponentNode, path: string[], prop: string, ink: string,
 }
 
 /** Row 29: the Page title's parts, its words and its nested toggle and beacon. */
-function pageTitleProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function pageTitleProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const problems: string[] = [];
   for (const variant of variantsOf(set)) {
     const at = set.name;
@@ -3031,14 +3013,14 @@ function pageTitleProblems(set: ComponentNode | ComponentSetNode): string[] {
       continue;
     }
     if (refOf(mode, "visible") !== "Show mode toggle") problems.push(`${at}: Mode isn't shown by Show mode toggle`);
-    const toggle = nestedAt(variant, ["Mode", "Toggle"], "Controls/Segmented control", at, problems);
+    const toggle = await nestedAt(variant, ["Mode", "Toggle"], "Controls/Segmented control", at, problems);
     if (toggle) {
       if (!toggle.instance.isExposedInstance) problems.push(`${at}: its toggle isn't exposed`);
       if (toggle.props.Size !== "md") problems.push(`${at}: its toggle isn't md`);
       const labels = ["Segment 1", "Segment 2"].map((s) => (toggle.instance.findOne((n) => n.type === "TEXT" && n.name === "Label" && n.parent?.name === s) as TextNode | null)?.characters);
       if (labels.join(",") !== "Automated,Manual") problems.push(`${at}: its toggle says ${labels.join(" / ")}, not Automated / Manual`);
     }
-    const beacon = nestedAt(variant, ["Mode", "Beacon"], "Feedback/Coach mark", at, problems);
+    const beacon = await nestedAt(variant, ["Mode", "Beacon"], "Feedback/Coach mark", at, problems);
     if (beacon) {
       if (beacon.props.Expanded !== "false" || beacon.props.State !== "default") problems.push(`${at}: its beacon isn't closed and at rest`);
       if (beacon.instance.isExposedInstance) problems.push(`${at}: its beacon is exposed`);
@@ -3071,7 +3053,7 @@ function headerLinkProblems(set: ComponentNode | ComponentSetNode): string[] {
 const topLineShown = (p: Record<string, string>) => p.Current === "true" || p.Expanded === "true" || p.State === "hover";
 
 /** Row 31, in the set: each Top item variant's parts, line, chevron, focus ring and menu. */
-function topItemProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function topItemProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   for (const variant of variantsOf(set)) {
@@ -3098,7 +3080,7 @@ function topItemProblems(set: ComponentNode | ComponentSetNode): string[] {
       problems.push(`${at}: no visible Popover instance "Menu"`);
       continue;
     }
-    const main = mainOf(menu);
+    const main = await mainOf(menu);
     if (typeof main === "string" || main.name !== "Overlay/Popover") problems.push(`${at}: its Menu isn't an Overlay/Popover instance`);
     if (!menu.isExposedInstance) problems.push(`${at}: its Menu isn't exposed`);
     if (boundId(menu, "width") !== size(k, "size/200").id || Math.abs(menu.width - 200) > 0.05) problems.push(`${at}: its Menu isn't 200 wide, bound to size/200`);
@@ -3146,7 +3128,7 @@ function topItemInstanceProblems(): string[] {
 const HEADER_ICON_ORDER = ["search", "help", "messages", "documents", "profile", "sign-out"];
 
 /** Row 32: the App header's parts, surface, shadow, identity, features and top items. */
-function appHeaderProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function appHeaderProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   for (const variant of variantsOf(set)) {
@@ -3173,7 +3155,7 @@ function appHeaderProblems(set: ComponentNode | ComponentSetNode): string[] {
     if (refOf(features, "visible") !== "Show features") problems.push(`${at}: Features isn't shown by Show features`);
     if (childNames(features) !== [1, 2, 3, 4, 5, 6].map((n) => `Feature ${n}`).join(",")) problems.push(`${at}: Features doesn't hold Feature 1 to Feature 6`);
     for (const [i, icon] of HEADER_ICON_ORDER.entries()) {
-      const f = nestedAt(variant, ["Row 1", "Features", `Feature ${i + 1}`], "Navigation/Header link", at, problems);
+      const f = await nestedAt(variant, ["Row 1", "Features", `Feature ${i + 1}`], "Navigation/Header link", at, problems);
       if (!f) continue;
       if (!f.instance.isExposedInstance) problems.push(`${at}: Feature ${i + 1} isn't exposed`);
       if (f.props.Icon !== icon || f.props.State !== "default") problems.push(`${at}: Feature ${i + 1} isn't ${icon} at rest`);
@@ -3183,7 +3165,7 @@ function appHeaderProblems(set: ComponentNode | ComponentSetNode): string[] {
     if (refOf(rule, "visible") !== "Show top items" || refOf(layerAt(variant, ["Row 2"]), "visible") !== "Show top items") problems.push(`${at}: the rule and Row 2 aren't shown by Show top items`);
     if (childNames(layerAt(variant, ["Row 2"])) !== [1, 2, 3, 4, 5, 6].map((n) => `Item ${n}`).join(",")) problems.push(`${at}: Row 2 doesn't hold Item 1 to Item 6`);
     for (let n = 1; n <= 6; n++) {
-      const item = nestedAt(variant, ["Row 2", `Item ${n}`], "Navigation/Top item", at, problems);
+      const item = await nestedAt(variant, ["Row 2", `Item ${n}`], "Navigation/Top item", at, problems);
       if (!item) continue;
       if (!item.instance.isExposedInstance) problems.push(`${at}: Item ${n} isn't exposed`);
       if (item.props.Current !== (n === 1 ? "true" : "false") || item.props.Expanded !== "false") problems.push(`${at}: Item ${n} isn't closed${n === 1 ? " and current" : " and not current"}`);
@@ -3231,7 +3213,7 @@ function sectionTabInstanceProblems(): string[] {
 }
 
 /** Row 34: the Section tabs' parts, surface, tabs and rule. */
-function sectionTabsProblems(set: ComponentNode | ComponentSetNode): string[] {
+async function sectionTabsProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
   const k = theKit();
   const problems: string[] = [];
   for (const variant of variantsOf(set)) {
@@ -3241,7 +3223,7 @@ function sectionTabsProblems(set: ComponentNode | ComponentSetNode): string[] {
     if (paintVar(variant.fills) !== color(k, "surface/raised").id) problems.push(`${at}: it isn't surface/raised`);
     if (childNames(layerAt(variant, ["Tabs"])) !== [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Tab ${n}`).join(",")) problems.push(`${at}: Tabs doesn't hold Tab 1 to Tab 8`);
     for (let n = 1; n <= 8; n++) {
-      const tab = nestedAt(variant, ["Tabs", `Tab ${n}`], "Navigation/Section tab", at, problems);
+      const tab = await nestedAt(variant, ["Tabs", `Tab ${n}`], "Navigation/Section tab", at, problems);
       if (!tab) continue;
       if (!tab.instance.isExposedInstance) problems.push(`${at}: Tab ${n} isn't exposed`);
       if (tab.props.Selected !== (n === 1 ? "true" : "false")) problems.push(`${at}: Tab ${n} is${n === 1 ? "n't" : ""} selected`);

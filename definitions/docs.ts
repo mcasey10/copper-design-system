@@ -6,6 +6,10 @@
 //     Guidelines › Component usage.
 //   • related — the Guidelines sections and Patterns with rules that apply to it. Copper has none yet.
 //   • docs — optional. By default a component's documentation link follows DOCS_TARGET (below).
+//   • annotations — optional: what the Figma library's annotation block shows (status, summary, the example its markers
+//     sit on, the markers' layer paths and notes, key settings, a do / don't pair of examples, accessibility and wording).
+//     The pilot's four components have them: Fund row, Summary banner, Scenario card, Account group. `check:docs` checks
+//     their shape; the library checks walk each marker's path in the built example.
 // The format (the types) is Foundry's (@mcasey10/foundry/format/docs.ts), imported for its types only.
 
 import type { ComponentDoc, DocTarget, ResolvedDoc } from "@mcasey10/foundry/format/docs";
@@ -260,6 +264,35 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the fund isn't in the account the user is selling from (show it read-only in its account's list), or the list " +
       "only reports holdings (use a plain table row).",
     related: [],
+    // As approved in review; marker 1's note is the designer's own wording.
+    annotations: {
+      status: "Ready",
+      summary:
+        "One fund in an account's fund list, as a table row. Automated shows the system's sale; active holds the controls to build one; inactive, a fund outside the sale.",
+      example: "Active",
+      markers: [
+        { path: ["Main row", "Sell amount", "Content", "Amount input"], note: "So amounts read the way people say them, typing 25000 gives $25,000.00, never cents first." },
+        { path: ["Main row", "Sell all shares", "Content", "Checkbox"], note: "When the user sells the whole position, Sell all shares does it in one step, with no share count to type." },
+        { path: ["Main row", "Cost basis", "Content", "Edit"], note: "When the user wants to choose the lots, Edit opens them; until then the method shown is the system's pick." },
+        { path: ["Main row", "Long term gains", "Content", "Value"], note: "So color is never the only cue, a gain or loss always carries its sign (+ or −) as well as its color." },
+        { path: ["Main row", "Impact", "Content", "Value"], note: "So the user sees what the sale does to their mix, Impact names the direction with its percent and class." },
+        { path: ["Main row", "Action", "Button"], note: "When the user changes their mind, Cancel takes the fund out of the sale and back to inactive." },
+      ],
+      settings: [
+        { property: "Mode", note: "Automated: the system's sale, read-only. Active: the user builds one. Inactive: not in the sale." },
+        { property: "Show sell amount input", note: "In an active row, the input or (Show read-only amount) the amount as text when lots set it: one, never both." },
+        { property: "Show details row", note: "On when the row has a method sentence or lots to open; off for a fund with neither." },
+      ],
+      pair: {
+        do: { example: "Active, before an amount", note: "Show a dash in every figure until the user enters an amount." },
+        dont: { example: "Active, zeros before an amount", note: "Don't show $0.00 before an amount: it reads as no gain and no tax." },
+      },
+      accessibility: [
+        "In code the row is a row group in a real table, and the fund name is its row header.",
+        "The amount field is named for its fund (\"Sell amount, SBF02\"), so each row's field is told apart.",
+      ],
+      wording: ["A figure not yet known: \"—\". Per-fund tax in an IRA: \"N/A\".", "Labels in sentence case; the Eyebrow style sets the capitals."],
+    },
   },
   "Data/Summary banner": {
     description:
@@ -281,6 +314,35 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "a sale has an amount: once, above the fund list, from the moment an amount is entered.",
     dont: "before any amount is entered (show nothing: the page starts with the amount alone), or for the totals of one fund's lots (use Lot detail totals).",
     related: [],
+    // As approved in review.
+    annotations: {
+      status: "Ready",
+      summary:
+        "The sale's totals in one band above the fund list. Account type sets the columns: the tax bracket and the gains for a taxable account, the income rate and the penalty for an IRA.",
+      example: "Taxable",
+      markers: [
+        { path: ["Sale total", "Value", "Text"], note: "So the user sees the sale's size first, the total leads, with its share of the portfolio under it." },
+        { path: ["Tax rate", "Detail", "Link"], note: "When the bracket is wrong, Change lets the user set it and the estimates follow; a Roth IRA has no Change." },
+        { path: ["Short term gains", "Value", "Figure"], note: "So color is never the only cue, each gain carries its sign; it shows a dash until there is an amount." },
+        { path: ["Tax", "Detail", "Trigger"], note: "When the user asks how the tax was reached, Breakdown opens the lines behind it, ending with the rate." },
+        { path: ["Impact", "Value", "Line 1"], note: "So the user sees what the sale does to their mix, each line says toward or away from the target, and its class." },
+        { path: ["Impact", "Detail", "Link"], note: "When the user wants to see or change the target, Target allocation opens it." },
+      ],
+      settings: [
+        { property: "Account type", note: "Sets the columns: taxable shows the bracket, YTD and two gains; an IRA its rate, one gain or loss, the penalty." },
+        { property: "Show breakdown", note: "Off before an amount: with no figures there is nothing to break down." },
+        { property: "Show change", note: "Off where the bracket can't be changed from this screen; a Roth IRA has no Change in any case." },
+      ],
+      pair: {
+        do: { example: "Taxable", note: "Write every impact line with its sign, its percent and its asset class." },
+        dont: { example: "Taxable, impact by color only", note: "Don't drop the sign and the class: color alone can't say toward or away from the target." },
+      },
+      accessibility: [
+        "In code a group with a description list, so each label is read with its value.",
+        "Breakdown and Why? are disclosure buttons; Escape closes them and returns focus to the trigger.",
+      ],
+      wording: ["Labels in sentence case (Est. net tax); the Eyebrow style sets the capitals.", "A figure not yet known is \"—\", never $0.00."],
+    },
   },
   "Data/Expandable detail": {
     description: "A label with a chevron that opens a short detail below it, such as a figure's breakdown.",
@@ -346,6 +408,33 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the sale is being built or edited (use the Fund rows and the Summary banner), or only the totals are needed (use " +
       "a Summary banner).",
     related: [],
+    // As approved in review.
+    annotations: {
+      status: "Ready",
+      summary:
+        "One scenario of a sale as a card: its funds, its tax, its impact on the asset mix, and its actions. Cards sit side by side, so scenarios can be compared.",
+      example: "System recommendation",
+      markers: [
+        { path: ["Header", "Name and account", "Name"], note: "So cards side by side are told apart, each leads with its name; when room runs out, only the name shortens." },
+        { path: ["Header", "Name and account", "Account", "Account number"], note: "Because cards can belong to different accounts, the masked number always shows in full." },
+        { path: ["Header", "Badge"], note: "So the user knows how a scenario was made, the badge says System recommendation with its priority, or Custom." },
+        { path: ["Header", "Kebab menu"], note: "When the user wants another version or none, Duplicate and Delete wait in the menu, out of the way." },
+      ],
+      settings: [
+        { property: "Mode", note: "Automated: the system's recommendation, badged with its priority. Manual: one the user made, badged Custom." },
+        { property: "Funds", note: "One row per fund the scenario sells; edit the rows' figures on the instance." },
+        { property: "Account name", note: "The account's name, which shortens; Account number stays whole beside it." },
+      ],
+      pair: {
+        do: { example: "System recommendation", note: "Name the scenario by what sets it apart; the account has its own line." },
+        dont: { example: "Account in the name", note: "Don't repeat the account in the name: the name is what shortens, and the account is already shown." },
+      },
+      accessibility: [
+        "In code an article named by its heading, so a screen reader can move from card to card.",
+        "Gains, losses and gaps carry their sign as well as their color.",
+      ],
+      wording: ["Badge: System recommendation · Tax-first or Balance-first, or Custom.", "Actions start with a verb: Edit scenario, Review order."],
+    },
   },
   "Data/Processing timeline": {
     description: "What happens to an order after it's placed: four steps side by side, the ones done marked with a check.",
@@ -436,6 +525,34 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "only one account is shown (show its name and number in a heading or a Summary card), or the choice isn't of an " +
       "account (use Radios).",
     related: [],
+    // As approved in review.
+    annotations: {
+      status: "Ready",
+      summary:
+        "One account in a list of accounts: a band to select it and open its funds, over the funds. One account is active at a time, since each account type is taxed differently.",
+      example: "Traditional IRA, selected",
+      markers: [
+        { path: ["Band", "Identity", "Radio"], note: "Because each account is taxed differently, selecting one opens it and closes the account selected before." },
+        { path: ["Band", "Identity", "Account", "Number"], note: "So two accounts with the same name are told apart, the masked number always shows in full." },
+        { path: ["Band", "Identity", "Badge"], note: "When an account needs attention, such as an IRA's remaining RMD, the badge says so in words." },
+        { path: ["Band", "Summary", "Allocation"], note: "So the user can compare accounts before opening one, the band shows each account's mix." },
+        { path: ["Band", "Summary", "End", "Balance"], note: "So the user sees what there is to sell, the balance sits at the band's right, in tabular figures." },
+      ],
+      settings: [
+        { property: "Selected", note: "The radio's value; selecting also opens the account and closes the one selected before." },
+        { property: "Read only", note: "The lot page: the same look, the radio drawn but not a control; the chevron still works." },
+        { property: "Show chevron", note: "Off on the sale pages, so only the selected account's funds show; on where accounts are previewed." },
+      ],
+      pair: {
+        do: { example: "Traditional IRA, selected", note: "Use the badge for something the user must know or act on, such as a remaining RMD." },
+        dont: { example: "Taxable, badge repeats the type", note: "Don't badge what the band already says, such as the account's type." },
+      },
+      accessibility: [
+        "In code the accounts are one radio group: Tab reaches the selected one, and the arrow keys move and select.",
+        "The chevron is its own button, named for the account; it only opens and closes.",
+      ],
+      wording: ["The number is masked to its last four digits after an ellipsis: ...4782.", "The mix reads Stocks / Bonds / Reserves, in whole percents."],
+    },
   },
   "Feedback/Notice": {
     description: "A message about the page or the task, with an icon by tone and an optional action.",

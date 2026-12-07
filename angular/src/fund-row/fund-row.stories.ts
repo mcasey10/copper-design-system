@@ -22,7 +22,7 @@ import { LotDetailTotals } from "../lot-detail-totals/lot-detail-totals";
 import { LotDetailsTable } from "../lot-details-table/lot-details-table";
 import { fundRow } from "../../../definitions/sample";
 import { attrs, LOT_DETAILS, WAIT_AND_SAVE } from "../stories/lots";
-import { stacked } from "../stories/stacked";
+import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { FundRow } from "./fund-row";
 
 const NAME = "Data/Fund row";
@@ -52,7 +52,7 @@ const fundList = () =>
 /** Every variant, one per row, each in the plain table Foundry's hostTemplate writes (laid out automatically). */
 const allVariants = () =>
   variantsTemplate({
-    grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Fund row"),
+    grid: stackedGrid(angularVariantGrid(def, CONTRACT[NAME]), "Fund row"),
     selector: "tbody[cu-fund-row]",
     inputs: (props) => ({ ...props, ...GROWTH, mode: props["mode"] }),
     className: "cu-variants cu-variants--stacked",

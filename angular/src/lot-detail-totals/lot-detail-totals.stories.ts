@@ -17,7 +17,7 @@ import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
 import { LotDetailsTable } from "../lot-details-table/lot-details-table";
 import { lotTotals, picksOf } from "../../../definitions/sample";
 import { LOT_DETAILS, TOTALS_VALUES } from "../stories/lots";
-import { stacked } from "../stories/stacked";
+import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 
 /** The bond fund's part of the sample sale: a long-term loss. */
 const LOSS_TOTALS = lotTotals(picksOf("automated", "bond"));
@@ -65,7 +65,7 @@ export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Lot detail totals"),
+      grid: stackedGrid(angularVariantGrid(def, CONTRACT[NAME]), "Lot detail totals"),
       selector: "table[cu-lot-detail-totals]",
       className: "cu-variants cu-variants--stacked",
       captionClass: "cu-text-caption",

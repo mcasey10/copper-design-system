@@ -107,7 +107,8 @@
   white-space: nowrap;
 }
 
-/* Narrow: one step per line, the marker a column at the left. */
+/* Narrow: one step per line, the marker a column at the left. container/480: a custom property can't sit in a container
+   condition, so the width is the token's value. */
 @container (width < 480px) {
   .cu-processing-timeline {
     flex-direction: column;

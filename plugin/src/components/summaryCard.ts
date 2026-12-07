@@ -68,11 +68,11 @@ async function styleSlot(kit: Kit, comp: ComponentNode, slot: FrameNode): Promis
 }
 
 /**
- * Makes the slot of every variant that has none, keeping the set's one "Content" property, styles it, and grows the
- * set's frame to its variants. Run once the set exists (its variants are then in the set, so createSlot() adds its
- * property to the set).
+ * Makes the slot of every variant that has none, keeping the set's one "Content" property, and styles it; returns how
+ * many it made, so the caller lays the variants out again. Run once the set exists (its variants are then in the
+ * set, so createSlot() adds its property to the set).
  */
-export async function ensureCardContent(kit: Kit, set: ComponentSetNode): Promise<void> {
+export async function ensureCardContent(kit: Kit, set: ComponentSetNode): Promise<number> {
   const slotKey = () =>
     Object.entries(set.componentPropertyDefinitions).find(([k, d]) => d.type === "SLOT" && k.split("#")[0] === SLOT)?.[0];
   let made = 0;
@@ -94,10 +94,8 @@ export async function ensureCardContent(kit: Kit, set: ComponentSetNode): Promis
       warn(`${NAME} / ${comp.name}: the Content slot couldn't be made (${(e as Error).message}).`);
     }
   }
-  if (!made) return;
-  // The set was laid out before its slots existed: grow its frame to its variants (16 below them, as Foundry pads it).
-  const bottom = Math.max(...set.children.map((c) => c.y + c.height)) + 16;
-  if (set.height < bottom) set.resizeWithoutConstraints(set.width, bottom);
+  // The set was laid out before its slots existed: the caller lays its variants out again when this made any.
+  return made;
 }
 
 export function summaryCardSpec(kit: Kit): ComponentSetSpec {

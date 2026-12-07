@@ -16,7 +16,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { ORDER_FUND_HEADINGS, orderEntries } from "../../../definitions/words";
-import { stacked } from "../stories/stacked";
+import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { OrderFundRow } from "./order-fund-row";
 
 const NAME = "Data/Order fund row";
@@ -84,7 +84,7 @@ export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Order fund row"),
+      grid: stackedGrid(angularVariantGrid(def, CONTRACT[NAME]), "Order fund row"),
       selector: "tr[cu-order-fund-row]",
       className: "cu-variants cu-variants--stacked",
       captionClass: "cu-text-caption",

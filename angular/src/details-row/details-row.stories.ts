@@ -18,7 +18,7 @@ import { LotDetailRow } from "../lot-detail-row/lot-detail-row";
 import { LotDetailTotals } from "../lot-detail-totals/lot-detail-totals";
 import { LotDetailsTable } from "../lot-details-table/lot-details-table";
 import { LOT_DETAILS, WAIT_AND_SAVE } from "../stories/lots";
-import { stacked } from "../stories/stacked";
+import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { DetailsRow } from "./details-row";
 
 const NAME = "Data/Details row";
@@ -111,7 +111,7 @@ export const AllVariants: Story = {
   },
   render: () =>
     variantsTemplate({
-      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Details row"),
+      grid: stackedGrid(angularVariantGrid(def, CONTRACT[NAME]), "Details row"),
       selector: "tr[cu-details-row]",
       inputs: (props) => ({ ...props, detailsText: "Details message" }),
       className: "cu-variants cu-variants--stacked",

@@ -1,10 +1,12 @@
-// Copper's words on its Figma pages: the Cover, Read me, Foundations, Components and Guidelines. The plugin
+// Copper's words on its Figma pages: the Cover, Read me, Foundations, the component pages (one per category, with
+// their header cards, examples rows and annotation blocks, and the Test page), Guidelines and Patterns. The plugin
 // (plugin/src/main.ts) passes them to Foundry's page builders; the name, tagline and version come from
 // foundry.config.json's designSystem and package.json. What the pages draw with is the config's roles, and what they
 // show comes from tokens/tokens.json, definitions/components.ts and definitions/docs.ts. Every sample here is fictional.
 
 import type { FigmaContent } from "@mcasey10/foundry/format/figma";
 import { componentSummary } from "../definitions/components";
+import { COMPONENT_DOCS } from "../definitions/docs";
 
 const content = {
   foundations: {
@@ -97,9 +99,16 @@ const content = {
     title: "Components",
     description:
       "Built from definitions/components.ts and the tokens, and updated in place each time the plugin builds the " +
-      "library, so instances stay linked. Each component set is shown in Patina at the Default density; the rows " +
-      "under it show instances in the other three combinations of theme and density.",
-    sections: {
+      "library, so instances stay linked. Each component set is shown in Patina at the Default density; the Test page " +
+      "shows instances in the other three combinations of theme and density.",
+    // One section per component, on its category's page: its title the name's last part, its description the
+    // component's one sentence from definitions/docs.ts (its Figma description).
+    sections: Object.keys(COMPONENT_DOCS).reduce<Record<string, string>>((out, name) => {
+      out[name.slice(name.indexOf("/") + 1)] = COMPONENT_DOCS[name].description;
+      return out;
+    }, {}),
+    // Each category page's description.
+    pages: {
       Controls:
         "Button, Checkbox, Link, Radio, Segmented control and Kebab menu, the controls the user acts with. Button's " +
         "primary and secondary kinds are pills whose height and side padding follow the Density mode, and its link kind " +
@@ -107,11 +116,11 @@ const content = {
         "that hugs its line, in a sentence or a small label line. Segmented control (Size × Selected × State) is two " +
         "options in a pill, the mode toggle at md and a setting's toggle at sm. Kebab menu (Expanded × State) is a " +
         "three-dot button that opens a 160-wide Popover of actions; edit its items in the menu's slot on the instance. " +
-        "Each usage note starts with the component's variants and properties.",
+        "Each header card lists the component's variants.",
       Input:
         "Text field and Amount input, the fields the user types into. An error is a critical border with Helper as " +
-        "the message. Height, side padding and gaps follow the Density mode; the width doesn't. Each usage note starts " +
-        "with the component's variants and properties.",
+        "the message. Height, side padding and gaps follow the Density mode; the width doesn't. Each header card lists " +
+        "the component's variants.",
       Data:
         "Badge, Figure, the lot table (Lot detail header, Lot detail row, Lot details table, Lot detail totals), Details " +
         "row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, " +
@@ -143,8 +152,8 @@ const content = {
         "Expanded × Read only × State) is one account in a list of accounts: a band with its radio, name, masked " +
         "number, an optional badge (exposed), its mix, its balance and a chevron (Show chevron), over its funds (a slot " +
         "of a Fund table header and Fund rows, shown when open); stack one per account. " +
-        "The rows' heights and paddings follow the Density mode; their column widths don't. Each usage note starts with " +
-        "the component's variants and properties.",
+        "The rows' heights and paddings follow the Density mode; their column widths don't. Each header card lists the " +
+        "component's variants.",
       Feedback:
         "Notice and Coach mark. Notice is a message about the page or the task. Tone (warning / neutral / success) sets " +
         "the surface, the bar or border and the icon, the warning sign, the information sign or a check in a ring, never " +
@@ -152,8 +161,8 @@ const content = {
         "or the text says what it is about. The action is a link Button, exposed, so its words are set on the notice. It " +
         "fills the width it's given and its text wraps. Coach mark (Expanded × State) is a beacon beside a control that " +
         "opens a tip about it: a Popover below the beacon, outside its 24px box, with the tip's words and Got it; edit " +
-        "the words in the tip's slot on the instance. Both are the same in both densities. Each usage note starts with " +
-        "the component's variants and properties.",
+        "the words in the tip's slot on the instance. Both are the same in both densities. Each header card lists the " +
+        "component's variants.",
       Overlay:
         "Popover, the surface that pops up from a control: 320 wide (a Kebab menu's 160), with an edge and the popover " +
         "shadow, its content a slot. Show accent draws the beacon-colored bar across its top, as the coach mark's tip " +
@@ -170,10 +179,33 @@ const content = {
         "the instance). Section tabs is the second row of navigation, 1375 wide, its Section tabs (Selected × State) exposed: " +
         "set each tab's words and which is selected on the instance. The current item is marked by bold words and a 2px line " +
         "(ink in the top row, the accent for a section tab), never color alone; under the pointer, every navigation item " +
-        "shows an underline. The library's words are placeholders. All are the same in both densities. Each usage note " +
-        "starts with the component's variants and properties.",
+        "shows an underline. The library's words are placeholders. All are the same in both densities. Each header card " +
+        "lists the component's variants.",
     },
     usage: { use: "Use when", dont: "Don't use when", guidance: "Full guidance" },
+    // The annotated layout's words, as approved in review.
+    statuses: ["Ready", "New", "Deprecated"],
+    header: { category: "Category", status: "Status", builtFrom: "Built from", variants: "Variants", summary: "Summary", none: "none" },
+    examples: { caption: "Examples" },
+    annotations: { title: "Annotations", settings: "Key settings", accessibility: "Accessibility", wording: "Wording", do: "Do", dont: "Don't" },
+    test: {
+      description:
+        "For checks: every component in the other three combinations of theme and density (Patina · Compact, Reference · " +
+        "Default, Reference · Compact). Holds instances only, no components.",
+    },
+  },
+
+  patterns: {
+    title: "Patterns",
+    // Wide enough for a 1375-wide composition beside its notes: 1375 + space/16 at each side of the composition, the
+    // gap (space/32), the notes (up to 480), the pattern's space/24 sides and the page's space/40 sides.
+    width: 2048,
+    intro:
+      "How Copper's components go together on a screen. Each composition is built from the library's own components, " +
+      "and each numbered marker matches the note beside it.",
+    use: "Use when",
+    dont: "Don't use when",
+    footer: "Drawn from definitions/guidelines.ts each time the plugin builds the library. Change the source, not this page.",
   },
 
   guidelines: {
@@ -213,8 +245,10 @@ const content = {
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
           // Counted from definitions/components.ts, so the count and the categories stay right by themselves; the
           // Components page and Storybook list every name.
-          ["Components", `${componentSummary()}, built from definitions/components.ts on these variables and text styles, and shown in both themes and both densities.`],
+          ["Components", `${componentSummary()}, built from definitions/components.ts on these variables and text styles, a page per category, each component with its header card and examples.`],
           ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
+          ["Patterns", "Three compositions of the components, each with its numbered notes: Fund list, Order review table and App shell."],
+          ["Test", "Every component in the other three combinations of theme and density, for checks. Instances only, no components."],
         ],
       },
       {
@@ -259,7 +293,7 @@ const content = {
         items: [
           "Change the source in the repository: tokens/tokens.json, a component's definition in definitions/components.ts, or its documentation in definitions/docs.ts. When a component changes, change its Angular component in angular/ in the same change.",
           "Run the full check set, as CI runs it on every push; every check must pass. The list is in the repository's README.",
-          "Build the plugin (npm run build in plugin/) and run Build library again. The Cover, this page, Foundations and Guidelines are drawn again where they were; the components are updated in place, so their instances stay linked.",
+          "Build the plugin (npm run build in plugin/) and run Build library again. The Cover, this page, Foundations, Guidelines and Patterns are drawn again where they were; the component pages and the Test page are updated in place, so their instances stay linked.",
         ],
       },
       {

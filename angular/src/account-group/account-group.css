@@ -206,6 +206,7 @@
   border-collapse: collapse;
 }
 
+/* container/640: a custom property can't sit in a container condition, so the width is the token's value. */
 @container (width < 640px) {
   .cu-account-group__band {
     display: grid;

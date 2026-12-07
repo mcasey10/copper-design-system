@@ -18,7 +18,7 @@ import { GLYPHS } from "../../../definitions/glyphs";
 import { ORDER } from "../../../definitions/sample";
 import { processingSteps } from "../../../definitions/words";
 import { caption, captionOf } from "../stories/captions";
-import { stacked } from "../stories/stacked";
+import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { ProcessingTimeline } from "./processing-timeline";
 
 const NAME = "Data/Processing timeline";
@@ -55,7 +55,7 @@ export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Processing timeline"),
+      grid: stackedGrid(angularVariantGrid(def, CONTRACT[NAME]), "Processing timeline"),
       selector: "cu-processing-timeline",
       className: "cu-variants cu-variants--stacked",
       captionClass: "cu-text-caption",

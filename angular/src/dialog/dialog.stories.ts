@@ -18,7 +18,7 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { Button } from "../button/button";
 import { TextField } from "../text-field/text-field";
-import { stacked } from "../stories/stacked";
+import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { withContent } from "../stories/measure";
 import { Dialog } from "./dialog";
 
@@ -90,7 +90,7 @@ export const AllVariants: Story = {
   render: () =>
     withContent(
       variantsTemplate({
-        grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Dialog"),
+        grid: stackedGrid(angularVariantGrid(def, CONTRACT[NAME]), "Dialog"),
         selector: "cu-dialog",
         className: "cu-variants cu-variants--stacked",
         captionClass: "cu-text-caption",

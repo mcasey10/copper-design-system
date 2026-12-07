@@ -14,7 +14,7 @@ In progress. Today Copper holds its design tokens: primitives, the semantic colo
 spacing, sizes, the Default and Compact densities, text styles and the contrast rules. It has
 36 components: Controls (6), Input (2), Data (18), Feedback (2), Overlay (2) and Navigation (6).
 They are coded in Angular (`angular/`), with their Storybook, and built in Figma by Copper's plugin from the same
-definitions; Storybook and the Figma file's Components page list each one. `npm run check:readme` keeps the counts above
+definitions; Storybook and the Figma file's component pages (one per category) list each one. `npm run check:readme` keeps the counts above
 in step with `definitions/components.ts`. In Figma, a component's documentation link shows in Dev Mode, not in
 Design mode's properties panel.
 [docs/themes.md](docs/themes.md) describes each theme.

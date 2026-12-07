@@ -16,7 +16,7 @@
   vertical-align: top;
 }
 
-/* A wide component's variants, one per row (stories/stacked.ts): the table takes the canvas's width, and each variant
+/* A wide component's variants, one per row (Foundry's stackedGrid): the table takes the canvas's width, and each variant
    the width beside its row heading, so nothing scrolls sideways. Only this table's own body cells: the header row's
    empty corner cell is a td too, and given the width it would take it from the variants; and a variant that is itself a
    table (a Fund row, a lot table) keeps its own cells' widths. A row component's table (the one hostTemplate wraps a

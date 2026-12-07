@@ -36,7 +36,8 @@
   outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
 }
 
-/* Inside a narrow App header: the label is read by screen readers, not shown (clipped to nothing, out of the flow). */
+/* Inside a narrow App header: the label is read by screen readers, not shown (clipped to nothing, out of the flow).
+   container/900: a custom property can't sit in a container condition, so the width is the token's value. */
 @container cu-app-header (width < 900px) {
   .cu-header-link__label {
     position: absolute;

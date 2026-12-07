@@ -404,3 +404,29 @@ and versions follow [Semantic Versioning](https://semver.org/).
   variant and the instances; the Popover check knows a top item's menu (`size/200`). No new token or contrast rule:
   `size/24`, `size/36`, `size/40`, `size/64`, `size/200`, `stroke/2`, `space/20`, `border/default`, `border/subtle` and
   `text/muted` describe their new uses.
+- On Foundry 0.1.0-pre.10, the Figma library is organized by category: a page each for Controls, Input, Data,
+  Feedback, Overlay and Navigation, in place of the one Components page (moved, never recreated: every component keeps
+  its id, its key and its instances' links, and the old page goes once empty). Each component has its own section: the
+  set, a header card (category, status, built from, variants, summary, use and don't use, the guidance link), an
+  examples row of named instances in Patina at the Default density and, for the pilot's four (Fund row, Summary
+  banner, Scenario card, Account group), an annotation block (numbered markers on an example, key settings,
+  accessibility, wording, a do and a don't), from a new `annotations` field in `definitions/docs.ts`. Status words:
+  Ready, New, Deprecated; the four are Ready. The preview rows in the other three combinations of theme and density
+  moved to a Test page (instances only). A Patterns page draws three compositions from `definitions/guidelines.ts`:
+  Fund list, Order review table and App shell. Every published variable gets its CSS custom property as its Web code
+  syntax, and the build's console and notification name the file.
+- Four container widths in the Size collection, `container/480`, `container/560`, `container/640` and `container/900`,
+  so `check:css` reads every `@container` condition against them; each condition's comment names its token.
+
+### Changed
+
+- Examples and preview instances are reset (`removeOverrides()`, Foundry's `resetInstance`) before their properties
+  are written, so a rebuild leaves each one exactly as the plugin writes it.
+- A component set whose slots are made once it exists (Account group, Dialog, Lot details table, Details row, Summary
+  card, Scenario card) is laid out again when any were made (Foundry's `relayoutVariants`), so a first build leaves no
+  variant over the row below it.
+- The library checks read each instance's main component from the node they walk (`getMainComponentAsync()`), never
+  through an id gathered elsewhere, so the Account group's every-fund-mode check passes on a first build. The
+  page walk before the checks (`f65909c`) is dropped: nothing was unread, the ids differed by route.
+- The stacked "All variants" stories use Foundry's `stackedGrid` (the same rows); `angular/src/stories/stacked.ts` is
+  removed.

@@ -16,7 +16,7 @@ import { docFor } from "../../../definitions/docs";
 import { GLYPHS } from "../../../definitions/glyphs";
 import { Button } from "../button/button";
 import { orderPlaced } from "../../../definitions/words";
-import { stacked } from "../stories/stacked";
+import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { Notice } from "./notice";
 
 const NAME = "Feedback/Notice";
@@ -80,7 +80,7 @@ export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Notice"),
+      grid: stackedGrid(angularVariantGrid(def, CONTRACT[NAME]), "Notice"),
       selector: "cu-notice",
       className: "cu-variants cu-variants--stacked",
       captionClass: "cu-text-caption",

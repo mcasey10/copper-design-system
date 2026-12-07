@@ -1,12 +1,25 @@
-// The Components page: Foundry's scaffold (@mcasey10/foundry/plugin/library/pages/components.ts) draws the page frame,
-// its header, each section's title and description (content/figma.ts) and each component's usage note from
-// definitions/docs.ts; Copper builds its components into the sections. Nothing here is deleted and redrawn: the
-// sections, the component sets and the preview rows are matched by name and updated in place, so instances stay linked.
-// Under each component set, three preview rows of instances show it in the other three combinations of theme and
-// density (the set itself is in Patina at the Default density, the page's modes): each row is a frame with its Color
-// and Density modes set. A section holds one or more components, each as its set (or its single component), its
-// "Previews/<name>" frame and its usage note; a frame still named "Previews" (from before a section held two) is renamed
-// in place, so its instances stay linked. A preview instance whose set's text default doesn't fit its variant gets its
+// The component pages: a page per category (Controls, Input, Data, Feedback, Overlay, Navigation; foundry.config.json's
+// figma.componentPages), drawn on Foundry's scaffold (@mcasey10/foundry/plugin/library/pages/components.ts): each page's
+// frame and header, and a section per component, its title the name's last part and its description the component's one
+// sentence (content/figma.ts). Copper builds each component into its section, in the page's order (PAGE_ORDER): the set (or
+// its single component, or the frame that holds it), then Foundry's header card (category, status, built from — read
+// from the build —, variants, summary, use and don't, the guidance link), then its examples row (named instances in
+// Patina at the Default density: the pilot components' EXAMPLES, named as their annotations point at them, and for every
+// other component the instances of one preview row under the same names), then its annotation block (only the four
+// components whose documentation entry has annotations). Nothing here is deleted and redrawn: the sections, the sets,
+// the examples and the test frames are matched by name and updated in place, so instances stay linked. A component (and
+// the frame that holds it) found on the old Components page or on another component page is moved into its section,
+// never recreated, keeping its id, its key and every instance's link; Foundry deletes the old page once it's empty.
+// The preview rows (three rows of instances, each in another combination of theme and density, the frame's Color and
+// Density modes set) are on the Test page, one "Test/<name>" frame per component in the pages' order: the frame each
+// component had under its set ("Previews/<name>"), moved and renamed, so its instances stay linked. Examples and preview
+// instances are reset (Foundry's resetInstance) before their properties are written, so a rebuild leaves each one
+// exactly as written here. A set whose slots are made once it exists is laid out again when any were made (Foundry's
+// relayoutVariants), so a first build leaves no variant over the row below it.
+// What follows describes the previews (the same instances the examples rows reuse) and the build order. It was written
+// when a category was one section of the Components page: read "the Data section" as the Data page, where each
+// component now has its own section at its place in PAGE_ORDER. A preview instance whose set's text
+// default doesn't fit its variant gets its
 // own values (PREVIEW_PROPERTIES): Amount input's shares previews show 12.500, not the set's $1,250.00, and each lot row
 // shows a fictional lot. A preview entry may name a "Preview" beside its variant properties: a second instance of the
 // same variant with other values (the read-only lot row). The row components (the lot table's parts, Details row, Fund
@@ -65,11 +78,11 @@
 // tabs (a single component nesting Section tabs; its previews stacked, two tabs and six). The library's words are
 // placeholders (definitions/words.ts).
 
-import { Kit, pinModes } from "@mcasey10/foundry/plugin/core/helpers";
+import { Kit, pinModes, pageOf, componentSearchPages } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
 import {
-  ensureComponentSet, ensureFrame, ensureInstance, ensureText, prune, setProps, variantOf, type ComponentSetSpec,
-  type Props,
+  ensureComponentSet, ensureFrame, ensureInstance, ensureText, prune, relayoutVariants, resetInstance, setProps, variantOf,
+  type ComponentSetSpec, type Props,
 } from "@mcasey10/foundry/plugin/core/ensure";
 import { roleVar, roleStyle } from "@mcasey10/foundry/plugin/core/roles";
 import { buttonSpec } from "../components/button";
@@ -113,6 +126,7 @@ import { HEADER_FEATURES, SECTION_TABS, TOP_ITEMS } from "../../../definitions/w
 import { TIPS } from "../../../definitions/tips";
 import { ORDER } from "../../../definitions/sample";
 import { accountGroups, breakdownLines, CHOICES, orderEntries, orderPlaced, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
+import { scenarioCard as sampleCard } from "../../../definitions/sample";
 import { space, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import content from "../../../content/figma";
 
@@ -425,7 +439,7 @@ const ORDER_TABLE_ROWS: { name: string; kind: string; fund?: number }[] = [
 ];
 
 /** An Order fund row preview's values (the sample history's entry), by kind and fund, and its Show est tax. */
-function orderRowValues(kind: string, fund: number | undefined, estTax: boolean): Record<string, string | boolean> {
+export function orderRowValues(kind: string, fund: number | undefined, estTax: boolean): Record<string, string | boolean> {
   const entry = orderEntries()[0];
   if (kind === "total") return { Amount: entry.totals.totalSold, "Show est tax": estTax };
   if (kind !== "row" || fund === undefined) return { "Show est tax": estTax };
@@ -574,7 +588,7 @@ const FUND_PREVIEW: Record<string, ReturnType<typeof sampleRow>> = {
 };
 
 /** A Fund row preview's text property values. */
-function fundRowValues(p: Props): Record<string, string> {
+export function fundRowValues(p: Props): Record<string, string> {
   const r = FUND_PREVIEW[p.Mode];
   return { "Fund name": r.fundName, Symbol: r.symbol, Shares: r.shares, Balance: r.balance, "Sell amount": r.sellAmount || "—", "Est tax": r.estTax };
 }
@@ -589,13 +603,13 @@ const FIGURE_PREVIEW: Record<string, string> = {
 };
 
 /** The direction a figure's text gives it: a gain or loss by its sign, none otherwise. */
-const signDirection = (value: string) => (value.startsWith("+") ? "gain" : /^[\u2212-]/.test(value) ? "loss" : "none");
+export const signDirection = (value: string) => (value.startsWith("+") ? "gain" : /^[\u2212-]/.test(value) ? "loss" : "none");
 
 /**
  * Sets a Fund row preview's nested instances: each Figure's value and direction (the gains by their sign, the Impact by
  * its status), and the active row's Amount input to its sell amount.
  */
-const fillFundRow: Fill = async (row, p) => {
+export const fillFundRow: Fill = async (row, p) => {
   if (p.Mode === "inactive") return;
   const r = FUND_PREVIEW[p.Mode];
   const nested = (cell: string, name: string) =>
@@ -699,7 +713,7 @@ export const PREVIEW_LOTS: Record<string, Lot[]> = {
 };
 
 /** Fills a preview instance's slot. */
-type Fill = (instance: InstanceNode, props: Props) => Promise<void>;
+export type Fill = (instance: InstanceNode, props: Props) => Promise<void>;
 
 /** The instance's slot named `name`, if it has one. */
 const slotIn = (instance: InstanceNode, name: string) => instance.findChild((n) => n.name === name) as FrameNode | null;
@@ -850,12 +864,42 @@ const openNavMenu = (topItem: ComponentSetNode): More => async (kit, items, from
   return [frame];
 };
 
-/** The "Previews/<name>" frame at `index` in a section: one row per PREVIEW_ROWS entry, each with its modes set. */
-async function previews(kit: Kit, section: FrameNode, index: number, main: ComponentSetNode | ComponentNode, fill?: Fill, more?: More) {
-  const name = `Previews/${main.name}`;
-  const legacy = section.children.find((c) => c.type === "FRAME" && c.name === "Previews");
-  if (legacy && !section.children.some((c) => c.name === name)) legacy.name = name;
-  const frame = ensureFrame(section, name, { gap: roleVar(kit, "spaceLg") }, index);
+/**
+ * A component's preview instances in one frame (a preview row's "Instances", or its examples row's): PREVIEW_VARIANTS'
+ * entries, each reset and then given its values (PREVIEW_PROPERTIES) and filled, then `more`.
+ */
+async function placePreviews(kit: Kit, items: FrameNode, main: ComponentSetNode | ComponentNode, fill?: Fill, more?: More): Promise<SceneNode[]> {
+  const instances: SceneNode[] = [];
+  for (const [j, props] of PREVIEW_VARIANTS[main.name].entries()) {
+    const { [PREVIEW]: preview, ...variantProps } = props;
+    const variant = main.type === "COMPONENT_SET" ? variantOf(main, variantProps) : main;
+    const instance = await ensureInstance(items, preview ? `${variant.name}, ${preview}` : variant.name, variant, j);
+    resetInstance(instance);
+    const values = PREVIEW_PROPERTIES[main.name]?.(props);
+    if (values) setProps(instance, values);
+    await fill?.(instance, props);
+    instances.push(instance);
+  }
+  if (more) instances.push(...(await more(kit, items, instances.length)));
+  return instances;
+}
+
+/**
+ * A component's test frame ("Test/<name>" on the Test page): one row per PREVIEW_ROWS entry, each with its modes set. On
+ * the first build after the reorganization the frame is the one the component had under its set ("Previews/<name>" in
+ * its old section on the Components page), renamed and moved, so its instances stay linked.
+ */
+async function testFrame(scaffold: ComponentsScaffold, name: string): Promise<FrameNode> {
+  const old = scaffold.previous();
+  for (const section of old) {
+    const legacy = section.children.find((c) => c.type === "FRAME" && c.name === `Previews/${name}`);
+    if (legacy) legacy.name = `Test/${name}`;
+  }
+  return scaffold.test(name, { previousParents: old });
+}
+
+/** The preview rows in a component's test frame: one row per PREVIEW_ROWS entry, each with its modes set. */
+async function previews(kit: Kit, frame: FrameNode, main: ComponentSetNode | ComponentNode, fill?: Fill, more?: More) {
   const rows: SceneNode[] = [];
   for (const [i, { label, modes }] of PREVIEW_ROWS.entries()) {
     const row = ensureFrame(
@@ -874,17 +918,7 @@ async function previews(kit: Kit, section: FrameNode, index: number, main: Compo
     const caption = await ensureText(kit, row, "Caption", label, roleStyle("textLabel"), roleVar(kit, "textMuted"), 0);
     const stacked = STACKED_PREVIEWS.indexOf(main.name) >= 0;
     const items = ensureFrame(row, "Instances", stacked ? { gap: roleVar(kit, "spaceMd") } : { direction: "HORIZONTAL", align: "CENTER", gap: roleVar(kit, "space2xl") }, 1);
-    const instances: SceneNode[] = [];
-    for (const [j, props] of PREVIEW_VARIANTS[main.name].entries()) {
-      const { [PREVIEW]: preview, ...variantProps } = props;
-      const variant = main.type === "COMPONENT_SET" ? variantOf(main, variantProps) : main;
-      const instance = await ensureInstance(items, preview ? `${variant.name}, ${preview}` : variant.name, variant, j);
-      const values = PREVIEW_PROPERTIES[main.name]?.(props);
-      if (values) setProps(instance, values);
-      await fill?.(instance, props);
-      instances.push(instance);
-    }
-    if (more) instances.push(...(await more(kit, items, instances.length)));
+    const instances = await placePreviews(kit, items, main, fill, more);
     prune(items, instances);
     prune(row, [caption, items]);
     rows.push(row);
@@ -892,159 +926,303 @@ async function previews(kit: Kit, section: FrameNode, index: number, main: Compo
   prune(frame, rows);
 }
 
+/** Each category page's components, in the page's order: a component's section is at its place here, from 1. */
+const PAGE_ORDER: Record<string, string[]> = {
+  Controls: ["Controls/Button", "Controls/Checkbox", "Controls/Link", "Controls/Radio", "Controls/Segmented control", "Controls/Kebab menu"],
+  Input: ["Input/Text field", "Input/Amount input"],
+  Data: [
+    "Data/Badge", "Data/Figure", "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals",
+    "Data/Details row", "Data/Fund row", "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar",
+    "Data/Expandable detail", "Data/Scenario card", "Data/Processing timeline", "Data/Summary card", "Data/Order fund row",
+    "Data/Order entry", "Data/Account group",
+  ],
+  Feedback: ["Feedback/Notice", "Feedback/Coach mark"],
+  Overlay: ["Overlay/Popover", "Overlay/Dialog"],
+  Navigation: ["Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab", "Navigation/Section tabs"],
+};
+
 /**
- * One component in a section, from `index`: its set, its preview rows, then its usage note. `after` finishes the set
- * before its previews are made (the slots); `fill` fills each preview instance's slot.
+ * A named instance in a component's examples row: its variant (a "Preview" key, as in PREVIEW_VARIANTS, picks the
+ * values), its values (else PREVIEW_PROPERTIES'), and its fill (else the component's).
+ */
+interface Example {
+  name: string;
+  props: Props;
+  values?: Record<string, string | boolean>;
+  fill?: Fill;
+}
+
+/** What a figure not yet known shows. */
+const DASH = "—";
+
+/** An active Fund row before an amount, with `figure` in every figure and the tax: no details row (as the review drew it). */
+const beforeAmountValues = (figure: string): Record<string, string | boolean> => ({ ...fundRowValues({ Mode: "active" }), "Est tax": figure, "Show details row": false });
+
+/** Its nested instances: each Figure shows `figure` with no direction, and the Amount input is empty, as in code. */
+const fillBeforeAmount = (figure: string): Fill => async (row) => {
+  for (const cell of ["Short term gains", "Long term gains", "Impact"]) {
+    const f = row.findOne((n) => n.type === "INSTANCE" && n.name === "Value" && n.parent?.parent?.name === cell) as InstanceNode | null;
+    if (f) setProps(f, { Value: figure, Direction: "none" });
+  }
+  const input = row.findOne((n) => n.type === "INSTANCE" && n.name === "Amount input" && n.parent?.parent?.name === "Sell amount") as InstanceNode | null;
+  if (input) setProps(input, { Value: "" });
+};
+
+/** The Summary banner's deliberate misuse: each impact line without its sign or its asset class, so only color is left. */
+const fillColorOnly: Fill = async (banner, p) => {
+  await fillBanner(banner, p);
+  const v = bannerSample(p);
+  for (const [line, value] of [["Line 1", v.impact1], ["Line 2", v.impact2]] as [string, string | undefined][]) {
+    const f = banner.findOne((n) => n.type === "INSTANCE" && n.name === line && n.parent?.parent?.name === "Impact") as InstanceNode | null;
+    if (f && value) setProps(f, { Value: value.replace(/^[+−-]/, "").replace(/\s.*$/, "") });
+  }
+};
+
+/** An Account group example's words and booleans: the account's own (its badge where it has one), no chevron. */
+function accountExample(key: string): Record<string, string | boolean> {
+  const a = accountGroups().find((x) => x.key === key)!;
+  return {
+    "Account name": a.accountName, "Account number": a.accountNumber, Allocation: a.allocation, Balance: a.balance,
+    "Show badge": !!a.badge, "Show chevron": false,
+  };
+}
+
+/** The account band's nested Badge saying `label`. */
+const fillBadgeWords = (label: string): Fill => async (group) => {
+  const badge = group.findOne((n) => n.type === "INSTANCE" && n.name === "Badge" && n.parent?.name === "Identity") as InstanceNode | null;
+  if (badge) setProps(badge, { Label: label });
+};
+
+/** A band of the sale page: selected or not, closed (an open one would show the slot's default rows, another account's). */
+const band = (selected: boolean): Props => ({ Selected: String(selected), Expanded: "false", "Read only": "false", State: "default" });
+
+/**
+ * The pilot components' examples, named as their annotations point at them (the example its markers sit on, and the do
+ * and don't), from definitions/sample.ts as the previews are. Every other component's examples row holds the instances
+ * of one preview row (placePreviews), under the same names.
+ */
+const EXAMPLES: Record<string, Example[]> = {
+  "Data/Fund row": [
+    { name: "Automated", props: { Mode: "automated" } },
+    { name: "Active", props: { Mode: "active" } },
+    { name: "Inactive", props: { Mode: "inactive" } },
+    { name: "Active, before an amount", props: { Mode: "active" }, values: beforeAmountValues(DASH), fill: fillBeforeAmount(DASH) },
+    { name: "Active, zeros before an amount", props: { Mode: "active" }, values: beforeAmountValues("$0.00"), fill: fillBeforeAmount("$0.00") },
+  ],
+  "Data/Summary banner": [
+    { name: "Taxable", props: { "Account type": "taxable" } },
+    { name: "Traditional IRA", props: { "Account type": "traditional IRA" } },
+    { name: "Roth IRA", props: { "Account type": "Roth IRA" } },
+    { name: "Taxable, before an amount", props: { "Account type": "taxable", [PREVIEW]: "before an amount" } },
+    { name: "Taxable, impact by color only", props: { "Account type": "taxable" }, fill: fillColorOnly },
+  ],
+  "Data/Scenario card": [
+    { name: "System recommendation", props: { Mode: "automated" } },
+    { name: "Custom", props: { Mode: "manual" } },
+    {
+      name: "Account in the name",
+      props: { Mode: "automated" },
+      values: { Name: `${sampleCard("recommended").name} · ${sampleCard("recommended").accountName} ${sampleCard("recommended").accountNumber}` },
+    },
+  ],
+  "Data/Account group": [
+    { name: "Traditional IRA, selected", props: band(true), values: accountExample("traditional IRA") },
+    { name: "Taxable", props: band(false), values: accountExample("taxable") },
+    { name: "Roth IRA", props: band(false), values: accountExample("Roth IRA") },
+    { name: "Taxable, badge repeats the type", props: band(false), values: { ...accountExample("taxable"), "Show badge": true }, fill: fillBadgeWords("Taxable") },
+  ],
+};
+
+/** A component's examples row (Foundry's "Examples/<name>", in the page's modes), filled; each instance reset first. */
+async function examples(kit: Kit, scaffold: ComponentsScaffold, section: FrameNode, main: ComponentSetNode | ComponentNode, fill?: Fill, more?: More) {
+  const items = await scaffold.examples(section, 3, main.name, { stacked: STACKED_PREVIEWS.indexOf(main.name) >= 0 });
+  const own = EXAMPLES[main.name];
+  if (!own) {
+    prune(items, await placePreviews(kit, items, main, fill, more));
+    return;
+  }
+  const placed: SceneNode[] = [];
+  for (const [i, ex] of own.entries()) {
+    const { [PREVIEW]: _preview, ...variantProps } = ex.props;
+    const variant = main.type === "COMPONENT_SET" ? variantOf(main, variantProps) : main;
+    const instance = await ensureInstance(items, ex.name, variant, i);
+    resetInstance(instance);
+    const values = ex.values ?? PREVIEW_PROPERTIES[main.name]?.(ex.props);
+    if (values) setProps(instance, values);
+    await (ex.fill ?? fill)?.(instance, ex.props);
+    placed.push(instance);
+  }
+  prune(items, placed);
+}
+
+/** The test frames still to draw, by component, once every component is built (drawn in the pages' order). */
+const tests: { name: string; run: () => Promise<void> }[] = [];
+
+/** A component's section on its category's page, at its place in PAGE_ORDER, titled by the name's last part. */
+function sectionOf(scaffold: ComponentsScaffold, name: string): Promise<FrameNode> {
+  const category = name.slice(0, name.indexOf("/"));
+  const index = (PAGE_ORDER[category] ?? []).indexOf(name) + 1;
+  if (index < 1) throw new Error(`${name} has no place in the component pages' order (PAGE_ORDER)`);
+  return scaffold.section(index, name.slice(name.indexOf("/") + 1), category);
+}
+
+/**
+ * The rest of a component's section, once it's built: Foundry's header card (2), its examples row (3) and its
+ * annotation block (4, removed for a component without annotations); and its test frame, queued.
+ */
+async function finish(kit: Kit, scaffold: ComponentsScaffold, section: FrameNode, main: ComponentSetNode | ComponentNode, fill?: Fill, more?: More) {
+  await scaffold.header(section, 2, main.name);
+  await examples(kit, scaffold, section, main, fill, more);
+  await scaffold.annotations(section, 4, main.name);
+  tests.push({ name: main.name, run: async () => previews(kit, await testFrame(scaffold, main.name), main, fill, more) });
+}
+
+/**
+ * One component set in its section: the set (1), laid out again when `after` made slots once it existed, then
+ * the rest of the section (finish). `fill` fills each example and preview instance's slot; `more` adds instances.
  */
 async function component(
   kit: Kit,
-  page: PageNode,
   scaffold: ComponentsScaffold,
-  section: FrameNode,
-  index: number,
   spec: ComponentSetSpec,
-  after?: (set: ComponentSetNode) => Promise<void>,
-  fill?: Fill
-) {
-  const set = await ensureComponentSet(kit, page, section, index, spec);
-  await after?.(set);
-  await previews(kit, section, index + 1, set, fill);
-  await scaffold.usage(section, index + 2, set.name);
+  opts: { after?: (set: ComponentSetNode) => Promise<number>; fill?: Fill; more?: (set: ComponentSetNode) => More } = {}
+): Promise<ComponentSetNode> {
+  const section = await sectionOf(scaffold, spec.name);
+  const set = await ensureComponentSet(kit, pageOf(section)!, section, 1, spec);
+  if (opts.after && (await opts.after(set)) > 0) relayoutVariants(set, spec.columnProp, spec.variants);
+  await finish(kit, scaffold, section, set, opts.fill, opts.more?.(set));
   return set;
 }
 
-/** Copper's sections and components, in order. */
+/**
+ * A component set in a frame of its own in its section ("Set/<name>", moved from its old section), which leaves room on
+ * the left for its open variants' overlays (`left`, a position), the set not clipping them.
+ */
+async function held(kit: Kit, scaffold: ComponentsScaffold, spec: ComponentSetSpec, left: number) {
+  const section = await sectionOf(scaffold, spec.name);
+  const zero = space(kit, "space/0");
+  const holder = ensureFrame(section, `Set/${spec.name}`, { direction: "HORIZONTAL", align: "MIN", gap: zero, padding: zero }, 1, { previousParents: scaffold.previous() });
+  setNum(holder, "paddingLeft", left);
+  const set = await ensureComponentSet(kit, pageOf(section)!, holder, 0, spec);
+  if (set.clipsContent) set.clipsContent = false;
+  return { section, set };
+}
+
+/** A single component in its section, made by `make` at index 1, then the rest of the section. */
+async function single(
+  kit: Kit,
+  scaffold: ComponentsScaffold,
+  name: string,
+  make: (page: PageNode, section: FrameNode) => Promise<ComponentNode>,
+  more?: (comp: ComponentNode) => More
+): Promise<ComponentNode> {
+  const section = await sectionOf(scaffold, name);
+  const comp = await make(pageOf(section)!, section);
+  await finish(kit, scaffold, section, comp, undefined, more?.(comp));
+  return comp;
+}
+
+/**
+ * Copper's components, each in its section on its category's page, in build order: a composite after the sets it nests
+ * (the Popover first, which the Kebab menu, the Expandable detail, the coach mark and the Top item nest; the Dialog once
+ * the Button exists; the lot table's parts leaves first; the Scenario card once the Notice exists; the shell last). A
+ * section built before the ones above it on its page lands last and moves into its place as they're made.
+ */
 async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold): Promise<Library> {
-  // The Overlay section first: the Kebab menu, the Expandable detail (and so the Summary banner) and the coach mark nest
-  // the Popover (a single component). Placed past the end, it lands last and moves into place as the sections before it
-  // are made.
-  const overlay = await scaffold.section(5, "Overlay");
-  const popover = await ensurePopover(kit, page, overlay, 1);
-  await previews(kit, overlay, 2, popover);
-  await scaffold.usage(overlay, 3, popover.name);
+  const popover = await single(kit, scaffold, "Overlay/Popover", (p, s) => ensurePopover(kit, p, s, 1));
 
-  const controls = await scaffold.section(1, "Controls");
-  const button = await component(kit, page, scaffold, controls, 1, buttonSpec(kit));
-  const checkbox = await component(kit, page, scaffold, controls, 4, checkboxSpec(kit));
-  const link = await component(kit, page, scaffold, controls, 7, linkSpec(kit));
-  const radio = await component(kit, page, scaffold, controls, 10, radioSpec(kit));
-  const segmentedControl = await component(kit, page, scaffold, controls, 13, segmentedControlSpec(kit));
+  const button = await component(kit, scaffold, buttonSpec(kit));
+  const checkbox = await component(kit, scaffold, checkboxSpec(kit));
+  const link = await component(kit, scaffold, linkSpec(kit));
+  const radio = await component(kit, scaffold, radioSpec(kit));
+  const segmentedControl = await component(kit, scaffold, segmentedControlSpec(kit));
   // The kebab menu in a frame of its own that leaves room on the left for its open variants' menus (each menu's right edge
-  // is its button's), the set not clipping them.
-  const kebabHolder = ensureFrame(controls, "Set/Controls/Kebab menu", { direction: "HORIZONTAL", align: "MIN", gap: space(kit, "space/0"), padding: space(kit, "space/0") }, 16);
-  setNum(kebabHolder, "paddingLeft", -MENU_X);
-  const kebabMenu = await ensureComponentSet(kit, page, kebabHolder, 0, kebabMenuSpec(kit, { popover }));
-  if (kebabMenu.clipsContent) kebabMenu.clipsContent = false;
-  await previews(kit, controls, 17, kebabMenu, undefined, openMenu(kebabMenu));
-  await scaffold.usage(controls, 18, kebabMenu.name);
+  // is its button's).
+  const kebab = await held(kit, scaffold, kebabMenuSpec(kit, { popover }), -MENU_X);
+  const kebabMenu = kebab.set;
+  await finish(kit, scaffold, kebab.section, kebabMenu, undefined, openMenu(kebabMenu));
 
-  // The Dialog, which nests the Button: after the Popover in the Overlay section, its Content slots made once its set
-  // exists, before its previews.
-  const dialog = await component(kit, page, scaffold, overlay, 4, dialogSpec(kit, { button }), (set) => ensureContent(kit, set), fillDialog);
+  // The Dialog, which nests the Button: its Content slots made once its set exists.
+  const dialog = await component(kit, scaffold, dialogSpec(kit, { button }), { after: (set) => ensureContent(kit, set), fill: fillDialog });
 
-  const input = await scaffold.section(2, "Input");
-  const textField = await component(kit, page, scaffold, input, 1, textFieldSpec(kit));
-  const amountInput = await component(kit, page, scaffold, input, 4, amountInputSpec(kit));
+  const textField = await component(kit, scaffold, textFieldSpec(kit));
+  const amountInput = await component(kit, scaffold, amountInputSpec(kit));
 
-  const data = await scaffold.section(3, "Data");
-  const badge = await component(kit, page, scaffold, data, 1, badgeSpec(kit));
+  const badge = await component(kit, scaffold, badgeSpec(kit));
   // Figure, a leaf the Fund row (and the Summary banner) nest.
-  const figure = await component(kit, page, scaffold, data, 4, figureSpec(kit));
+  const figure = await component(kit, scaffold, figureSpec(kit));
   // The lot table's parts, leaves first: the header (a single component), the row, the table.
-  const lotDetailHeader = await ensureLotDetailHeader(kit, page, data, 7);
-  await previews(kit, data, 8, lotDetailHeader);
-  await scaffold.usage(data, 9, lotDetailHeader.name);
-  const lotDetailRow = await component(kit, page, scaffold, data, 10, lotDetailRowSpec(kit, { amountInput, checkbox }));
-  const lotDetailsTable = await component(
-    kit, page, scaffold, data, 13, lotDetailsTableSpec(kit, { header: lotDetailHeader, row: lotDetailRow }),
-    (set) => ensureLots(kit, set, { header: lotDetailHeader, row: lotDetailRow }),
-    fillTable(lotDetailRow)
-  );
-  const lotDetailTotals = await component(kit, page, scaffold, data, 16, lotDetailTotalsSpec(kit));
-  const detailsRow = await component(
-    kit, page, scaffold, data, 19, detailsRowSpec(kit, { badge }),
-    (set) => ensureLotDetails(kit, set),
-    fillDetails(lotDetailsTable, lotDetailRow, lotDetailTotals)
-  );
-  dropImpactStatusVariants(page);
-  const fundRow = await component(
-    kit, page, scaffold, data, 22, fundRowSpec(kit, { checkbox, amountInput, button, detailsRow, figure }), undefined, fillFundRow
-  );
-  // The fund list's header (a single component), after the Fund row, since its previews hold Fund rows.
-  const fundTableHeader = await ensureFundTableHeader(kit, page, data, 25);
-  await previews(kit, data, 26, fundTableHeader, undefined, fundList(fundTableHeader, fundRow));
-  await scaffold.usage(data, 27, fundTableHeader.name);
-  // The Expandable detail, which the Summary banner nests: built now, placed at the end of the section (past the end, it
-  // lands last; the banner and the bar then take their places before it). Its set doesn't clip its open variants' panels.
-  const expandableDetail = await ensureComponentSet(kit, page, data, 34, expandableDetailSpec(kit, { popover }));
-  if (expandableDetail.clipsContent) expandableDetail.clipsContent = false;
-  await previews(kit, data, 35, expandableDetail, undefined, openDetail(expandableDetail));
-  await scaffold.usage(data, 36, expandableDetail.name);
-  // The Summary banner, which nests Figures, Links and Expandable details, after the fund list's parts.
-  const summaryBanner = await component(kit, page, scaffold, data, 28, summaryBannerSpec(kit, { figure, link, expandableDetail }), undefined, fillBanner);
-  // The Allocation stacked bar, a leaf, at the end of the section.
-  const allocationBar = await component(kit, page, scaffold, data, 31, allocationBarSpec(kit));
+  const lotDetailHeader = await single(kit, scaffold, "Data/Lot detail header", (p, s) => ensureLotDetailHeader(kit, p, s, 1));
+  const lotDetailRow = await component(kit, scaffold, lotDetailRowSpec(kit, { amountInput, checkbox }));
+  const lotDetailsTable = await component(kit, scaffold, lotDetailsTableSpec(kit, { header: lotDetailHeader, row: lotDetailRow }), {
+    after: (set) => ensureLots(kit, set, { header: lotDetailHeader, row: lotDetailRow }),
+    fill: fillTable(lotDetailRow),
+  });
+  const lotDetailTotals = await component(kit, scaffold, lotDetailTotalsSpec(kit));
+  const detailsRow = await component(kit, scaffold, detailsRowSpec(kit, { badge }), {
+    after: (set) => ensureLotDetails(kit, set),
+    fill: fillDetails(lotDetailsTable, lotDetailRow, lotDetailTotals),
+  });
+  for (const p of componentSearchPages(page)) dropImpactStatusVariants(p);
+  const fundRow = await component(kit, scaffold, fundRowSpec(kit, { checkbox, amountInput, button, detailsRow, figure }), { fill: fillFundRow });
+  // The fund list's header (a single component), after the Fund row, since its examples and previews hold Fund rows.
+  const fundTableHeader = await single(kit, scaffold, "Data/Fund table header", (p, s) => ensureFundTableHeader(kit, p, s, 1), (h) => fundList(h, fundRow));
+  // The Expandable detail, which the Summary banner nests. Its set doesn't clip its open variants' panels.
+  const expandableDetail = await component(kit, scaffold, expandableDetailSpec(kit, { popover }), {
+    after: async (set) => {
+      if (set.clipsContent) set.clipsContent = false;
+      return 0;
+    },
+    more: openDetail,
+  });
+  // The Summary banner, which nests Figures, Links and Expandable details.
+  const summaryBanner = await component(kit, scaffold, summaryBannerSpec(kit, { figure, link, expandableDetail }), { fill: fillBanner });
+  const allocationBar = await component(kit, scaffold, allocationBarSpec(kit));
 
-  const feedback = await scaffold.section(4, "Feedback");
-  const notice = await component(kit, page, scaffold, feedback, 1, noticeSpec(kit, { button }), undefined, fillNotice);
-
-  // The coach mark after Notice, in a frame of its own that leaves room on the left for its variants' tips (each tip's
-  // right edge is its beacon's), the set not clipping them.
-  const holder = ensureFrame(feedback, "Set/Feedback/Coach mark", { direction: "HORIZONTAL", align: "MIN", gap: space(kit, "space/0"), padding: space(kit, "space/0") }, 4);
-  setNum(holder, "paddingLeft", -TIP_X);
-  const coachMark = await ensureComponentSet(kit, page, holder, 0, coachMarkSpec(kit, { popover, button }));
-  if (coachMark.clipsContent) coachMark.clipsContent = false;
-  await previews(kit, feedback, 5, coachMark, undefined, openTip(coachMark));
-  await scaffold.usage(feedback, 6, coachMark.name);
+  const notice = await component(kit, scaffold, noticeSpec(kit, { button }), { fill: fillNotice });
+  // The coach mark in a frame of its own that leaves room on the left for its variants' tips (each tip's right edge is its
+  // beacon's).
+  const coach = await held(kit, scaffold, coachMarkSpec(kit, { popover, button }), -TIP_X);
+  const coachMark = coach.set;
+  await finish(kit, scaffold, coach.section, coachMark, undefined, openTip(coachMark));
 
   // The Scenario card, which nests a Badge, a Kebab menu, an Expandable detail (Breakdown), Allocation stacked bars, a
-  // Notice and Buttons: built last, once the Notice exists, at the end of the Data section (after the Expandable detail).
-  // Its Funds slots are made once the set exists, before its previews.
-  const scenarioCard = await component(
-    kit, page, scaffold, data, 37, scenarioCardSpec(kit, { badge, kebabMenu, allocationBar, notice, button, expandableDetail }),
-    (set) => ensureFunds(kit, set)
-  );
+  // Notice and Buttons: built once the Notice exists. Its Funds slots are made once the set exists.
+  const scenarioCard = await component(kit, scaffold, scenarioCardSpec(kit, { badge, kebabMenu, allocationBar, notice, button, expandableDetail }), {
+    after: (set) => ensureFunds(kit, set),
+  });
 
-  // The Processing timeline, a leaf, then the Summary card, whose "what happens next" preview holds a timeline: at the
-  // end of the Data section, after the Scenario card. The card's Content slots are made once its set exists, before its
-  // previews.
-  const processingTimeline = await component(kit, page, scaffold, data, 40, processingTimelineSpec(kit));
-  const summaryCard = await component(kit, page, scaffold, data, 43, summaryCardSpec(kit), (set) => ensureCardContent(kit, set), fillCard(processingTimeline));
-  // The Order fund row (which nests a Figure), then the Order entry (a single component: it nests a Badge and holds Order
-  // fund rows in its slot), after the Summary card.
-  // Its previews are two tables, Review order's and Order submitted's, in frames of their own (orderTables).
-  const orderFundRow = await ensureComponentSet(kit, page, data, 46, orderFundRowSpec(kit, { figure }));
-  await previews(kit, data, 47, orderFundRow, undefined, orderTables(orderFundRow));
-  await scaffold.usage(data, 48, orderFundRow.name);
-  const orderEntry = await ensureOrderEntry(kit, page, data, 49, { row: orderFundRow, badge });
-  await previews(kit, data, 50, orderEntry);
-  await scaffold.usage(data, 51, orderEntry.name);
-  // The Account group (which nests a Radio and a Badge and holds a Fund table header and Fund rows in its slot), after the
-  // Order entry. Its Funds slots are made once the set exists, before its previews.
+  // The Processing timeline, a leaf, then the Summary card, whose "what happens next" preview holds a timeline. The card's
+  // Content slots are made once its set exists.
+  const processingTimeline = await component(kit, scaffold, processingTimelineSpec(kit));
+  const summaryCard = await component(kit, scaffold, summaryCardSpec(kit), { after: (set) => ensureCardContent(kit, set), fill: fillCard(processingTimeline) });
+  // The Order fund row (which nests a Figure): its examples and previews are two tables, Review order's and Order
+  // submitted's (orderTables). Then the Order entry (a single component: it nests a Badge and holds Order fund rows).
+  const orderFundRow = await component(kit, scaffold, orderFundRowSpec(kit, { figure }), { more: orderTables });
+  const orderEntry = await single(kit, scaffold, "Data/Order entry", (p, s) => ensureOrderEntry(kit, p, s, 1, { row: orderFundRow, badge }));
+  // The Account group (which nests a Radio and a Badge and holds a Fund table header and Fund rows in its slot). Its Funds
+  // slots are made once the set exists.
   const accountDeps = { radio, badge, header: fundTableHeader, fundRow };
-  const accountGroup = await component(
-    kit, page, scaffold, data, 52, accountGroupSpec(kit, accountDeps), (set) => ensureAccountFunds(kit, set, accountDeps), fillAccount(fundTableHeader, fundRow)
-  );
+  const accountGroup = await component(kit, scaffold, accountGroupSpec(kit, accountDeps), {
+    after: (set) => ensureAccountFunds(kit, set, accountDeps),
+    fill: fillAccount(fundTableHeader, fundRow),
+  });
 
-  // The Navigation section, last: the shell. Page title nests the Segmented control and the Coach mark; the App header
-  // nests Header links and Top items (whose menus are Popovers); the Section tabs nest Section tabs.
-  const navigation = await scaffold.section(6, "Navigation");
-  const pageTitle = await ensurePageTitle(kit, page, navigation, 1, { segmentedControl, coachMark });
-  await previews(kit, navigation, 2, pageTitle);
-  await scaffold.usage(navigation, 3, pageTitle.name);
-  const headerLink = await component(kit, page, scaffold, navigation, 4, headerLinkSpec(kit));
+  // The shell. Page title nests the Segmented control and the Coach mark; the App header nests Header links and Top items
+  // (whose menus are Popovers); the Section tabs nest Section tabs.
+  const pageTitle = await single(kit, scaffold, "Navigation/Page title", (p, s) => ensurePageTitle(kit, p, s, 1, { segmentedControl, coachMark }));
+  const headerLink = await component(kit, scaffold, headerLinkSpec(kit));
   // The top item's set doesn't clip its open variants' menus.
-  const topItem = await ensureComponentSet(kit, page, navigation, 7, topItemSpec(kit, { popover }));
-  if (topItem.clipsContent) topItem.clipsContent = false;
-  await previews(kit, navigation, 8, topItem, undefined, openNavMenu(topItem));
-  await scaffold.usage(navigation, 9, topItem.name);
-  const appHeader = await ensureAppHeader(kit, page, navigation, 10, { headerLink, topItem });
-  await previews(kit, navigation, 11, appHeader);
-  await scaffold.usage(navigation, 12, appHeader.name);
-  const sectionTab = await component(kit, page, scaffold, navigation, 13, sectionTabSpec(kit));
-  const sectionTabs = await ensureSectionTabs(kit, page, navigation, 16, { sectionTab });
-  await previews(kit, navigation, 17, sectionTabs);
-  await scaffold.usage(navigation, 18, sectionTabs.name);
+  const topItem = await component(kit, scaffold, topItemSpec(kit, { popover }), {
+    after: async (set) => {
+      if (set.clipsContent) set.clipsContent = false;
+      return 0;
+    },
+    more: openNavMenu,
+  });
+  const appHeader = await single(kit, scaffold, "Navigation/App header", (p, s) => ensureAppHeader(kit, p, s, 1, { headerLink, topItem }));
+  const sectionTab = await component(kit, scaffold, sectionTabSpec(kit));
+  const sectionTabs = await single(kit, scaffold, "Navigation/Section tabs", (p, s) => ensureSectionTabs(kit, p, s, 1, { sectionTab }));
 
   return {
     button, checkbox, link, radio, segmentedControl, kebabMenu, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow,
@@ -1054,8 +1232,23 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   };
 }
 
-/** Builds the Components page in place and returns the component sets. */
+/**
+ * Builds the component pages and the Test page in place and returns the component sets. The test frames are drawn once
+ * every component is built, in the pages' order (Foundry's test page keeps them in call order), and before the old
+ * Components page is retired, so each "Previews/<name>" frame still on it is moved, not made again.
+ */
 export async function buildComponents(kit: Kit, page: PageNode): Promise<Library> {
-  const { built } = await buildScaffold(kit, page, content.components, { sections: (scaffold) => sections(kit, page, scaffold) });
+  tests.length = 0;
+  const { built } = await buildScaffold(kit, page, content.components, {
+    sections: async (scaffold) => {
+      const lib = await sections(kit, page, scaffold);
+      for (const name of Object.keys(PAGE_ORDER).reduce<string[]>((all, page) => all.concat(PAGE_ORDER[page]), [])) {
+        const test = tests.find((t) => t.name === name);
+        if (!test) throw new Error(`${name} was built without its test frame`);
+        await test.run();
+      }
+      return lib;
+    },
+  });
   return built;
 }

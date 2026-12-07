@@ -19,7 +19,7 @@ import { FundTableHeader } from "../fund-table-header/fund-table-header";
 import { Radio } from "../radio/radio";
 import { attrs } from "../stories/lots";
 import { withContent } from "../stories/measure";
-import { stacked } from "../stories/stacked";
+import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { AccountGroup } from "./account-group";
 
 const NAME = "Data/Account group";
@@ -161,7 +161,7 @@ export const AllVariants: Story = {
   render: () =>
     withContent(
       variantsTemplate({
-        grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "State"),
+        grid: stackedGrid(angularVariantGrid(def, CONTRACT[NAME]), "State"),
         selector: "cu-account-group",
         className: "cu-variants cu-variants--stacked",
         captionClass: "cu-text-caption",

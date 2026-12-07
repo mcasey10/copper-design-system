@@ -58,23 +58,32 @@
     "fontFamilyVar": "font-family",
     "fontFallback": "system-ui, sans-serif",
     "monoFallback": "ui-monospace, monospace",
-    "textClass": "text-{name}"
+    "textClass": "text-{name}",
+    "containerQueries": { "group": "size", "match": "^container/" }
   },
   "figma": {
-    "plugin": { "name": "Copper", "id": "copper-design-system-local", "commands": [{ "name": "Build library", "command": "library" }] },
+    "plugin": { "name": "Copper", "id": "copper-design-system-local", "nameFile": true, "commands": [{ "name": "Build library", "command": "library" }] },
     "pinModes": { "color": "Patina", "density": "Default" },
-    "pages": ["Cover", "Read me", "Foundations", "Components", "Guidelines"],
-    "redrawnPages": ["Cover", "Read me", "Foundations", "Guidelines"],
-    "componentsPage": "Components"
+    "pages": ["Cover", "Read me", "Foundations", "Controls", "Input", "Data", "Feedback", "Overlay", "Navigation", "Guidelines", "Patterns", "Test"],
+    "redrawnPages": ["Cover", "Read me", "Foundations", "Guidelines", "Patterns"],
+    "componentPages": {
+      "pages": ["Controls", "Input", "Data", "Feedback", "Overlay", "Navigation"],
+      "previous": ["Components"],
+      "layout": "annotated"
+    },
+    "testPage": "Test",
+    "codeSyntax": { "web": true }
   },
   "roles": {
     "surface": "color/surface/page", "panel": "color/surface/page", "accentSubtle": "color/surface/selected",
     "border": "color/border/default", "borderStrong": "color/border/strong",
-    "text": "color/text/primary", "textMuted": "color/text/muted", "accent": "color/text/link", "focus": "color/focus/ring",
+    "text": "color/text/primary", "textMuted": "color/text/muted", "accent": "color/text/link", "onAccent": "color/text/on-solid", "focus": "color/focus/ring",
+    "positive": "color/status/success-icon", "positiveBorder": "color/status/success-icon",
+    "critical": "color/status/critical", "criticalBorder": "color/status/critical",
     "radiusXs": "spacing/radius/xs", "radiusSm": "spacing/radius/sm", "radiusMd": "spacing/radius/md",
     "radiusPill": "spacing/radius/pill",
     "space2xs": "spacing/space/2", "spaceXs": "spacing/space/4", "spaceMd": "spacing/space/8", "spaceLg": "spacing/space/12",
-    "spaceXl": "spacing/space/16", "space2xl": "spacing/space/24", "pagePadding": "spacing/space/40", "barHeight": "size/size/12",
+    "spaceXl": "spacing/space/16", "space2xl": "spacing/space/24", "space3xl": "spacing/space/32", "pagePadding": "spacing/space/40", "barHeight": "size/size/12",
     "textDisplay": "typography/Display", "textTitle": "typography/Title", "textHeading": "typography/Heading",
     "textBody": "typography/Body", "textBodyStrong": "typography/Body-strong", "textLabel": "typography/Label",
     "textCaption": "typography/Caption"

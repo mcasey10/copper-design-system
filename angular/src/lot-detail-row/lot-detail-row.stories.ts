@@ -16,7 +16,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { attrs, GAIN_LOT, HOLD_LOT, LOSS_LOT } from "../stories/lots";
-import { stacked } from "../stories/stacked";
+import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { LotDetailRow } from "./lot-detail-row";
 
 const NAME = "Data/Lot detail row";
@@ -88,7 +88,7 @@ export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: () =>
     variantsTemplate({
-      grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Lot detail row"),
+      grid: stackedGrid(angularVariantGrid(def, CONTRACT[NAME]), "Lot detail row"),
       selector: "tbody[cu-lot-detail-row]",
       inputs: (props) => ({ ...props, sharesOwned: GAIN_LOT.sharesOwned, totalCost: GAIN_LOT.totalCost, estProceeds: GAIN_LOT.estProceeds, dateAcquired: GAIN_LOT.dateAcquired }),
       className: "cu-variants cu-variants--stacked",

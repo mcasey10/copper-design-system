@@ -22,7 +22,7 @@ import { FundTableHeader } from "../fund-table-header/fund-table-header";
 import { breakdownSpans } from "../stories/breakdown";
 import { attrs } from "../stories/lots";
 import { withContent } from "../stories/measure";
-import { stacked } from "../stories/stacked";
+import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { SummaryBanner } from "./summary-banner";
 
 const NAME = "Data/Summary banner";
@@ -105,7 +105,7 @@ export const AllVariants: Story = {
   render: () =>
     withContent(
       variantsTemplate({
-        grid: stacked(angularVariantGrid(def, CONTRACT[NAME]), "Summary banner"),
+        grid: stackedGrid(angularVariantGrid(def, CONTRACT[NAME]), "Summary banner"),
         selector: "cu-summary-banner",
         inputs: (props) => ({ ...props }),
         className: "cu-variants cu-variants--stacked",
