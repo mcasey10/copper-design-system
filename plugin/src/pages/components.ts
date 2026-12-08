@@ -2,8 +2,9 @@
 // figma.componentPages), drawn on Foundry's scaffold (@mcasey10/foundry/plugin/library/pages/components.ts): each page's
 // frame and header, and a section per component, its title the name's last part and its description the component's one
 // sentence (content/figma.ts). Copper builds each component into its section, in the page's order (PAGE_ORDER): the set (or
-// its single component, or the frame that holds it), then Foundry's header card (category, status, built from — read
-// from the build —, variants, summary, use and don't, the guidance link), then its examples row (named instances in
+// its single component, or the frame that holds it), then Foundry's guidance column (four cards: Description with the
+// category, status and built from — read from the build —, Definition, Usage guidance and In code, from
+// definitions/docs.ts), then its examples row (named instances in
 // Patina at the Default density: the pilot components' EXAMPLES, named as their annotations point at them, and for every
 // other component the instances of one preview row under the same names), then its annotation block (only the four
 // components whose documentation entry has annotations). Nothing here is deleted and redrawn: the sections, the sets,
@@ -1067,8 +1068,9 @@ function sectionOf(scaffold: ComponentsScaffold, name: string): Promise<FrameNod
 }
 
 /**
- * The rest of a component's section, once it's built: Foundry's header card (2), its examples row (3) and its
- * annotation block (4, removed for a component without annotations); and its test frame, queued.
+ * The rest of a component's section, once it's built: Foundry's guidance column (2: the four cards, under
+ * figma.guidanceColumn "cards"), its examples row (3) and its annotation block (4, removed for a component without
+ * annotations); and its test frame, queued.
  */
 async function finish(kit: Kit, scaffold: ComponentsScaffold, section: FrameNode, main: ComponentSetNode | ComponentNode, fill?: Fill, more?: More) {
   await scaffold.header(section, 2, main.name);

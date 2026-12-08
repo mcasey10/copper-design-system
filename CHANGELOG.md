@@ -417,6 +417,17 @@ and versions follow [Semantic Versioning](https://semver.org/).
   syntax, and the build's console and notification name the file.
 - Four container widths in the Size collection, `container/480`, `container/560`, `container/640` and `container/900`,
   so `check:css` reads every `@container` condition against them; each condition's comment names its token.
+- On Foundry 0.1.0-pre.11, the component pages take its new layouts. Each component sits in a Figma section of its
+  own (its set moved in, never recreated), and the page's frame holds its heading ("Data — Contents"), its intro and
+  a contents list linking to each section. A component's guidance is four cards, Description, Definition, Usage
+  guidance and In code, on `surface/raised` (the new `card` role). The Fund row's and Summary banner's sets stack in
+  one column; every set is labeled with its variant values, columns above and rows to the left. The annotation block
+  sets its key settings, accessibility and wording in a column of their own, and the Scenario card's gains six side
+  markers down its example's left side. The page list is grouped, with dividers and two label pages, ❖ COMPONENTS
+  and ❖ GUIDANCE.
+- The cover's title block is 800 wide with the tagline wrapped at it, and a scaled copy of the Scenario card sits at
+  its right with three callouts: Fund detail rows, Tax summary and Asset mix bar graphs (`COVER_CALLOUTS` in
+  `content/figma.ts`).
 
 ### Changed
 
@@ -430,3 +441,5 @@ and versions follow [Semantic Versioning](https://semver.org/).
   page walk before the checks (`f65909c`) is dropped: nothing was unread, the ids differed by route.
 - The stacked "All variants" stories use Foundry's `stackedGrid` (the same rows); `angular/src/stories/stacked.ts` is
   removed.
+- The library checks that read instances skip the cover's copy of the Scenario card, as they skip a "Don't"
+  example: the copy is scaled, so its sizes aren't the library's.

@@ -322,21 +322,30 @@ const PLACED: Record<string, PlacedInstance[]> = {
   "Data/Account group": [], "Navigation/Top item": [], "Navigation/Section tab": [],
 };
 
+/** True if a node sits inside `cover` (the cover's frame), the frame itself included. */
+function insideCover(node: BaseNode, cover: FrameNode | undefined): boolean {
+  if (!cover) return false;
+  for (let n: BaseNode | null = node; n && n.type !== "PAGE"; n = n.parent) if (n.id === cover.id) return true;
+  return false;
+}
+
 /**
  * Lists the instances rows 11 to 28 read, on every page, each with its main component read from the instance itself
  * (getMainComponentAsync, as dynamic-page requires). Nothing is keyed by a node's id: in the build that places rows in an
  * instance's slot, the slot's children and a page search give the same rows different ids (a real Figma probe), so
  * each row reads every main where it walks the node. Instances inside an annotation block's "Don't" frame are a
- * deliberate misuse and are skipped (Foundry's isDontExample). The plugin's last step before Foundry runs the rows.
+ * deliberate misuse and are skipped (Foundry's isDontExample), and so are those inside `cover`, the cover's frame: its
+ * copy of the Scenario card is scaled, so every size in it is the copy's scale, not the library's. The plugin's last step
+ * before Foundry runs the rows.
  */
-export async function readInstances(pages: readonly PageNode[]): Promise<void> {
+export async function readInstances(pages: readonly PageNode[], cover?: FrameNode): Promise<void> {
   BUTTON_STROKES.length = 0;
   for (const list of Object.values(PLACED)) list.length = 0;
   const means = new Map<string, boolean>();
   for (const page of pages) {
     await page.loadAsync();
     for (const instance of page.findAllWithCriteria({ types: ["INSTANCE"] })) {
-      if (isDontExample(instance)) continue;
+      if (isDontExample(instance) || insideCover(instance, cover)) continue;
       let main: ComponentNode | null = null;
       try {
         main = await instance.getMainComponentAsync();

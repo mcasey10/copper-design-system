@@ -1,5 +1,5 @@
 // Copper's words on its Figma pages: the Cover, Read me, Foundations, the component pages (one per category, with
-// their header cards, examples rows and annotation blocks, and the Test page), Guidelines and Patterns. The plugin
+// their contents, guidance cards, examples rows and annotation blocks, and the Test page), Guidelines and Patterns. The plugin
 // (plugin/src/main.ts) passes them to Foundry's page builders; the name, tagline and version come from
 // foundry.config.json's designSystem and package.json. What the pages draw with is the config's roles, and what they
 // show comes from tokens/tokens.json, definitions/components.ts and definitions/docs.ts. Every sample here is fictional.
@@ -115,12 +115,10 @@ const content = {
         "is underlined text; Checkbox is a 16px box and Radio a 16px circle in both densities; Link is underlined text " +
         "that hugs its line, in a sentence or a small label line. Segmented control (Size × Selected × State) is two " +
         "options in a pill, the mode toggle at md and a setting's toggle at sm. Kebab menu (Expanded × State) is a " +
-        "three-dot button that opens a 160-wide Popover of actions; edit its items in the menu's slot on the instance. " +
-        "Each header card lists the component's variants.",
+        "three-dot button that opens a 160-wide Popover of actions; edit its items in the menu's slot on the instance.",
       Input:
         "Text field and Amount input, the fields the user types into. An error is a critical border with Helper as " +
-        "the message. Height, side padding and gaps follow the Density mode; the width doesn't. Each header card lists " +
-        "the component's variants.",
+        "the message. Height, side padding and gaps follow the Density mode; the width doesn't.",
       Data:
         "Badge, Figure, the lot table (Lot detail header, Lot detail row, Lot details table, Lot detail totals), Details " +
         "row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, " +
@@ -152,8 +150,7 @@ const content = {
         "Expanded × Read only × State) is one account in a list of accounts: a band with its radio, name, masked " +
         "number, an optional badge (exposed), its mix, its balance and a chevron (Show chevron), over its funds (a slot " +
         "of a Fund table header and Fund rows, shown when open); stack one per account. " +
-        "The rows' heights and paddings follow the Density mode; their column widths don't. Each header card lists the " +
-        "component's variants.",
+        "The rows' heights and paddings follow the Density mode; their column widths don't.",
       Feedback:
         "Notice and Coach mark. Notice is a message about the page or the task. Tone (warning / neutral / success) sets " +
         "the surface, the bar or border and the icon, the warning sign, the information sign or a check in a ring, never " +
@@ -161,8 +158,7 @@ const content = {
         "or the text says what it is about. The action is a link Button, exposed, so its words are set on the notice. It " +
         "fills the width it's given and its text wraps. Coach mark (Expanded × State) is a beacon beside a control that " +
         "opens a tip about it: a Popover below the beacon, outside its 24px box, with the tip's words and Got it; edit " +
-        "the words in the tip's slot on the instance. Both are the same in both densities. Each header card lists the " +
-        "component's variants.",
+        "the words in the tip's slot on the instance. Both are the same in both densities.",
       Overlay:
         "Popover, the surface that pops up from a control: 320 wide (a Kebab menu's 160), with an edge and the popover " +
         "shadow, its content a slot. Show accent draws the beacon-colored bar across its top, as the coach mark's tip " +
@@ -179,14 +175,38 @@ const content = {
         "the instance). Section tabs is the second row of navigation, 1375 wide, its Section tabs (Selected × State) exposed: " +
         "set each tab's words and which is selected on the instance. The current item is marked by bold words and a 2px line " +
         "(ink in the top row, the accent for a section tab), never color alone; under the pointer, every navigation item " +
-        "shows an underline. The library's words are placeholders. All are the same in both densities. Each header card " +
-        "lists the component's variants.",
+        "shows an underline. The library's words are placeholders. All are the same in both densities.",
     },
     usage: { use: "Use when", dont: "Don't use when", guidance: "Full guidance" },
     // The annotated layout's words, as approved in review.
     statuses: ["Ready", "New", "Deprecated"],
     header: { category: "Category", status: "Status", builtFrom: "Built from", variants: "Variants", summary: "Summary", none: "none" },
     examples: { caption: "Examples" },
+    // Each component page's frame: its heading, then the page's intro (pages, above) and the contents, a link to each
+    // component's section with its one sentence.
+    contents: { heading: "{category} — Contents" },
+    // The guidance column's four cards: Description, Definition (from each entry's definition in definitions/docs.ts),
+    // Usage guidance and In code (its code lines).
+    cards: {
+      description: "Description",
+      definition: "Definition",
+      usage: "Usage guidance",
+      code: "In code",
+      category: "Category",
+      status: "Status",
+      builtFrom: "Built from",
+      variants: "Variants",
+      properties: "Properties",
+      parts: "Parts",
+      behavior: "Behavior",
+      layout: "Layout",
+      use: "Use when",
+      dont: "Don't use when",
+      related: "Related",
+      storybook: "Storybook",
+      none: "none",
+      propertyTypes: { TEXT: "Text", BOOLEAN: "Boolean", INSTANCE_SWAP: "Instance", SLOT: "Slot" },
+    },
     annotations: { title: "Annotations", settings: "Key settings", accessibility: "Accessibility", wording: "Wording", do: "Do", dont: "Don't" },
     test: {
       description:
@@ -312,13 +332,24 @@ const content = {
     width: 1920,
     height: 960,
     padding: 96,
-    titleWidth: 1200,
+    // Narrow enough to leave the Scenario card and its callouts their room at the right (plugin/src/main.ts).
+    titleWidth: 800,
     pinModes: { color: "Patina" },
     eyebrow: { text: "TOKENS · THEMES · COMPONENTS", size: 28, style: "Semi Bold", letterSpacing: 12 },
     name: { size: 200, style: "Bold" },
-    tagline: { size: 44, style: "Regular", breakAfter: "screens," },
+    tagline: { size: 44, style: "Regular", wrap: true },
     version: { text: ({ version }) => `Version ${version}`, size: 28, style: "Medium" },
   },
 } satisfies FigmaContent;
 
 export default content;
+
+/**
+ * The cover's callouts, top to bottom: each names a layer of the Scenario card placed on the cover (plugin/src/main.ts),
+ * a label in a designer's words for someone who doesn't know the card yet, and a line saying what the eye sees there.
+ */
+export const COVER_CALLOUTS: { layer: string; label: string; line: string }[] = [
+  { layer: "Funds", label: "Fund detail rows", line: "Symbol over name, figures aligned right" },
+  { layer: "Tax summary", label: "Tax summary", line: "Signed line items, with the total in bold" },
+  { layer: "Asset mix", label: "Asset mix bar graphs", line: "Current, target and after-sale mixes" },
+];

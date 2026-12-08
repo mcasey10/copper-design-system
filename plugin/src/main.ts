@@ -20,11 +20,12 @@ import { runPlugin } from "@mcasey10/foundry/plugin/main";
 import type { PluginSetup, LibraryPage } from "@mcasey10/foundry/plugin/core/setup";
 import { buildGuidelines } from "@mcasey10/foundry/plugin/library/pages/guidelines";
 import { buildReadme } from "@mcasey10/foundry/plugin/library/pages/readme";
-import { buildCover } from "@mcasey10/foundry/plugin/library/pages/cover";
+import { buildCover, placeScaled, callouts } from "@mcasey10/foundry/plugin/library/pages/cover";
+import type { Kit } from "@mcasey10/foundry/plugin/core/helpers";
 import { designSystem, tokens as tokenModel, figma as figmaConfig, roles, targets, css } from "../../foundry.config.json";
 import tokens from "../../tokens/tokens.json";
 import { version } from "../../package.json";
-import content from "../../content/figma";
+import content, { COVER_CALLOUTS } from "../../content/figma";
 import { COMPONENTS, componentDef, propertyDef, variantCount } from "../../definitions/components";
 import { COMPONENT_DOCS, docFor } from "../../definitions/docs";
 import { buildComponents, type Library } from "./pages/components";
@@ -35,6 +36,34 @@ import { describe } from "./docs";
 
 /** The component sets, which the component pages build and the pages after them show. */
 let lib: Library;
+
+/**
+ * The cover's picture: a copy of the Scenario card's "System recommendation" example (from its examples row on the Data
+ * page, so it holds the example's funds and words), scaled to the cover's height less 80 above and below and placed 96
+ * from the right edge (Foundry's placeScaled: the copy stays linked to its main), with a callout on each of three of its
+ * parts (COVER_CALLOUTS, in content/figma.ts). The cover is drawn again on every build, so the copy is always fresh.
+ */
+async function montage(kit: Kit, root: FrameNode) {
+  const data = figma.root.children.find((p) => p.name === "Data");
+  if (!data) return;
+  await data.loadAsync();
+  const inExamples = (n: BaseNode) => {
+    for (let p = n.parent; p; p = p.parent) if (p.name.startsWith("Examples/")) return true;
+    return false;
+  };
+  let source: InstanceNode | undefined;
+  for (const n of data.findAll((x) => x.type === "INSTANCE" && x.name === "System recommendation") as InstanceNode[]) {
+    const main = await n.getMainComponentAsync();
+    if (main?.parent?.name === "Data/Scenario card" && inExamples(n)) {
+      source = n;
+      break;
+    }
+  }
+  if (!source) return;
+  const copy = source.clone();
+  placeScaled(root, copy, { right: 96, vpad: 80 });
+  await callouts(kit, root, copy, COVER_CALLOUTS);
+}
 
 const LIBRARY_PAGES: LibraryPage[] = [
   // The first component page's step builds every component page and the Test page (Foundry's scaffold).
@@ -53,12 +82,13 @@ const LIBRARY_PAGES: LibraryPage[] = [
   { page: "Read me", build: (kit, page) => buildReadme(kit, page, content.readme) },
   // The last page built, so its step also lists the instances the check rows read on every page, each with its main
   // component read from the instance itself (getMainComponentAsync), and every Button instance's stroke (check row 11).
+  // The cover's scaled copy of the Scenario card is left out of those rows: its sizes are the copy's scale.
   {
     page: "Cover",
     focus: true,
     build: async (kit, page) => {
-      const cover = await buildCover(kit, page, content.cover);
-      await readInstances(figma.root.children);
+      const cover = await buildCover(kit, page, content.cover, { montage });
+      await readInstances(figma.root.children, cover);
       return cover;
     },
   },

@@ -420,6 +420,14 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
         { path: ["Header", "Badge"], note: "So the user knows how a scenario was made, the badge says System recommendation with its priority, or Custom." },
         { path: ["Header", "Kebab menu"], note: "When the user wants another version or none, Duplicate and Delete wait in the menu, out of the way." },
       ],
+      sideMarkers: [
+        { path: ["Tax summary", "Breakdown", "Trigger"], note: "When the user asks how the tax was reached, Breakdown opens the lines behind it, ending with the effective rate." },
+        { path: ["Asset mix", "Bars"], note: "To show the sale's effect at a glance, the current, target and after-sale mixes stack as bars, the target lighter." },
+        { path: ["Asset mix", "Table", "Columns"], note: "Because the table repeats the bars in figures, each heading carries its legend dot; the words keep the text color." },
+        { path: ["Asset mix", "Table", "Gap to target"], note: "The gap to target is what's left to rebalance, so it carries its sign and is colored only when it isn't zero." },
+        { path: ["Narrative", "Notice"], note: "Figures alone don't say why this scenario: a neutral Notice gives the reasoning in plain words, with no title." },
+        { path: ["Actions"], note: "When the user is ready, Review order (primary) moves on; Edit scenario (secondary) changes the scenario first." },
+      ],
       settings: [
         { property: "Mode", note: "Automated: the system's recommendation, badged with its priority. Manual: one the user made, badged Custom." },
         { property: "Funds", note: "One row per fund the scenario sells; edit the rows' figures on the instance." },

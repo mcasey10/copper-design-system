@@ -72,10 +72,22 @@
       "layout": "annotated"
     },
     "testPage": "Test",
-    "codeSyntax": { "web": true }
+    "codeSyntax": { "web": true },
+    "componentSections": true,
+    "guidanceColumn": "cards",
+    "annotationLayout": "two-column",
+    "stackSetsWiderThan": 1440,
+    "variantLabels": true,
+    "pageGroups": [
+      { "pages": ["Cover", "Read me"] },
+      { "pages": ["Foundations"] },
+      { "label": "Components", "pages": ["Controls", "Input", "Data", "Feedback", "Overlay", "Navigation"] },
+      { "label": "Guidance", "pages": ["Guidelines", "Patterns"] },
+      { "pages": ["Test"] }
+    ]
   },
   "roles": {
-    "surface": "color/surface/page", "panel": "color/surface/page", "accentSubtle": "color/surface/selected",
+    "surface": "color/surface/page", "panel": "color/surface/page", "card": "color/surface/raised", "accentSubtle": "color/surface/selected",
     "border": "color/border/default", "borderStrong": "color/border/strong",
     "text": "color/text/primary", "textMuted": "color/text/muted", "accent": "color/text/link", "onAccent": "color/text/on-solid", "focus": "color/focus/ring",
     "positive": "color/status/success-icon", "positiveBorder": "color/status/success-icon",
