@@ -14,7 +14,8 @@
 // The preview rows (three rows of instances, each in another combination of theme and density, the frame's Color and
 // Density modes set) are on the Test page, one "Test/<name>" frame per component in the pages' order: the frame each
 // component had under its set ("Previews/<name>"), moved and renamed, so its instances stay linked. Examples and preview
-// instances are reset (Foundry's resetInstance) before their properties are written, so a rebuild leaves each one
+// instances, the extra ones a preview row adds (More) included, are reset (Foundry's resetInstance) before their
+// properties are written, so a rebuild leaves each one
 // exactly as written here. A set whose slots are made once it exists is laid out again when any were made (Foundry's
 // relayoutVariants), so a first build leaves no variant over the row below it.
 // What follows describes the previews (the same instances the examples rows reuse) and the build order. It was written
@@ -461,6 +462,7 @@ const orderTables = (row: ComponentSetNode): More => async (kit, items, from) =>
     const placed: InstanceNode[] = [];
     for (const [i, r] of ORDER_TABLE_ROWS.entries()) {
       const inst = await ensureInstance(rows, r.name, variantOf(row, { Kind: r.kind }), i);
+      resetInstance(inst);
       setProps(inst, orderRowValues(r.kind, r.fund, table.estTax));
       if (r.kind === "row" && r.fund !== undefined) {
         const value = orderEntries()[0].rows[r.fund].gainLoss;
@@ -747,16 +749,23 @@ const fillDetails = (tableSet: ComponentSetNode, row: ComponentSetNode, totalsSe
   prune(slot, placed);
 };
 
-/** More instances in a preview row after the set's own: added at `from` in the row's "Instances" frame. */
+/**
+ * More instances in a preview row after the set's own: added at `from` in the row's "Instances" frame. Each instance a
+ * builder places is reset (resetInstance) before its properties and words are written, as the row's own are, so a
+ * rebuild leaves it exactly as written here; a reset keeps what its slots hold.
+ */
 type More = (kit: Kit, items: FrameNode, from: number) => Promise<SceneNode[]>;
 
 /** The Fund table header over an automated and an active Fund row, with no gap, as a fund list shows them. */
 const fundList = (header: ComponentNode, fundRow: ComponentSetNode): More => async (kit, items, from) => {
   const list = ensureFrame(items, "Fund list", { gap: space(kit, "space/0") }, from);
-  const parts: SceneNode[] = [await ensureInstance(list, header.name, header, 0)];
+  const head = await ensureInstance(list, header.name, header, 0);
+  resetInstance(head);
+  const parts: SceneNode[] = [head];
   for (const [i, mode] of ["automated", "active"].entries()) {
     const variant = variantOf(fundRow, { Mode: mode });
     const row = await ensureInstance(list, variant.name, variant, i + 1);
+    resetInstance(row);
     setProps(row, fundRowValues({ Mode: mode }));
     await fillFundRow(row, { Mode: mode });
     parts.push(row);
@@ -775,6 +784,7 @@ const openTip = (coachMark: ComponentSetNode): More => async (kit, items, from) 
   const frame = ensureFrame(items, "Open tip", { direction: "HORIZONTAL", align: "MIN", gap: zero, padding: zero }, from);
   const variant = variantOf(coachMark, { Expanded: "true", State: "default" });
   const instance = await ensureInstance(frame, variant.name, variant, 0);
+  resetInstance(instance);
   prune(frame, [instance]);
   const tip = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Tip") as InstanceNode | null;
   const slot = tip ? popoverSlot(tip) : null;
@@ -800,6 +810,7 @@ const openMenu = (kebab: ComponentSetNode): More => async (kit, items, from) => 
   for (const [i, state] of ["default", "hover", "focus"].entries()) {
     const variant = variantOf(kebab, { Expanded: "true", State: state });
     const instance = await ensureInstance(frame, variant.name, variant, i);
+    resetInstance(instance);
     const menu = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Menu") as InstanceNode | null;
     // The words only: the items' frames and looks are the main's.
     for (const [j, words] of SCENARIO_MENU.items.entries()) {
@@ -827,6 +838,7 @@ const openDetail = (detail: ComponentSetNode): More => async (kit, items, from) 
   const frame = ensureFrame(items, "Open detail", { direction: "HORIZONTAL", align: "MIN", gap: zero, padding: zero }, from);
   const variant = variantOf(detail, { Expanded: "true", State: "default" });
   const instance = await ensureInstance(frame, variant.name, variant, 0);
+  resetInstance(instance);
   setProps(instance, { Label: "Breakdown" });
   prune(frame, [instance]);
   const panel = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Panel") as InstanceNode | null;
@@ -852,6 +864,7 @@ const openNavMenu = (topItem: ComponentSetNode): More => async (kit, items, from
   for (const [i, state] of ["default", "hover", "focus"].entries()) {
     const variant = variantOf(topItem, { Current: "false", Expanded: "true", State: state });
     const instance = await ensureInstance(frame, variant.name, variant, i);
+    resetInstance(instance);
     setProps(instance, { Label: TOP_ITEMS[1] });
     const menu = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Menu") as InstanceNode | null;
     tallest = Math.max(tallest, NAV_MENU_Y + (menu ? menu.height : 0) - instance.height);

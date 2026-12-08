@@ -441,5 +441,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   page walk before the checks (`f65909c`) is dropped: nothing was unread, the ids differed by route.
 - The stacked "All variants" stories use Foundry's `stackedGrid` (the same rows); `angular/src/stories/stacked.ts` is
   removed.
+- The instances a preview row adds after its own (the fund list, the open tip, menus and detail, the order tables) are
+  reset before they're written too, so a rebuild clears any override left on them.
 - The library checks that read instances skip the cover's copy of the Scenario card, as they skip a "Don't"
   example: the copy is scaled, so its sizes aren't the library's.
