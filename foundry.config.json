@@ -84,7 +84,8 @@
       { "label": "Components", "pages": ["Controls", "Input", "Data", "Feedback", "Overlay", "Navigation"] },
       { "label": "Guidance", "pages": ["Guidelines", "Patterns"] },
       { "pages": ["Test"] }
-    ]
+    ],
+    "guidance": "sections"
   },
   "roles": {
     "surface": "color/surface/page", "panel": "color/surface/page", "card": "color/surface/raised", "accentSubtle": "color/surface/selected",

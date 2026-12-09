@@ -18,7 +18,9 @@
 
 import { runPlugin } from "@mcasey10/foundry/plugin/main";
 import type { PluginSetup, LibraryPage } from "@mcasey10/foundry/plugin/core/setup";
-import { buildGuidelines } from "@mcasey10/foundry/plugin/library/pages/guidelines";
+import { buildGuidelines, type GuidelinesScaffold } from "@mcasey10/foundry/plugin/library/pages/guidelines";
+import { bindFill } from "@mcasey10/foundry/plugin/core/helpers";
+import { roleVar } from "@mcasey10/foundry/plugin/core/roles";
 import { buildReadme } from "@mcasey10/foundry/plugin/library/pages/readme";
 import { buildCover, placeScaled, callouts } from "@mcasey10/foundry/plugin/library/pages/cover";
 import type { Kit } from "@mcasey10/foundry/plugin/core/helpers";
@@ -28,6 +30,7 @@ import { version } from "../../package.json";
 import content, { COVER_CALLOUTS } from "../../content/figma";
 import { COMPONENTS, componentDef, propertyDef, variantCount } from "../../definitions/components";
 import { COMPONENT_DOCS, docFor } from "../../definitions/docs";
+import { GUIDELINES } from "../../definitions/guidelines";
 import { buildComponents, type Library } from "./pages/components";
 import { buildFoundations } from "./pages/foundations";
 import { buildPatterns } from "./pages/patterns";
@@ -65,6 +68,21 @@ async function montage(kit: Kit, root: FrameNode) {
   await callouts(kit, root, copy, COVER_CALLOUTS);
 }
 
+/**
+ * The Guidelines page's sections (definitions/guidelines.ts GUIDELINES): Foundry's section panel with the name, its text
+ * the rules, one line each, made bullet lines (layer "Rules") in the text color.
+ */
+async function guidelineSections(kit: Kit, scaffold: GuidelinesScaffold) {
+  for (const g of GUIDELINES) {
+    const section = await scaffold.section({ name: g.name, summary: g.rules.join("\n") });
+    const rules = section.children[section.children.length - 1];
+    if (rules?.type !== "TEXT") continue;
+    rules.name = "Rules";
+    bindFill(rules, roleVar(kit, "text"));
+    rules.setRangeListOptions(0, rules.characters.length, { type: "UNORDERED" });
+  }
+}
+
 const LIBRARY_PAGES: LibraryPage[] = [
   // The first component page's step builds every component page and the Test page (Foundry's scaffold).
   {
@@ -75,9 +93,9 @@ const LIBRARY_PAGES: LibraryPage[] = [
     },
   },
   { page: "Foundations", build: (kit, page) => buildFoundations(kit, page, lib) },
-  // Only "Component usage": each component's documentation link opens its entry there, until Copper's Storybook is
-  // published.
-  { page: "Guidelines", build: (kit, page) => buildGuidelines(kit, page, content.guidelines, { icons: new Map(), sections: async () => {} }) },
+  // The rules that hold across every component; each component's own guidance is in its section on its category page
+  // (figma.guidance "sections"), where its documentation link points until Copper's Storybook is published.
+  { page: "Guidelines", build: (kit, page) => buildGuidelines(kit, page, content.guidelines, { icons: new Map(), sections: (s) => guidelineSections(kit, s) }) },
   { page: "Patterns", build: (kit, page) => buildPatterns(kit, page, lib) },
   { page: "Read me", build: (kit, page) => buildReadme(kit, page, content.readme) },
   // The last page built, so its step also lists the instances the check rows read on every page, each with its main

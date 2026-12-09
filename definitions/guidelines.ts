@@ -1,10 +1,56 @@
-// Copper's patterns: how its components go together on a screen. Plain data, drawn on the Figma library's Patterns
-// page by the plugin (plugin/src/pages/patterns.ts builds each composition from the library's own components; Foundry's
-// Patterns scaffold draws the words and the numbered notes). Each step's label sits above its region of the composition,
-// and its note beside it, by number. The format (the type) is Foundry's (@mcasey10/foundry/format/guidelines.ts),
-// imported for its type only. The words are as approved in review.
+// Copper's guidelines and patterns, as plain data.
+//   • GUIDELINES — the rules that hold across every component, drawn on the Figma library's Guidelines page by the
+//     plugin (plugin/src/main.ts): each section's name, then its rules as bullet lines. Each rule is one Copper already
+//     states for more than one component or for the whole file; a component's own guidance is in its section.
+//   • PATTERNS — how the components go together on a screen, drawn on the Patterns page by the plugin
+//     (plugin/src/pages/patterns.ts builds each composition from the library's own components; Foundry's Patterns
+//     scaffold draws the words and the numbered notes). Each step's label sits above its region of the composition, and
+//     its note beside it, by number. The format (the type) is Foundry's (@mcasey10/foundry/format/guidelines.ts),
+//     imported for its type only.
+// The words are as approved in review.
 
 import type { PatternDoc } from "@mcasey10/foundry/format/guidelines";
+
+/** One section of the Guidelines page: its name and its rules, one sentence or two each. */
+export interface GuidelineSection {
+  name: string;
+  rules: string[];
+}
+
+/** The Guidelines page's sections, in its order. */
+export const GUIDELINES: GuidelineSection[] = [
+  {
+    name: "Color and meaning",
+    rules: [
+      "Never rely on color alone: a gain, a loss, a status or a direction also carries a sign, an icon or a label.",
+      "Use the semantic Color variables in designs, never the primitives.",
+      "text/muted goes on white surfaces only; text/muted-on-tint on any tinted surface.",
+    ],
+  },
+  {
+    name: "Figures",
+    rules: [
+      "A figure not yet known shows a dash (—), never $0.00; per-fund tax in an IRA shows N/A.",
+      "Every gain, loss, impact and gap carries its sign (+ or −) as well as its color.",
+      "Figures are right-aligned in tabular figures and never truncated.",
+    ],
+  },
+  {
+    name: "Words",
+    rules: [
+      "Labels in sentence case; the Eyebrow and Badge styles set the capitals.",
+      "An account number is masked to its last four digits after an ellipsis: ...4782.",
+      "Actions start with a verb: Edit scenario, Review order.",
+    ],
+  },
+  {
+    name: "When room runs out",
+    rules: [
+      "Names shorten with an ellipsis (a fund name, a scenario name, an account name); figures and masked numbers never do.",
+      "Rows keep their column widths; a narrower container scrolls.",
+    ],
+  },
+];
 
 /** The patterns, in the page's order. */
 export const PATTERNS: PatternDoc[] = [

@@ -1,7 +1,12 @@
 // Documentation registry: the one table for every published component's documentation. Plain data, shared by the
 // Figma plugin (descriptions, documentation links, usage notes) and the Storybook Docs pages.
 //   • description — exactly one sentence: the component's Figma description.
-//   • details — variants, properties and rules, shown in the component's usage note on the Components page.
+//   • details — variants, properties and rules in one paragraph: the Storybook Docs page's details.
+//   • definition — the Figma library's Definition card: a note for a variant value or a property, a line under the
+//     variants, and the parts, behavior and layout as lines. The card lists every variant value and property from
+//     definitions/components.ts; check:docs fails if a note names one that doesn't exist. Every sentence of details
+//     appears here or in code, word for word where it reads well.
+//   • code — the In code card's lines: what only a developer needs.
 //   • use / dont — "Use when" / "Don't use when", shown in the usage note and in the component's own entry under
 //     Guidelines › Component usage.
 //   • related — the Guidelines sections and Patterns with rules that apply to it. Copper has none yet.
@@ -34,6 +39,10 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the user goes to another page, or the words sit in a sentence or a small label line (use a Link), or the action " +
       "needs an icon to be understood (Copper has no icons yet).",
     related: [],
+    definition: {
+      variantNotes: { Kind: { link: "Text only, looks the same at both sizes, and is underlined in every state." } },
+      layout: ["Height and side padding follow the Density mode."],
+    },
   },
   "Controls/Link": {
     description: "Underlined text that goes to a page or does something, in a sentence or a small label line.",
@@ -48,6 +57,13 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "it is an action in a row or a control's own action, such as Edit or a notice's action (use Button's link kind, " +
       "with its 24px target), or the main action of an area (use a primary Button).",
     related: [],
+    definition: {
+      variantNotes: { Size: { md: "14px (Body-link), for body text.", sm: "12px (Label-link), for banners and small label lines." } },
+      variantFoot: "No stroke and no disabled state: don't show a link that can't be used.",
+      behavior: ["Always underlined, so never told by color alone."],
+      layout: ["It hugs its line, so it adds no height to the line it sits in; its focus ring sits outside it.", "The same in both densities."],
+    },
+    code: ["A native link when it has an address, and a button that reports press when it does something, such as opening a dialog."],
   },
   "Controls/Radio": {
     description: "One option of a group, of which the user selects exactly one.",
@@ -62,6 +78,16 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the user may pick several options or none (use Checkboxes), there are many options (use a list the user can " +
       "search), or picking one starts an action at once (use buttons).",
     related: [],
+    definition: {
+      variantNotes: {
+        Checked: { true: "An accent ring with an accent dot, so its center is never mistaken for an empty one." },
+        State: { disabled: "Exempt from contrast, as every disabled control." },
+      },
+      parts: ["A 16px circle with a 2px ring.", "The label is Body-medium."],
+      behavior: ["The group is the parent's: its options sit together under their question, and the parent checks one."],
+      layout: ["One size in both densities."],
+    },
+    code: ["Without Show label, the label is still the radio's accessible name."],
   },
   "Controls/Segmented control": {
     description: "Two options side by side in a pill, of which exactly one is selected, such as Automated and Manual.",
@@ -78,6 +104,18 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "there are more than two options or the choice needs explaining first (use Radios), or choosing starts an action " +
       "(use buttons).",
     related: [],
+    definition: {
+      variantNotes: {
+        Size: {
+          md: "The mode toggle: 32-tall segments in a 1.5px border, with the automated (a lightning bolt) and manual (a pencil) icons, 6 from their labels.",
+          sm: "A setting's toggle, such as the optimization priority: 28-tall segments in a 1px border, no icons (Show icons does nothing there).",
+        },
+      },
+      parts: ["Labels are Body-strong and never truncate."],
+      behavior: ["The selected segment is filled with the accent and white text; under the pointer the other segment tints; the focus ring goes round the whole control."],
+      layout: ["The same in both densities."],
+    },
+    code: ["A radio group: Tab enters at the selected segment, the arrow keys move and select; its label names the group."],
   },
   "Controls/Kebab menu": {
     description: "A three-dot button that opens a short menu of actions for the thing it sits on.",
@@ -93,6 +131,16 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "a card or a row has a few secondary actions that would crowd it, such as a scenario's Duplicate and Delete.",
     dont: "the action is the main one of the area (show it as a Button), or there is only one action (show that action).",
     related: [],
+    definition: {
+      variantNotes: { Expanded: { true: "The menu shows below it, right edges aligned, outside its box: a Popover 160 wide, its items 32 tall in Body text." } },
+      parts: [
+        "A 24px target with the three-dot icon.",
+        "In Figma the items are text layers in the menu's slot: edit them on the instance (an instance whose items are edited keeps its own items; the Popover's surface still follows the library), and the menu's width is the library's.",
+      ],
+      behavior: ["Under the pointer it tints, and it stays tinted while its menu is open.", "Delete isn't red: the word says it, and the application confirms it."],
+      layout: ["The same in both densities."],
+    },
+    code: ["The menu button pattern: Enter, Space or Down opens it with the first item focused, the arrow keys, Home and End move, choosing an item or Escape closes it and focus returns to the button; its label names it (More options)."],
   },
   "Controls/Checkbox": {
     description: "A box the user checks to turn one option on or off, with an optional label.",
@@ -104,6 +152,11 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "the user turns one option on or off, such as selling all shares of a fund, or picks any number of items from a list.",
     dont: "the user must pick exactly one of several options, or the choice starts an action at once (use a button).",
     related: [],
+    definition: {
+      behavior: ["A checked box is filled and shows a check mark, so it never relies on color alone."],
+      layout: ["One size, a 16px box, in both densities: the box takes no height or padding from the Density mode."],
+    },
+    code: ["Without Show label, the label is still the box's accessible name."],
   },
   "Input/Text field": {
     description: "A labeled field for typing a short value, with helper text and an error state.",
@@ -115,6 +168,11 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "the user types a short value, such as a name or an order number.",
     dont: "the user picks from a few fixed options, or writes more than one line.",
     related: [],
+    definition: {
+      parts: ["The label is in the primary text color."],
+      behavior: ["In an error, the border turns the critical color and the helper text becomes the error message."],
+      layout: ["Height and side padding follow the Density mode; the width doesn't."],
+    },
   },
   "Input/Amount input": {
     description: "A field for typing an amount in dollars or shares, right-aligned in tabular figures.",
@@ -128,6 +186,14 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "the user types a dollar amount or a number of shares, such as an amount to sell: md on a page, sm in a table row.",
     dont: "the value isn't an amount (use a text field), or the amount is shown but not edited (show it as text).",
     related: [],
+    definition: {
+      parts: ["The value is right-aligned in Body-numeric and never truncated."],
+      behavior: [
+        "The units look the same: what is typed is read as written, a decimal point marking cents (25000 becomes $25,000.00), and shown with 2 decimals for dollars, 3 for shares, formatted when the field loses focus.",
+        "In an error, the border turns the critical color and the helper text becomes the error message.",
+      ],
+      layout: ["Height and side padding follow the Density mode; the width doesn't."],
+    },
   },
   "Data/Badge": {
     description: "A short uppercase label on a solid fill that flags a condition or a status of a row or a value.",
@@ -142,6 +208,26 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "a row or a value needs a short flag the user should notice, such as a holding period, a required amount, or an order's status.",
     dont: "the message needs a sentence or an action (use a notice), or the label would be more than a few words.",
     related: [],
+    // As approved in review.
+    definition: {
+      variantNotes: {
+        Tone: {
+          warning: "Amber, with text/on-warning: something to act on or know.",
+          neutral: "Slate, with white text: a status.",
+          info: "Blue, with white text: a status.",
+          success: "Green, with white text: a status.",
+        },
+        Icon: {
+          warning: "A requirement.",
+          clock: "A holding period, or an order that's processing (info).",
+          info: "A note (neutral or info).",
+          check: "Something done (success).",
+        },
+      },
+      variantFoot: "Every tone takes every icon; use the pairs above.",
+      propertyNotes: { Label: "Always says what the badge means, so it never relies on color alone." },
+      layout: ["Text in the Badge style (11/16, uppercase); 20px tall, the same in both densities."],
+    },
   },
   "Data/Figure": {
     description: "A figure whose color follows its direction: a gain or loss by its sign, an impact against the target.",
@@ -157,6 +243,23 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "a figure inside a component is colored by what it means: a gain or loss, or an impact on the mix.",
     dont: "the figure has no direction (use the component's own text), or the meaning isn't in its text too.",
     related: [],
+    definition: {
+      variantNotes: {
+        Direction: {
+          none: "text/primary, for a dash, zero, or a figure without a direction.",
+          gain: "For a positive figure (finance/gain).",
+          loss: "For a negative figure (finance/loss).",
+          toward: "An impact that moves the mix toward the target allocation (finance/toward).",
+          away: "An impact that moves the mix away from the target allocation (finance/away).",
+        },
+        Size: { large: "Heading, the Summary banner's figures.", medium: "Body-strong-numeric, a Fund row's.", small: "Label-strong, impact lines." },
+      },
+      variantFoot: "Size is the text style.",
+      parts: ["Nested and exposed in the Summary banner and the Fund row, so each figure's value and direction are set on its instance."],
+      behavior: ["The value always carries its sign, and an impact its asset class, so the color is never the only sign.", "Never truncated."],
+      layout: ["The same in both densities."],
+    },
+    code: ["A gain's direction follows its sign."],
   },
   "Data/Details row": {
     description: "The line under a fund row that explains it and opens the fund's lot details.",
@@ -169,6 +272,15 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "a fund row needs one line of explanation, a flag, or lot details the user can open.",
     dont: "the content isn't about the row above it, or it must always be visible (put it in the row).",
     related: [],
+    definition: {
+      variantNotes: { State: { disabled: "The trigger is disabled until there is something to show." } },
+      propertyNotes: {
+        "Show badge": "The badge is a Badge, exposed, so its label is set on the row.",
+        "Lot details": "A Lot details table for each holding period, then a Lot detail totals.",
+      },
+      parts: ["The Lot details trigger is a button that opens the lot details below, indented on the inset surface."],
+      layout: ["The line is at least 32 tall and grows with a long details text."],
+    },
   },
   "Data/Lot details table": {
     description: "One holding period's tax lots of a fund, as a table under its heading.",
@@ -180,6 +292,14 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "a fund's lots are shown inside its Details row: one table for the long-term lots, one for the short-term.",
     dont: "the rows aren't one fund's tax lots, or the user needs to sort or page through them (use a data table).",
     related: [],
+    definition: {
+      variantNotes: { Term: { "long-term": "The heading: Long-term holdings.", "short-term": "The heading: Short-term holdings." } },
+      propertyNotes: { Lots: "A slot of Lot detail rows, one per lot." },
+      parts: ["The column headings are a Lot detail header."],
+      behavior: ["The columns can't be sorted, so the headings show no sort arrows."],
+      layout: ["The table fills the Details row's lot details."],
+    },
+    code: ["A table whose caption is the heading."],
   },
   "Data/Lot detail header": {
     description: "The column headings of a lot table.",
@@ -190,6 +310,11 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "a Lot details table names its columns (the table places it).",
     dont: "the table isn't a lot table: its headings are fixed.",
     related: [],
+    definition: {
+      parts: ["Shares to sell, Shares owned, Total cost, Est. gain/loss, Per share, Est. available proceeds and Date acquired, in Label-strong on the inset panel's header surface, figure columns right-aligned."],
+      layout: ["Its height follows the Density mode."],
+    },
+    code: ["A row of column headers."],
   },
   "Data/Lot detail row": {
     description:
@@ -209,6 +334,21 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the row is a fund, not a lot (use a Fund row), or the lot's notice is about something other than its holding " +
       "period (the row has only that notice).",
     related: [],
+    definition: {
+      variantNotes: {
+        Notice: { "hold-period": "Marks a lot that becomes long-term soon: the warning surface, a bar at its start, and a line under the values with a clock, a title and a sentence that says what waiting saves." },
+      },
+      propertyNotes: {
+        "Show shares input": "Under the specific-lot method the row holds an Amount input in shares and an All checkbox.",
+        "Show read-only shares": "Shows the shares the method chose as text, for every method but specific lot; the row shows either these or the Amount input, never both or neither.",
+      },
+      behavior: [
+        "A gain carries an up arrow and a plus sign, a loss a down arrow and a minus sign, as well as their color.",
+        "Figures are right-aligned in tabular figures and never truncated.",
+      ],
+      layout: ["Every value sits on one line with the field's text.", "The row's height follows the Density mode."],
+    },
+    code: ["A table row group; the notice line is its second row."],
   },
   "Data/Lot detail totals": {
     description:
@@ -225,6 +365,19 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "a fund's lot details end: after its lot tables, in the Details row's lot details, whether the lots are editable or read-only.",
     dont: "the figures aren't the shares chosen from one fund's lots (use a summary banner for the whole sale).",
     related: [],
+    definition: {
+      variantNotes: { Direction: { none: "No arrow, for a dash before any shares are chosen." } },
+      behavior: [
+        "Figures are right-aligned in tabular figures and never truncated, except the total shares: left, under their label, since they sit under both the field and the All checkbox of the rows above.",
+        "A gain carries an up arrow and a plus sign, a loss a down arrow and a minus sign, as well as their color.",
+        `The price note is written whole, such as ${PRICE_AS_OF} and ${dollars(FUNDS.growth.price)} per share.`,
+      ],
+      layout: [
+        "Under the heading Total impact of selected shares to sell, each total sits under its lot table column, its label over its value.",
+        "Its height follows the Density mode.",
+      ],
+    },
+    code: ["A table whose caption is the heading."],
   },
   "Data/Fund table header": {
     description: "The column headings of a fund list, over its Fund rows.",
@@ -236,6 +389,15 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "a fund list starts: once, above its first Fund row.",
     dont: "the rows aren't Fund rows (their columns differ), or the list is a lot table (it has a Lot detail header).",
     related: [],
+    definition: {
+      parts: ["Fund and Position, in Label-strong on the table header surface, each aligned as its column; the other columns are labeled inside their cells, so their headings are empty."],
+      layout: [
+        "Its cells take the Fund row's widths.",
+        "Its height follows the Density mode.",
+        "A line on its top and bottom; the bottom line is the first Fund row's top edge, so the two never double.",
+      ],
+    },
+    code: ["A row of column headers in the list's thead."],
   },
   "Data/Fund row": {
     description:
@@ -264,6 +426,39 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the fund isn't in the account the user is selling from (show it read-only in its account's list), or the list " +
       "only reports holdings (use a plain table row).",
     related: [],
+    // The Definition and In code words as approved in review.
+    definition: {
+      variantNotes: {
+        Mode: {
+          automated: "Every figure as read-only text: the system's sale.",
+          active: "The Sell amount over an Amount input (or the amount as text, when the lots set it), Sell all shares, the method with an Edit link, and Cancel.",
+          inactive: "The fund and its position, with a Sell button.",
+        },
+      },
+      propertyNotes: {
+        "Show sell amount input": "With Show read-only amount: one or the other, never both or neither.",
+        "Show read-only amount": "The amount as text, when the lots set it.",
+        "Show details row": "The Details row under the row, which explains it and opens its lot details.",
+      },
+      parts: [
+        "The symbol is a Link (md), as in the Scenario card, so a fund looks the same everywhere.",
+        "The estimated gains and the Impact are Figures, exposed: set each one's value and direction on it.",
+      ],
+      behavior: [
+        "Figures are bold, in tabular figures, right-aligned and never truncated; a figure not yet known is a dash; per-fund tax in an IRA is N/A.",
+        "A gain is colored by its sign (none for zero or a dash); the Impact toward or away from the target, with its signed percent and asset class (none without a target).",
+        "The fund name truncates.",
+      ],
+      layout: [
+        "Labels are pinned to the top of their cells and share one line; the values, the input's text and the Sell all shares checkbox share another; the action is centered.",
+        "Height and paddings follow the Density mode; column widths don't.",
+      ],
+    },
+    code: [
+      "A table row group holding its Details row.",
+      "Activating the symbol reports a fund press with the symbol; the application decides what opens.",
+      "Columns keep their widths in any table; Action takes the rest, and a narrower container scrolls.",
+    ],
     // As approved in review; marker 1's note is the designer's own wording.
     annotations: {
       status: "Ready",
@@ -314,6 +509,34 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "a sale has an amount: once, above the fund list, from the moment an amount is entered.",
     dont: "before any amount is entered (show nothing: the page starts with the amount alone), or for the totals of one fund's lots (use Lot detail totals).",
     related: [],
+    // The Definition and In code words as approved in review.
+    definition: {
+      variantNotes: {
+        "Account type": {
+          taxable: "The tax bracket, what's realized this year, and the short- and long-term gains.",
+          "traditional IRA": "The ordinary income rate, one gain or loss with no tax impact, the ordinary income tax and the early withdrawal penalty.",
+          "Roth IRA": "Its tax-free status, with no Change link.",
+        },
+      },
+      propertyNotes: {
+        "Show change": "The Change link, where the account type has it.",
+        "Show breakdown": "The Breakdown detail; off before an amount.",
+        "Show why": "The Why? detail, where the account type has it.",
+      },
+      parts: [
+        "Change and Target allocation are Links (sm); Breakdown and Why? are Expandable details, which open their own pop-ups.",
+        "The gains and the two impact lines are Figures, exposed.",
+      ],
+      behavior: [
+        "A gain is colored by its sign; an impact line toward or away from the target, always with its sign and asset class.",
+        "A figure not yet known is a dash.",
+      ],
+      layout: [
+        "Labels share one line; values start on one line under them, aligned at their tops; the details share a line.",
+        "It fills the width it's given (at least the fund list's) and looks the same in both densities.",
+      ],
+    },
+    code: ["A group with a description list.", "It reports its links; the application places what Breakdown and Why? open."],
     // As approved in review.
     annotations: {
       status: "Ready",
@@ -361,6 +584,21 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the detail must always be seen (show it on the page), it is long or needs a decision (use a dialog), or it opens " +
       "rows below (use a Details row).",
     related: [],
+    definition: {
+      variantNotes: {
+        Expanded: { true: "The chevron turns over and a Popover shows 8 below the line, left edges aligned, outside its box, so it never moves the layout." },
+        State: { hover: "Under the pointer it turns text/primary.", focus: "Its focus ring sits inside it (a tightly packed line)." },
+      },
+      parts: [
+        "The trigger is the label in Label with the chevron, 4 apart, in text/muted-on-tint, on a 16-tall line, so it adds no height to the line it sits in.",
+        "In Figma the detail is the Popover's slot: edit it on the instance (an instance whose detail is edited keeps its own; the Popover's surface still follows the library).",
+      ],
+      layout: ["The same in both densities."],
+    },
+    code: [
+      "A disclosure button; Escape or a click outside closes the detail, and focus returns to the trigger after Escape.",
+      "The panel stays on the screen: above the line when there's no room below, and to the trigger's left (right edges aligned) when there's no room on the right, as for a trigger at a card's right edge.",
+    ],
   },
   "Data/Allocation stacked bar": {
     description: "A portfolio's mix of stocks, bonds and reserves as one bar: the current mix, the target or the mix after a sale.",
@@ -379,6 +617,23 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the exact figures matter more than the shape (write them in a table), or the mix has other classes than " +
       "stocks, bonds and reserves.",
     related: [],
+    definition: {
+      variantNotes: {
+        Size: {
+          md: "24 tall and writes each segment's whole percent on it (on a segment of 8% or more).",
+          sm: "12 tall with no percentages, for a summary that writes the figures beside it.",
+        },
+      },
+      variantFoot: "In Figma each kind is one fixed picture from the sample's mixes: an instance sets which labels and segments show, not widths.",
+      propertyNotes: { "Show label": "The row label's words come from Kind (Current, Target, After sale)." },
+      parts: ["Three segments in their chart colors, the target lighter."],
+      behavior: [
+        "Neighbouring segments can be below 3:1 by design, since the figures carry the meaning: the percentages, the row label, and beside a small bar its figures.",
+        "Whole percents are each rounded on their own, so they can sum to 101.",
+      ],
+      layout: ["Segments are 2px apart, showing the surface behind.", "The same in both densities."],
+    },
+    code: ["The widths come from the mix it is given, and the bar is one image named by its row label and percentages."],
   },
   "Data/Scenario card": {
     description: "One scenario of a sale as a card: its funds, its tax, its impact on the asset mix, and its actions.",
@@ -408,6 +663,34 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the sale is being built or edited (use the Fund rows and the Summary banner), or only the totals are needed (use " +
       "a Summary banner).",
     related: [],
+    definition: {
+      variantNotes: {
+        Mode: {
+          automated: "The badge reads System recommendation and its priority (Tax-first or Balance-first), in the info tone.",
+          manual: "The badge reads Custom, in the neutral tone.",
+        },
+      },
+      propertyNotes: { Funds: "A slot of fund rows." },
+      parts: [
+        "The heading holds the name over the account (its name, then its masked number: cards side by side can belong to different accounts; with too little room only the name truncates, the number staying whole).",
+        "Beside them, centered on the two lines, a Badge (no icon) and a Kebab menu with Duplicate and Delete.",
+        "The funds sold, a row each: the symbol (a Link, as the Fund row's: activating it reports a fund press with the symbol) over the fund name (which truncates), the amount and the estimated tax in bold, the cost basis method, the short- and long-term gain or loss in whole dollars, colored by sign.",
+        "The tax summary, the net taxable gain and the estimated total tax bold, each after a rule, the gains and losses colored by sign, state tax muted, and last Breakdown (an Expandable detail, as on the Summary banner) under the total, whose lines end with the effective rate, for reference.",
+        "The asset mix impact: the current mix, the target and the mix after the sale as Allocation stacked bars under their legend, then a table of the same shares to one decimal and the gap to the target, colored away from it unless it is zero, each class's heading after its legend dot.",
+        "The narrative in a neutral Notice.",
+        "Edit scenario (secondary) and Review order (primary).",
+        "In Figma the figures are text layers: edit them on the instance, and place the scenario's rows in the Funds slot.",
+      ],
+      behavior: [
+        "Figures are right-aligned, in tabular figures, never truncated, and always carry their sign, so color is never the only sign.",
+        "It is read-only: the kebab menu, the symbols and the buttons report what was chosen, and Breakdown opens what the application places in it.",
+      ],
+      layout: ["448 wide in Figma.", "Its rows' heights follow the Density mode."],
+    },
+    code: [
+      "It fills the width it's given, its tables, words and bars with it, so three sit side by side; 448 is also its minimum (given less, it keeps 448 and its container scrolls).",
+      "An article named by its heading.",
+    ],
     // As approved in review.
     annotations: {
       status: "Ready",
@@ -460,6 +743,20 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the steps are choices the user makes (use the screens' own navigation), or only the order's status is needed (use " +
       "a Badge: Processing on the order's screens, Executed in the transaction history).",
     related: [],
+    definition: {
+      variantFoot: "Progress (1 to 4) is how many steps are done.",
+      parts: [
+        "Each step is a 24px mark over its title (Body-strong) and a line (Label, muted).",
+        "A thin line joins the marks.",
+        "The four steps are the same for every order (submitted, executed at the day's price, settled, lot records updated); in Figma their words are text layers, edited in place on an instance.",
+      ],
+      behavior: ["A done step's mark is the success fill with a white check, a step not done yet a ring with its number, so fill and shape tell them apart, not color alone; every title stays the normal text color."],
+      layout: ["It fills the width it's given, the steps sharing it, the same in both densities."],
+    },
+    code: [
+      "Narrower than four readable columns (480), the steps stack, one per line.",
+      "An ordered list: each step's state is words a screen reader reads, and the first step not done is marked as the current one.",
+    ],
   },
   "Data/Summary card": {
     description: "A card with a header band over its content, for the summaries of an order's screens.",
@@ -478,6 +775,23 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the summary is one band of totals above a list (use a Summary banner), or it's a message about the page (use a " +
       "Notice), or it compares sale scenarios (use a Scenario card).",
     related: [],
+    definition: {
+      variantNotes: {
+        Tone: {
+          neutral: "The band: surface/subtle over a border/subtle rule.",
+          success: "The band: the success notice's surface and edge, for good news.",
+        },
+      },
+      propertyNotes: {
+        Title: "The band's heading (Body-strong, truncating).",
+        "Show detail": "Shows Detail at its right (Body, such as an account, never shortened).",
+        "Show message": "Shows Message under the title (Body, wrapping), with the success sign in the success tone, so the green is never the only sign.",
+        Content: "space/16 inside: the body is the screen's content, not the card's, so each use places its own (figures, a table, a Processing timeline) and two cards' bodies differ as their screens do.",
+      },
+      parts: ["surface/raised, radius/md and a border/default edge, no shadow."],
+      layout: ["It fills the width it's given (in Figma 560, resized on an instance).", "The band is 48 tall (40 in Compact) and grows with a message."],
+    },
+    code: ["An article named by its heading, at the heading level it's given."],
   },
   "Data/Order fund row": {
     description: "One row of an order's fund table: the column headings, one fund sold, or the total.",
@@ -494,6 +808,22 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the user is choosing the funds and amounts to sell (use the Fund rows), or a scenario's funds sit in its card (the " +
       "Scenario card has its own).",
     related: [],
+    definition: {
+      variantNotes: {
+        Kind: {
+          header: "Shows the headings (Fund, Method, Amount, Gain/loss, Est. tax; Label-strong on surface/subtle between two border/default rules).",
+          row: "Shows one fund: its symbol, a Link, over its name (Caption, muted, truncating); the method (muted); the amount (bold); the gain or loss, with its sign and term (+$1,322.31 ST), colored by sign (in Figma an exposed Figure); and the estimated tax; under a border/subtle rule.",
+          total: "Shows Total and the amount sold on surface/muted.",
+        },
+      },
+      propertyNotes: { "Show est tax": "Shows the last column." },
+      behavior: ["Figures are right-aligned with tabular digits and never shortened."],
+      layout: [
+        "Fund fills the rest; Method 120, Amount 128, Gain/loss 168 and Est. tax 112 wide.",
+        "The rows' heights follow the Density mode (header 36, row 48, total 40; Compact 32, 40, 36).",
+      ],
+    },
+    code: ["A table row."],
   },
   "Data/Order entry": {
     description: "One order in the transaction history: its date, order number and status, its funds, its totals and settlement.",
@@ -510,6 +840,19 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "only the status of one order is needed (use a Badge), or the order is still being reviewed (use Order fund rows " +
       "in a Summary card).",
     related: [],
+    definition: {
+      propertyNotes: { Funds: "A slot of Order fund rows: the header, then one row per fund." },
+      parts: [
+        "The date (Body-strong) over its order number (Label, muted), the status at the right (a Badge: Executed, success, with the check).",
+        "Under them a border/default rule and the totals line, row/totals-height tall: Total sold and Net taxable gain, then at the right Est. net tax and the effective rate (labels muted, figures bold and tabular).",
+        "Last, where the proceeds settle (Label, muted).",
+      ],
+      layout: ["No surface of its own: it sits in a Summary card, entries one under another.", "It fills the width it's given (in Figma 800, resized on an instance)."],
+    },
+    code: [
+      "In a narrow container the totals wrap and the funds scroll sideways.",
+      "An article named by its date and order number, the date a heading at the level it's given.",
+    ],
   },
   "Data/Account group": {
     description: "One account in a list of accounts: a band to select it and open its funds, over the funds.",
@@ -533,6 +876,27 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "only one account is shown (show its name and number in a heading or a Summary card), or the choice isn't of an " +
       "account (use Radios).",
     related: [],
+    definition: {
+      variantNotes: {
+        "Read only": { true: "For the lot page: the same look, the radio drawn but not a control, the chevron still working." },
+        State: { hover: "Tints the radio's circle; the chevron's area takes surface/pressed under the pointer." },
+      },
+      propertyNotes: {
+        "Show badge": "Off by default.",
+        "Show chevron": "On by default.",
+        Funds: "Shown only when open, holds a Fund table header and the account's Fund rows.",
+      },
+      parts: ["The band, row/height tall with row/details-padding-x at its sides, on surface/subtle: a Radio, the name (Body-strong), the masked number (Label, muted, never shortened), an optional Badge (exposed: such as the traditional IRA's remaining RMD), then at the right the mix (Label, muted), the balance (Body-strong-numeric) and the chevron (a 24px round area, the 16px chevron turned over when open)."],
+      behavior: [
+        "Selecting an account (the radio, or a click anywhere on its band but the chevron) also opens it, and the account selected before closes: one active account at a time, since each account type is taxed differently.",
+        "The chevron only opens and closes.",
+      ],
+      layout: ["A 1px border/subtle edge, square corners; a screen stacks one group per account."],
+    },
+    code: [
+      "The accounts are one radio group the parent names (Tab to the selected account, the arrow keys move and select; the parent marks it read-only on the lot page).",
+      "Narrower than 640 the badge and the mix move to a second line and the funds scroll sideways.",
+    ],
     // As approved in review.
     annotations: {
       status: "Ready",
@@ -580,6 +944,19 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the message is about one row or one lot (use the row's own notice or a badge), or it is an input's error (use the " +
       "field's error).",
     related: [],
+    definition: {
+      variantNotes: {
+        Tone: {
+          warning: "For a condition the user should act on or know before going on, such as no target allocation: the warning surface, a bar at its start and the warning icon.",
+          neutral: "For advice that shouldn't alarm, such as how estimates are made: the neutral surface, a border and the information icon.",
+          success: "Confirms that something worked, such as an order placed: the success surface, a success border and a check in a ring.",
+        },
+      },
+      parts: ["The action is a link Button."],
+      behavior: ["The icon is never the only sign: the title or the text says what it is about."],
+      layout: ["It fills the width it's given and its text wraps; the icon and the action sit on the first line of text.", "It looks the same in both densities."],
+    },
+    code: ["If it appears while the user works, place it in a polite live region.", "Its action is a slot."],
   },
   "Feedback/Coach mark": {
     description: "A beacon beside a control that opens a short tip about it.",
@@ -599,6 +976,22 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the words are needed to use the control (write them on the page), the message is about the page or the task (use " +
       "a Notice), or it explains a figure (use the figure's own details).",
     related: [],
+    definition: {
+      variantNotes: {
+        Expanded: { true: "The tip shows below the beacon, right edges aligned, outside its box, so an open coach mark never moves the layout: a Popover with its accent bar, the tip's words, then Got it." },
+        State: { hover: "Under the pointer the target tints." },
+      },
+      parts: [
+        "The beacon is a 12px dot in the beacon color in a 24px target.",
+        "In Figma the words are a text layer in the tip's slot: edit them on the instance (an instance whose tip is edited keeps its own words and button; the Popover's surface still follows the library).",
+      ],
+      behavior: [
+        "Got it, Escape or a click outside closes the tip, and focus returns to the beacon after Got it or Escape.",
+        "Pop-ups open one at a time: opening a tip, a menu or an expandable detail, by mouse or keyboard, closes any other.",
+      ],
+      layout: ["It looks the same in both densities."],
+    },
+    code: ["The beacon is a button with two inputs that hold words: tip, the words the open tip shows, and label, the beacon's name for screen readers (such as \"Tip: automated and manual modes\"), which isn't shown on screen."],
   },
   "Overlay/Popover": {
     description: "The surface that pops up from a control, with an edge and the popover shadow.",
@@ -610,6 +1003,14 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "a control opens something short beside it: a coach mark's tip, an expandable detail, a kebab menu.",
     dont: "the content needs the user's full attention or a decision (use a dialog), or it should stay on the page.",
     related: [],
+    definition: {
+      propertyNotes: {
+        "Show accent": "Off by default: draws a bar in the beacon color across its top, as the coach mark's tip does.",
+        Content: "Each use places its own.",
+      },
+      layout: ["320 wide (a Kebab menu's 160), as tall as its content, space/16 inside and space/12 between items.", "It looks the same in both densities."],
+    },
+    code: ["Its opener makes it a native pop-up: it closes on Escape or a click outside, and sits below its control; one is open at a time."],
   },
   "Overlay/Dialog": {
     description: "A panel over the page that asks for the user's attention or a decision before they go on.",
@@ -628,6 +1029,21 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the content is short and belongs beside its control (use a Popover), or it informs without asking anything (use " +
       "a Notice), or the action can be undone easily (just do it).",
     related: [],
+    definition: {
+      variantNotes: {
+        Size: { sm: "520 wide.", md: "560 wide.", lg: "800 wide." },
+        Tone: { warning: "Adds the warning sign before the title and a stripe down the left edge; its main button stays primary and names the action." },
+      },
+      propertyNotes: {
+        Title: "It wraps, never shortened.",
+        "Show close": "Shows the close button (an ×, the 24px round area under the pointer and on focus).",
+        "Show secondary button": "Shows the second Button.",
+        Content: "Each use places its own.",
+      },
+      parts: ["The main action comes first, then the secondary one, both sm Buttons on the left; their words are set on the dialog.", "Figma draws the panel only."],
+      layout: ["Space/24 inside, space/16 under the title and space/24 above the buttons; no lines, no edge, no shadow.", "Its Buttons follow the Density mode."],
+    },
+    code: ["It opens modally over the scrim, Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main button; Cancel in the warning tone) and goes back to where it was."],
   },
   "Navigation/Page title": {
     description: "A screen's title row: the title and, where the screen has a mode, the mode toggle with its tip's beacon.",
@@ -639,6 +1055,15 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "every screen's title, with the toggle on the screens where the user chooses how the sale is made.",
     dont: "a section's heading inside a page (use a heading in the content), or a dialog's title (the Dialog has its own).",
     related: [],
+    definition: {
+      propertyNotes: {
+        Title: "The page's one heading, in Display; it wraps, never shortened.",
+        "Show mode toggle": "Shows the toggle (a Segmented control, md: Automated and Manual) and its Coach mark's beacon at the right.",
+        "Show coach mark": "The beacon alone.",
+      },
+      layout: ["It hugs its content: the space above and below is the page's.", "The same in both densities."],
+    },
+    code: ["The title is an h1; narrow, the toggle moves under the title."],
   },
   "Navigation/Header link": {
     description: "One of the header's global features: a thin-line icon over its label, going to a page.",
@@ -650,6 +1075,12 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "the App header's global features, each going to its page.",
     dont: "an action on the page (use a Button), or a link in text (use a Link).",
     related: [],
+    definition: {
+      parts: ["The icon is 24px on its own grid, text/primary, over the label in Body.", "No badge."],
+      behavior: ["Under the pointer the label is underlined, as every navigation item marks the pointer; focus rings it outside."],
+      layout: ["The same in both densities."],
+    },
+    code: ["A link named by its label; narrow, the label hides on screen and stays its name."],
   },
   "Navigation/Top item": {
     description: "One item of the header's top row: a link, or a button that opens a menu of links.",
@@ -666,6 +1097,17 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "link: Show chevron off.",
     dont: "the second level of navigation (use the Section tabs), or actions (use a Kebab menu or Buttons).",
     related: [],
+    definition: {
+      variantNotes: {
+        Current: { true: "Bold words and a 2px ink line under them." },
+        Expanded: { true: "The chevron turns over and the menu shows below, left edges aligned, outside its box: a Popover 200 wide, its links 32 tall in Body, the one under the pointer underlined." },
+      },
+      propertyNotes: { "Show chevron": "A chevron after the words opens a menu." },
+      parts: ["Body words, 16 on each side.", "In Figma the links are text layers in the menu's slot: edit them on the instance."],
+      behavior: ["Under the pointer, and while its menu is open, the 2px ink line shows.", "Focus rings the item inside its edge."],
+      layout: ["The same in both densities."],
+    },
+    code: ["A link, or a disclosure (a button and a list of links): Escape or a click outside closes the menu."],
   },
   "Navigation/App header": {
     description: "The application's header: its mark and name, its global features, and the top row of navigation.",
@@ -679,6 +1121,22 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "the top of every screen of an application.",
     dont: "a section's heading or toolbar inside a page.",
     related: [],
+    definition: {
+      propertyNotes: {
+        "Show features": "Shows the global features.",
+        "Show top items": "Shows the top items.",
+        "Show item 5": "Shows the fifth top item.",
+        "Show item 6": "Shows the sixth top item.",
+      },
+      parts: [
+        "Row 1, 64 tall: the mark (Letter in a 36 tile, accent with text on solid fills), a divider, the Product name (Small, muted), then the global features at the right (Header links, exposed).",
+        "Row 2, 40 tall, under a light line: the top items (Top items, exposed).",
+        "The header's shadow is under both.",
+      ],
+      behavior: ["Every item goes to a page."],
+      layout: ["1375 wide in Figma.", "The same in both densities."],
+    },
+    code: ["A header; the mark and the name link to the first screen when given its address; narrow, the features' labels hide, then the name, and the top items scroll sideways."],
   },
   "Navigation/Section tab": {
     description: "One tab of the Section tabs: a link to a section, marked when selected.",
@@ -689,6 +1147,13 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "inside the Section tabs.",
     dont: "on its own (use the Section tabs), or for switching panels within a page (the tabs go to pages).",
     related: [],
+    definition: {
+      variantNotes: { Selected: { true: "Bold words and a 2px accent line under them, so never color alone." } },
+      parts: ["Body words, 12 on each side."],
+      behavior: ["Under the pointer a 2px ink line shows.", "Focus rings the tab inside its edge."],
+      layout: ["The same in both densities."],
+    },
+    code: ["A link; selected, it is the current page."],
   },
   "Navigation/Section tabs": {
     description: "The second row of navigation: a bar of tabs, each going to a section, one of them selected.",
@@ -700,6 +1165,11 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     use: "the sections of the area the page is in, under the App header.",
     dont: "switching panels within one page, or a long list of destinations (use a menu).",
     related: [],
+    definition: {
+      parts: ["Its tabs are Section tabs, exposed: set each one's Label and which is Selected on the instance.", "Two show by default; Show tab 3 to Show tab 8 show the others."],
+      layout: ["1375 wide in Figma, 48 tall, with a light line under it.", "The same in both densities."],
+    },
+    code: ["A navigation list of links, the selected one the current page, not a tab list (they go to pages); narrow, the bar scrolls sideways with the selected tab in view."],
   },
 };
 

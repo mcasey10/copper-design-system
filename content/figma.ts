@@ -107,75 +107,28 @@ const content = {
       out[name.slice(name.indexOf("/") + 1)] = COMPONENT_DOCS[name].description;
       return out;
     }, {}),
-    // Each category page's description.
+    // Each category page's intro, under its heading and above its contents: two sentences true of the whole page. What
+    // each component is and does is in its own section (its cards, from definitions/docs.ts).
     pages: {
       Controls:
-        "Button, Checkbox, Link, Radio, Segmented control and Kebab menu, the controls the user acts with. Button's " +
-        "primary and secondary kinds are pills whose height and side padding follow the Density mode, and its link kind " +
-        "is underlined text; Checkbox is a 16px box and Radio a 16px circle in both densities; Link is underlined text " +
-        "that hugs its line, in a sentence or a small label line. Segmented control (Size × Selected × State) is two " +
-        "options in a pill, the mode toggle at md and a setting's toggle at sm. Kebab menu (Expanded × State) is a " +
-        "three-dot button that opens a 160-wide Popover of actions; edit its items in the menu's slot on the instance.",
+        "The controls the user acts with: buttons, checkboxes, links, radios, the segmented control and the kebab menu. " +
+        "Button's height and side padding follow the Density mode; the other controls look the same in both densities.",
       Input:
-        "Text field and Amount input, the fields the user types into. An error is a critical border with Helper as " +
-        "the message. Height, side padding and gaps follow the Density mode; the width doesn't.",
+        "The fields the user types into: the text field and the amount input. Height, side padding and gaps follow the " +
+        "Density mode; the width doesn't.",
       Data:
-        "Badge, Figure, the lot table (Lot detail header, Lot detail row, Lot details table, Lot detail totals), Details " +
-        "row, Fund row, Fund table header, Summary banner, Allocation stacked bar, Expandable detail, Scenario card, " +
-        "Processing timeline, Summary card, Order fund row, Order entry and Account group. Badge (Tone × Icon) is a short uppercase label on a solid fill that flags a " +
-        "condition or a status of a row or a value, 20px tall in both densities. Figure (Direction × Size) is a figure colored by " +
-        "what it means, a gain or loss by its sign or an impact against the target, nested and exposed in the rows. Fund " +
-        "row (Mode) is one fund in a " +
-        "fund list, its symbol drawn as a Link, under the list's Fund table header, with a Details row under it that explains the row and opens its " +
-        "lot details (a slot): a Lot details table for each holding period (Term), its Lot detail header, and a slot of " +
-        "Lot detail rows (Notice × Direction), one per lot, then the Lot detail totals (Direction) of the shares chosen. " +
-        "Summary banner (Account type) is the sale's totals in one band above the fund list, its links Links, its " +
-        "Breakdown and Why? Expandable details. " +
-        "Allocation stacked bar (Kind × Size) is a mix as one bar, each kind a fixed picture from the sample: the " +
-        "current mix, the target (lighter) or the mix after the sale. Expandable detail (Expanded × State) is a label " +
-        "with a chevron that opens a Popover below it; edit what it shows in the Popover's slot on the instance. " +
-        "Scenario card (Mode) is one scenario of a sale, 448 wide: its name over its account, its badge and kebab menu " +
-        "centered beside them, its funds (a slot of rows, each symbol drawn as a Link, as the Fund row's), its tax " +
-        "summary ending with Breakdown under the total, its mix as three bars over a table whose headings carry " +
-        "the legend's dots, its narrative in a Notice, and its actions; each variant shows the system " +
-        "recommendation's figures, so edit a copy's words on the instance and place its rows in the slot. " +
-        "Processing timeline (Progress) is what happens to an order after it's placed, four steps side by side, the " +
-        "ones done marked with a check and the rest a ring with its number; edit its words on the instance. Summary " +
-        "card (Tone) is a card with a header band, its title, an optional detail at the right and an optional message " +
-        "under the title (with the success sign in the success tone), over its content (a slot). Order fund row (Kind) " +
-        "is one row of an order's fund table: its headings, one fund sold (its gain or loss a Figure, exposed) or the " +
-        "total; Show est tax shows the last column. Order entry is one order in the transaction history: its date and " +
-        "order number, its status (a Badge, exposed), its funds (a slot of Order fund rows), its totals and where its " +
-        "proceeds settle. All four fill the width they're given, so resize an instance. Account group (Selected × " +
-        "Expanded × Read only × State) is one account in a list of accounts: a band with its radio, name, masked " +
-        "number, an optional badge (exposed), its mix, its balance and a chevron (Show chevron), over its funds (a slot " +
-        "of a Fund table header and Fund rows, shown when open); stack one per account. " +
-        "The rows' heights and paddings follow the Density mode; their column widths don't.",
+        "The components that show figures and records: badges and figures, the rows and tables of a sale, its " +
+        "summaries, scenarios and orders. Rows' heights and paddings follow the Density mode; their column widths don't.",
       Feedback:
-        "Notice and Coach mark. Notice is a message about the page or the task. Tone (warning / neutral / success) sets " +
-        "the surface, the bar or border and the icon, the warning sign, the information sign or a check in a ring, never " +
-        "color alone: the title " +
-        "or the text says what it is about. The action is a link Button, exposed, so its words are set on the notice. It " +
-        "fills the width it's given and its text wraps. Coach mark (Expanded × State) is a beacon beside a control that " +
-        "opens a tip about it: a Popover below the beacon, outside its 24px box, with the tip's words and Got it; edit " +
-        "the words in the tip's slot on the instance. Both are the same in both densities.",
+        "Messages for the user: the notice, about the page or the task, and the coach mark, a tip about one control. " +
+        "Both are the same in both densities.",
       Overlay:
-        "Popover, the surface that pops up from a control: 320 wide (a Kebab menu's 160), with an edge and the popover " +
-        "shadow, its content a slot. Show accent draws the beacon-colored bar across its top, as the coach mark's tip " +
-        "does. It is the same in both densities. Dialog (Size × Tone) is a panel that asks for a decision: 520, 560 or " +
-        "800 wide, its title, a close button, its content (a slot), then the main action and the secondary one, both sm " +
-        "Buttons whose words are set on the dialog. Warning adds the warning sign and a stripe down its left edge. Figma " +
-        "draws the panel only; in code it opens over a scrim. Only its Buttons follow the Density mode.",
+        "The surfaces that open over the page or beside a control: the popover and the dialog. Only the dialog's " +
+        "Buttons follow the Density mode; the rest looks the same in both densities.",
       Navigation:
-        "Page title, Header link, Top item, App header, Section tab and Section tabs, the shell of every screen. Page title " +
-        "is the screen's title, with the mode toggle and its beacon where the screen has a mode (Show mode toggle). App " +
-        "header is the application's header, 1375 wide: its mark (a letter in a tile, in the theme's accent), its name, its " +
-        "global features (Header links: Icon × State, a thin-line icon over its label) and its top row (Top items: Current × " +
-        "Expanded × State, a link or a button that opens a 200-wide Popover of links; edit the links in the menu's slot on " +
-        "the instance). Section tabs is the second row of navigation, 1375 wide, its Section tabs (Selected × State) exposed: " +
-        "set each tab's words and which is selected on the instance. The current item is marked by bold words and a 2px line " +
-        "(ink in the top row, the accent for a section tab), never color alone; under the pointer, every navigation item " +
-        "shows an underline. The library's words are placeholders. All are the same in both densities.",
+        "The shell of every screen: the page title, the app header with its header links and top items, and the " +
+        "section tabs. The current item is marked by bold words and a 2px line, never color alone; all are the same " +
+        "in both densities.",
     },
     usage: { use: "Use when", dont: "Don't use when", guidance: "Full guidance" },
     // The annotated layout's words, as approved in review.
@@ -230,13 +183,15 @@ const content = {
 
   guidelines: {
     title: "Guidelines",
-    // Wide enough for a row component's live preview: a Fund row or Details row instance is 1375 wide, its preview adds
-    // space/16 at each side, the section space/24 and the page space/40, so 1375 + 32 + 48 + 80 = 1535.
-    width: 1536,
+    // Sized to its content, as the category page frames are: their intro is 720 wide, and so is this page's text (the
+    // header and sections stretch to the frame, so the frame takes the width): 720 + the page's space/40 at each side.
+    width: 800,
     intro:
-      "How to use Copper's components. Each component's documentation link opens its entry under Component usage, " +
-      "until Copper's Storybook is published.",
+      "The rules that hold across Copper's components. Each component's own guidance is in its section on its " +
+      "category page, which its documentation link opens, until Copper's Storybook is published.",
     related: "Related",
+    // Not drawn while figma.guidance is "sections" (each component's guidance is in its section); kept for the layout
+    // without it.
     componentUsage: {
       title: "Component usage",
       summary:
@@ -245,7 +200,7 @@ const content = {
       use: "Use when",
       dont: "Don't use when",
     },
-    footer: "Drawn from definitions/docs.ts each time the plugin builds the library. Change the source, not this page.",
+    footer: "Drawn from definitions/guidelines.ts each time the plugin builds the library. Change the source, not this page.",
   },
 
   readme: {
@@ -265,8 +220,8 @@ const content = {
           ["Foundations", "Every color in both themes, the primitives, the text styles, the spacing, radius, size, stroke and elevation scales, and both densities."],
           // Counted from definitions/components.ts, so the count and the categories stay right by themselves; the
           // Components page and Storybook list every name.
-          ["Components", `${componentSummary()}, built from definitions/components.ts on these variables and text styles, a page per category, each component with its header card and examples.`],
-          ["Guidelines", "Component usage: one entry per component, which its documentation link opens."],
+          ["Components", `${componentSummary()}, built from definitions/components.ts on these variables and text styles, a page per category, each component in its own section with its guidance cards, its variants and examples.`],
+          ["Guidelines", "The rules that hold across every component: color and meaning, figures, words, and what happens when room runs out."],
           ["Patterns", "Three compositions of the components, each with its numbered notes: Fund list, Order review table and App shell."],
           ["Test", "Every component in the other three combinations of theme and density, for checks. Instances only, no components."],
         ],

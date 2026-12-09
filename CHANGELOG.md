@@ -428,6 +428,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The cover's title block is 800 wide with the tagline wrapped at it, and a scaled copy of the Scenario card sits at
   its right with three callouts: Fund detail rows, Tax summary and Asset mix bar graphs (`COVER_CALLOUTS` in
   `content/figma.ts`).
+- Each component's documentation entry gains `definition` (the Definition card: a note for a variant value or a
+  property, a line under the variants, its parts, behavior and layout) and `code` (the In code card). Every sentence of
+  its `details` is in them, most word for word; `details` stays for the Storybook Docs pages. `check:docs` checks all 36
+  definitions.
+- The Guidelines page holds the rules that hold across every component (`GUIDELINES` in `definitions/guidelines.ts`:
+  Color and meaning, Figures, Words, When room runs out), 800 wide to fit its text; each component's own guidance is in
+  its section (`figma.guidance: "sections"`). Each category page has a two-sentence intro, and the Read me's rows say
+  what the pages now hold.
 
 ### Changed
 
