@@ -752,9 +752,27 @@ const fillDetails = (tableSet: ComponentSetNode, row: ComponentSetNode, totalsSe
 /**
  * More instances in a preview row after the set's own: added at `from` in the row's "Instances" frame. Each instance a
  * builder places is reset (resetInstance) before its properties and words are written, as the row's own are, so a
- * rebuild leaves it exactly as written here; a reset keeps what its slots hold.
+ * rebuild leaves it exactly as written here. A reset keeps what the instance's own slots hold; words written into a
+ * nested instance's slot go with the reset and are written again (resetPlaced).
  */
 type More = (kit: Kit, items: FrameNode, from: number) => Promise<SceneNode[]>;
+
+/**
+ * Resets an instance whose builder writes words into a nested instance's slot (the open kebab menus' Menu, the open coach
+ * mark's Tip, the open detail's Panel), then reads it again after an await and returns that node: its layers are read
+ * and written through it. Words written there make the slot's content the instance's own copy (a componentProperties
+ * override on the nested instance), and the reset removes that copy. In a real build that had just moved the set and
+ * the examples row into their section, the nested slot still listed the removed layers until the plugin awaited, and
+ * reading one failed ("does not exist"). The instance itself is the same node: callers keep their own handle for
+ * placing and pruning (prune keeps children by identity).
+ */
+async function resetPlaced(instance: InstanceNode): Promise<InstanceNode> {
+  const id = instance.id;
+  resetInstance(instance);
+  const fresh = await figma.getNodeByIdAsync(id);
+  if (!fresh || fresh.type !== "INSTANCE") throw new Error(`${id}: no instance after its reset`);
+  return fresh;
+}
 
 /** The Fund table header over an automated and an active Fund row, with no gap, as a fund list shows them. */
 const fundList = (header: ComponentNode, fundRow: ComponentSetNode): More => async (kit, items, from) => {
@@ -784,9 +802,9 @@ const openTip = (coachMark: ComponentSetNode): More => async (kit, items, from) 
   const frame = ensureFrame(items, "Open tip", { direction: "HORIZONTAL", align: "MIN", gap: zero, padding: zero }, from);
   const variant = variantOf(coachMark, { Expanded: "true", State: "default" });
   const instance = await ensureInstance(frame, variant.name, variant, 0);
-  resetInstance(instance);
+  const live = await resetPlaced(instance);
   prune(frame, [instance]);
-  const tip = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Tip") as InstanceNode | null;
+  const tip = live.findChild((n) => n.type === "INSTANCE" && n.name === "Tip") as InstanceNode | null;
   const slot = tip ? popoverSlot(tip) : null;
   const words = slot?.findChild((n) => n.type === "TEXT" && n.name === "Tip text") as TextNode | null;
   if (words && words.characters !== TIPS.modes.words) words.characters = TIPS.modes.words;
@@ -810,8 +828,8 @@ const openMenu = (kebab: ComponentSetNode): More => async (kit, items, from) => 
   for (const [i, state] of ["default", "hover", "focus"].entries()) {
     const variant = variantOf(kebab, { Expanded: "true", State: state });
     const instance = await ensureInstance(frame, variant.name, variant, i);
-    resetInstance(instance);
-    const menu = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Menu") as InstanceNode | null;
+    const live = await resetPlaced(instance);
+    const menu = live.findChild((n) => n.type === "INSTANCE" && n.name === "Menu") as InstanceNode | null;
     // The words only: the items' frames and looks are the main's.
     for (const [j, words] of SCENARIO_MENU.items.entries()) {
       const label = menu?.findOne((n) => n.type === "TEXT" && n.name === "Label" && n.parent?.name === `Item ${j + 1}`) as TextNode | null;
@@ -838,10 +856,10 @@ const openDetail = (detail: ComponentSetNode): More => async (kit, items, from) 
   const frame = ensureFrame(items, "Open detail", { direction: "HORIZONTAL", align: "MIN", gap: zero, padding: zero }, from);
   const variant = variantOf(detail, { Expanded: "true", State: "default" });
   const instance = await ensureInstance(frame, variant.name, variant, 0);
-  resetInstance(instance);
-  setProps(instance, { Label: "Breakdown" });
+  const live = await resetPlaced(instance);
+  setProps(live, { Label: "Breakdown" });
   prune(frame, [instance]);
-  const panel = instance.findChild((n) => n.type === "INSTANCE" && n.name === "Panel") as InstanceNode | null;
+  const panel = live.findChild((n) => n.type === "INSTANCE" && n.name === "Panel") as InstanceNode | null;
   const words = breakdownLines().map((l) => `${l.label}: ${l.figure}`).join("\n");
   const text = panel ? popoverSlot(panel)?.findChild((n) => n.type === "TEXT" && n.name === "Detail text") as TextNode | null : null;
   if (text && text.characters !== words) text.characters = words;
