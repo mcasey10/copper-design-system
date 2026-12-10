@@ -41,9 +41,11 @@ const INTERNATIONAL = fundRow("international");
 /** The fund list's header, in the table's thead. */
 const HEADER = `<thead><tr cu-fund-table-header></tr></thead>`;
 
-/** A fund list: the header, an automated row with a hold-period badge, an active row and an inactive row. */
-const fundList = () =>
-  `<table class="cu-story-table">${HEADER}
+/** A fund list: the header, an automated row with a hold-period badge, an active row and an inactive row (the
+ * international fund, whose long name truncates). In a fixed table by default; `plain` puts it in a table laid out
+ * automatically, as an application's plain table is. */
+const fundList = (plain = false) =>
+  `<table class="${plain ? "cu-story-plain-table" : "cu-story-table"}">${HEADER}
 <tbody cu-fund-row ${attrs(GROWTH)}>${details("Sells the short-term lot with the lowest gain to keep this year's tax low.", `<cu-badge badge icon="clock" label="${WAIT_AND_SAVE}"></cu-badge>`)}</tbody>
 <tbody cu-fund-row mode="active" ${attrs(BOND)}>${details("Sells the long-term lot with the largest loss.")}</tbody>
 <tbody cu-fund-row mode="inactive" ${attrs(INTERNATIONAL)}></tbody>
@@ -177,11 +179,13 @@ export const AllVariants: Story = {
 
 /**
  * The row holds its designed column widths in any table: in the stacked "All variants" (each variant in a table laid out
- * automatically) and in the fund list (fixed layout), on the canvas of a 1440 and of a 1600 frame (1408 and 1568 wide,
- * whatever the viewport), every column but Action is its designed width, within 0.5px, and Action takes the rest of its
- * table (less any border spacing). The stacked variants' columns line up, and each stacked table is at least its cell's
- * width, so the spare width goes to Action, never to another column. Measured in Inter only: every Inter face is loaded
- * first (the preview's loader loads them; a fallback font is wider and would widen the Impact column).
+ * automatically), in the fund list (fixed layout) and in the same fund list in an application's plain table (laid out
+ * automatically), on the canvas of a 1440 and of a 1600 frame (1408 and 1568 wide, whatever the viewport), every column
+ * but Action is its designed width, within 0.5px, and Action takes the rest of its table (less any border spacing). The
+ * stacked variants' columns line up, and each stacked table is at least its cell's width, so the spare width goes to
+ * Action, never to another column. The international fund's long name truncates in both fund lists: it never widens the
+ * Fund column. Measured in Inter only: every Inter face is loaded first (the preview's loader loads them; a fallback font
+ * is wider and would widen the Impact column).
  */
 export const ColumnWidths: Story = {
   name: "Column widths",
@@ -190,7 +194,7 @@ export const ColumnWidths: Story = {
   render: () => {
     const variants = allVariants();
     const canvas = (frame: number, width: number) =>
-      `<div class="cu-story-canvas-${frame}" data-canvas="${width}"><p class="cu-text-caption">The canvas of a ${frame} frame</p>${variants.template}${fundList()}</div>`;
+      `<div class="cu-story-canvas-${frame}" data-canvas="${width}"><p class="cu-text-caption">The canvas of a ${frame} frame</p>${variants.template}${fundList()}${fundList(true)}</div>`;
     return { props: variants.props, template: canvas(1440, 1408) + canvas(1600, 1568) };
   },
   play: async ({ canvasElement }) => {
@@ -205,6 +209,7 @@ export const ColumnWidths: Story = {
       for (const [container, selector] of [
         ["stacked", ".cu-variants--stacked tbody[cu-fund-row] > tr.cu-fund-row"],
         ["list", "table.cu-story-table tbody[cu-fund-row] > tr.cu-fund-row"],
+        ["plain", "table.cu-story-plain-table tbody[cu-fund-row] > tr.cu-fund-row"],
       ] as const) {
         const rows = [...frame.querySelectorAll(selector)] as HTMLElement[];
         await expect(rows.map((r) => r.className.match(/cu-fund-row--(\w+)/)?.[1])).toEqual(["automated", "active", "inactive"]);
@@ -232,6 +237,13 @@ export const ColumnWidths: Story = {
         const apart = lefts.slice(1).flatMap((l, r) => l.map((x, i) => Math.abs(x - lefts[0][i])).filter((d) => d > 0.5).map((d) => `${container} row ${r + 2}: ${d}`));
         await expect(off).toEqual([]);
         await expect(apart).toEqual([]);
+        if (container !== "stacked") {
+          const name = rows[2].querySelector(".cu-fund-row__name") as HTMLElement;
+          await expect(name.textContent?.trim()).toBe(INTERNATIONAL.fundName);
+          await expect(`${frame.dataset["canvas"]} ${container} long name truncated: ${name.scrollWidth > name.clientWidth}`).toBe(
+            `${frame.dataset["canvas"]} ${container} long name truncated: true`
+          );
+        }
       }
     }
   },

@@ -90,9 +90,12 @@
   text-align: right;
 }
 
-/* The fund name truncates; the symbol and every figure never do. */
+/* The fund name truncates; the symbol and every figure never do. The name is as wide as its cell (min-width) but never
+   asks for more (width 0), so in a table laid out automatically a long name can't widen the Fund column either. */
 .cu-fund-row__name {
   display: block;
+  width: 0;
+  min-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

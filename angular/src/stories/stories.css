@@ -40,6 +40,13 @@
   table-layout: fixed;
 }
 
+/* An application's plain table: full width, borders collapsed, laid out automatically (no fixed columns), so a story
+   can check that a row component holds its own column widths. */
+.cu-story-plain-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
 /* A table for the lot rows' stories, laid out as a Lot details table lays them out: full width, fixed columns, borders
    separate with no spacing (the rows' dividers are inset shadows). */
 .cu-story-lot-table {
