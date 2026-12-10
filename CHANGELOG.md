@@ -461,6 +461,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   READMEs. A strip above every page links Foundry's and Sterling's sites, with Copper marked. `npm run check:site`
   checks every page in both themes, as loaded and without JavaScript, at phone width, with its links; CI runs both.
   Nothing is published yet.
+- How Copper is built (`how-its-built/`), an article page: Copper's sources and what is built from them, with counts
+  read from the token file, the definitions, the coded table and `ai/` when the site builds; Copper's two builds with
+  Foundry underneath; and the Fund row in each file it passes through, eight excerpts read from the real files by
+  selector, which `npm run check:excerpts` checks (in CI too). The method is linked on Foundry's site.
 
 ### Changed
 

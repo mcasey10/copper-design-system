@@ -5,7 +5,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { componentSummary } from "../../definitions/components";
-import { AI_PAGE_URL, FIGMA_LIBRARY_URL, INSTALL_URL, LLMS_TXT_URL, REPOSITORY_URL, STORYBOOK_URL, TOKENS_URL } from "../../definitions/addresses";
+import {
+  AI_PAGE_URL, BUILT_URL, FIGMA_LIBRARY_URL, FOUNDRY_SITE_URL, INSTALL_URL, LLMS_TXT_URL, REPOSITORY_URL, STORYBOOK_URL, TOKENS_URL,
+} from "../../definitions/addresses";
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import { renderPage } from "@mcasey10/foundry/site/shell.mjs";
 import { ARTICLE_CSS, articleHtml } from "@mcasey10/foundry/site/render/article";
@@ -85,6 +87,20 @@ function article(ctx: SiteContext): ArticlePage {
             links: [
               { label: "Copper and AI tools", url: AI_PAGE_URL, note: "Set up the copper MCP server for your project, try a first prompt, and see the files AI tools read." },
               { label: "llms.txt", url: LLMS_TXT_URL, note: "The plain-text entry point, for a tool that reads by URL." },
+            ],
+          },
+        ],
+      },
+      {
+        id: "how-its-made",
+        heading: "If you want to know how it's made",
+        blocks: [
+          {
+            kind: "links",
+            links: [
+              { label: "How Copper is built", url: BUILT_URL, note: "Copper's sources and what they become, its two builds, and one component followed through its files." },
+              { label: "Foundry's site", url: FOUNDRY_SITE_URL, note: "The method Copper is built with, and how a team keeps a design system with it. Not published yet." },
+              { label: "The repository", url: REPOSITORY_URL, note: "Every source file, the checks, and the changelog." },
             ],
           },
         ],

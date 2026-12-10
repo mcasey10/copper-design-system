@@ -156,7 +156,8 @@
           { "id": "storybook", "label": "Components", "path": "storybook/" },
           { "id": "tokens", "label": "Tokens", "path": "tokens/" },
           { "id": "install", "label": "Install", "path": "install/" },
-          { "id": "ai-tools", "label": "AI tools", "path": "ai-tools/" }
+          { "id": "ai-tools", "label": "AI tools", "path": "ai-tools/" },
+          { "id": "built", "label": "How Copper is built", "path": "how-its-built/" }
         ]
       }
     ],
@@ -165,7 +166,7 @@
     "storybook": { "target": "angular", "path": "storybook/" },
     "copy": [{ "from": "ai", "to": "ai" }],
     "llmsTxt": "llms.txt",
-    "check": { "pages": ["", "tokens/", "install/", "ai-tools/"], "phoneWidth": 375 },
+    "check": { "pages": ["", "tokens/", "install/", "ai-tools/", "how-its-built/"], "phoneWidth": 375 },
     "family": {
       "label": "Foundry and the design systems built with it",
       "sites": [
@@ -182,7 +183,7 @@
     "website": "COPPER_SITE_URL",
     "repository": "REPOSITORY_URL",
     "raw": "RAW_URL",
-    "pages": ["STORYBOOK_URL", "TOKENS_URL", "INSTALL_URL", "AI_PAGE_URL", "AI_FILES_URL", "LLMS_TXT_URL"]
+    "pages": ["STORYBOOK_URL", "TOKENS_URL", "INSTALL_URL", "AI_PAGE_URL", "AI_FILES_URL", "LLMS_TXT_URL", "BUILT_URL"]
   },
   "ai": {
     "out": "ai",

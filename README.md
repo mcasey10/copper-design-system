@@ -20,7 +20,7 @@ in step with `definitions/components.ts`. In Figma, a component's documentation 
 Design mode's properties panel.
 [docs/themes.md](docs/themes.md) describes each theme. The files for AI tools are in `ai/`, generated from the
 same definitions by `npm run export:ai`, and `copper`, the MCP server built from them, is in `mcp/`
-([mcp/README.md](mcp/README.md)). The website (Home, Install, AI tools, the token reference and Storybook) is built
+([mcp/README.md](mcp/README.md)). The website (Home, Install, AI tools, How Copper is built, the token reference and Storybook) is built
 by `npm run site` from `content/site/` and `definitions/setup.ts`; nothing is published yet.
 
 ## Run the checks
@@ -80,6 +80,7 @@ The website, from the repository's root once `angular/` is installed (it takes I
 into the site), with Chrome for `check:site`:
 
 ```bash
+npm run check:excerpts     # each excerpt How Copper is built quotes still matches its file once
 npm run site               # writes site/: the pages, the token reference, Storybook, ai/ and llms.txt
 npm run check:site         # every page in both themes, as loaded and without JavaScript, at phone width, and its links
 ```

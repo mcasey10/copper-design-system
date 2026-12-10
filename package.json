@@ -31,6 +31,7 @@
     "site": "foundry site",
     "site:serve": "foundry site:serve",
     "check:site": "foundry check:site",
+    "check:excerpts": "foundry check:excerpts",
     "check:sample-data": "node scripts/check-sample-data.mjs",
     "check:readme": "node scripts/check-readme.mjs"
   },

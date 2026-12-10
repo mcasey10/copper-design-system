@@ -23,6 +23,8 @@ export const AI_PAGE_URL = `${COPPER_SITE_URL}ai-tools/`;
 export const AI_FILES_URL = `${COPPER_SITE_URL}ai/`;
 /** llms.txt, at the site's root. */
 export const LLMS_TXT_URL = `${COPPER_SITE_URL}llms.txt`;
+/** How Copper is built: its sources, its two builds, and one component through its files. */
+export const BUILT_URL = `${COPPER_SITE_URL}how-its-built/`;
 
 // Releases: the files each GitHub Release attaches.
 export const RELEASES_URL = `${REPOSITORY_URL}/releases`;
