@@ -22,6 +22,6 @@
     "check:readme": "node scripts/check-readme.mjs"
   },
   "devDependencies": {
-    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.11"
+    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.12"
   }
 }
