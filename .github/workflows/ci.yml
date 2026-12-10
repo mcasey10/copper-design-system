@@ -102,6 +102,9 @@ jobs:
       - name: Angular, check:docs
         working-directory: angular
         run: npm run check:docs
+      # The Angular package (ng-packagr, installed by angular/'s npm ci): angular/package/copper-angular-<version>.tgz.
+      - name: Package (copper-angular)
+        run: npm run package
       # Nothing tracked changed: every committed file, generated or not, is as the steps above leave it.
       - name: Committed files unchanged
         run: git diff --exit-code

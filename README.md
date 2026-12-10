@@ -13,7 +13,8 @@ define is checked for contrast in both themes.
 In progress. Today Copper holds its design tokens: primitives, the semantic colors in both themes,
 spacing, sizes, the Default and Compact densities, text styles and the contrast rules. It has
 36 components: Controls (6), Input (2), Data (18), Feedback (2), Overlay (2) and Navigation (6).
-They are coded in Angular (`angular/`), with their Storybook, and built in Figma by Copper's plugin from the same
+They are coded in Angular (`angular/`), with their Storybook, packed as the copper-angular package (its README is
+[angular/package-readme.md](angular/package-readme.md)), and built in Figma by Copper's plugin from the same
 definitions; Storybook and the Figma file's component pages (one per category) list each one. `npm run check:readme` keeps the counts above
 in step with `definitions/components.ts`. In Figma, a component's documentation link shows in Dev Mode, not in
 Design mode's properties panel.
@@ -66,6 +67,12 @@ npm run build-storybook     # writes storybook-static/
 npm run check:a11y          # axe on every story, in both themes and both densities
 npm run check:interactions  # every play function
 npm run check:docs          # every component has its Docs page
+```
+
+The Angular package, from the repository's root once `angular/` is installed:
+
+```bash
+npm run package            # writes angular/package/copper-angular-<version>.tgz
 ```
 
 CI also checks that the installed Foundry is the tagged commit, and that the checks leave the committed files

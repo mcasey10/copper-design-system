@@ -446,8 +446,18 @@ and versions follow [Semantic Versioning](https://semver.org/).
   `npm run mcp:build` with its words in `content/mcp.ts`, and tested by `npm run mcp:test` with `mcp/test/fixture.json`.
   The server's instructions, the llms.txt words in index.json and `mcp/README.md` say that only the exported components, the token custom properties and
   the text classes are public, and that the application, never a component, sets `data-theme` and the density class.
+- The Angular package, copper-angular: `npm run package` (`foundry package`) builds the components with ng-packagr
+  from `angular-package.ts` at the repository's root, from one set of definitions, and packs
+  `angular/package/copper-angular-<version>.tgz` with the token CSS and text classes (`styles.css`), Inter
+  (`fonts.css` and its files), its README (`angular/package-readme.md`) and the MIT license. Its peer dependencies
+  are `@angular/core` and `@angular/common` ^22.2.5. CI runs it after the Angular checks.
+- Storybook opens with an introduction (`angular/src/introduction.mdx`): what Copper is, what Storybook holds, the
+  toolbar, and where else to go, with the addresses as plain text until they are published.
 
 ### Changed
+
+- Data/Fund row's fund name truncates in an application's plain table too (laid out automatically), so a long name
+  never widens the Fund column; the Column widths story checks the fund list in such a table.
 
 - Examples and preview instances are reset (`removeOverrides()`, Foundry's `resetInstance`) before their properties
   are written, so a rebuild leaves each one exactly as the plugin writes it.
