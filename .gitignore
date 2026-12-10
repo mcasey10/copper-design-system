@@ -7,6 +7,8 @@
 /angular/storybook-static/
 /angular/src/tokens.css
 /angular/a11y-report.json
+/mcp/data/
+/mcp/dist/
 *.tgz
 *.log
 .env*

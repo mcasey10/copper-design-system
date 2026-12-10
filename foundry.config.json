@@ -130,7 +130,23 @@
     "raw": "RAW_URL",
     "pages": ["STORYBOOK_URL", "TOKENS_URL", "INSTALL_URL", "AI_PAGE_URL", "AI_FILES_URL", "LLMS_TXT_URL"]
   },
-  "commands": { "build-storybook": "npm run build-storybook" },
+  "ai": {
+    "out": "ai",
+    "files": ["index.json", "components.json", "tokens.dtcg.json", "guidelines.json"],
+    "extensionKey": "io.github.mcasey10.copper",
+    "content": "content/ai.ts",
+    "codeTargets": ["angular"]
+  },
+  "mcp": {
+    "folder": "mcp",
+    "serverName": "copper",
+    "releaseFile": "copper-mcp.js",
+    "profile": "content/mcp.ts",
+    "fixture": "mcp/test/fixture.json",
+    "codeBlock": "angular"
+  },
+  "release": { "placeholder": "Unreleased" },
+  "commands": { "build-storybook": "npm run build-storybook", "export:ai": "npm run export:ai", "mcp:build": "npm run mcp:build" },
   "checks": {
     "terms": {
       "banned": { "argument": "--banned", "environment": "COPPER_BANNED_TERMS" },

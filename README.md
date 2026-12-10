@@ -17,7 +17,9 @@ They are coded in Angular (`angular/`), with their Storybook, and built in Figma
 definitions; Storybook and the Figma file's component pages (one per category) list each one. `npm run check:readme` keeps the counts above
 in step with `definitions/components.ts`. In Figma, a component's documentation link shows in Dev Mode, not in
 Design mode's properties panel.
-[docs/themes.md](docs/themes.md) describes each theme.
+[docs/themes.md](docs/themes.md) describes each theme. The files for AI tools are in `ai/`, generated from the
+same definitions by `npm run export:ai`, and `copper`, the MCP server built from them, is in `mcp/`
+([mcp/README.md](mcp/README.md)).
 
 ## Run the checks
 
@@ -37,6 +39,10 @@ npm run check:sample-data  # the sample figures add up, and come only from defin
 npm run check:readme       # this README's component counts match definitions/components.ts
 npm run check:plugin       # the plugin's manifest agrees with foundry.config.json
 npm run check:urls         # every address is written once, in definitions/addresses.ts
+npm run check:ai           # ai/, the files for AI tools, match the sources
+npm run mcp:build          # writes mcp/dist/server.js, the MCP server
+npm run mcp:typecheck      # the server against Copper's profile and files
+npm run mcp:test           # the server's tests, then Copper's fixture
 ```
 
 The Figma plugin:

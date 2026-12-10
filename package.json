@@ -19,6 +19,12 @@
     "check:terms": "foundry check:terms",
     "check:paths": "foundry check:paths",
     "check:urls": "foundry check:urls",
+    "export:ai": "foundry export:ai",
+    "check:ai": "foundry check:ai",
+    "mcp:build": "foundry mcp:build",
+    "mcp:typecheck": "foundry mcp:typecheck",
+    "mcp:test": "foundry mcp:test",
+    "mcp:show": "foundry mcp:show",
     "check:sample-data": "node scripts/check-sample-data.mjs",
     "check:readme": "node scripts/check-readme.mjs"
   },

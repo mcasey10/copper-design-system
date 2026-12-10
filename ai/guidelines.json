@@ -1,0 +1,160 @@
+{
+  "description": "Copper's guidelines and patterns. Sections are the rules that hold across every component; patterns are how the components go together on a screen, step by step. Components point here from components.json (related).",
+  "sections": [
+    {
+      "id": "color-and-meaning",
+      "name": "Color and meaning",
+      "summary": "Color never carries a meaning alone, and designs use the semantic Color variables.",
+      "rules": [
+        {
+          "term": "Never color alone",
+          "text": "Never rely on color alone: a gain, a loss, a status or a direction also carries a sign, an icon or a label."
+        },
+        {
+          "term": "Semantic colors",
+          "text": "Use the semantic Color variables in designs, never the primitives."
+        },
+        {
+          "term": "Muted text",
+          "text": "text/muted goes on white surfaces only; text/muted-on-tint on any tinted surface."
+        }
+      ],
+      "doDont": []
+    },
+    {
+      "id": "figures",
+      "name": "Figures",
+      "summary": "How a figure shows: a dash until it's known, its sign, right-aligned and never shortened.",
+      "rules": [
+        {
+          "term": "Not yet known",
+          "text": "A figure not yet known shows a dash (—), never $0.00; per-fund tax in an IRA shows N/A."
+        },
+        {
+          "term": "Signs",
+          "text": "Every gain, loss, impact and gap carries its sign (+ or −) as well as its color."
+        },
+        {
+          "term": "Alignment",
+          "text": "Figures are right-aligned in tabular figures and never truncated."
+        }
+      ],
+      "doDont": []
+    },
+    {
+      "id": "words",
+      "name": "Words",
+      "summary": "How labels, account numbers and actions are written.",
+      "rules": [
+        {
+          "term": "Sentence case",
+          "text": "Labels in sentence case; the Eyebrow and Badge styles set the capitals."
+        },
+        {
+          "term": "Account numbers",
+          "text": "An account number is masked to its last four digits after an ellipsis: ...4782."
+        },
+        {
+          "term": "Actions",
+          "text": "Actions start with a verb: Edit scenario, Review order."
+        }
+      ],
+      "doDont": []
+    },
+    {
+      "id": "when-room-runs-out",
+      "name": "When room runs out",
+      "summary": "What gives way in a narrow space: names shorten, figures and column widths don't.",
+      "rules": [
+        {
+          "term": "Names shorten",
+          "text": "Names shorten with an ellipsis (a fund name, a scenario name, an account name); figures and masked numbers never do."
+        },
+        {
+          "term": "Rows keep their widths",
+          "text": "Rows keep their column widths; a narrower container scrolls."
+        }
+      ],
+      "doDont": []
+    }
+  ],
+  "patterns": [
+    {
+      "id": "fund-list",
+      "name": "Fund list",
+      "summary": "An account's funds as a table: one Fund table header over a Fund row per fund, each in the mode the sale puts it in.",
+      "useWhen": "The user reviews or builds a sale fund by fund",
+      "dontUseWhen": "The list only reports holdings (use a plain table), or the funds are an order's (use the Order review table)",
+      "steps": [
+        {
+          "number": 1,
+          "label": "Header",
+          "note": "One Fund table header, above the first row; its bottom line is the first row's top edge."
+        },
+        {
+          "number": 2,
+          "label": "Automated",
+          "note": "A fund in the system's sale: every figure read-only, its method sentence in the details row."
+        },
+        {
+          "number": 3,
+          "label": "Active",
+          "note": "A fund the user is selling: the amount, Sell all shares, the method with Edit, and Cancel."
+        },
+        {
+          "number": 4,
+          "label": "Inactive",
+          "note": "A fund outside the sale: its position and a Sell button."
+        }
+      ]
+    },
+    {
+      "id": "order-review-table",
+      "name": "Order review table",
+      "summary": "An order's funds before it's placed: the column headings, a row per fund sold, and the total.",
+      "useWhen": "The user checks an order before placing it, or reads it back once placed (without the est. tax column)",
+      "dontUseWhen": "The user is still choosing funds and amounts (use the Fund list), or the funds are a scenario's (the Scenario card has its own rows)",
+      "steps": [
+        {
+          "number": 1,
+          "label": "Headings",
+          "note": "One header row: Fund, Method, Amount, Gain/loss and Est. tax."
+        },
+        {
+          "number": 2,
+          "label": "Funds",
+          "note": "One row per fund sold; each gain or loss carries its sign and term as well as its color."
+        },
+        {
+          "number": 3,
+          "label": "Total",
+          "note": "Last, the total sold, on its muted surface."
+        }
+      ]
+    },
+    {
+      "id": "app-shell",
+      "name": "App shell",
+      "summary": "The top of every screen: the App header, the Section tabs under it, then the screen's Page title.",
+      "useWhen": "Laying out a new screen of the application",
+      "dontUseWhen": "A dialog or a panel inside a page (they have their own titles), or switching panels within one page (Section tabs go to sections)",
+      "steps": [
+        {
+          "number": 1,
+          "label": "App header",
+          "note": "Once, at the top: the mark and name, the global features, and the top row of navigation."
+        },
+        {
+          "number": 2,
+          "label": "Section tabs",
+          "note": "The sections of the area the screen is in, one selected; each goes to its section."
+        },
+        {
+          "number": 3,
+          "label": "Page title",
+          "note": "The screen's one heading, with the mode toggle where the user chooses how the sale is made."
+        }
+      ]
+    }
+  ]
+}

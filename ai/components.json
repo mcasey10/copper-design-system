@@ -1,0 +1,4720 @@
+{
+  "description": "Every published Copper component. `figma` lists the properties as the Figma library names them; `angular` gives the coded component's class, selector and import, and its inputs, models and outputs, each input with the Figma property it stands for. Figma names are sentence case and map one to one to camelCase inputs (Show icon ↔ showIcon). Code has no `state` input: hover, pressed and focus are CSS, and disabled is the `disabled` input (see each component's `states`). `related` points into guidelines.json.",
+  "components": [
+    {
+      "id": "controls-button",
+      "name": "Controls/Button",
+      "description": "Starts an action, in primary, secondary or link style.",
+      "details": "Kind (primary / secondary / link) × Size (md / sm) × State (default / hover / pressed / focus / disabled). Label is a component property. Height and side padding follow the Density mode. The link kind is text only, looks the same at both sizes, and is underlined in every state.",
+      "useWhen": "The user starts an action. One primary per area; secondary for the others; link for a quiet action in a row or a control.",
+      "dontUseWhen": "The user goes to another page, or the words sit in a sentence or a small label line (use a Link), or the action needs an icon to be understood (Copper has no icons yet).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        },
+        {
+          "type": "pattern",
+          "name": "Fund list",
+          "file": "guidelines.json",
+          "id": "fund-list"
+        }
+      ],
+      "figma": {
+        "name": "Controls/Button",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 30,
+        "variantProperties": [
+          {
+            "name": "Kind",
+            "values": [
+              "primary",
+              "secondary",
+              "link"
+            ]
+          },
+          {
+            "name": "Size",
+            "values": [
+              "md",
+              "sm"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "pressed",
+              "focus",
+              "disabled"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Button"
+          }
+        ]
+      },
+      "angular": {
+        "component": "Button",
+        "selector": "cu-button",
+        "package": "copper-angular",
+        "import": "import { Button } from \"copper-angular\";",
+        "source": "angular/src/button/button.ts",
+        "inputs": [
+          {
+            "name": "kind",
+            "figmaProperty": "Kind",
+            "kind": "variant",
+            "values": [
+              "primary",
+              "secondary",
+              "link"
+            ]
+          },
+          {
+            "name": "size",
+            "figmaProperty": "Size",
+            "kind": "variant",
+            "values": [
+              "md",
+              "sm"
+            ]
+          },
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Button"
+          },
+          {
+            "name": "disabled",
+            "figmaProperty": "State",
+            "kind": "state",
+            "stateValues": [
+              "disabled"
+            ],
+            "booleanAttribute": true
+          },
+          {
+            "name": "type",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "button (the default) or submit, for the native button inside."
+          }
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "press",
+            "note": "The button was activated: a click, Enter or Space. Never while disabled."
+          }
+        ],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "pressed",
+            "code": [
+              ":active"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          },
+          {
+            "figma": "disabled",
+            "code": [
+              "input disabled"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-controls-button--docs"
+    },
+    {
+      "id": "controls-checkbox",
+      "name": "Controls/Checkbox",
+      "description": "A box the user checks to turn one option on or off, with an optional label.",
+      "details": "Checked (false / true) × State (default / hover / focus / disabled). Label and Show label are component properties. A checked box is filled and shows a check mark, so it never relies on color alone. One size, a 16px box, in both densities: the box takes no height or padding from the Density mode. Without Show label, the label is still the box's accessible name.",
+      "useWhen": "The user turns one option on or off, such as selling all shares of a fund, or picks any number of items from a list.",
+      "dontUseWhen": "The user must pick exactly one of several options, or the choice starts an action at once (use a button).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "pattern",
+          "name": "Fund list",
+          "file": "guidelines.json",
+          "id": "fund-list"
+        }
+      ],
+      "figma": {
+        "name": "Controls/Checkbox",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 8,
+        "variantProperties": [
+          {
+            "name": "Checked",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus",
+              "disabled"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Label"
+          },
+          {
+            "name": "Show label",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "Checkbox",
+        "selector": "cu-checkbox",
+        "package": "copper-angular",
+        "import": "import { Checkbox } from \"copper-angular\";",
+        "source": "angular/src/checkbox/checkbox.ts",
+        "inputs": [
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Label"
+          },
+          {
+            "name": "showLabel",
+            "figmaProperty": "Show label",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "disabled",
+            "figmaProperty": "State",
+            "kind": "state",
+            "stateValues": [
+              "disabled"
+            ],
+            "booleanAttribute": true
+          }
+        ],
+        "models": [
+          {
+            "name": "checked",
+            "figmaProperty": "Checked",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ],
+            "event": "checkedChange",
+            "eventNote": "The user checked or unchecked the box: a click on the box or its label, or Space. Never while disabled."
+          }
+        ],
+        "outputs": [],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          },
+          {
+            "figma": "disabled",
+            "code": [
+              "input disabled"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-controls-checkbox--docs"
+    },
+    {
+      "id": "controls-link",
+      "name": "Controls/Link",
+      "description": "Underlined text that goes to a page or does something, in a sentence or a small label line.",
+      "details": "Size (md / sm) × State (default / hover / focus). Label is a component property. sm is 12px (Label-link), for banners and small label lines; md is 14px (Body-link), for body text. Always underlined, so never told by color alone. It hugs its line, so it adds no height to the line it sits in; its focus ring sits outside it. No stroke and no disabled state: don't show a link that can't be used. In code a native link when it has an address, and a button that reports press when it does something, such as opening a dialog. The same in both densities.",
+      "useWhen": "Words in a sentence or a label line go somewhere or open something, such as the banner's Change and Target allocation.",
+      "dontUseWhen": "It is an action in a row or a control's own action, such as Edit or a notice's action (use Button's link kind, with its 24px target), or the main action of an area (use a primary Button).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        }
+      ],
+      "figma": {
+        "name": "Controls/Link",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 6,
+        "variantProperties": [
+          {
+            "name": "Size",
+            "values": [
+              "md",
+              "sm"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Link"
+          }
+        ]
+      },
+      "angular": {
+        "component": "Link",
+        "selector": "cu-link",
+        "package": "copper-angular",
+        "import": "import { Link } from \"copper-angular\";",
+        "source": "angular/src/link/link.ts",
+        "inputs": [
+          {
+            "name": "size",
+            "figmaProperty": "Size",
+            "kind": "variant",
+            "values": [
+              "md",
+              "sm"
+            ]
+          },
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Link"
+          },
+          {
+            "name": "href",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The address it goes to. With one, the Link is a native link the browser follows; without, a button."
+          }
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "press",
+            "note": "The Link was activated without an address: a click, Enter or Space."
+          }
+        ],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-controls-link--docs"
+    },
+    {
+      "id": "controls-radio",
+      "name": "Controls/Radio",
+      "description": "One option of a group, of which the user selects exactly one.",
+      "details": "Checked (false / true) × State (default / hover / focus / disabled). Label and Show label are component properties. A 16px circle with a 2px ring; a selected radio has an accent ring with an accent dot, so its center is never mistaken for an empty one. The label is Body-medium. One size in both densities. The group is the parent's: its options sit together under their question, and the parent checks one. Disabled is exempt from contrast, as every disabled control. Without Show label, the label is still the radio's accessible name.",
+      "useWhen": "The user picks exactly one of a few options that are all worth seeing at once, such as an account or a cost basis method.",
+      "dontUseWhen": "The user may pick several options or none (use Checkboxes), there are many options (use a list the user can search), or picking one starts an action at once (use buttons).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        }
+      ],
+      "figma": {
+        "name": "Controls/Radio",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 8,
+        "variantProperties": [
+          {
+            "name": "Checked",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus",
+              "disabled"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Label"
+          },
+          {
+            "name": "Show label",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "Radio",
+        "selector": "cu-radio",
+        "package": "copper-angular",
+        "import": "import { Radio } from \"copper-angular\";",
+        "source": "angular/src/radio/radio.ts",
+        "inputs": [
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Label"
+          },
+          {
+            "name": "showLabel",
+            "figmaProperty": "Show label",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "disabled",
+            "figmaProperty": "State",
+            "kind": "state",
+            "stateValues": [
+              "disabled"
+            ],
+            "booleanAttribute": true
+          },
+          {
+            "name": "name",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The group's name: every radio of one group shares it, so the arrow keys move between them."
+          }
+        ],
+        "models": [
+          {
+            "name": "checked",
+            "figmaProperty": "Checked",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ],
+            "event": "checkedChange",
+            "eventNote": "The user selected this option: a click on the circle or its label, or an arrow key in its group. Never while disabled. The user can't unselect a radio: selecting another one of the group does, which the parent sets."
+          }
+        ],
+        "outputs": [],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          },
+          {
+            "figma": "disabled",
+            "code": [
+              "input disabled"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-controls-radio--docs"
+    },
+    {
+      "id": "controls-segmented-control",
+      "name": "Controls/Segmented control",
+      "description": "Two options side by side in a pill, of which exactly one is selected, such as Automated and Manual.",
+      "details": "Size (md / sm) × Selected (first / second) × State (default / hover / focus). Label 1, Label 2 and Show icons are component properties. md is the mode toggle: 32-tall segments in a 1.5px border, with the automated (a lightning bolt) and manual (a pencil) icons, 6 from their labels; sm is a setting's toggle, such as the optimization priority: 28-tall segments in a 1px border, no icons (Show icons does nothing there). The selected segment is filled with the accent and white text; under the pointer the other segment tints; the focus ring goes round the whole control. Labels are Body-strong and never truncate. The same in both densities. In code a radio group: Tab enters at the selected segment, the arrow keys move and select; its label names the group.",
+      "useWhen": "The user switches between two modes or settings that apply at once, such as Automated and Manual, or Tax-first and Balance-first.",
+      "dontUseWhen": "There are more than two options or the choice needs explaining first (use Radios), or choosing starts an action (use buttons).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        },
+        {
+          "type": "pattern",
+          "name": "App shell",
+          "file": "guidelines.json",
+          "id": "app-shell"
+        }
+      ],
+      "figma": {
+        "name": "Controls/Segmented control",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 12,
+        "variantProperties": [
+          {
+            "name": "Size",
+            "values": [
+              "md",
+              "sm"
+            ]
+          },
+          {
+            "name": "Selected",
+            "values": [
+              "first",
+              "second"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label 1",
+            "type": "text",
+            "default": "Option 1"
+          },
+          {
+            "name": "Label 2",
+            "type": "text",
+            "default": "Option 2"
+          },
+          {
+            "name": "Show icons",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "SegmentedControl",
+        "selector": "cu-segmented-control",
+        "package": "copper-angular",
+        "import": "import { SegmentedControl } from \"copper-angular\";",
+        "source": "angular/src/segmented-control/segmented-control.ts",
+        "inputs": [
+          {
+            "name": "size",
+            "figmaProperty": "Size",
+            "kind": "variant",
+            "values": [
+              "md",
+              "sm"
+            ]
+          },
+          {
+            "name": "label1",
+            "figmaProperty": "Label 1",
+            "kind": "text",
+            "default": "Option 1"
+          },
+          {
+            "name": "label2",
+            "figmaProperty": "Label 2",
+            "kind": "text",
+            "default": "Option 2"
+          },
+          {
+            "name": "showIcons",
+            "figmaProperty": "Show icons",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "label",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The group's accessible name, such as Mode or Optimization priority. No Figma property: the visible caption, if any, is the page's."
+          }
+        ],
+        "models": [
+          {
+            "name": "selected",
+            "figmaProperty": "Selected",
+            "kind": "variant",
+            "values": [
+              "first",
+              "second"
+            ],
+            "event": "selectedChange",
+            "eventNote": "The user selected the other segment: a click, an arrow key, or Space on a segment. first | second."
+          }
+        ],
+        "outputs": [],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-controls-segmented-control--docs"
+    },
+    {
+      "id": "controls-kebab-menu",
+      "name": "Controls/Kebab menu",
+      "description": "A three-dot button that opens a short menu of actions for the thing it sits on.",
+      "details": "Expanded (false / true) × State (default / hover / focus). A 24px target with the three-dot icon; under the pointer it tints, and it stays tinted while its menu is open. Open, the menu shows below it, right edges aligned, outside its box: a Popover 160 wide, its items 32 tall in Body text. In Figma the items are text layers in the menu's slot: edit them on the instance (an instance whose items are edited keeps its own items; the Popover's surface still follows the library), and the menu's width is the library's. Delete isn't red: the word says it, and the application confirms it. The same in both densities. In code the menu button pattern: Enter, Space or Down opens it with the first item focused, the arrow keys, Home and End move, choosing an item or Escape closes it and focus returns to the button; its label names it (More options).",
+      "useWhen": "A card or a row has a few secondary actions that would crowd it, such as a scenario's Duplicate and Delete.",
+      "dontUseWhen": "The action is the main one of the area (show it as a Button), or there is only one action (show that action).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        }
+      ],
+      "figma": {
+        "name": "Controls/Kebab menu",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 6,
+        "variantProperties": [
+          {
+            "name": "Expanded",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": []
+      },
+      "angular": {
+        "component": "KebabMenu",
+        "selector": "cu-kebab-menu",
+        "package": "copper-angular",
+        "import": "import { KebabMenu } from \"copper-angular\";",
+        "source": "angular/src/kebab-menu/kebab-menu.ts",
+        "inputs": [
+          {
+            "name": "items",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The items' words, in order, such as Duplicate and Delete."
+          },
+          {
+            "name": "label",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The button's accessible name, such as More options for Scenario 1. Default: More options."
+          }
+        ],
+        "models": [
+          {
+            "name": "expanded",
+            "figmaProperty": "Expanded",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ],
+            "event": "expandedChange",
+            "eventNote": "The user opened or closed the menu: a click, Enter, Space, Down or Up on the button opens it (focus on the first item, or the last with Up); choosing an item, Escape, Tab, a click outside or opening another pop-up closes it. Focus returns to the button after choosing or Escape."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "select",
+            "note": "The user chose an item (a click, Enter or Space on it): its index in items."
+          }
+        ],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-controls-kebab-menu--docs"
+    },
+    {
+      "id": "input-text-field",
+      "name": "Input/Text field",
+      "description": "A labeled field for typing a short value, with helper text and an error state.",
+      "details": "Size (md / sm) × State (default / focus / error / error-focus / disabled) × Content (value / placeholder). Label, Value, Placeholder, Helper, Show label and Show helper are component properties. The label is in the primary text color. In an error, the border turns the critical color and the helper text becomes the error message. Height and side padding follow the Density mode; the width doesn't.",
+      "useWhen": "The user types a short value, such as a name or an order number.",
+      "dontUseWhen": "The user picks from a few fixed options, or writes more than one line.",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        }
+      ],
+      "figma": {
+        "name": "Input/Text field",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 20,
+        "variantProperties": [
+          {
+            "name": "Size",
+            "values": [
+              "md",
+              "sm"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "focus",
+              "error",
+              "error-focus",
+              "disabled"
+            ]
+          },
+          {
+            "name": "Content",
+            "values": [
+              "value",
+              "placeholder"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Label"
+          },
+          {
+            "name": "Value",
+            "type": "text",
+            "default": "Value"
+          },
+          {
+            "name": "Placeholder",
+            "type": "text",
+            "default": "Enter a value"
+          },
+          {
+            "name": "Helper",
+            "type": "text",
+            "default": "Helper text"
+          },
+          {
+            "name": "Show label",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show helper",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "TextField",
+        "selector": "cu-text-field",
+        "package": "copper-angular",
+        "import": "import { TextField } from \"copper-angular\";",
+        "source": "angular/src/text-field/text-field.ts",
+        "inputs": [
+          {
+            "name": "size",
+            "figmaProperty": "Size",
+            "kind": "variant",
+            "values": [
+              "md",
+              "sm"
+            ]
+          },
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Label"
+          },
+          {
+            "name": "placeholder",
+            "figmaProperty": "Placeholder",
+            "kind": "text",
+            "default": "Enter a value"
+          },
+          {
+            "name": "helper",
+            "figmaProperty": "Helper",
+            "kind": "text",
+            "default": "Helper text"
+          },
+          {
+            "name": "showLabel",
+            "figmaProperty": "Show label",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showHelper",
+            "figmaProperty": "Show helper",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "invalid",
+            "figmaProperty": "State",
+            "kind": "state",
+            "stateValues": [
+              "error"
+            ]
+          },
+          {
+            "name": "disabled",
+            "figmaProperty": "State",
+            "kind": "state",
+            "stateValues": [
+              "disabled"
+            ],
+            "booleanAttribute": true
+          }
+        ],
+        "models": [
+          {
+            "name": "value",
+            "figmaProperty": "Value",
+            "kind": "text",
+            "default": "Value",
+            "event": "valueChange",
+            "eventNote": "The value changed as the user typed."
+          }
+        ],
+        "outputs": [],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          },
+          {
+            "figma": "error",
+            "code": [
+              "input invalid"
+            ]
+          },
+          {
+            "figma": "error-focus",
+            "code": [
+              "input invalid",
+              ":focus-visible"
+            ]
+          },
+          {
+            "figma": "disabled",
+            "code": [
+              "input disabled"
+            ]
+          }
+        ],
+        "figmaOnly": [
+          {
+            "property": "Content",
+            "reason": "In code the field shows its placeholder whenever the value is empty, so there is nothing to choose."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-input-text-field--docs"
+    },
+    {
+      "id": "input-amount-input",
+      "name": "Input/Amount input",
+      "description": "A field for typing an amount in dollars or shares, right-aligned in tabular figures.",
+      "details": "Unit (dollars / shares) × Size (md / sm) × State (default / focus / error / error-focus / disabled). Label, Value, Helper, Show label and Show helper are component properties. The units look the same: what is typed is read as written, a decimal point marking cents (25000 becomes $25,000.00), and shown with 2 decimals for dollars, 3 for shares, formatted when the field loses focus. The value is right-aligned in Body-numeric and never truncated. In an error, the border turns the critical color and the helper text becomes the error message. Height and side padding follow the Density mode; the width doesn't.",
+      "useWhen": "The user types a dollar amount or a number of shares, such as an amount to sell: md on a page, sm in a table row.",
+      "dontUseWhen": "The value isn't an amount (use a text field), or the amount is shown but not edited (show it as text).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        },
+        {
+          "type": "pattern",
+          "name": "Fund list",
+          "file": "guidelines.json",
+          "id": "fund-list"
+        }
+      ],
+      "figma": {
+        "name": "Input/Amount input",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 20,
+        "variantProperties": [
+          {
+            "name": "Unit",
+            "values": [
+              "dollars",
+              "shares"
+            ]
+          },
+          {
+            "name": "Size",
+            "values": [
+              "md",
+              "sm"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "focus",
+              "error",
+              "error-focus",
+              "disabled"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Amount"
+          },
+          {
+            "name": "Value",
+            "type": "text",
+            "default": "$1,250.00"
+          },
+          {
+            "name": "Helper",
+            "type": "text",
+            "default": "Helper text"
+          },
+          {
+            "name": "Show label",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show helper",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "AmountInput",
+        "selector": "cu-amount-input",
+        "package": "copper-angular",
+        "import": "import { AmountInput } from \"copper-angular\";",
+        "source": "angular/src/amount-input/amount-input.ts",
+        "inputs": [
+          {
+            "name": "unit",
+            "figmaProperty": "Unit",
+            "kind": "variant",
+            "values": [
+              "dollars",
+              "shares"
+            ]
+          },
+          {
+            "name": "size",
+            "figmaProperty": "Size",
+            "kind": "variant",
+            "values": [
+              "md",
+              "sm"
+            ]
+          },
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Amount"
+          },
+          {
+            "name": "helper",
+            "figmaProperty": "Helper",
+            "kind": "text",
+            "default": "Helper text"
+          },
+          {
+            "name": "showLabel",
+            "figmaProperty": "Show label",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showHelper",
+            "figmaProperty": "Show helper",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "invalid",
+            "figmaProperty": "State",
+            "kind": "state",
+            "stateValues": [
+              "error"
+            ]
+          },
+          {
+            "name": "disabled",
+            "figmaProperty": "State",
+            "kind": "state",
+            "stateValues": [
+              "disabled"
+            ],
+            "booleanAttribute": true
+          }
+        ],
+        "models": [
+          {
+            "name": "value",
+            "figmaProperty": "Value",
+            "kind": "text",
+            "default": "$1,250.00",
+            "event": "valueChange",
+            "eventNote": "The amount changed: reported, formatted, when the field loses focus or the user presses Enter. What is typed is read as written, a decimal point marking cents (25000 is $25,000.00, 150.5 is $150.50); text that isn't an amount is reported as typed."
+          }
+        ],
+        "outputs": [],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          },
+          {
+            "figma": "error",
+            "code": [
+              "input invalid"
+            ]
+          },
+          {
+            "figma": "error-focus",
+            "code": [
+              "input invalid",
+              ":focus-visible"
+            ]
+          },
+          {
+            "figma": "disabled",
+            "code": [
+              "input disabled"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-input-amount-input--docs"
+    },
+    {
+      "id": "data-badge",
+      "name": "Data/Badge",
+      "description": "A short uppercase label on a solid fill that flags a condition or a status of a row or a value.",
+      "details": "Tone (warning / neutral / info / success) × Icon (warning / clock / info / check). Label and Show icon are component properties. The tone says how much it matters: warning (amber, with text/on-warning) for something to act on or know, neutral, info and success (slate, blue, green, with white text) for a status. The icon says what kind of flag it is: the warning sign for a requirement, the clock for a holding period or an order that's processing (info), info for a note (neutral or info), the check for something done (success). Every tone takes every icon; use the pairs above. The label always says what the badge means, so it never relies on color alone. Text in the Badge style (11/16, uppercase); 20px tall, the same in both densities.",
+      "useWhen": "A row or a value needs a short flag the user should notice, such as a holding period, a required amount, or an order's status.",
+      "dontUseWhen": "The message needs a sentence or an action (use a notice), or the label would be more than a few words.",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        }
+      ],
+      "figma": {
+        "name": "Data/Badge",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 16,
+        "variantProperties": [
+          {
+            "name": "Tone",
+            "values": [
+              "warning",
+              "neutral",
+              "info",
+              "success"
+            ]
+          },
+          {
+            "name": "Icon",
+            "values": [
+              "warning",
+              "clock",
+              "info",
+              "check"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Badge"
+          },
+          {
+            "name": "Show icon",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "Badge",
+        "selector": "cu-badge",
+        "package": "copper-angular",
+        "import": "import { Badge } from \"copper-angular\";",
+        "source": "angular/src/badge/badge.ts",
+        "inputs": [
+          {
+            "name": "tone",
+            "figmaProperty": "Tone",
+            "kind": "variant",
+            "values": [
+              "warning",
+              "neutral",
+              "info",
+              "success"
+            ]
+          },
+          {
+            "name": "icon",
+            "figmaProperty": "Icon",
+            "kind": "variant",
+            "values": [
+              "warning",
+              "clock",
+              "info",
+              "check"
+            ]
+          },
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Badge"
+          },
+          {
+            "name": "showIcon",
+            "figmaProperty": "Show icon",
+            "kind": "boolean",
+            "default": true
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-badge--docs"
+    },
+    {
+      "id": "data-figure",
+      "name": "Data/Figure",
+      "description": "A figure whose color follows its direction: a gain or loss by its sign, an impact against the target.",
+      "details": "Direction (none / gain / loss / toward / away) × Size (large / medium / small). Value is a text property. Gain and loss follow the figure's sign (finance/gain, finance/loss); toward and away an impact on the portfolio's mix against the target allocation (finance/toward, finance/away); none is text/primary, for a dash, zero, or a figure without a direction. The value always carries its sign, and an impact its asset class, so the color is never the only sign. Size is the text style: large (Heading, the Summary banner's figures), medium (Body-strong-numeric, a Fund row's), small (Label-strong, impact lines). Never truncated; the same in both densities. Nested and exposed in the Summary banner and the Fund row, so each figure's value and direction are set on its instance; in code a gain's direction follows its sign.",
+      "useWhen": "A figure inside a component is colored by what it means: a gain or loss, or an impact on the mix.",
+      "dontUseWhen": "The figure has no direction (use the component's own text), or the meaning isn't in its text too.",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        }
+      ],
+      "figma": {
+        "name": "Data/Figure",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 15,
+        "variantProperties": [
+          {
+            "name": "Direction",
+            "values": [
+              "none",
+              "gain",
+              "loss",
+              "toward",
+              "away"
+            ]
+          },
+          {
+            "name": "Size",
+            "values": [
+              "large",
+              "medium",
+              "small"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Value",
+            "type": "text",
+            "default": "—"
+          }
+        ]
+      },
+      "angular": {
+        "component": "Figure",
+        "selector": "cu-figure",
+        "package": "copper-angular",
+        "import": "import { Figure } from \"copper-angular\";",
+        "source": "angular/src/figure/figure.ts",
+        "inputs": [
+          {
+            "name": "direction",
+            "figmaProperty": "Direction",
+            "kind": "variant",
+            "values": [
+              "none",
+              "gain",
+              "loss",
+              "toward",
+              "away"
+            ]
+          },
+          {
+            "name": "size",
+            "figmaProperty": "Size",
+            "kind": "variant",
+            "values": [
+              "large",
+              "medium",
+              "small"
+            ]
+          },
+          {
+            "name": "value",
+            "figmaProperty": "Value",
+            "kind": "text",
+            "default": "—"
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-figure--docs"
+    },
+    {
+      "id": "data-lot-detail-header",
+      "name": "Data/Lot detail header",
+      "description": "The column headings of a lot table.",
+      "details": "No properties. Shares to sell, Shares owned, Total cost, Est. gain/loss, Per share, Est. available proceeds and Date acquired, in Label-strong on the inset panel's header surface, figure columns right-aligned. Its height follows the Density mode. In code a row of column headers.",
+      "useWhen": "A Lot details table names its columns (the table places it).",
+      "dontUseWhen": "The table isn't a lot table: its headings are fixed.",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        }
+      ],
+      "figma": {
+        "name": "Data/Lot detail header",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 1,
+        "variantProperties": [],
+        "componentProperties": []
+      },
+      "angular": {
+        "component": "LotDetailHeader",
+        "selector": "tr[cu-lot-detail-header]",
+        "host": "tr",
+        "package": "copper-angular",
+        "import": "import { LotDetailHeader } from \"copper-angular\";",
+        "source": "angular/src/lot-detail-header/lot-detail-header.ts",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-lot-detail-header--docs"
+    },
+    {
+      "id": "data-lot-detail-row",
+      "name": "Data/Lot detail row",
+      "description": "One tax lot of a fund: its shares, cost, estimated gain or loss and proceeds, with the shares to sell from it.",
+      "details": "Notice (none / hold-period) × Direction (gain / loss). Shares to sell, Shares owned, Total cost, Est gain loss, Per share, Est proceeds, Date acquired, Notice title and Notice text are text properties; Show shares input and Show read-only shares are booleans: use one or the other, never both or neither. Under the specific-lot method the row holds an Amount input in shares and an All checkbox; under other methods the shares the method chose show as text. A gain carries an up arrow and a plus sign, a loss a down arrow and a minus sign, as well as their color. Hold-period marks a lot that becomes long-term soon: the warning surface, a bar at its start, and a line under the values with a clock, a title and a sentence that says what waiting saves. Figures are right-aligned in tabular figures and never truncated; every value sits on one line with the field's text. The row's height follows the Density mode. In code a table row group; the notice line is its second row.",
+      "useWhen": "The user reviews a fund's lots, or picks how many shares to sell from each under the specific-lot method.",
+      "dontUseWhen": "The row is a fund, not a lot (use a Fund row), or the lot's notice is about something other than its holding period (the row has only that notice).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        }
+      ],
+      "figma": {
+        "name": "Data/Lot detail row",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 4,
+        "variantProperties": [
+          {
+            "name": "Notice",
+            "values": [
+              "none",
+              "hold-period"
+            ]
+          },
+          {
+            "name": "Direction",
+            "values": [
+              "gain",
+              "loss"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Shares to sell",
+            "type": "text",
+            "default": "0.000"
+          },
+          {
+            "name": "Shares owned",
+            "type": "text",
+            "default": "0.000"
+          },
+          {
+            "name": "Total cost",
+            "type": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "Est gain loss",
+            "type": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "Per share",
+            "type": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "Est proceeds",
+            "type": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "Date acquired",
+            "type": "text",
+            "default": "01/01/2000"
+          },
+          {
+            "name": "Notice title",
+            "type": "text",
+            "default": "Wait & save opportunity"
+          },
+          {
+            "name": "Notice text",
+            "type": "text",
+            "default": "Your estimated tax goes down by $0.00 if you wait until this lot becomes long-term, in 0 days."
+          },
+          {
+            "name": "Show shares input",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show read-only shares",
+            "type": "boolean",
+            "default": false
+          }
+        ]
+      },
+      "angular": {
+        "component": "LotDetailRow",
+        "selector": "tbody[cu-lot-detail-row]",
+        "host": "tbody",
+        "package": "copper-angular",
+        "import": "import { LotDetailRow } from \"copper-angular\";",
+        "source": "angular/src/lot-detail-row/lot-detail-row.ts",
+        "inputs": [
+          {
+            "name": "notice",
+            "figmaProperty": "Notice",
+            "kind": "variant",
+            "values": [
+              "none",
+              "hold-period"
+            ]
+          },
+          {
+            "name": "direction",
+            "figmaProperty": "Direction",
+            "kind": "variant",
+            "values": [
+              "gain",
+              "loss"
+            ]
+          },
+          {
+            "name": "sharesOwned",
+            "figmaProperty": "Shares owned",
+            "kind": "text",
+            "default": "0.000"
+          },
+          {
+            "name": "totalCost",
+            "figmaProperty": "Total cost",
+            "kind": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "estGainLoss",
+            "figmaProperty": "Est gain loss",
+            "kind": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "perShare",
+            "figmaProperty": "Per share",
+            "kind": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "estProceeds",
+            "figmaProperty": "Est proceeds",
+            "kind": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "dateAcquired",
+            "figmaProperty": "Date acquired",
+            "kind": "text",
+            "default": "01/01/2000"
+          },
+          {
+            "name": "noticeTitle",
+            "figmaProperty": "Notice title",
+            "kind": "text",
+            "default": "Wait & save opportunity"
+          },
+          {
+            "name": "noticeText",
+            "figmaProperty": "Notice text",
+            "kind": "text",
+            "default": "Your estimated tax goes down by $0.00 if you wait until this lot becomes long-term, in 0 days."
+          },
+          {
+            "name": "showSharesInput",
+            "figmaProperty": "Show shares input",
+            "kind": "boolean",
+            "default": true
+          }
+        ],
+        "models": [
+          {
+            "name": "sharesToSell",
+            "figmaProperty": "Shares to sell",
+            "kind": "text",
+            "default": "0.000",
+            "event": "sharesToSellChange",
+            "eventNote": "The shares to sell changed: reported, formatted to 3 decimals, when the field loses focus or on Enter (the inner Amount input's valueChange), or when All is checked (the lot's shares owned). With Shares to sell, one two-way pair."
+          },
+          {
+            "name": "all",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "Whether All is checked: every share of the lot is sold.",
+            "event": "allChange",
+            "eventNote": "The user checked or unchecked All. With all, one two-way pair."
+          }
+        ],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": [
+          {
+            "property": "Show read-only shares",
+            "reason": "In code the shares show as text whenever showSharesInput is false: one input, not two."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-lot-detail-row--docs"
+    },
+    {
+      "id": "data-lot-details-table",
+      "name": "Data/Lot details table",
+      "description": "One holding period's tax lots of a fund, as a table under its heading.",
+      "details": "Term (long-term / short-term) sets the heading: Long-term holdings or Short-term holdings. The column headings are a Lot detail header; the lots are a slot of Lot detail rows, one per lot. The columns can't be sorted, so the headings show no sort arrows. The table fills the Details row's lot details. In code a table whose caption is the heading.",
+      "useWhen": "A fund's lots are shown inside its Details row: one table for the long-term lots, one for the short-term.",
+      "dontUseWhen": "The rows aren't one fund's tax lots, or the user needs to sort or page through them (use a data table).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        }
+      ],
+      "figma": {
+        "name": "Data/Lot details table",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 2,
+        "variantProperties": [
+          {
+            "name": "Term",
+            "values": [
+              "long-term",
+              "short-term"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Lots",
+            "type": "slot"
+          }
+        ]
+      },
+      "angular": {
+        "component": "LotDetailsTable",
+        "selector": "table[cu-lot-details-table]",
+        "host": "table",
+        "package": "copper-angular",
+        "import": "import { LotDetailsTable } from \"copper-angular\";",
+        "source": "angular/src/lot-details-table/lot-details-table.ts",
+        "inputs": [
+          {
+            "name": "term",
+            "figmaProperty": "Term",
+            "kind": "variant",
+            "values": [
+              "long-term",
+              "short-term"
+            ]
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [
+          {
+            "name": "default",
+            "figmaProperty": "Lots"
+          }
+        ],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-lot-details-table--docs"
+    },
+    {
+      "id": "data-lot-detail-totals",
+      "name": "Data/Lot detail totals",
+      "description": "The totals of the shares chosen to sell from a fund's lots: shares, cost, estimated gain or loss and proceeds.",
+      "details": "Direction (none / gain / loss). Shares to sell, Total cost, Est gain loss, Est proceeds, Price as of and Price per share are text properties. Under the heading Total impact of selected shares to sell, each total sits under its lot table column, its label over its value. Figures are right-aligned in tabular figures and never truncated, except the total shares: left, under their label, since they sit under both the field and the All checkbox of the rows above. A gain carries an up arrow and a plus sign, a loss a down arrow and a minus sign, as well as their color; none has no arrow, for a dash before any shares are chosen. The price note is written whole, such as Price as of 04/11/2026 and $145.20 per share. Its height follows the Density mode. In code a table whose caption is the heading.",
+      "useWhen": "A fund's lot details end: after its lot tables, in the Details row's lot details, whether the lots are editable or read-only.",
+      "dontUseWhen": "The figures aren't the shares chosen from one fund's lots (use a summary banner for the whole sale).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        }
+      ],
+      "figma": {
+        "name": "Data/Lot detail totals",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 3,
+        "variantProperties": [
+          {
+            "name": "Direction",
+            "values": [
+              "none",
+              "gain",
+              "loss"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Shares to sell",
+            "type": "text",
+            "default": "—"
+          },
+          {
+            "name": "Total cost",
+            "type": "text",
+            "default": "—"
+          },
+          {
+            "name": "Est gain loss",
+            "type": "text",
+            "default": "—"
+          },
+          {
+            "name": "Est proceeds",
+            "type": "text",
+            "default": "—"
+          },
+          {
+            "name": "Price as of",
+            "type": "text",
+            "default": "Price as of 01/01/2000"
+          },
+          {
+            "name": "Price per share",
+            "type": "text",
+            "default": "$0.00 per share"
+          }
+        ]
+      },
+      "angular": {
+        "component": "LotDetailTotals",
+        "selector": "table[cu-lot-detail-totals]",
+        "host": "table",
+        "package": "copper-angular",
+        "import": "import { LotDetailTotals } from \"copper-angular\";",
+        "source": "angular/src/lot-detail-totals/lot-detail-totals.ts",
+        "inputs": [
+          {
+            "name": "direction",
+            "figmaProperty": "Direction",
+            "kind": "variant",
+            "values": [
+              "none",
+              "gain",
+              "loss"
+            ]
+          },
+          {
+            "name": "sharesToSell",
+            "figmaProperty": "Shares to sell",
+            "kind": "text",
+            "default": "—"
+          },
+          {
+            "name": "totalCost",
+            "figmaProperty": "Total cost",
+            "kind": "text",
+            "default": "—"
+          },
+          {
+            "name": "estGainLoss",
+            "figmaProperty": "Est gain loss",
+            "kind": "text",
+            "default": "—"
+          },
+          {
+            "name": "estProceeds",
+            "figmaProperty": "Est proceeds",
+            "kind": "text",
+            "default": "—"
+          },
+          {
+            "name": "priceAsOf",
+            "figmaProperty": "Price as of",
+            "kind": "text",
+            "default": "Price as of 01/01/2000"
+          },
+          {
+            "name": "pricePerShare",
+            "figmaProperty": "Price per share",
+            "kind": "text",
+            "default": "$0.00 per share"
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-lot-detail-totals--docs"
+    },
+    {
+      "id": "data-details-row",
+      "name": "Data/Details row",
+      "description": "The line under a fund row that explains it and opens the fund's lot details.",
+      "details": "Expanded (false / true) × State (default / hover / focus / disabled). Details text, Show details text and Show badge are component properties; the badge is a Badge, exposed, so its label is set on the row. The Lot details trigger is a button that opens the lot details below, indented on the inset surface; the lot details are a slot: a Lot details table for each holding period, then a Lot detail totals. The trigger is disabled until there is something to show. The line is at least 32 tall and grows with a long details text.",
+      "useWhen": "A fund row needs one line of explanation, a flag, or lot details the user can open.",
+      "dontUseWhen": "The content isn't about the row above it, or it must always be visible (put it in the row).",
+      "related": [
+        {
+          "type": "pattern",
+          "name": "Fund list",
+          "file": "guidelines.json",
+          "id": "fund-list"
+        }
+      ],
+      "figma": {
+        "name": "Data/Details row",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 8,
+        "variantProperties": [
+          {
+            "name": "Expanded",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus",
+              "disabled"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Details text",
+            "type": "text",
+            "default": "Details message"
+          },
+          {
+            "name": "Show details text",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show badge",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Lot details",
+            "type": "slot"
+          }
+        ]
+      },
+      "angular": {
+        "component": "DetailsRow",
+        "selector": "tr[cu-details-row]",
+        "host": "tr",
+        "package": "copper-angular",
+        "import": "import { DetailsRow } from \"copper-angular\";",
+        "source": "angular/src/details-row/details-row.ts",
+        "inputs": [
+          {
+            "name": "detailsText",
+            "figmaProperty": "Details text",
+            "kind": "text",
+            "default": "Details message"
+          },
+          {
+            "name": "showDetailsText",
+            "figmaProperty": "Show details text",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "disabled",
+            "figmaProperty": "State",
+            "kind": "state",
+            "stateValues": [
+              "disabled"
+            ],
+            "booleanAttribute": true
+          },
+          {
+            "name": "columns",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "How many columns the row's one cell spans: the table's column count."
+          }
+        ],
+        "models": [
+          {
+            "name": "expanded",
+            "figmaProperty": "Expanded",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ],
+            "event": "expandedChange",
+            "eventNote": "The user opened or closed the lot details: a click, Enter or Space on the trigger. Never while disabled."
+          }
+        ],
+        "outputs": [],
+        "content": [
+          {
+            "name": "default",
+            "figmaProperty": "Lot details"
+          },
+          {
+            "name": "badge",
+            "select": "[badge]",
+            "figmaProperty": null,
+            "note": "The row's badge (a cu-badge, such as a holding period's), after the details text."
+          }
+        ],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          },
+          {
+            "figma": "disabled",
+            "code": [
+              "input disabled"
+            ]
+          }
+        ],
+        "figmaOnly": [
+          {
+            "property": "Show badge",
+            "reason": "In code the application places a Badge in the row's badge slot, or doesn't."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-details-row--docs"
+    },
+    {
+      "id": "data-fund-table-header",
+      "name": "Data/Fund table header",
+      "description": "The column headings of a fund list, over its Fund rows.",
+      "details": "No properties. Fund and Position, in Label-strong on the table header surface, each aligned as its column; the other columns are labeled inside their cells, so their headings are empty. Its cells take the Fund row's widths. Its height follows the Density mode. A line on its top and bottom; the bottom line is the first Fund row's top edge, so the two never double. In code a row of column headers in the list's thead.",
+      "useWhen": "A fund list starts: once, above its first Fund row.",
+      "dontUseWhen": "The rows aren't Fund rows (their columns differ), or the list is a lot table (it has a Lot detail header).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "When room runs out",
+          "file": "guidelines.json",
+          "id": "when-room-runs-out"
+        },
+        {
+          "type": "pattern",
+          "name": "Fund list",
+          "file": "guidelines.json",
+          "id": "fund-list"
+        }
+      ],
+      "figma": {
+        "name": "Data/Fund table header",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 1,
+        "variantProperties": [],
+        "componentProperties": []
+      },
+      "angular": {
+        "component": "FundTableHeader",
+        "selector": "tr[cu-fund-table-header]",
+        "host": "tr",
+        "package": "copper-angular",
+        "import": "import { FundTableHeader } from \"copper-angular\";",
+        "source": "angular/src/fund-table-header/fund-table-header.ts",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-fund-table-header--docs"
+    },
+    {
+      "id": "data-fund-row",
+      "name": "Data/Fund row",
+      "description": "One fund the user holds, as a table row: the recommended sale in Automated mode, or the controls to choose one in Manual mode.",
+      "details": "Mode (automated / active / inactive). Fund name, Symbol, Shares, Balance, Sell amount, Method and Est tax are text properties; Show sell amount input, Show read-only amount and Show details row are booleans. The estimated gains and the Impact are Figures, exposed: set each one's value and direction on it. Automated shows every figure as read-only text; active holds the Sell amount label over an Amount input (or over the amount as text, when the lots set it: in Figma use one or the other, Show sell amount input or Show read-only amount, never both or neither), Sell all shares, the method with an Edit link, and a Cancel button; inactive shows the fund and its position with a Sell button. Figures are bold, in tabular figures, right-aligned and never truncated; a figure not yet known shows a dash, and per-fund tax in an IRA shows N/A. A gain is colored by its sign (none for zero or a dash), the Impact toward or away from the target, always with its signed percent and asset class (none without a target). The fund name truncates. The symbol is a Link (md), as in the Scenario card, so a fund looks the same everywhere: activating it reports a fund press with the symbol, and the application decides what opens. Every label is pinned to the top of its cell, so the labels share one line, and every value is centered in a row as tall as the Amount input, so the values, the input's text and the Sell all shares checkbox share one line too; the action is centered. The row's height and paddings follow the Density mode. In code the row is a table row group holding its Details row. Its columns keep their widths in any table; Action takes the rest, and a narrower container scrolls.",
+      "useWhen": "The user reviews or builds a sale fund by fund, in the fund list of an account.",
+      "dontUseWhen": "The fund isn't in the account the user is selling from (show it read-only in its account's list), or the list only reports holdings (use a plain table row).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        },
+        {
+          "type": "guideline",
+          "name": "When room runs out",
+          "file": "guidelines.json",
+          "id": "when-room-runs-out"
+        },
+        {
+          "type": "pattern",
+          "name": "Fund list",
+          "file": "guidelines.json",
+          "id": "fund-list"
+        }
+      ],
+      "figma": {
+        "name": "Data/Fund row",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 3,
+        "variantProperties": [
+          {
+            "name": "Mode",
+            "values": [
+              "automated",
+              "active",
+              "inactive"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Fund name",
+            "type": "text",
+            "default": "Fund name"
+          },
+          {
+            "name": "Symbol",
+            "type": "text",
+            "default": "SYMBL"
+          },
+          {
+            "name": "Shares",
+            "type": "text",
+            "default": "0.000 SHARES"
+          },
+          {
+            "name": "Balance",
+            "type": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "Sell amount",
+            "type": "text",
+            "default": "—"
+          },
+          {
+            "name": "Method",
+            "type": "text",
+            "default": "MinTax"
+          },
+          {
+            "name": "Est tax",
+            "type": "text",
+            "default": "—"
+          },
+          {
+            "name": "Show sell amount input",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show read-only amount",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show details row",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "FundRow",
+        "selector": "tbody[cu-fund-row]",
+        "host": "tbody",
+        "package": "copper-angular",
+        "import": "import { FundRow } from \"copper-angular\";",
+        "source": "angular/src/fund-row/fund-row.ts",
+        "inputs": [
+          {
+            "name": "mode",
+            "figmaProperty": "Mode",
+            "kind": "variant",
+            "values": [
+              "automated",
+              "active",
+              "inactive"
+            ]
+          },
+          {
+            "name": "fundName",
+            "figmaProperty": "Fund name",
+            "kind": "text",
+            "default": "Fund name"
+          },
+          {
+            "name": "symbol",
+            "figmaProperty": "Symbol",
+            "kind": "text",
+            "default": "SYMBL"
+          },
+          {
+            "name": "shares",
+            "figmaProperty": "Shares",
+            "kind": "text",
+            "default": "0.000 SHARES"
+          },
+          {
+            "name": "balance",
+            "figmaProperty": "Balance",
+            "kind": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "method",
+            "figmaProperty": "Method",
+            "kind": "text",
+            "default": "MinTax"
+          },
+          {
+            "name": "estTax",
+            "figmaProperty": "Est tax",
+            "kind": "text",
+            "default": "—"
+          },
+          {
+            "name": "showSellAmountInput",
+            "figmaProperty": "Show sell amount input",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "estShortTermGains",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The estimated short-term gains: signed dollars, or a dash. In Figma the exposed Figure's Value; its color follows the sign."
+          },
+          {
+            "name": "estLongTermGains",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The estimated long-term gains, as estShortTermGains."
+          },
+          {
+            "name": "impact",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The impact: the signed percent and the asset class, such as −1.0% US equity, or a dash. In Figma the exposed Figure's Value."
+          },
+          {
+            "name": "impactStatus",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "neutral | toward | away: the impact's direction against the target allocation, its color. In Figma the exposed Figure's Direction."
+          }
+        ],
+        "models": [
+          {
+            "name": "sellAmount",
+            "figmaProperty": "Sell amount",
+            "kind": "text",
+            "default": "—",
+            "event": "sellAmountChange",
+            "eventNote": "The amount changed: reported, formatted, when the field loses focus or on Enter (the inner Amount input's valueChange). With Sell amount, one two-way pair."
+          },
+          {
+            "name": "sellAll",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "Whether Sell all shares is checked.",
+            "event": "sellAllChange",
+            "eventNote": "The user checked or unchecked Sell all shares. With sellAll, one two-way pair."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "sell",
+            "note": "The Sell button was activated (inactive rows)."
+          },
+          {
+            "name": "cancel",
+            "note": "The Cancel button was activated (active rows)."
+          },
+          {
+            "name": "editMethod",
+            "note": "The Edit link beside the cost basis method was activated (active rows)."
+          },
+          {
+            "name": "fundPress",
+            "note": "The fund's symbol (a Link) was activated: reported with the fund's symbol, its identity. The application decides what opens; the row does nothing else."
+          }
+        ],
+        "content": [
+          {
+            "name": "details",
+            "select": "[details]",
+            "figmaProperty": null,
+            "note": "The row's Details row (a cu-details-row), placed after the main row."
+          }
+        ],
+        "states": [],
+        "figmaOnly": [
+          {
+            "property": "Show details row",
+            "reason": "In code the application places a Details row in the row's details slot, or doesn't."
+          },
+          {
+            "property": "Show read-only amount",
+            "reason": "In code the amount shows as text whenever showSellAmountInput is false: one input, not two."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-fund-row--docs"
+    },
+    {
+      "id": "data-summary-banner",
+      "name": "Data/Summary banner",
+      "description": "The sale's totals in one band above the fund list: the sale total, the tax assumptions, the estimated gains and tax, and the impact on the portfolio's mix.",
+      "details": "Account type (taxable / traditional IRA / Roth IRA) sets the columns: a taxable account shows the tax bracket, what's realized this year and the short- and long-term gains; a traditional IRA the ordinary income rate, one gain or loss with no tax impact, the ordinary income tax and the early withdrawal penalty; a Roth IRA its tax-free status, with no Change link. Sale total, Sale share, Tax bracket, Income tax rate, YTD short term, YTD long term, Est tax and Penalty are text properties; Show change, Show breakdown and Show why show the Change link and the Breakdown and Why? Expandable details where the account type has them. The gains and the two impact lines are Figures, exposed: a gain colored by its sign, an impact line toward or away from the target, always with its sign and asset class. A figure not yet known is a dash; before an amount turn Show breakdown off. Labels share one line, values start on one line under them, aligned at their tops, and the details share a line. It fills the width it's given (at least the fund list's) and looks the same in both densities. Change and Target allocation are Links (sm); Breakdown and Why? are Expandable details, which open their own pop-ups. In code a group with a description list; it reports its links, and the application places what Breakdown and Why? open.",
+      "useWhen": "A sale has an amount: once, above the fund list, from the moment an amount is entered.",
+      "dontUseWhen": "Before any amount is entered (show nothing: the page starts with the amount alone), or for the totals of one fund's lots (use Lot detail totals).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        }
+      ],
+      "figma": {
+        "name": "Data/Summary banner",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 3,
+        "variantProperties": [
+          {
+            "name": "Account type",
+            "values": [
+              "taxable",
+              "traditional IRA",
+              "Roth IRA"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Sale total",
+            "type": "text",
+            "default": "—"
+          },
+          {
+            "name": "Sale share",
+            "type": "text",
+            "default": "0.0% of portfolio"
+          },
+          {
+            "name": "Tax bracket",
+            "type": "text",
+            "default": "24% ST / 15% LT"
+          },
+          {
+            "name": "Income tax rate",
+            "type": "text",
+            "default": "24%"
+          },
+          {
+            "name": "YTD short term",
+            "type": "text",
+            "default": "ST $0.00"
+          },
+          {
+            "name": "YTD long term",
+            "type": "text",
+            "default": "LT $0.00"
+          },
+          {
+            "name": "Est tax",
+            "type": "text",
+            "default": "—"
+          },
+          {
+            "name": "Penalty",
+            "type": "text",
+            "default": "N/A"
+          },
+          {
+            "name": "Show change",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show breakdown",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show why",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "SummaryBanner",
+        "selector": "cu-summary-banner",
+        "package": "copper-angular",
+        "import": "import { SummaryBanner } from \"copper-angular\";",
+        "source": "angular/src/summary-banner/summary-banner.ts",
+        "inputs": [
+          {
+            "name": "accountType",
+            "figmaProperty": "Account type",
+            "kind": "variant",
+            "values": [
+              "taxable",
+              "traditional IRA",
+              "Roth IRA"
+            ]
+          },
+          {
+            "name": "saleTotal",
+            "figmaProperty": "Sale total",
+            "kind": "text",
+            "default": "—"
+          },
+          {
+            "name": "saleShare",
+            "figmaProperty": "Sale share",
+            "kind": "text",
+            "default": "0.0% of portfolio"
+          },
+          {
+            "name": "taxBracket",
+            "figmaProperty": "Tax bracket",
+            "kind": "text",
+            "default": "24% ST / 15% LT"
+          },
+          {
+            "name": "incomeTaxRate",
+            "figmaProperty": "Income tax rate",
+            "kind": "text",
+            "default": "24%"
+          },
+          {
+            "name": "ytdShortTerm",
+            "figmaProperty": "YTD short term",
+            "kind": "text",
+            "default": "ST $0.00"
+          },
+          {
+            "name": "ytdLongTerm",
+            "figmaProperty": "YTD long term",
+            "kind": "text",
+            "default": "LT $0.00"
+          },
+          {
+            "name": "estTax",
+            "figmaProperty": "Est tax",
+            "kind": "text",
+            "default": "—"
+          },
+          {
+            "name": "penalty",
+            "figmaProperty": "Penalty",
+            "kind": "text",
+            "default": "N/A"
+          },
+          {
+            "name": "showChange",
+            "figmaProperty": "Show change",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showBreakdown",
+            "figmaProperty": "Show breakdown",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showWhy",
+            "figmaProperty": "Show why",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "estShortTermGains",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The estimated short-term gains (taxable): signed dollars, or a dash. In Figma the exposed Figure's Value."
+          },
+          {
+            "name": "estLongTermGains",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The estimated long-term gains (taxable), as estShortTermGains."
+          },
+          {
+            "name": "estGainLoss",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The sale's one gain or loss (IRAs), with no tax impact: signed dollars, or a dash."
+          },
+          {
+            "name": "impact1",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The first impact line: the signed change and the asset class, such as −0.1% Stocks, or a dash."
+          },
+          {
+            "name": "impact1Status",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "neutral | toward | away: the first line's direction against the target allocation. In Figma its Figure's Direction."
+          },
+          {
+            "name": "impact2",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The second impact line."
+          },
+          {
+            "name": "impact2Status",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "neutral | toward | away: the second line's direction."
+          }
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "change",
+            "note": "Change was activated: the application opens the tax-bracket dialog."
+          },
+          {
+            "name": "targetAllocation",
+            "note": "Target allocation was activated: the application opens the target allocation dialog."
+          }
+        ],
+        "content": [
+          {
+            "name": "breakdown",
+            "select": "[breakdown]",
+            "figmaProperty": null,
+            "note": "What Breakdown opens (under the tax): how the tax is estimated, such as the gains, the losses and the net taxable gain, then the effective rate, for reference."
+          },
+          {
+            "name": "why",
+            "select": "[why]",
+            "figmaProperty": null,
+            "note": "What Why? opens (under the penalty, IRAs): why there is or isn't an early withdrawal penalty."
+          }
+        ],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-summary-banner--docs"
+    },
+    {
+      "id": "data-expandable-detail",
+      "name": "Data/Expandable detail",
+      "description": "A label with a chevron that opens a short detail below it, such as a figure's breakdown.",
+      "details": "Expanded (false / true) × State (default / hover / focus). Label is a component property. The trigger is the label in Label with the chevron, 4 apart, in text/muted-on-tint, on a 16-tall line, so it adds no height to the line it sits in; under the pointer it turns text/primary; its focus ring sits inside it (a tightly packed line). Open, the chevron turns over and a Popover shows 8 below the line, left edges aligned, outside its box, so it never moves the layout. In Figma the detail is the Popover's slot: edit it on the instance (an instance whose detail is edited keeps its own; the Popover's surface still follows the library). The same in both densities. In code a disclosure button; Escape or a click outside closes the detail, and focus returns to the trigger after Escape. In code the panel stays on the screen: above the line when there's no room below, and to the trigger's left (right edges aligned) when there's no room on the right, as for a trigger at a card's right edge.",
+      "useWhen": "A figure or a line needs a short explanation the user asks for, such as the Summary banner's Breakdown and Why?.",
+      "dontUseWhen": "The detail must always be seen (show it on the page), it is long or needs a decision (use a dialog), or it opens rows below (use a Details row).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        }
+      ],
+      "figma": {
+        "name": "Data/Expandable detail",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 6,
+        "variantProperties": [
+          {
+            "name": "Expanded",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Details"
+          }
+        ]
+      },
+      "angular": {
+        "component": "ExpandableDetail",
+        "selector": "cu-expandable-detail",
+        "package": "copper-angular",
+        "import": "import { ExpandableDetail } from \"copper-angular\";",
+        "source": "angular/src/expandable-detail/expandable-detail.ts",
+        "inputs": [
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Details"
+          }
+        ],
+        "models": [
+          {
+            "name": "expanded",
+            "figmaProperty": "Expanded",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ],
+            "event": "expandedChange",
+            "eventNote": "The user opened or closed the detail: a click, Enter or Space on the trigger; Escape, a click outside or opening another pop-up closes it. Focus returns to the trigger after Escape."
+          }
+        ],
+        "outputs": [],
+        "content": [
+          {
+            "name": "default",
+            "figmaProperty": null,
+            "note": "What the trigger opens: a short detail, such as a tax breakdown."
+          }
+        ],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-expandable-detail--docs"
+    },
+    {
+      "id": "data-allocation-stacked-bar",
+      "name": "Data/Allocation stacked bar",
+      "description": "A portfolio's mix of stocks, bonds and reserves as one bar: the current mix, the target or the mix after a sale.",
+      "details": "Kind (current / target / after) × Size (md / sm). Show label, Show legend, Show stocks, Show bonds and Show reserves are booleans. Three segments in their chart colors, the target lighter; the row label's words come from Kind (Current, Target, After sale). md is 24 tall and writes each segment's whole percent on it (on a segment of 8% or more); sm is 12 tall with no percentages, for a summary that writes the figures beside it. Segments are 2px apart, showing the surface behind; neighbouring segments can be below 3:1 by design, since the figures carry the meaning: the percentages, the row label, and beside a small bar its figures. Whole percents are each rounded on their own, so they can sum to 101. In Figma each kind is one fixed picture from the sample's mixes: an instance sets which labels and segments show, not widths. In code the widths come from the mix it is given, and the bar is one image named by its row label and percentages. The same in both densities.",
+      "useWhen": "A screen compares mixes, such as a scenario's current, target and after-sale bars, or a summary's before and after.",
+      "dontUseWhen": "The exact figures matter more than the shape (write them in a table), or the mix has other classes than stocks, bonds and reserves.",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        }
+      ],
+      "figma": {
+        "name": "Data/Allocation stacked bar",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 6,
+        "variantProperties": [
+          {
+            "name": "Kind",
+            "values": [
+              "current",
+              "target",
+              "after"
+            ]
+          },
+          {
+            "name": "Size",
+            "values": [
+              "md",
+              "sm"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Show label",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show legend",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show stocks",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show bonds",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show reserves",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "AllocationStackedBar",
+        "selector": "cu-allocation-stacked-bar",
+        "package": "copper-angular",
+        "import": "import { AllocationStackedBar } from \"copper-angular\";",
+        "source": "angular/src/allocation-stacked-bar/allocation-stacked-bar.ts",
+        "inputs": [
+          {
+            "name": "kind",
+            "figmaProperty": "Kind",
+            "kind": "variant",
+            "values": [
+              "current",
+              "target",
+              "after"
+            ]
+          },
+          {
+            "name": "size",
+            "figmaProperty": "Size",
+            "kind": "variant",
+            "values": [
+              "md",
+              "sm"
+            ]
+          },
+          {
+            "name": "showLabel",
+            "figmaProperty": "Show label",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showLegend",
+            "figmaProperty": "Show legend",
+            "kind": "boolean",
+            "default": false
+          },
+          {
+            "name": "showStocks",
+            "figmaProperty": "Show stocks",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showBonds",
+            "figmaProperty": "Show bonds",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showReserves",
+            "figmaProperty": "Show reserves",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "stocks",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The mix's share in Stocks, in percent, unrounded: the segment's width. Its label is the whole percent, written on a segment of 8% or more (md)."
+          },
+          {
+            "name": "bonds",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The mix's share in Bonds, as stocks."
+          },
+          {
+            "name": "reserves",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The mix's share in Reserves, as stocks."
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-allocation-stacked-bar--docs"
+    },
+    {
+      "id": "data-scenario-card",
+      "name": "Data/Scenario card",
+      "description": "One scenario of a sale as a card: its funds, its tax, its impact on the asset mix, and its actions.",
+      "details": "Mode (automated / manual). Name, Account name and Account number are text properties; Funds is a slot of fund rows. The heading holds the name over the account (its name, then its masked number: cards side by side can belong to different accounts; with too little room only the name truncates, the number staying whole), and beside them, centered on the two lines, a Badge (automated: System recommendation and its priority, Tax-first or Balance-first, info; manual: Custom, neutral; no icon) and a Kebab menu with Duplicate and Delete. Then the funds sold, a row each: the symbol (a Link, as the Fund row's: activating it reports a fund press with the symbol) over the fund name (which truncates), the amount and the estimated tax in bold, the cost basis method, the short- and long-term gain or loss in whole dollars, colored by sign; the tax summary, the net taxable gain and the estimated total tax bold, each after a rule, the gains and losses colored by sign, state tax muted, and last Breakdown (an Expandable detail, as on the Summary banner) under the total, whose lines end with the effective rate, for reference; the asset mix impact: the current mix, the target and the mix after the sale as Allocation stacked bars under their legend, then a table of the same shares to one decimal and the gap to the target, colored away from it unless it is zero, each class's heading after its legend dot; the narrative in a neutral Notice; and Edit scenario (secondary) and Review order (primary). Figures are right-aligned, in tabular figures, never truncated, and always carry their sign, so color is never the only sign. It is read-only: the kebab menu, the symbols and the buttons report what was chosen, and Breakdown opens what the application places in it. 448 wide in Figma; in code it fills the width it's given, its tables, words and bars with it, so three sit side by side; 448 is also its minimum (given less, it keeps 448 and its container scrolls). Its rows' heights follow the Density mode. In Figma the figures are text layers: edit them on the instance, and place the scenario's rows in the Funds slot. In code an article named by its heading.",
+      "useWhen": "A screen compares sale scenarios side by side, or shows one scenario's full detail before its order is reviewed.",
+      "dontUseWhen": "The sale is being built or edited (use the Fund rows and the Summary banner), or only the totals are needed (use a Summary banner).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        },
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        },
+        {
+          "type": "guideline",
+          "name": "When room runs out",
+          "file": "guidelines.json",
+          "id": "when-room-runs-out"
+        }
+      ],
+      "figma": {
+        "name": "Data/Scenario card",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 2,
+        "variantProperties": [
+          {
+            "name": "Mode",
+            "values": [
+              "automated",
+              "manual"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Name",
+            "type": "text",
+            "default": "Scenario 1"
+          },
+          {
+            "name": "Account name",
+            "type": "text",
+            "default": "Taxable brokerage"
+          },
+          {
+            "name": "Account number",
+            "type": "text",
+            "default": "...4782"
+          },
+          {
+            "name": "Funds",
+            "type": "slot"
+          }
+        ]
+      },
+      "angular": {
+        "component": "ScenarioCard",
+        "selector": "cu-scenario-card",
+        "package": "copper-angular",
+        "import": "import { ScenarioCard } from \"copper-angular\";",
+        "source": "angular/src/scenario-card/scenario-card.ts",
+        "inputs": [
+          {
+            "name": "mode",
+            "figmaProperty": "Mode",
+            "kind": "variant",
+            "values": [
+              "automated",
+              "manual"
+            ]
+          },
+          {
+            "name": "name",
+            "figmaProperty": "Name",
+            "kind": "text",
+            "default": "Scenario 1"
+          },
+          {
+            "name": "accountName",
+            "figmaProperty": "Account name",
+            "kind": "text",
+            "default": "Taxable brokerage"
+          },
+          {
+            "name": "accountNumber",
+            "figmaProperty": "Account number",
+            "kind": "text",
+            "default": "...4782"
+          },
+          {
+            "name": "priority",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "Tax-first | Balance-first: a choice, which applies only when Mode is automated: the optimization priority, in the badge (System recommendation · Tax-first). A manual scenario's badge says Custom whatever it is. In Figma the exposed Badge's Label."
+          },
+          {
+            "name": "funds",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The funds sold, in order, each as text: symbol, fund name (truncated when long), cost basis method, amount (dollars and cents), short- and long-term gain or loss (signed whole dollars, colored by sign) and estimated tax (whole dollars). The list grows with the funds."
+          },
+          {
+            "name": "summary",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The tax summary, as text: the short- and long-term capital gains and the losses harvested (signed, colored by sign), the net taxable gain, the federal and state tax and the estimated total tax; and the effective rate, which isn't a line of the card: it ends what Breakdown opens (definitions/scenario.ts, scenarioBreakdown)."
+          },
+          {
+            "name": "mix",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The portfolio's mix now (current), at the target and after the sale: each class's share in percent, unrounded. The bars draw them; the table writes them to one decimal, then the gap (target less after, signed; away from the target unless it rounds to zero)."
+          },
+          {
+            "name": "narrative",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The scenario in a sentence or two, from the application's business logic: its tax and its mix. In Figma the exposed Notice's Body."
+          }
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "duplicate",
+            "note": "Duplicate was chosen in the kebab menu: the application adds a copy of the scenario."
+          },
+          {
+            "name": "remove",
+            "note": "Delete was chosen in the kebab menu: the application removes the scenario (and confirms it first)."
+          },
+          {
+            "name": "edit",
+            "note": "Edit scenario was activated: the application opens the scenario for editing."
+          },
+          {
+            "name": "reviewOrder",
+            "note": "Review order was activated: the application opens the order for review."
+          },
+          {
+            "name": "fundPress",
+            "note": "A fund's symbol (a Link) was activated: reported with that fund's symbol, its identity, as the Fund row reports it. The application decides what opens; the card does nothing else."
+          }
+        ],
+        "content": [
+          {
+            "name": "breakdown",
+            "select": "[breakdown]",
+            "figmaProperty": null,
+            "note": "What Breakdown opens (under the estimated total tax), as on the Summary banner: how the tax is estimated, such as the gains, the losses harvested, the net taxable gain and the federal tax, then the effective rate, for reference."
+          }
+        ],
+        "states": [],
+        "figmaOnly": [
+          {
+            "property": "Funds",
+            "reason": "In code the rows come from the funds input: one row per fund the scenario sells, in its order."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-scenario-card--docs"
+    },
+    {
+      "id": "data-processing-timeline",
+      "name": "Data/Processing timeline",
+      "description": "What happens to an order after it's placed: four steps side by side, the ones done marked with a check.",
+      "details": "Progress (1 to 4) is how many steps are done. Each step is a 24px mark over its title (Body-strong) and a line (Label, muted): a done step's mark is the success fill with a white check, a step not done yet a ring with its number, so fill and shape tell them apart, not color alone; every title stays the normal text color. A thin line joins the marks. No properties: the four steps are the same for every order (submitted, executed at the day's price, settled, lot records updated); in Figma their words are text layers, edited in place on an instance. It fills the width it's given, the steps sharing it, the same in both densities; in code, narrower than four readable columns (480), the steps stack, one per line. In code an ordered list: each step's state is words a screen reader reads, and the first step not done is marked as the current one.",
+      "useWhen": "An order has been placed and the screen tells the user what happens next, and which steps are done.",
+      "dontUseWhen": "The steps are choices the user makes (use the screens' own navigation), or only the order's status is needed (use a Badge: Processing on the order's screens, Executed in the transaction history).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        }
+      ],
+      "figma": {
+        "name": "Data/Processing timeline",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 4,
+        "variantProperties": [
+          {
+            "name": "Progress",
+            "values": [
+              "1",
+              "2",
+              "3",
+              "4"
+            ]
+          }
+        ],
+        "componentProperties": []
+      },
+      "angular": {
+        "component": "ProcessingTimeline",
+        "selector": "cu-processing-timeline",
+        "package": "copper-angular",
+        "import": "import { ProcessingTimeline } from \"copper-angular\";",
+        "source": "angular/src/processing-timeline/processing-timeline.ts",
+        "inputs": [
+          {
+            "name": "progress",
+            "figmaProperty": "Progress",
+            "kind": "variant",
+            "values": [
+              "1",
+              "2",
+              "3",
+              "4"
+            ]
+          },
+          {
+            "name": "taxYear",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The tax year the last step's line names, such as 2026. Default: the sample's."
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-processing-timeline--docs"
+    },
+    {
+      "id": "data-summary-card",
+      "name": "Data/Summary card",
+      "description": "A card with a header band over its content, for the summaries of an order's screens.",
+      "details": "Tone (neutral / success) sets the band: neutral is surface/subtle over a border/subtle rule; success is the success notice's surface and edge, for good news. Title is the band's heading (Body-strong, truncating); Show detail shows Detail at its right (Body, such as an account, never shortened); Show message shows Message under the title (Body, wrapping), with the success sign in the success tone, so the green is never the only sign. Content is a slot, space/16 inside: the body is the screen's content, not the card's, so each use places its own (figures, a table, a Processing timeline) and two cards' bodies differ as their screens do. surface/raised, radius/md and a border/default edge, no shadow. It fills the width it's given (in Figma 560, resized on an instance). The band is 48 tall (40 in Compact) and grows with a message. In code an article named by its heading, at the heading level it's given.",
+      "useWhen": "A screen shows a summary in parts, each under its own heading: an order's summary, its tax, what happens next.",
+      "dontUseWhen": "The summary is one band of totals above a list (use a Summary banner), or it's a message about the page (use a Notice), or it compares sale scenarios (use a Scenario card).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "When room runs out",
+          "file": "guidelines.json",
+          "id": "when-room-runs-out"
+        }
+      ],
+      "figma": {
+        "name": "Data/Summary card",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 2,
+        "variantProperties": [
+          {
+            "name": "Tone",
+            "values": [
+              "neutral",
+              "success"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Title",
+            "type": "text",
+            "default": "Card title"
+          },
+          {
+            "name": "Detail",
+            "type": "text",
+            "default": "Card detail"
+          },
+          {
+            "name": "Show detail",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Message",
+            "type": "text",
+            "default": "Card message"
+          },
+          {
+            "name": "Show message",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Content",
+            "type": "slot"
+          }
+        ]
+      },
+      "angular": {
+        "component": "SummaryCard",
+        "selector": "cu-summary-card",
+        "package": "copper-angular",
+        "import": "import { SummaryCard } from \"copper-angular\";",
+        "source": "angular/src/summary-card/summary-card.ts",
+        "inputs": [
+          {
+            "name": "tone",
+            "figmaProperty": "Tone",
+            "kind": "variant",
+            "values": [
+              "neutral",
+              "success"
+            ]
+          },
+          {
+            "name": "title",
+            "figmaProperty": "Title",
+            "kind": "text",
+            "default": "Card title"
+          },
+          {
+            "name": "detail",
+            "figmaProperty": "Detail",
+            "kind": "text",
+            "default": "Card detail"
+          },
+          {
+            "name": "showDetail",
+            "figmaProperty": "Show detail",
+            "kind": "boolean",
+            "default": false
+          },
+          {
+            "name": "message",
+            "figmaProperty": "Message",
+            "kind": "text",
+            "default": "Card message"
+          },
+          {
+            "name": "showMessage",
+            "figmaProperty": "Show message",
+            "kind": "boolean",
+            "default": false
+          },
+          {
+            "name": "headingLevel",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The Title's heading level, 2 to 4, where the card sits in the page's outline. Default: 2."
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [
+          {
+            "name": "default",
+            "figmaProperty": "Content"
+          }
+        ],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-summary-card--docs"
+    },
+    {
+      "id": "data-order-fund-row",
+      "name": "Data/Order fund row",
+      "description": "One row of an order's fund table: the column headings, one fund sold, or the total.",
+      "details": "Kind header shows the headings (Fund, Method, Amount, Gain/loss, Est. tax; Label-strong on surface/subtle between two border/default rules). Kind row shows one fund: its symbol, a Link, over its name (Caption, muted, truncating); the method (muted); the amount (bold); the gain or loss, with its sign and term (+$1,322.31 ST), colored by sign (in Figma an exposed Figure); and the estimated tax; under a border/subtle rule. Kind total shows Total and the amount sold on surface/muted. Show est tax shows the last column. Fund fills the rest; Method 120, Amount 128, Gain/loss 168 and Est. tax 112 wide. Figures are right-aligned with tabular digits and never shortened. The rows' heights follow the Density mode (header 36, row 48, total 40; Compact 32, 40, 36). In code a table row.",
+      "useWhen": "A screen lists the funds of an order: Review order (with a total row), Order submitted (no est. tax), each transaction history entry.",
+      "dontUseWhen": "The user is choosing the funds and amounts to sell (use the Fund rows), or a scenario's funds sit in its card (the Scenario card has its own).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        },
+        {
+          "type": "pattern",
+          "name": "Order review table",
+          "file": "guidelines.json",
+          "id": "order-review-table"
+        }
+      ],
+      "figma": {
+        "name": "Data/Order fund row",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 3,
+        "variantProperties": [
+          {
+            "name": "Kind",
+            "values": [
+              "header",
+              "row",
+              "total"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Symbol",
+            "type": "text",
+            "default": "SYMBL"
+          },
+          {
+            "name": "Fund name",
+            "type": "text",
+            "default": "Fund name"
+          },
+          {
+            "name": "Method",
+            "type": "text",
+            "default": "MinTax"
+          },
+          {
+            "name": "Amount",
+            "type": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "Est tax",
+            "type": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "Show est tax",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "OrderFundRow",
+        "selector": "tr[cu-order-fund-row]",
+        "host": "tr",
+        "package": "copper-angular",
+        "import": "import { OrderFundRow } from \"copper-angular\";",
+        "source": "angular/src/order-fund-row/order-fund-row.ts",
+        "inputs": [
+          {
+            "name": "kind",
+            "figmaProperty": "Kind",
+            "kind": "variant",
+            "values": [
+              "header",
+              "row",
+              "total"
+            ]
+          },
+          {
+            "name": "symbol",
+            "figmaProperty": "Symbol",
+            "kind": "text",
+            "default": "SYMBL"
+          },
+          {
+            "name": "fundName",
+            "figmaProperty": "Fund name",
+            "kind": "text",
+            "default": "Fund name"
+          },
+          {
+            "name": "method",
+            "figmaProperty": "Method",
+            "kind": "text",
+            "default": "MinTax"
+          },
+          {
+            "name": "amount",
+            "figmaProperty": "Amount",
+            "kind": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "estTax",
+            "figmaProperty": "Est tax",
+            "kind": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "showEstTax",
+            "figmaProperty": "Show est tax",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "gainLoss",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The gain or loss with its sign and term, such as +$1,322.31 ST. In Figma the exposed Figure's Value; its color follows the sign."
+          }
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "fundPress",
+            "note": "The fund's symbol (a Link) was activated: reported with the fund's symbol, as the Fund row's. The application decides what opens."
+          }
+        ],
+        "content": [],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-order-fund-row--docs"
+    },
+    {
+      "id": "data-order-entry",
+      "name": "Data/Order entry",
+      "description": "One order in the transaction history: its date, order number and status, its funds, its totals and settlement.",
+      "details": "The date (Body-strong) over its order number (Label, muted), the status at the right (a Badge: Executed, success, with the check). Funds is a slot of Order fund rows: the header, then one row per fund. Under them a border/default rule and the totals line, row/totals-height tall: Total sold and Net taxable gain, then at the right Est. net tax and the effective rate (labels muted, figures bold and tabular). Last, where the proceeds settle (Label, muted). No surface of its own: it sits in a Summary card, entries one under another. It fills the width it's given (in Figma 800, resized on an instance); in code, in a narrow container the totals wrap and the funds scroll sideways. In code an article named by its date and order number, the date a heading at the level it's given.",
+      "useWhen": "A screen lists the orders placed, each with its funds and totals: the transaction history.",
+      "dontUseWhen": "Only the status of one order is needed (use a Badge), or the order is still being reviewed (use Order fund rows in a Summary card).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        },
+        {
+          "type": "pattern",
+          "name": "Order review table",
+          "file": "guidelines.json",
+          "id": "order-review-table"
+        }
+      ],
+      "figma": {
+        "name": "Data/Order entry",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 1,
+        "variantProperties": [],
+        "componentProperties": [
+          {
+            "name": "Date",
+            "type": "text",
+            "default": "01/01/2000"
+          },
+          {
+            "name": "Order number",
+            "type": "text",
+            "default": "ORD-000000"
+          },
+          {
+            "name": "Total sold",
+            "type": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "Net taxable gain",
+            "type": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "Est net tax",
+            "type": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "Effective rate",
+            "type": "text",
+            "default": "0.00%"
+          },
+          {
+            "name": "Settlement",
+            "type": "text",
+            "default": "Settlement details"
+          },
+          {
+            "name": "Funds",
+            "type": "slot"
+          }
+        ]
+      },
+      "angular": {
+        "component": "OrderEntry",
+        "selector": "cu-order-entry",
+        "package": "copper-angular",
+        "import": "import { OrderEntry } from \"copper-angular\";",
+        "source": "angular/src/order-entry/order-entry.ts",
+        "inputs": [
+          {
+            "name": "date",
+            "figmaProperty": "Date",
+            "kind": "text",
+            "default": "01/01/2000"
+          },
+          {
+            "name": "orderNumber",
+            "figmaProperty": "Order number",
+            "kind": "text",
+            "default": "ORD-000000"
+          },
+          {
+            "name": "totalSold",
+            "figmaProperty": "Total sold",
+            "kind": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "netTaxableGain",
+            "figmaProperty": "Net taxable gain",
+            "kind": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "estNetTax",
+            "figmaProperty": "Est net tax",
+            "kind": "text",
+            "default": "$0.00"
+          },
+          {
+            "name": "effectiveRate",
+            "figmaProperty": "Effective rate",
+            "kind": "text",
+            "default": "0.00%"
+          },
+          {
+            "name": "settlement",
+            "figmaProperty": "Settlement",
+            "kind": "text",
+            "default": "Settlement details"
+          },
+          {
+            "name": "headingLevel",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The date's heading level, 2 to 4, where the entry sits in the page's outline. Default: 3 (inside a Summary card's h2)."
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [
+          {
+            "name": "default",
+            "figmaProperty": "Funds"
+          },
+          {
+            "name": "status",
+            "select": "[status]",
+            "figmaProperty": null,
+            "note": "The order's status (a cu-badge: Executed, success, with the check), at the right of the date."
+          }
+        ],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-order-entry--docs"
+    },
+    {
+      "id": "data-account-group",
+      "name": "Data/Account group",
+      "description": "One account in a list of accounts: a band to select it and open its funds, over the funds.",
+      "details": "Selected (false / true) × Expanded (false / true) × Read only (false / true) × State (default / hover / focus). Account name, Account number, Allocation and Balance are text properties; Show badge (off) and Show chevron (on) are booleans; Funds is a slot. The band, row/height tall with row/details-padding-x at its sides, on surface/subtle: a Radio, the name (Body-strong), the masked number (Label, muted, never shortened), an optional Badge (exposed: such as the traditional IRA's remaining RMD), then at the right the mix (Label, muted), the balance (Body-strong-numeric) and the chevron (a 24px round area, the 16px chevron turned over when open). Selecting an account (the radio, or a click anywhere on its band but the chevron) also opens it, and the account selected before closes: one active account at a time, since each account type is taxed differently. The chevron only opens and closes. Hover tints the radio's circle; the chevron's area takes surface/pressed under the pointer. Read only (the lot page): the same look, the radio drawn but not a control, the chevron still working. Funds, shown only when open, holds a Fund table header and the account's Fund rows. A 1px border/subtle edge, square corners; a screen stacks one group per account. In code the accounts are one radio group the parent names (Tab to the selected account, the arrow keys move and select; the parent marks it read-only on the lot page); narrower than 640 the badge and the mix move to a second line and the funds scroll sideways.",
+      "useWhen": "A screen lists the user's accounts to choose the one to act on (Show chevron off), or shows them read-only with previews of each one's funds (Show chevron on).",
+      "dontUseWhen": "Only one account is shown (show its name and number in a heading or a Summary card), or the choice isn't of an account (use Radios).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        },
+        {
+          "type": "guideline",
+          "name": "When room runs out",
+          "file": "guidelines.json",
+          "id": "when-room-runs-out"
+        }
+      ],
+      "figma": {
+        "name": "Data/Account group",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 24,
+        "variantProperties": [
+          {
+            "name": "Selected",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "Expanded",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "Read only",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Account name",
+            "type": "text",
+            "default": "Taxable brokerage"
+          },
+          {
+            "name": "Account number",
+            "type": "text",
+            "default": "...4782"
+          },
+          {
+            "name": "Allocation",
+            "type": "text",
+            "default": "72% Stocks / 11% Bonds / 16% Reserves"
+          },
+          {
+            "name": "Balance",
+            "type": "text",
+            "default": "$513,802.40"
+          },
+          {
+            "name": "Show badge",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show chevron",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Funds",
+            "type": "slot"
+          }
+        ]
+      },
+      "angular": {
+        "component": "AccountGroup",
+        "selector": "cu-account-group",
+        "package": "copper-angular",
+        "import": "import { AccountGroup } from \"copper-angular\";",
+        "source": "angular/src/account-group/account-group.ts",
+        "inputs": [
+          {
+            "name": "readOnly",
+            "figmaProperty": "Read only",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "accountName",
+            "figmaProperty": "Account name",
+            "kind": "text",
+            "default": "Taxable brokerage"
+          },
+          {
+            "name": "accountNumber",
+            "figmaProperty": "Account number",
+            "kind": "text",
+            "default": "...4782"
+          },
+          {
+            "name": "allocation",
+            "figmaProperty": "Allocation",
+            "kind": "text",
+            "default": "72% Stocks / 11% Bonds / 16% Reserves"
+          },
+          {
+            "name": "balance",
+            "figmaProperty": "Balance",
+            "kind": "text",
+            "default": "$513,802.40"
+          },
+          {
+            "name": "showChevron",
+            "figmaProperty": "Show chevron",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "name",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The group's name: every account of one list shares it, so the arrow keys move between them."
+          }
+        ],
+        "models": [
+          {
+            "name": "selected",
+            "figmaProperty": "Selected",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ],
+            "event": "selectedChange",
+            "eventNote": "The user selected this account: a click on the band (not the chevron) or the radio, or an arrow key in its group (always true). Never while read only. The user can't unselect an account: selecting another one does, which the parent sets."
+          },
+          {
+            "name": "expanded",
+            "figmaProperty": "Expanded",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ],
+            "event": "expandedChange",
+            "eventNote": "The account's funds opened or closed: the chevron (a click, Enter or Space), selecting the account (true), or the parent unselecting it (false)."
+          }
+        ],
+        "outputs": [],
+        "content": [
+          {
+            "name": "default",
+            "figmaProperty": "Funds"
+          },
+          {
+            "name": "badge",
+            "select": "[badge]",
+            "figmaProperty": null,
+            "note": "The account's badge (a cu-badge, such as the traditional IRA's remaining RMD), after its number."
+          }
+        ],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": [
+          {
+            "property": "Show badge",
+            "reason": "In code the application places a Badge in the band's badge slot, or doesn't."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-account-group--docs"
+    },
+    {
+      "id": "feedback-notice",
+      "name": "Feedback/Notice",
+      "description": "A message about the page or the task, with an icon by tone and an optional action.",
+      "details": "Tone (warning / neutral / success). Title and Body are text properties; Show title and Show action are booleans. Warning is for a condition the user should act on or know before going on, such as no target allocation: the warning surface, a bar at its start and the warning icon. Neutral is for advice that shouldn't alarm, such as how estimates are made: the neutral surface, a border and the information icon. Success confirms that something worked, such as an order placed: the success surface, a success border and a check in a ring. The icon is never the only sign: the title or the text says what it is about. The action is a link Button. It fills the width it's given and its text wraps; the icon and the action sit on the first line of text. It looks the same in both densities. If it appears while the user works, place it in a polite live region. In code its action is a slot.",
+      "useWhen": "The page or the task has a condition the user should know about, such as a recommendation made without a target allocation, advice that applies to everything on the page, or a confirmation that the task worked.",
+      "dontUseWhen": "The message is about one row or one lot (use the row's own notice or a badge), or it is an input's error (use the field's error).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        }
+      ],
+      "figma": {
+        "name": "Feedback/Notice",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 3,
+        "variantProperties": [
+          {
+            "name": "Tone",
+            "values": [
+              "warning",
+              "neutral",
+              "success"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Title",
+            "type": "text",
+            "default": "Notice title"
+          },
+          {
+            "name": "Body",
+            "type": "text",
+            "default": "Notice text"
+          },
+          {
+            "name": "Show title",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show action",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "Notice",
+        "selector": "cu-notice",
+        "package": "copper-angular",
+        "import": "import { Notice } from \"copper-angular\";",
+        "source": "angular/src/notice/notice.ts",
+        "inputs": [
+          {
+            "name": "tone",
+            "figmaProperty": "Tone",
+            "kind": "variant",
+            "values": [
+              "warning",
+              "neutral",
+              "success"
+            ]
+          },
+          {
+            "name": "title",
+            "figmaProperty": "Title",
+            "kind": "text",
+            "default": "Notice title"
+          },
+          {
+            "name": "body",
+            "figmaProperty": "Body",
+            "kind": "text",
+            "default": "Notice text"
+          },
+          {
+            "name": "showTitle",
+            "figmaProperty": "Show title",
+            "kind": "boolean",
+            "default": true
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [
+          {
+            "name": "action",
+            "select": "[action]",
+            "figmaProperty": null,
+            "note": "The notice's action: a cu-button of kind link, such as Set target allocation."
+          }
+        ],
+        "states": [],
+        "figmaOnly": [
+          {
+            "property": "Show action",
+            "reason": "In code the application places a link Button in the notice's action slot, or doesn't."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-feedback-notice--docs"
+    },
+    {
+      "id": "feedback-coach-mark",
+      "name": "Feedback/Coach mark",
+      "description": "A beacon beside a control that opens a short tip about it.",
+      "details": "Expanded (false / true) × State (default / hover / focus). The beacon is a 12px dot in the beacon color in a 24px target; under the pointer the target tints. Open, the tip shows below the beacon, right edges aligned, outside its box, so an open coach mark never moves the layout: a Popover with its accent bar, the tip's words, then Got it. In Figma the words are a text layer in the tip's slot: edit them on the instance (an instance whose tip is edited keeps its own words and button; the Popover's surface still follows the library). It looks the same in both densities. In code the beacon is a button with two inputs that hold words: tip, the words the open tip shows, and label, the beacon's name for screen readers (such as \"Tip: automated and manual modes\"), which isn't shown on screen. Got it, Escape or a click outside closes the tip, and focus returns to the beacon after Got it or Escape. Pop-ups open one at a time: opening a tip, a menu or an expandable detail, by mouse or keyboard, closes any other.",
+      "useWhen": "A control needs a word of explanation the first time someone meets it, such as the automated and manual modes.",
+      "dontUseWhen": "The words are needed to use the control (write them on the page), the message is about the page or the task (use a Notice), or it explains a figure (use the figure's own details).",
+      "related": [
+        {
+          "type": "pattern",
+          "name": "App shell",
+          "file": "guidelines.json",
+          "id": "app-shell"
+        }
+      ],
+      "figma": {
+        "name": "Feedback/Coach mark",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 6,
+        "variantProperties": [
+          {
+            "name": "Expanded",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": []
+      },
+      "angular": {
+        "component": "CoachMark",
+        "selector": "cu-coach-mark",
+        "package": "copper-angular",
+        "import": "import { CoachMark } from \"copper-angular\";",
+        "source": "angular/src/coach-mark/coach-mark.ts",
+        "inputs": [
+          {
+            "name": "tip",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The tip's words, shown in the open tip: one or two sentences about the control beside the beacon."
+          },
+          {
+            "name": "label",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The beacon's name for screen readers, such as \"Tip: automated and manual modes\". It isn't shown on screen: the beacon is a dot with no words of its own, and screen readers announce this name when it is reached. Each beacon on a page gets its own."
+          }
+        ],
+        "models": [
+          {
+            "name": "expanded",
+            "figmaProperty": "Expanded",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ],
+            "event": "expandedChange",
+            "eventNote": "The user opened or closed the tip: a click, Enter or Space on the beacon; Got it, Escape, a click outside or opening another pop-up (a tip, a menu, an expandable detail) closes it. Focus returns to the beacon after Got it or Escape."
+          }
+        ],
+        "outputs": [],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-feedback-coach-mark--docs"
+    },
+    {
+      "id": "overlay-popover",
+      "name": "Overlay/Popover",
+      "description": "The surface that pops up from a control, with an edge and the popover shadow.",
+      "details": "A single component. Show accent (off by default) draws a bar in the beacon color across its top, as the coach mark's tip does. Content is a slot: each use places its own. 320 wide (a Kebab menu's 160), as tall as its content, space/16 inside and space/12 between items. It looks the same in both densities. In code its opener makes it a native pop-up: it closes on Escape or a click outside, and sits below its control; one is open at a time.",
+      "useWhen": "A control opens something short beside it: a coach mark's tip, an expandable detail, a kebab menu.",
+      "dontUseWhen": "The content needs the user's full attention or a decision (use a dialog), or it should stay on the page.",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        }
+      ],
+      "figma": {
+        "name": "Overlay/Popover",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 1,
+        "variantProperties": [],
+        "componentProperties": [
+          {
+            "name": "Show accent",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Content",
+            "type": "slot"
+          }
+        ]
+      },
+      "angular": {
+        "component": "Popover",
+        "selector": "cu-popover",
+        "package": "copper-angular",
+        "import": "import { Popover } from \"copper-angular\";",
+        "source": "angular/src/popover/popover.ts",
+        "inputs": [
+          {
+            "name": "showAccent",
+            "figmaProperty": "Show accent",
+            "kind": "boolean",
+            "default": false
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [
+          {
+            "name": "default",
+            "figmaProperty": "Content"
+          }
+        ],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-overlay-popover--docs"
+    },
+    {
+      "id": "overlay-dialog",
+      "name": "Overlay/Dialog",
+      "description": "A panel over the page that asks for the user's attention or a decision before they go on.",
+      "details": "Size (sm 520 / md 560 / lg 800) × Tone (default / warning). Title is a component property; it wraps, never shortened. Show close shows the close button (an ×, the 24px round area under the pointer and on focus); Show secondary button shows the second Button. Content is a slot: each use places its own. The main action comes first, then the secondary one, both sm Buttons on the left; their words are set on the dialog. Warning adds the warning sign before the title and a stripe down the left edge; its main button stays primary and names the action. Space/24 inside, space/16 under the title and space/24 above the buttons; no lines, no edge, no shadow. Its Buttons follow the Density mode. Figma draws the panel only; in code it opens modally over the scrim, Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main button; Cancel in the warning tone) and goes back to where it was.",
+      "useWhen": "The user must decide or enter something before going on: a setting changed in a few fields, a confirmation.",
+      "dontUseWhen": "The content is short and belongs beside its control (use a Popover), or it informs without asking anything (use a Notice), or the action can be undone easily (just do it).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        }
+      ],
+      "figma": {
+        "name": "Overlay/Dialog",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 6,
+        "variantProperties": [
+          {
+            "name": "Size",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          {
+            "name": "Tone",
+            "values": [
+              "default",
+              "warning"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Title",
+            "type": "text",
+            "default": "Dialog title"
+          },
+          {
+            "name": "Show close",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show secondary button",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Content",
+            "type": "slot"
+          }
+        ]
+      },
+      "angular": {
+        "component": "Dialog",
+        "selector": "cu-dialog",
+        "package": "copper-angular",
+        "import": "import { Dialog } from \"copper-angular\";",
+        "source": "angular/src/dialog/dialog.ts",
+        "inputs": [
+          {
+            "name": "size",
+            "figmaProperty": "Size",
+            "kind": "variant",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          {
+            "name": "tone",
+            "figmaProperty": "Tone",
+            "kind": "variant",
+            "values": [
+              "default",
+              "warning"
+            ]
+          },
+          {
+            "name": "title",
+            "figmaProperty": "Title",
+            "kind": "text",
+            "default": "Dialog title"
+          },
+          {
+            "name": "showClose",
+            "figmaProperty": "Show close",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showSecondaryButton",
+            "figmaProperty": "Show secondary button",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "primaryLabel",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The main button's words, naming the action, such as Apply or Delete scenario. In Figma the exposed Primary Button's Label."
+          },
+          {
+            "name": "secondaryLabel",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The secondary button's words. Default: Cancel. In Figma the exposed Secondary Button's Label."
+          },
+          {
+            "name": "primaryDisabled",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "Whether the main button is disabled, such as until something has changed."
+          }
+        ],
+        "models": [
+          {
+            "name": "open",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "Whether the dialog is open: true shows it modally over the page, false closes it.",
+            "event": "openChange",
+            "eventNote": "The user closed the dialog: Escape, the close button or the secondary button (always false). With open, one two-way pair. Never reported for the main button, which reports primary."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "primary",
+            "note": "The main button was activated. The dialog stays open: the application decides what follows, and closes it."
+          }
+        ],
+        "content": [
+          {
+            "name": "default",
+            "figmaProperty": "Content"
+          }
+        ],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-overlay-dialog--docs"
+    },
+    {
+      "id": "navigation-page-title",
+      "name": "Navigation/Page title",
+      "description": "A screen's title row: the title and, where the screen has a mode, the mode toggle with its tip's beacon.",
+      "details": "A single component. Title is the page's one heading, in Display; it wraps, never shortened. Show mode toggle shows the toggle (a Segmented control, md: Automated and Manual) and its Coach mark's beacon at the right; Show coach mark the beacon alone. It hugs its content: the space above and below is the page's. The same in both densities. In code the title is an h1; narrow, the toggle moves under the title.",
+      "useWhen": "Every screen's title, with the toggle on the screens where the user chooses how the sale is made.",
+      "dontUseWhen": "A section's heading inside a page (use a heading in the content), or a dialog's title (the Dialog has its own).",
+      "related": [
+        {
+          "type": "pattern",
+          "name": "App shell",
+          "file": "guidelines.json",
+          "id": "app-shell"
+        }
+      ],
+      "figma": {
+        "name": "Navigation/Page title",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 1,
+        "variantProperties": [],
+        "componentProperties": [
+          {
+            "name": "Title",
+            "type": "text",
+            "default": "Page title"
+          },
+          {
+            "name": "Show mode toggle",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show coach mark",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "PageTitle",
+        "selector": "cu-page-title",
+        "package": "copper-angular",
+        "import": "import { PageTitle } from \"copper-angular\";",
+        "source": "angular/src/page-title/page-title.ts",
+        "inputs": [
+          {
+            "name": "title",
+            "figmaProperty": "Title",
+            "kind": "text",
+            "default": "Page title"
+          },
+          {
+            "name": "showModeToggle",
+            "figmaProperty": "Show mode toggle",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showCoachMark",
+            "figmaProperty": "Show coach mark",
+            "kind": "boolean",
+            "default": true
+          }
+        ],
+        "models": [
+          {
+            "name": "mode",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "Which mode is selected: first (Automated) or second (Manual), the Segmented control's Selected.",
+            "event": "modeChange",
+            "eventNote": "The user chose the other mode on the toggle: first | second. With mode, one two-way pair."
+          }
+        ],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-navigation-page-title--docs"
+    },
+    {
+      "id": "navigation-header-link",
+      "name": "Navigation/Header link",
+      "description": "One of the header's global features: a thin-line icon over its label, going to a page.",
+      "details": "Icon (search / help / messages / documents / profile / sign-out) × State (default / hover / focus). Label is a component property. The icon is 24px on its own grid, text/primary, over the label in Body. Under the pointer the label is underlined, as every navigation item marks the pointer; focus rings it outside. No badge. The same in both densities. In code a link named by its label; narrow, the label hides on screen and stays its name.",
+      "useWhen": "The App header's global features, each going to its page.",
+      "dontUseWhen": "An action on the page (use a Button), or a link in text (use a Link).",
+      "related": [
+        {
+          "type": "pattern",
+          "name": "App shell",
+          "file": "guidelines.json",
+          "id": "app-shell"
+        }
+      ],
+      "figma": {
+        "name": "Navigation/Header link",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 18,
+        "variantProperties": [
+          {
+            "name": "Icon",
+            "values": [
+              "search",
+              "help",
+              "messages",
+              "documents",
+              "profile",
+              "sign-out"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Label"
+          }
+        ]
+      },
+      "angular": {
+        "component": "HeaderLink",
+        "selector": "cu-header-link",
+        "package": "copper-angular",
+        "import": "import { HeaderLink } from \"copper-angular\";",
+        "source": "angular/src/header-link/header-link.ts",
+        "inputs": [
+          {
+            "name": "icon",
+            "figmaProperty": "Icon",
+            "kind": "variant",
+            "values": [
+              "search",
+              "help",
+              "messages",
+              "documents",
+              "profile",
+              "sign-out"
+            ]
+          },
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Label"
+          },
+          {
+            "name": "href",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The address it goes to, such as the application's messages page or its placeholder page."
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-navigation-header-link--docs"
+    },
+    {
+      "id": "navigation-top-item",
+      "name": "Navigation/Top item",
+      "description": "One item of the header's top row: a link, or a button that opens a menu of links.",
+      "details": "Current (false / true) × Expanded (false / true) × State (default / hover / focus). Label and Show chevron are component properties. Body words, 16 on each side; with Show chevron, a chevron after them opens a menu. Current: bold words and a 2px ink line under them. Under the pointer, and while its menu is open, the 2px ink line shows; open, the chevron turns over and the menu shows below, left edges aligned, outside its box: a Popover 200 wide, its links 32 tall in Body, the one under the pointer underlined. In Figma the links are text layers in the menu's slot: edit them on the instance. Focus rings the item inside its edge. The same in both densities. In code a link, or a disclosure (a button and a list of links): Escape or a click outside closes the menu.",
+      "useWhen": "The App header's top row: a few areas of the application, each a short menu of its pages or a link; a plain link: Show chevron off.",
+      "dontUseWhen": "The second level of navigation (use the Section tabs), or actions (use a Kebab menu or Buttons).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "pattern",
+          "name": "App shell",
+          "file": "guidelines.json",
+          "id": "app-shell"
+        }
+      ],
+      "figma": {
+        "name": "Navigation/Top item",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 12,
+        "variantProperties": [
+          {
+            "name": "Current",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "Expanded",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Menu"
+          },
+          {
+            "name": "Show chevron",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "TopItem",
+        "selector": "cu-top-item",
+        "package": "copper-angular",
+        "import": "import { TopItem } from \"copper-angular\";",
+        "source": "angular/src/top-item/top-item.ts",
+        "inputs": [
+          {
+            "name": "current",
+            "figmaProperty": "Current",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Menu"
+          },
+          {
+            "name": "href",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "Where the item goes when it has no links."
+          },
+          {
+            "name": "links",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The menu's links, in order: each its words and address, one of them marked current when it is the page itself. With links, the item opens a menu; without, it is a link."
+          }
+        ],
+        "models": [
+          {
+            "name": "expanded",
+            "figmaProperty": "Expanded",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ],
+            "event": "expandedChange",
+            "eventNote": "The user opened or closed the menu: a click, Enter or Space on the item; Escape, a click outside, Tab past its last link or opening another pop-up closes it. Focus returns to the item after Escape."
+          }
+        ],
+        "outputs": [],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": [
+          {
+            "property": "Show chevron",
+            "reason": "Code shows the chevron exactly when the item has links (a menu); an item without links is a plain link."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-navigation-top-item--docs"
+    },
+    {
+      "id": "navigation-app-header",
+      "name": "Navigation/App header",
+      "description": "The application's header: its mark and name, its global features, and the top row of navigation.",
+      "details": "A single component, 1375 wide in Figma. Row 1, 64 tall: the mark (Letter in a 36 tile, accent with text on solid fills), a divider, the Product name (Small, muted), then the global features at the right (Header links, exposed). Row 2, 40 tall, under a light line: the top items (Top items, exposed). The header's shadow is under both. Show features and Show top items show each part; Show item 5 and Show item 6 the fifth and sixth items. Every item goes to a page. The same in both densities. In code a header; the mark and the name link to the first screen when given its address; narrow, the features' labels hide, then the name, and the top items scroll sideways.",
+      "useWhen": "The top of every screen of an application.",
+      "dontUseWhen": "A section's heading or toolbar inside a page.",
+      "related": [
+        {
+          "type": "pattern",
+          "name": "App shell",
+          "file": "guidelines.json",
+          "id": "app-shell"
+        }
+      ],
+      "figma": {
+        "name": "Navigation/App header",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 1,
+        "variantProperties": [],
+        "componentProperties": [
+          {
+            "name": "Letter",
+            "type": "text",
+            "default": "P"
+          },
+          {
+            "name": "Product name",
+            "type": "text",
+            "default": "Product name"
+          },
+          {
+            "name": "Show features",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show top items",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show item 5",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show item 6",
+            "type": "boolean",
+            "default": false
+          }
+        ]
+      },
+      "angular": {
+        "component": "AppHeader",
+        "selector": "cu-app-header",
+        "package": "copper-angular",
+        "import": "import { AppHeader } from \"copper-angular\";",
+        "source": "angular/src/app-header/app-header.ts",
+        "inputs": [
+          {
+            "name": "letter",
+            "figmaProperty": "Letter",
+            "kind": "text",
+            "default": "P"
+          },
+          {
+            "name": "productName",
+            "figmaProperty": "Product name",
+            "kind": "text",
+            "default": "Product name"
+          },
+          {
+            "name": "showFeatures",
+            "figmaProperty": "Show features",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showTopItems",
+            "figmaProperty": "Show top items",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "homeHref",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The address of the application's first screen. With one, the mark and the name link to it."
+          },
+          {
+            "name": "features",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The global features, in order: each its icon (a Header link's Icon), words and address."
+          },
+          {
+            "name": "items",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The top items, in order: each its words and either an address or links (a menu), and whether it is current."
+          },
+          {
+            "name": "label",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The top items' navigation name for screen readers. Default: Main."
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": [
+          {
+            "property": "Show item 5",
+            "reason": "Code takes a list of top items, as many as given."
+          },
+          {
+            "property": "Show item 6",
+            "reason": "Code takes a list of top items, as many as given."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-navigation-app-header--docs"
+    },
+    {
+      "id": "navigation-section-tab",
+      "name": "Navigation/Section tab",
+      "description": "One tab of the Section tabs: a link to a section, marked when selected.",
+      "details": "Selected (false / true) × State (default / hover / focus). Label is a component property. Body words, 12 on each side; selected, bold words and a 2px accent line under them, so never color alone. Under the pointer a 2px ink line shows. Focus rings the tab inside its edge. The same in both densities. In code a link; selected, it is the current page.",
+      "useWhen": "Inside the Section tabs.",
+      "dontUseWhen": "On its own (use the Section tabs), or for switching panels within a page (the tabs go to pages).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "pattern",
+          "name": "App shell",
+          "file": "guidelines.json",
+          "id": "app-shell"
+        }
+      ],
+      "figma": {
+        "name": "Navigation/Section tab",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 6,
+        "variantProperties": [
+          {
+            "name": "Selected",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Tab"
+          }
+        ]
+      },
+      "angular": {
+        "component": "SectionTab",
+        "selector": "cu-section-tab",
+        "package": "copper-angular",
+        "import": "import { SectionTab } from \"copper-angular\";",
+        "source": "angular/src/section-tab/section-tab.ts",
+        "inputs": [
+          {
+            "name": "selected",
+            "figmaProperty": "Selected",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Tab"
+          },
+          {
+            "name": "href",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The address of its section."
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-navigation-section-tab--docs"
+    },
+    {
+      "id": "navigation-section-tabs",
+      "name": "Navigation/Section tabs",
+      "description": "The second row of navigation: a bar of tabs, each going to a section, one of them selected.",
+      "details": "A single component, 1375 wide in Figma, 48 tall, with a light line under it. Its tabs are Section tabs, exposed: set each one's Label and which is Selected on the instance. Two show by default; Show tab 3 to Show tab 8 show the others. The same in both densities. In code a navigation list of links, the selected one the current page, not a tab list (they go to pages); narrow, the bar scrolls sideways with the selected tab in view.",
+      "useWhen": "The sections of the area the page is in, under the App header.",
+      "dontUseWhen": "Switching panels within one page, or a long list of destinations (use a menu).",
+      "related": [
+        {
+          "type": "pattern",
+          "name": "App shell",
+          "file": "guidelines.json",
+          "id": "app-shell"
+        }
+      ],
+      "figma": {
+        "name": "Navigation/Section tabs",
+        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "variants": 1,
+        "variantProperties": [],
+        "componentProperties": [
+          {
+            "name": "Show tab 3",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show tab 4",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show tab 5",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show tab 6",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show tab 7",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show tab 8",
+            "type": "boolean",
+            "default": false
+          }
+        ]
+      },
+      "angular": {
+        "component": "SectionTabs",
+        "selector": "cu-section-tabs",
+        "package": "copper-angular",
+        "import": "import { SectionTabs } from \"copper-angular\";",
+        "source": "angular/src/section-tabs/section-tabs.ts",
+        "inputs": [
+          {
+            "name": "tabs",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The tabs, in order: each its words and address."
+          },
+          {
+            "name": "selected",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The selected tab's position in tabs, from 0."
+          },
+          {
+            "name": "label",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The tabs' navigation name for screen readers. Default: Sections."
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": [
+          {
+            "property": "Show tab 3",
+            "reason": "Code takes a list of tabs, as many as given."
+          },
+          {
+            "property": "Show tab 4",
+            "reason": "Code takes a list of tabs, as many as given."
+          },
+          {
+            "property": "Show tab 5",
+            "reason": "Code takes a list of tabs, as many as given."
+          },
+          {
+            "property": "Show tab 6",
+            "reason": "Code takes a list of tabs, as many as given."
+          },
+          {
+            "property": "Show tab 7",
+            "reason": "Code takes a list of tabs, as many as given."
+          },
+          {
+            "property": "Show tab 8",
+            "reason": "Code takes a list of tabs, as many as given."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-navigation-section-tabs--docs"
+    }
+  ]
+}

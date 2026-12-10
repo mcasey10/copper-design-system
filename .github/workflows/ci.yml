@@ -64,6 +64,11 @@ jobs:
       - run: npm run check:readme
       - run: npm run check:plugin
       - run: npm run check:urls
+      # The files for AI tools (ai/, committed) match the sources; the MCP server is built from them and tested.
+      - run: npm run check:ai
+      - run: npm run mcp:build
+      - run: npm run mcp:typecheck
+      - run: npm run mcp:test
       - name: Plugin, npm ci
         working-directory: plugin
         run: npm ci --no-audit --no-fund

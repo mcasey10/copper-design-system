@@ -439,6 +439,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `definitions/addresses.ts`, the one module for every public address: the website and its pages, the repository,
   the Release downloads, and Foundry's and Sterling's websites. Nothing is deployed yet. `npm run check:urls` fails if
   a source file writes an address itself or a document links a page the module doesn't name.
+- On Foundry 0.1.0-pre.12, the files for AI tools: `ai/` (index.json, components.json with each component's Angular
+  block, tokens.dtcg.json and guidelines.json), written by `npm run export:ai` from the definitions and
+  `content/ai.ts`, and checked by `npm run check:ai`. Each Guidelines section gains a summary and a short name for
+  each rule, for the export. The MCP server, `copper` (`mcp/`, released as `copper-mcp.js`), built from them by
+  `npm run mcp:build` with its words in `content/mcp.ts`, and tested by `npm run mcp:test` with `mcp/test/fixture.json`.
+  The server's instructions, the llms.txt words in index.json and `mcp/README.md` say that only the exported components, the token custom properties and
+  the text classes are public, and that the application, never a component, sets `data-theme` and the density class.
 
 ### Changed
 

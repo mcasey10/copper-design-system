@@ -1,0 +1,192 @@
+{
+  "name": "Copper",
+  "description": "A design system for investment account screens, in two color themes: design tokens, a Figma library, the same components in Angular, and files and an MCP server for AI tools, all from one set of definitions.",
+  "summary": "Copper is a design system for investment account screens, in two color themes: design tokens, a Figma library, the same components in Angular (the copper-angular package), and files and an MCP server for AI tools, all from one set of definitions.",
+  "version": "0.1.0",
+  "released": "Unreleased",
+  "links": {
+    "website": "https://mcasey10.github.io/copper-design-system/",
+    "export": "https://mcasey10.github.io/copper-design-system/ai/",
+    "llmsTxt": "https://mcasey10.github.io/copper-design-system/llms.txt",
+    "repository": "https://github.com/mcasey10/copper-design-system",
+    "releases": "https://github.com/mcasey10/copper-design-system/releases",
+    "storybook": "https://mcasey10.github.io/copper-design-system/storybook/",
+    "tokenReference": "https://mcasey10.github.io/copper-design-system/tokens/",
+    "install": "https://mcasey10.github.io/copper-design-system/install/",
+    "aiTools": "https://mcasey10.github.io/copper-design-system/ai-tools/"
+  },
+  "files": [
+    {
+      "file": "components.json",
+      "url": "https://mcasey10.github.io/copper-design-system/ai/components.json",
+      "contains": "36 components: what each is for, when to use it, its Figma properties, its Angular inputs and outputs, and its links."
+    },
+    {
+      "file": "tokens.dtcg.json",
+      "url": "https://mcasey10.github.io/copper-design-system/ai/tokens.dtcg.json",
+      "contains": "Every token in the Design Tokens (DTCG) format: colors in both themes, Patina and Reference, spacing, sizes, the Default and Compact densities, and the text styles, each with its CSS name."
+    },
+    {
+      "file": "guidelines.json",
+      "url": "https://mcasey10.github.io/copper-design-system/ai/guidelines.json",
+      "contains": "4 guideline sections (the rules) and 3 patterns (how the components go together, step by step)."
+    }
+  ],
+  "package": {
+    "name": "copper-angular",
+    "install": "npm install https://github.com/mcasey10/copper-design-system/releases/download/v0.1.0/copper-angular-0.1.0.tgz",
+    "note": "Not on a package registry: npm installs it from the GitHub Release.",
+    "setup": "https://mcasey10.github.io/copper-design-system/install/",
+    "styles": [
+      "node_modules/copper-angular/fonts.css",
+      "node_modules/copper-angular/styles.css"
+    ],
+    "stylesNote": "List fonts.css and styles.css in the application's global styles (angular.json): styles.css holds the tokens (--cu-… custom properties) and the text style classes (.cu-text-…), and fonts.css loads Inter. Each component brings its own CSS.",
+    "components": "import { Button, FundRow } from \"copper-angular\";",
+    "componentsNote": "Each component is a standalone Angular component: import its class into the component that uses it.",
+    "public": "Only the exported components, the token custom properties (--cu-…) and the text classes (.cu-text-…) are public. A component's own classes and inner elements are not: never select, style or rely on them.",
+    "colorMode": "Patina by default. For Reference, set data-theme=\"reference\" on the root element.",
+    "density": "Default unless an ancestor has the class cu-density-compact.",
+    "applicationSets": "The application, never a component, sets data-theme on the root element and the density class (cu-density-compact) on an ancestor."
+  },
+  "mcpServer": {
+    "download": "https://github.com/mcasey10/copper-design-system/releases/latest/download/copper-mcp.js",
+    "setup": "https://github.com/mcasey10/copper-design-system/blob/main/mcp/README.md#set-up",
+    "note": "One file, copper-mcp.js, on the GitHub Release. It needs Node.js 20 or later, runs on your machine, and makes no network requests. Register it with any MCP client: command node, argument the file's full path.",
+    "tools": [
+      "list_components",
+      "get_component",
+      "get_tokens",
+      "get_token",
+      "list_guidelines",
+      "get_guideline",
+      "get_pattern",
+      "search"
+    ]
+  },
+  "howToUse": [
+    "If the Copper MCP server is connected, call its tools: they answer from these same files.",
+    "Choose components from components.json: match the task to `description`, `useWhen`, and `dontUseWhen`. Use only components that are listed; Copper has no others.",
+    "Follow a component's `related` entries into guidelines.json (by `id`) for the rules and patterns that apply to it.",
+    "Build screens from the patterns in guidelines.json. Each pattern says when to use it and explains its parts step by step.",
+    "In code, import the Angular component from the package (`angular.import`) and use the inputs and outputs under `angular`. There is no `state` input (see `states`).",
+    "Only the exported components, the token custom properties (--cu-…) and the text classes (.cu-text-…) are public. A component's own classes and inner elements are not: never select, style or rely on them.",
+    "Style only with tokens from tokens.dtcg.json, through the CSS custom property or class named in each token's $extensions. Never write a raw color, size, or font value.",
+    "Use the semantic color tokens (color.*), never the primitives, and never rely on color alone for meaning: pair it with a sign, an icon or a label.",
+    "The application, never a component, sets data-theme on the root element and the density class (cu-density-compact) on an ancestor.",
+    "All sample data in Copper is fictional. Keep it that way in anything generated from these files."
+  ],
+  "llmsTxt": {
+    "intro": "When generating designs or code with Copper:",
+    "guidance": [
+      "Use only the components listed in components.json. Copper has no others.",
+      "Only the exported components, the token custom properties (--cu-…) and the text classes (.cu-text-…) are public. A component's own classes and inner elements are not: never select, style or rely on them.",
+      "Style only with tokens, through the CSS custom property or class named for each token. Never write a raw color, size, or font value.",
+      "Use the semantic color tokens, never the primitives, and never rely on color alone for meaning: pair it with a sign, an icon or a label.",
+      "The application, never a component, sets data-theme on the root element and the density class (cu-density-compact) on an ancestor.",
+      "All sample data in Copper is fictional. Keep it that way in anything generated from these files."
+    ],
+    "sections": [
+      {
+        "title": "Files for AI tools",
+        "links": [
+          {
+            "title": "index.json",
+            "url": "https://mcasey10.github.io/copper-design-system/ai/index.json",
+            "note": "What the files contain, their version, and how to use them. Start here."
+          },
+          {
+            "title": "components.json",
+            "url": "https://mcasey10.github.io/copper-design-system/ai/components.json",
+            "note": "36 components: what each is for, when to use it, its Figma properties, its Angular inputs and outputs, and its links."
+          },
+          {
+            "title": "tokens.dtcg.json",
+            "url": "https://mcasey10.github.io/copper-design-system/ai/tokens.dtcg.json",
+            "note": "Every token in the Design Tokens (DTCG) format: colors in both themes, Patina and Reference, spacing, sizes, the Default and Compact densities, and the text styles, each with its CSS name."
+          },
+          {
+            "title": "guidelines.json",
+            "url": "https://mcasey10.github.io/copper-design-system/ai/guidelines.json",
+            "note": "4 guideline sections (the rules) and 3 patterns (how the components go together, step by step)."
+          }
+        ]
+      },
+      {
+        "title": "MCP server",
+        "text": [
+          "Copper has a small read-only MCP server with the same information as these files. An MCP client calls it as a tool; it doesn't read this file. It is one file, `copper-mcp.js`, on the GitHub Release, and it needs Node.js 20 or later. It runs on your machine and makes no network requests.",
+          "Download it, then register it with any MCP client: command `node`, argument the file's full path. In Claude Code: `claude mcp add --scope project copper -- node \"/full/path/to/copper-mcp.js\"`.",
+          "Tools: list_components, get_component, get_tokens, get_token, list_guidelines, get_guideline, get_pattern, search."
+        ],
+        "links": [
+          {
+            "title": "Download",
+            "url": "https://github.com/mcasey10/copper-design-system/releases/latest/download/copper-mcp.js",
+            "note": "The server, latest version."
+          },
+          {
+            "title": "Setup",
+            "url": "https://github.com/mcasey10/copper-design-system/blob/main/mcp/README.md#set-up",
+            "note": "Every step, with how to check each one."
+          },
+          {
+            "title": "Tools",
+            "url": "https://raw.githubusercontent.com/mcasey10/copper-design-system/main/mcp/README.md",
+            "note": "What each tool takes and returns."
+          }
+        ]
+      },
+      {
+        "title": "Documentation",
+        "links": [
+          {
+            "title": "README",
+            "url": "https://raw.githubusercontent.com/mcasey10/copper-design-system/main/README.md",
+            "note": "What Copper is, what it holds, and how to run its checks."
+          },
+          {
+            "title": "Themes",
+            "url": "https://raw.githubusercontent.com/mcasey10/copper-design-system/main/docs/themes.md",
+            "note": "The two color themes, Patina and Reference."
+          },
+          {
+            "title": "Changelog",
+            "url": "https://raw.githubusercontent.com/mcasey10/copper-design-system/main/CHANGELOG.md",
+            "note": "What changed in each release."
+          }
+        ]
+      },
+      {
+        "title": "Optional",
+        "links": [
+          {
+            "title": "Storybook",
+            "url": "https://mcasey10.github.io/copper-design-system/storybook/",
+            "note": "The Angular components running in the browser, with a Docs page for each. An interactive site, not plain text."
+          },
+          {
+            "title": "Website",
+            "url": "https://mcasey10.github.io/copper-design-system/",
+            "note": "Copper's home page."
+          },
+          {
+            "title": "Token reference",
+            "url": "https://mcasey10.github.io/copper-design-system/tokens/",
+            "note": "Every token with its value in both themes."
+          },
+          {
+            "title": "Install",
+            "url": "https://mcasey10.github.io/copper-design-system/install/",
+            "note": "How to install the Angular package and use it in an application."
+          },
+          {
+            "title": "Copper and AI tools",
+            "url": "https://mcasey10.github.io/copper-design-system/ai-tools/",
+            "note": "How these files and the MCP server are built and used."
+          }
+        ]
+      }
+    ]
+  }
+}

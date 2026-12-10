@@ -1,0 +1,49 @@
+{
+  "$comment": "What npm run mcp:test asserts about Copper's MCP server, beside Foundry's own tests: its name and words, the bundle, the counts, and calls to every tool.",
+  "server": {
+    "name": "copper",
+    "releaseFile": "copper-mcp.js",
+    "versionLabel": "Copper MCP server",
+    "instructions": [
+      "investment account screens",
+      "Only the exported components, the token custom properties",
+      "are public",
+      "The application, never a component, sets data-theme on the root element and the density class",
+      "never rely on color alone"
+    ],
+    "descriptionMinLength": 80
+  },
+  "bundle": {
+    "nodeModules": ["process"],
+    "packages": ["@modelcontextprotocol/sdk", "ajv", "ajv-formats", "fast-deep-equal", "fast-uri", "json-schema-traverse", "zod", "zod-to-json-schema"]
+  },
+  "counts": { "components": 36, "icons": 0, "sections": 4, "patterns": 3 },
+  "categories": ["Controls", "Data", "Feedback", "Input", "Navigation", "Overlay"],
+  "collections": ["primitives", "color", "spacing", "size", "density", "typography"],
+  "package": {
+    "name": "copper-angular",
+    "install": { "function": "packageUrl" },
+    "styles": ["node_modules/copper-angular/fonts.css", "node_modules/copper-angular/styles.css"]
+  },
+  "protocolCalls": [
+    { "tool": "get_component", "args": { "name": "fund row" }, "checks": [{ "path": "angular.selector", "equals": "tbody[cu-fund-row]" }, { "path": "angular.host", "equals": "tbody" }] }
+  ],
+  "calls": [
+    { "tool": "get_component", "forms": ["Button", "button", "Controls/Button"], "arg": "name", "checks": [{ "path": "angular.component", "equals": "Button" }, { "path": "angular.selector", "equals": "cu-button" }, { "path": "react", "absent": true }] },
+    { "tool": "get_component", "args": { "name": "FundRow" }, "checks": [{ "path": "name", "equals": "Data/Fund row" }, { "path": "related", "some": { "type": "pattern", "name": "Fund list" } }] },
+    { "tool": "list_components", "args": { "category": "Data" }, "checks": [{ "path": "components", "some": { "name": "Data/Badge", "angular": "Badge" } }] },
+    { "tool": "get_token", "args": { "name": "--cu-color-surface-page" }, "checks": [{ "path": "name", "equals": "surface/page" }] },
+    { "tool": "get_guideline", "args": { "section": "figures" }, "checks": [{ "path": "name", "equals": "Figures" }] },
+    { "tool": "get_component", "args": { "name": "Chip" }, "error": true, "checks": [{ "path": "error", "match": "No component" }] }
+  ],
+  "loops": {
+    "everyComponentForm": true,
+    "everySectionForm": true,
+    "everyPatternForm": true,
+    "everyCollectionHasTokens": true,
+    "searchCallsWork": ["button", "fund", "badge", "density", "masked"]
+  },
+  "stdio": [
+    { "tool": "get_pattern", "args": { "name": "Fund list" }, "checks": [{ "path": "steps", "length": 4 }] }
+  ]
+}

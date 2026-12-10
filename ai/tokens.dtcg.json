@@ -1,0 +1,5460 @@
+{
+  "$description": "Copper's design tokens in the Design Tokens (DTCG) format, version 2025.10. Group paths follow the token names (surface/page is color.surface.page). The format has no modes, so each Color token's $value is its default theme (Patina), each Density token's is its default density (Default), and every mode is listed under $extensions[\"io.github.mcasey10.copper\"].modes, with the value each resolves to. The same block gives the name in Figma and the CSS custom property or class.",
+  "$extensions": {
+    "io.github.mcasey10.copper": {
+      "version": "0.1.0",
+      "modes": {
+        "color": [
+          "Patina",
+          "Reference"
+        ],
+        "density": [
+          "Default",
+          "Compact"
+        ]
+      },
+      "defaultModes": {
+        "color": "Patina",
+        "density": "Default"
+      },
+      "css": "tokens.css sets the default theme, Patina, on :root, and Reference on :root[data-theme=\"reference\"]. data-theme=\"patina\" keeps the default. The Default density is on :root too; the Compact density applies under the class cu-density-compact on any ancestor."
+    }
+  },
+  "primitives": {
+    "$description": "The raw color values, grouped by hue. Hidden in Figma: designs use the semantic Color tokens, never these.",
+    "neutral": {
+      "0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#FFFFFF"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/0",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-0",
+            "published": false
+          }
+        }
+      },
+      "25": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9804,
+            0.9804,
+            0.9804
+          ],
+          "hex": "#FAFAFA"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/25",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-25",
+            "published": false
+          }
+        }
+      },
+      "50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9725,
+            0.9725,
+            0.9725
+          ],
+          "hex": "#F8F8F8"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/50",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-50",
+            "published": false
+          }
+        }
+      },
+      "60": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9725,
+            0.9725,
+            0.9686
+          ],
+          "hex": "#F8F8F7"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/60",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-60",
+            "published": false
+          }
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9412,
+            0.9412,
+            0.9412
+          ],
+          "hex": "#F0F0F0"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/100",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-100",
+            "published": false
+          }
+        }
+      },
+      "150": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9098,
+            0.9137,
+            0.9137
+          ],
+          "hex": "#E8E9E9"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/150",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-150",
+            "published": false
+          }
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8784,
+            0.8784,
+            0.8784
+          ],
+          "hex": "#E0E0E0"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/200",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-200",
+            "published": false
+          }
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7686,
+            0.7686,
+            0.7686
+          ],
+          "hex": "#C4C4C4"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/300",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-300",
+            "published": false
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6078,
+            0.6078,
+            0.6078
+          ],
+          "hex": "#9B9B9B"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/500",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-500",
+            "published": false
+          }
+        }
+      },
+      "550": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5333,
+            0.5333,
+            0.5333
+          ],
+          "hex": "#888888"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/550",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-550",
+            "published": false
+          }
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4431,
+            0.4667,
+            0.4667
+          ],
+          "hex": "#717777"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/600",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-600",
+            "published": false
+          }
+        }
+      },
+      "650": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3882,
+            0.4118,
+            0.4118
+          ],
+          "hex": "#636969"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/650",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-650",
+            "published": false
+          }
+        }
+      },
+      "850": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2039,
+            0.2157,
+            0.2157
+          ],
+          "hex": "#343737"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/850",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-850",
+            "published": false
+          }
+        }
+      },
+      "900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1373,
+            0.1451,
+            0.1451
+          ],
+          "hex": "#232525"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/900",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-900",
+            "published": false
+          }
+        }
+      },
+      "950": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0157,
+            0.0196,
+            0.0196
+          ],
+          "hex": "#040505"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "neutral/950",
+            "collection": "Primitives",
+            "cssVar": "--cu-neutral-950",
+            "published": false
+          }
+        }
+      }
+    },
+    "alpha": {
+      "black-0": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0,
+          "hex": "#000000"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "alpha/black-0",
+            "collection": "Primitives",
+            "cssVar": "--cu-alpha-black-0",
+            "published": false
+          }
+        }
+      },
+      "black-30": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.3,
+          "hex": "#000000"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "alpha/black-30",
+            "collection": "Primitives",
+            "cssVar": "--cu-alpha-black-30",
+            "published": false
+          }
+        }
+      },
+      "ink-15": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0157,
+            0.0196,
+            0.0196
+          ],
+          "alpha": 0.15,
+          "hex": "#040505"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "alpha/ink-15",
+            "collection": "Primitives",
+            "cssVar": "--cu-alpha-ink-15",
+            "published": false
+          }
+        }
+      },
+      "ink-6": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0157,
+            0.0196,
+            0.0196
+          ],
+          "alpha": 0.06,
+          "hex": "#040505"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "alpha/ink-6",
+            "collection": "Primitives",
+            "cssVar": "--cu-alpha-ink-6",
+            "published": false
+          }
+        }
+      },
+      "slate-30": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.102,
+            0.1412,
+            0.1373
+          ],
+          "alpha": 0.3,
+          "hex": "#1A2423"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "alpha/slate-30",
+            "collection": "Primitives",
+            "cssVar": "--cu-alpha-slate-30",
+            "published": false
+          }
+        }
+      },
+      "slate-15": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.102,
+            0.1412,
+            0.1373
+          ],
+          "alpha": 0.15,
+          "hex": "#1A2423"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "alpha/slate-15",
+            "collection": "Primitives",
+            "cssVar": "--cu-alpha-slate-15",
+            "published": false
+          }
+        }
+      },
+      "slate-6": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.102,
+            0.1412,
+            0.1373
+          ],
+          "alpha": 0.06,
+          "hex": "#1A2423"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "alpha/slate-6",
+            "collection": "Primitives",
+            "cssVar": "--cu-alpha-slate-6",
+            "published": false
+          }
+        }
+      }
+    },
+    "blue": {
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0706,
+            0.3333,
+            0.8
+          ],
+          "hex": "#1255CC"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "blue/700",
+            "collection": "Primitives",
+            "cssVar": "--cu-blue-700",
+            "published": false
+          }
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.051,
+            0.2392,
+            0.6196
+          ],
+          "hex": "#0D3D9E"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "blue/800",
+            "collection": "Primitives",
+            "cssVar": "--cu-blue-800",
+            "published": false
+          }
+        }
+      }
+    },
+    "green": {
+      "50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9098,
+            0.9608,
+            0.9412
+          ],
+          "hex": "#E8F5F0"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "green/50",
+            "collection": "Primitives",
+            "cssVar": "--cu-green-50",
+            "published": false
+          }
+        }
+      },
+      "75": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8824,
+            0.9608,
+            0.9333
+          ],
+          "hex": "#E1F5EE"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "green/75",
+            "collection": "Primitives",
+            "cssVar": "--cu-green-75",
+            "published": false
+          }
+        }
+      },
+      "150": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7843,
+            0.8471,
+            0.8314
+          ],
+          "hex": "#C8D8D4"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "green/150",
+            "collection": "Primitives",
+            "cssVar": "--cu-green-150",
+            "published": false
+          }
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3647,
+            0.7922,
+            0.6471
+          ],
+          "hex": "#5DCAA5"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "green/400",
+            "collection": "Primitives",
+            "cssVar": "--cu-green-400",
+            "published": false
+          }
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0.4784,
+            0
+          ],
+          "hex": "#007A00"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "green/700",
+            "collection": "Primitives",
+            "cssVar": "--cu-green-700",
+            "published": false
+          }
+        }
+      },
+      "725": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1647,
+            0.4431,
+            0.251
+          ],
+          "hex": "#2A7140"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "green/725",
+            "collection": "Primitives",
+            "cssVar": "--cu-green-725",
+            "published": false
+          }
+        }
+      }
+    },
+    "teal": {
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5843,
+            0.8745,
+            0.851
+          ],
+          "hex": "#95DFD9"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "teal/200",
+            "collection": "Primitives",
+            "cssVar": "--cu-teal-200",
+            "published": false
+          }
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1686,
+            0.749,
+            0.702
+          ],
+          "hex": "#2BBFB3"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "teal/400",
+            "collection": "Primitives",
+            "cssVar": "--cu-teal-400",
+            "published": false
+          }
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0.4706,
+            0.451
+          ],
+          "hex": "#007873"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "teal/700",
+            "collection": "Primitives",
+            "cssVar": "--cu-teal-700",
+            "published": false
+          }
+        }
+      }
+    },
+    "amber": {
+      "50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.9725,
+            0.9098
+          ],
+          "hex": "#FFF8E8"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "amber/50",
+            "collection": "Primitives",
+            "cssVar": "--cu-amber-50",
+            "published": false
+          }
+        }
+      },
+      "75": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9843,
+            0.949,
+            0.8824
+          ],
+          "hex": "#FBF2E1"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "amber/75",
+            "collection": "Primitives",
+            "cssVar": "--cu-amber-75",
+            "published": false
+          }
+        }
+      },
+      "400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.6784,
+            0
+          ],
+          "hex": "#FFAD00"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "amber/400",
+            "collection": "Primitives",
+            "cssVar": "--cu-amber-400",
+            "published": false
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8471,
+            0.5882,
+            0.1647
+          ],
+          "hex": "#D8962A"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "amber/500",
+            "collection": "Primitives",
+            "cssVar": "--cu-amber-500",
+            "published": false
+          }
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8784,
+            0.4392,
+            0
+          ],
+          "hex": "#E07000"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "amber/600",
+            "collection": "Primitives",
+            "cssVar": "--cu-amber-600",
+            "published": false
+          }
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6392,
+            0.3569,
+            0
+          ],
+          "hex": "#A35B00"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "amber/800",
+            "collection": "Primitives",
+            "cssVar": "--cu-amber-800",
+            "published": false
+          }
+        }
+      },
+      "825": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.651,
+            0.3294,
+            0
+          ],
+          "hex": "#A65400"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "amber/825",
+            "collection": "Primitives",
+            "cssVar": "--cu-amber-825",
+            "published": false
+          }
+        }
+      },
+      "850": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.549,
+            0.3529,
+            0.0431
+          ],
+          "hex": "#8C5A0B"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "amber/850",
+            "collection": "Primitives",
+            "cssVar": "--cu-amber-850",
+            "published": false
+          }
+        }
+      }
+    },
+    "gold": {
+      "250": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8941,
+            0.7843,
+            0.5804
+          ],
+          "hex": "#E4C894"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "gold/250",
+            "collection": "Primitives",
+            "cssVar": "--cu-gold-250",
+            "published": false
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7843,
+            0.5647,
+            0.1647
+          ],
+          "hex": "#C8902A"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "gold/500",
+            "collection": "Primitives",
+            "cssVar": "--cu-gold-500",
+            "published": false
+          }
+        }
+      }
+    },
+    "crimson": {
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6588,
+            0.0745,
+            0.1843
+          ],
+          "hex": "#A8132F"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "crimson/700",
+            "collection": "Primitives",
+            "cssVar": "--cu-crimson-700",
+            "published": false
+          }
+        }
+      },
+      "725": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5882,
+            0.1333,
+            0.2235
+          ],
+          "hex": "#962239"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "crimson/725",
+            "collection": "Primitives",
+            "cssVar": "--cu-crimson-725",
+            "published": false
+          }
+        }
+      }
+    },
+    "stone": {
+      "50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9804,
+            0.9725,
+            0.9569
+          ],
+          "hex": "#FAF8F4"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stone/50",
+            "collection": "Primitives",
+            "cssVar": "--cu-stone-50",
+            "published": false
+          }
+        }
+      },
+      "75": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9686,
+            0.9608,
+            0.9451
+          ],
+          "hex": "#F7F5F1"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stone/75",
+            "collection": "Primitives",
+            "cssVar": "--cu-stone-75",
+            "published": false
+          }
+        }
+      },
+      "100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9569,
+            0.949,
+            0.9294
+          ],
+          "hex": "#F4F2ED"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stone/100",
+            "collection": "Primitives",
+            "cssVar": "--cu-stone-100",
+            "published": false
+          }
+        }
+      },
+      "125": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9373,
+            0.9255,
+            0.902
+          ],
+          "hex": "#EFECE6"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stone/125",
+            "collection": "Primitives",
+            "cssVar": "--cu-stone-125",
+            "published": false
+          }
+        }
+      },
+      "175": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9137,
+            0.902,
+            0.8745
+          ],
+          "hex": "#E9E6DF"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stone/175",
+            "collection": "Primitives",
+            "cssVar": "--cu-stone-175",
+            "published": false
+          }
+        }
+      },
+      "200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.902,
+            0.8863,
+            0.8549
+          ],
+          "hex": "#E6E2DA"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stone/200",
+            "collection": "Primitives",
+            "cssVar": "--cu-stone-200",
+            "published": false
+          }
+        }
+      },
+      "225": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8627,
+            0.8431,
+            0.8078
+          ],
+          "hex": "#DCD7CE"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stone/225",
+            "collection": "Primitives",
+            "cssVar": "--cu-stone-225",
+            "published": false
+          }
+        }
+      },
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6353,
+            0.6157,
+            0.5804
+          ],
+          "hex": "#A29D94"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stone/500",
+            "collection": "Primitives",
+            "cssVar": "--cu-stone-500",
+            "published": false
+          }
+        }
+      }
+    },
+    "slate": {
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.698,
+            0.7216,
+            0.7137
+          ],
+          "hex": "#B2B8B6"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "slate/300",
+            "collection": "Primitives",
+            "cssVar": "--cu-slate-300",
+            "published": false
+          }
+        }
+      },
+      "625": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4,
+            0.4392,
+            0.4314
+          ],
+          "hex": "#66706E"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "slate/625",
+            "collection": "Primitives",
+            "cssVar": "--cu-slate-625",
+            "published": false
+          }
+        }
+      },
+      "650": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3686,
+            0.4118,
+            0.4039
+          ],
+          "hex": "#5E6967"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "slate/650",
+            "collection": "Primitives",
+            "cssVar": "--cu-slate-650",
+            "published": false
+          }
+        }
+      },
+      "675": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3294,
+            0.3725,
+            0.3647
+          ],
+          "hex": "#545F5D"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "slate/675",
+            "collection": "Primitives",
+            "cssVar": "--cu-slate-675",
+            "published": false
+          }
+        }
+      },
+      "750": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2275,
+            0.2745,
+            0.2706
+          ],
+          "hex": "#3A4645"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "slate/750",
+            "collection": "Primitives",
+            "cssVar": "--cu-slate-750",
+            "published": false
+          }
+        }
+      },
+      "875": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.102,
+            0.1412,
+            0.1373
+          ],
+          "hex": "#1A2423"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "slate/875",
+            "collection": "Primitives",
+            "cssVar": "--cu-slate-875",
+            "published": false
+          }
+        }
+      }
+    },
+    "verdigris": {
+      "125": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8863,
+            0.9373,
+            0.9216
+          ],
+          "hex": "#E2EFEB"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "verdigris/125",
+            "collection": "Primitives",
+            "cssVar": "--cu-verdigris-125",
+            "published": false
+          }
+        }
+      },
+      "150": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8824,
+            0.9294,
+            0.9373
+          ],
+          "hex": "#E1EDEF"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "verdigris/150",
+            "collection": "Primitives",
+            "cssVar": "--cu-verdigris-150",
+            "published": false
+          }
+        }
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.702,
+            0.8039,
+            0.8235
+          ],
+          "hex": "#B3CDD2"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "verdigris/300",
+            "collection": "Primitives",
+            "cssVar": "--cu-verdigris-300",
+            "published": false
+          }
+        }
+      },
+      "350": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5882,
+            0.7137,
+            0.7059
+          ],
+          "hex": "#96B6B4"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "verdigris/350",
+            "collection": "Primitives",
+            "cssVar": "--cu-verdigris-350",
+            "published": false
+          }
+        }
+      },
+      "425": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4902,
+            0.7098,
+            0.6431
+          ],
+          "hex": "#7DB5A4"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "verdigris/425",
+            "collection": "Primitives",
+            "cssVar": "--cu-verdigris-425",
+            "published": false
+          }
+        }
+      },
+      "650": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1804,
+            0.4314,
+            0.4078
+          ],
+          "hex": "#2E6E68"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "verdigris/650",
+            "collection": "Primitives",
+            "cssVar": "--cu-verdigris-650",
+            "published": false
+          }
+        }
+      },
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.3686,
+            0.3451
+          ],
+          "hex": "#1F5E58"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "verdigris/700",
+            "collection": "Primitives",
+            "cssVar": "--cu-verdigris-700",
+            "published": false
+          }
+        }
+      },
+      "750": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0706,
+            0.3137,
+            0.2902
+          ],
+          "hex": "#12504A"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "verdigris/750",
+            "collection": "Primitives",
+            "cssVar": "--cu-verdigris-750",
+            "published": false
+          }
+        }
+      },
+      "800": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0431,
+            0.2549,
+            0.2353
+          ],
+          "hex": "#0B413C"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "verdigris/800",
+            "collection": "Primitives",
+            "cssVar": "--cu-verdigris-800",
+            "published": false
+          }
+        }
+      }
+    },
+    "petrol": {
+      "700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1137,
+            0.3529,
+            0.5294
+          ],
+          "hex": "#1D5A87"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "petrol/700",
+            "collection": "Primitives",
+            "cssVar": "--cu-petrol-700",
+            "published": false
+          }
+        }
+      },
+      "775": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0706,
+            0.2431,
+            0.3725
+          ],
+          "hex": "#123E5F"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "petrol/775",
+            "collection": "Primitives",
+            "cssVar": "--cu-petrol-775",
+            "published": false
+          }
+        }
+      }
+    },
+    "copper": {
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8,
+            0.6667,
+            0.6039
+          ],
+          "hex": "#CCAA9A"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "copper/300",
+            "collection": "Primitives",
+            "cssVar": "--cu-copper-300",
+            "published": false
+          }
+        }
+      },
+      "625": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6902,
+            0.3255,
+            0.1647
+          ],
+          "hex": "#B0532A"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "copper/625",
+            "collection": "Primitives",
+            "cssVar": "--cu-copper-625",
+            "published": false
+          }
+        }
+      },
+      "650": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6039,
+            0.3373,
+            0.2039
+          ],
+          "hex": "#9A5634"
+        },
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "copper/650",
+            "collection": "Primitives",
+            "cssVar": "--cu-copper-650",
+            "published": false
+          }
+        }
+      }
+    }
+  },
+  "color": {
+    "$description": "Semantic colors in two themes. $value is the Patina theme; both themes are in $extensions.",
+    "surface": {
+      "page": {
+        "$type": "color",
+        "$value": "{primitives.stone.50}",
+        "$description": "Page background.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "surface/page",
+            "collection": "Color",
+            "cssVar": "--cu-color-surface-page",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.50}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9804,
+                    0.9725,
+                    0.9569
+                  ],
+                  "hex": "#FAF8F4"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.0}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "hex": "#FFFFFF"
+                }
+              }
+            }
+          }
+        }
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{primitives.neutral.0}",
+        "$description": "Background of surfaces that sit above the page: cards, dialogs, and popovers.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "surface/raised",
+            "collection": "Color",
+            "cssVar": "--cu-color-surface-raised",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.neutral.0}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "hex": "#FFFFFF"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.0}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "hex": "#FFFFFF"
+                }
+              }
+            }
+          }
+        }
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "{primitives.stone.125}",
+        "$description": "Background of table header rows, account headers, and a neutral summary card's header band.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "surface/subtle",
+            "collection": "Color",
+            "cssVar": "--cu-color-surface-subtle",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.125}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9373,
+                    0.9255,
+                    0.902
+                  ],
+                  "hex": "#EFECE6"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.50}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9725,
+                    0.9725,
+                    0.9725
+                  ],
+                  "hex": "#F8F8F8"
+                }
+              }
+            }
+          }
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "{primitives.stone.75}",
+        "$description": "Background of inactive rows, such as an unselected row in a list of holdings.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "surface/muted",
+            "collection": "Color",
+            "cssVar": "--cu-color-surface-muted",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.75}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9686,
+                    0.9608,
+                    0.9451
+                  ],
+                  "hex": "#F7F5F1"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.25}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9804,
+                    0.9804,
+                    0.9804
+                  ],
+                  "hex": "#FAFAFA"
+                }
+              }
+            }
+          }
+        }
+      },
+      "inset": {
+        "$type": "color",
+        "$value": "{primitives.stone.100}",
+        "$description": "Background of inset panels, such as a nested detail section or an advisory notice.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "surface/inset",
+            "collection": "Color",
+            "cssVar": "--cu-color-surface-inset",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.100}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9569,
+                    0.949,
+                    0.9294
+                  ],
+                  "hex": "#F4F2ED"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.60}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9725,
+                    0.9725,
+                    0.9686
+                  ],
+                  "hex": "#F8F8F7"
+                }
+              }
+            }
+          }
+        }
+      },
+      "inset-strong": {
+        "$type": "color",
+        "$value": "{primitives.stone.175}",
+        "$description": "Background of the header row inside an inset panel.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "surface/inset-strong",
+            "collection": "Color",
+            "cssVar": "--cu-color-surface-inset-strong",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.175}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9137,
+                    0.902,
+                    0.8745
+                  ],
+                  "hex": "#E9E6DF"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.100}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9412,
+                    0.9412,
+                    0.9412
+                  ],
+                  "hex": "#F0F0F0"
+                }
+              }
+            }
+          }
+        }
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{primitives.verdigris.125}",
+        "$description": "Tint for a selected option or row, and for an account pill.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "surface/selected",
+            "collection": "Color",
+            "cssVar": "--cu-color-surface-selected",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.verdigris.125}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8863,
+                    0.9373,
+                    0.9216
+                  ],
+                  "hex": "#E2EFEB"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.green.75}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8824,
+                    0.9608,
+                    0.9333
+                  ],
+                  "hex": "#E1F5EE"
+                }
+              }
+            }
+          }
+        }
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{primitives.stone.125}",
+        "$description": "Background of a secondary button, or of an unchecked checkbox, under the pointer.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "surface/hover",
+            "collection": "Color",
+            "cssVar": "--cu-color-surface-hover",
+            "note": "Reference's value was chosen for Copper, not measured: the prototype's hover colors weren't captured.",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.125}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9373,
+                    0.9255,
+                    0.902
+                  ],
+                  "hex": "#EFECE6"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.100}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9412,
+                    0.9412,
+                    0.9412
+                  ],
+                  "hex": "#F0F0F0"
+                }
+              }
+            }
+          }
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": "{primitives.stone.225}",
+        "$description": "Background of a secondary button while it's pressed, and of an account group's chevron under the pointer.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "surface/pressed",
+            "collection": "Color",
+            "cssVar": "--cu-color-surface-pressed",
+            "note": "Reference's value was chosen for Copper, not measured: the prototype's pressed colors weren't captured.",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.225}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8627,
+                    0.8431,
+                    0.8078
+                  ],
+                  "hex": "#DCD7CE"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.200}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8784,
+                    0.8784,
+                    0.8784
+                  ],
+                  "hex": "#E0E0E0"
+                }
+              }
+            }
+          }
+        }
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{primitives.stone.500}",
+        "$description": "Fill of a disabled primary button or checked checkbox. Exempt from contrast minimums.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "surface/disabled",
+            "collection": "Color",
+            "cssVar": "--cu-color-surface-disabled",
+            "note": "Disabled colors are flattened: in Reference, each equals ink at 40% opacity on white, so no opacity token is needed. Exempt from contrast minimums.",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.500}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6353,
+                    0.6157,
+                    0.5804
+                  ],
+                  "hex": "#A29D94"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.500}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6078,
+                    0.6078,
+                    0.6078
+                  ],
+                  "hex": "#9B9B9B"
+                }
+              }
+            }
+          }
+        }
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "{primitives.alpha.slate-30}",
+        "$description": "Translucent layer that dims the page behind a dialog.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "surface/scrim",
+            "collection": "Color",
+            "cssVar": "--cu-color-surface-scrim",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.alpha.slate-30}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.102,
+                    0.1412,
+                    0.1373
+                  ],
+                  "alpha": 0.3,
+                  "hex": "#1A2423"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.alpha.black-30}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.3,
+                  "hex": "#000000"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{primitives.stone.225}",
+        "$description": "Borders of frames, table headers, cards, and dialogs; a processing timeline's rings and joining line, the section tabs' line and the app header's divider (decorative).",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "border/default",
+            "collection": "Color",
+            "cssVar": "--cu-color-border-default",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.225}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8627,
+                    0.8431,
+                    0.8078
+                  ],
+                  "hex": "#DCD7CE"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.200}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8784,
+                    0.8784,
+                    0.8784
+                  ],
+                  "hex": "#E0E0E0"
+                }
+              }
+            }
+          }
+        }
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": "{primitives.stone.200}",
+        "$description": "Row dividers, card borders, a popover's edge, and the app header's line between its rows.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "border/subtle",
+            "collection": "Color",
+            "cssVar": "--cu-color-border-subtle",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.200}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.902,
+                    0.8863,
+                    0.8549
+                  ],
+                  "hex": "#E6E2DA"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.150}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9098,
+                    0.9137,
+                    0.9137
+                  ],
+                  "hex": "#E8E9E9"
+                }
+              }
+            }
+          }
+        }
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{primitives.slate.750}",
+        "$description": "Borders people need to see to use a control: input fields, secondary buttons, checkboxes, and segmented controls.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "border/strong",
+            "collection": "Color",
+            "cssVar": "--cu-color-border-strong",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.slate.750}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.2275,
+                    0.2745,
+                    0.2706
+                  ],
+                  "hex": "#3A4645"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.950}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0157,
+                    0.0196,
+                    0.0196
+                  ],
+                  "hex": "#040505"
+                }
+              }
+            }
+          }
+        }
+      },
+      "summary": {
+        "$type": "color",
+        "$value": "{primitives.verdigris.300}",
+        "$description": "Dividers between the columns of a summary banner. Decorative.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "border/summary",
+            "collection": "Color",
+            "cssVar": "--cu-color-border-summary",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.verdigris.300}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.702,
+                    0.8039,
+                    0.8235
+                  ],
+                  "hex": "#B3CDD2"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.green.150}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.7843,
+                    0.8471,
+                    0.8314
+                  ],
+                  "hex": "#C8D8D4"
+                }
+              }
+            }
+          }
+        }
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{primitives.stone.500}",
+        "$description": "Border of a disabled secondary button or checkbox. Exempt from contrast minimums.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "border/disabled",
+            "collection": "Color",
+            "cssVar": "--cu-color-border-disabled",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.500}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6353,
+                    0.6157,
+                    0.5804
+                  ],
+                  "hex": "#A29D94"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.500}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6078,
+                    0.6078,
+                    0.6078
+                  ],
+                  "hex": "#9B9B9B"
+                }
+              }
+            }
+          }
+        }
+      },
+      "transparent": {
+        "$type": "color",
+        "$value": "{primitives.alpha.black-0}",
+        "$description": "A border that takes its width but isn't drawn: primary and link buttons, so every button kind is as wide (stroke/control). Fully transparent; decorative, so it has no contrast pair.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "border/transparent",
+            "collection": "Color",
+            "cssVar": "--cu-color-border-transparent",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.alpha.black-0}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0,
+                  "hex": "#000000"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.alpha.black-0}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0,
+                  "hex": "#000000"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": "{primitives.slate.875}",
+        "$description": "Main text: body, values, headings, and button labels.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "text/primary",
+            "collection": "Color",
+            "cssVar": "--cu-color-text-primary",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.slate.875}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.102,
+                    0.1412,
+                    0.1373
+                  ],
+                  "hex": "#1A2423"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.950}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0157,
+                    0.0196,
+                    0.0196
+                  ],
+                  "hex": "#040505"
+                }
+              }
+            }
+          }
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "{primitives.slate.650}",
+        "$description": "Supporting text such as labels, sub-lines and the app header's product name, on white surfaces only. On a tinted surface, use text/muted-on-tint.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "text/muted",
+            "collection": "Color",
+            "cssVar": "--cu-color-text-muted",
+            "note": "Passes 4.5:1 on white only (4.56:1). On any tinted surface, use text/muted-on-tint.",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.slate.650}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.3686,
+                    0.4118,
+                    0.4039
+                  ],
+                  "hex": "#5E6967"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.600}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.4431,
+                    0.4667,
+                    0.4667
+                  ],
+                  "hex": "#717777"
+                }
+              }
+            }
+          }
+        }
+      },
+      "muted-on-tint": {
+        "$type": "color",
+        "$value": "{primitives.slate.675}",
+        "$description": "Supporting text such as labels and column headers, on any surface, tinted or not.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "text/muted-on-tint",
+            "collection": "Color",
+            "cssVar": "--cu-color-text-muted-on-tint",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.slate.675}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.3294,
+                    0.3725,
+                    0.3647
+                  ],
+                  "hex": "#545F5D"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.650}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.3882,
+                    0.4118,
+                    0.4118
+                  ],
+                  "hex": "#636969"
+                }
+              }
+            }
+          }
+        }
+      },
+      "on-solid": {
+        "$type": "color",
+        "$value": "{primitives.neutral.0}",
+        "$description": "Text and icons on every solid fill except warning badges and chart segments, such as a primary button.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "text/on-solid",
+            "collection": "Color",
+            "cssVar": "--cu-color-text-on-solid",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.neutral.0}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "hex": "#FFFFFF"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.0}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "hex": "#FFFFFF"
+                }
+              }
+            }
+          }
+        }
+      },
+      "on-warning": {
+        "$type": "color",
+        "$value": "{primitives.neutral.0}",
+        "$description": "Text on a warning badge's solid fill, 11px or larger.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "text/on-warning",
+            "collection": "Color",
+            "cssVar": "--cu-color-text-on-warning",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.neutral.0}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "hex": "#FFFFFF"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.950}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0157,
+                    0.0196,
+                    0.0196
+                  ],
+                  "hex": "#040505"
+                }
+              }
+            }
+          }
+        }
+      },
+      "link": {
+        "$type": "color",
+        "$value": "{primitives.petrol.700}",
+        "$description": "Links and ghost buttons, always underlined.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "text/link",
+            "collection": "Color",
+            "cssVar": "--cu-color-text-link",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.petrol.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1137,
+                    0.3529,
+                    0.5294
+                  ],
+                  "hex": "#1D5A87"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.blue.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0706,
+                    0.3333,
+                    0.8
+                  ],
+                  "hex": "#1255CC"
+                }
+              }
+            }
+          }
+        }
+      },
+      "link-hover": {
+        "$type": "color",
+        "$value": "{primitives.petrol.775}",
+        "$description": "Links and ghost buttons on hover.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "text/link-hover",
+            "collection": "Color",
+            "cssVar": "--cu-color-text-link-hover",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.petrol.775}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0706,
+                    0.2431,
+                    0.3725
+                  ],
+                  "hex": "#123E5F"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.blue.800}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.051,
+                    0.2392,
+                    0.6196
+                  ],
+                  "hex": "#0D3D9E"
+                }
+              }
+            }
+          }
+        }
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{primitives.stone.500}",
+        "$description": "Text of disabled secondary controls. Exempt from contrast minimums.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "text/disabled",
+            "collection": "Color",
+            "cssVar": "--cu-color-text-disabled",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.500}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6353,
+                    0.6157,
+                    0.5804
+                  ],
+                  "hex": "#A29D94"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.500}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6078,
+                    0.6078,
+                    0.6078
+                  ],
+                  "hex": "#9B9B9B"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": "{primitives.verdigris.700}",
+        "$description": "Primary buttons, a checked checkbox, the selected segment of a segmented control, and the selected tab's indicator.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "accent/default",
+            "collection": "Color",
+            "cssVar": "--cu-color-accent-default",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.verdigris.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1216,
+                    0.3686,
+                    0.3451
+                  ],
+                  "hex": "#1F5E58"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.950}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0157,
+                    0.0196,
+                    0.0196
+                  ],
+                  "hex": "#040505"
+                }
+              }
+            }
+          }
+        }
+      },
+      "hover": {
+        "$type": "color",
+        "$value": "{primitives.verdigris.750}",
+        "$description": "Fill of a primary button, or of a checked checkbox, under the pointer.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "accent/hover",
+            "collection": "Color",
+            "cssVar": "--cu-color-accent-hover",
+            "note": "Reference's value was chosen for Copper, not measured: the prototype's hover colors weren't captured.",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.verdigris.750}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0706,
+                    0.3137,
+                    0.2902
+                  ],
+                  "hex": "#12504A"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.900}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1373,
+                    0.1451,
+                    0.1451
+                  ],
+                  "hex": "#232525"
+                }
+              }
+            }
+          }
+        }
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": "{primitives.verdigris.800}",
+        "$description": "Fill of a primary button while it's pressed.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "accent/pressed",
+            "collection": "Color",
+            "cssVar": "--cu-color-accent-pressed",
+            "note": "Reference's value was chosen for Copper, not measured: the prototype's pressed colors weren't captured.",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.verdigris.800}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0431,
+                    0.2549,
+                    0.2353
+                  ],
+                  "hex": "#0B413C"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.850}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.2039,
+                    0.2157,
+                    0.2157
+                  ],
+                  "hex": "#343737"
+                }
+              }
+            }
+          }
+        }
+      },
+      "beacon": {
+        "$type": "color",
+        "$value": "{primitives.copper.625}",
+        "$description": "The beacon that marks a coach mark's target, and the decorative bar across the top of its tip (Popover's accent).",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "accent/beacon",
+            "collection": "Color",
+            "cssVar": "--cu-color-accent-beacon",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.copper.625}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6902,
+                    0.3255,
+                    0.1647
+                  ],
+                  "hex": "#B0532A"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.teal.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0.4706,
+                    0.451
+                  ],
+                  "hex": "#007873"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "{primitives.petrol.700}",
+        "$description": "The 2px keyboard focus ring on every interactive control.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "focus/ring",
+            "collection": "Color",
+            "cssVar": "--cu-color-focus-ring",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.petrol.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1137,
+                    0.3529,
+                    0.5294
+                  ],
+                  "hex": "#1D5A87"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.blue.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0706,
+                    0.3333,
+                    0.8
+                  ],
+                  "hex": "#1255CC"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "info-surface": {
+        "$type": "color",
+        "$value": "{primitives.verdigris.150}",
+        "$description": "Background of summary banners, success notices, and a summary panel's header.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/info-surface",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-info-surface",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.verdigris.150}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8824,
+                    0.9294,
+                    0.9373
+                  ],
+                  "hex": "#E1EDEF"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.green.50}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9098,
+                    0.9608,
+                    0.9412
+                  ],
+                  "hex": "#E8F5F0"
+                }
+              }
+            }
+          }
+        }
+      },
+      "success-border": {
+        "$type": "color",
+        "$value": "{primitives.verdigris.425}",
+        "$description": "The 1px edge of a success notice, and the rule under a success summary card's header band. Decorative: the icon and words say what it is.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/success-border",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-success-border",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.verdigris.425}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.4902,
+                    0.7098,
+                    0.6431
+                  ],
+                  "hex": "#7DB5A4"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.green.400}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.3647,
+                    0.7922,
+                    0.6471
+                  ],
+                  "hex": "#5DCAA5"
+                }
+              }
+            }
+          }
+        }
+      },
+      "success-icon": {
+        "$type": "color",
+        "$value": "{primitives.green.725}",
+        "$description": "The success icon (a check in a ring) of a success notice or a success summary card's message, always next to its text.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/success-icon",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-success-icon",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.green.725}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1647,
+                    0.4431,
+                    0.251
+                  ],
+                  "hex": "#2A7140"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.green.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0.4784,
+                    0
+                  ],
+                  "hex": "#007A00"
+                }
+              }
+            }
+          }
+        }
+      },
+      "neutral-solid": {
+        "$type": "color",
+        "$value": "{primitives.slate.650}",
+        "$description": "Fill of neutral badges, with text/on-solid text and icon.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/neutral-solid",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-neutral-solid",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.slate.650}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.3686,
+                    0.4118,
+                    0.4039
+                  ],
+                  "hex": "#5E6967"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.600}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.4431,
+                    0.4667,
+                    0.4667
+                  ],
+                  "hex": "#717777"
+                }
+              }
+            }
+          }
+        }
+      },
+      "info-solid": {
+        "$type": "color",
+        "$value": "{primitives.petrol.700}",
+        "$description": "Fill of info badges, such as an order that's processing, with text/on-solid text and icon.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/info-solid",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-info-solid",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.petrol.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1137,
+                    0.3529,
+                    0.5294
+                  ],
+                  "hex": "#1D5A87"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.blue.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0706,
+                    0.3333,
+                    0.8
+                  ],
+                  "hex": "#1255CC"
+                }
+              }
+            }
+          }
+        }
+      },
+      "success-solid": {
+        "$type": "color",
+        "$value": "{primitives.green.725}",
+        "$description": "Fill of success badges, such as an executed order, and of a processing timeline's done marks, with text/on-solid text and icon.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/success-solid",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-success-solid",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.green.725}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1647,
+                    0.4431,
+                    0.251
+                  ],
+                  "hex": "#2A7140"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.green.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0.4784,
+                    0
+                  ],
+                  "hex": "#007A00"
+                }
+              }
+            }
+          }
+        }
+      },
+      "warning-surface": {
+        "$type": "color",
+        "$value": "{primitives.amber.75}",
+        "$description": "Background of warning notices and of a row that needs attention.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/warning-surface",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-warning-surface",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.amber.75}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9843,
+                    0.949,
+                    0.8824
+                  ],
+                  "hex": "#FBF2E1"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.amber.50}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    1,
+                    0.9725,
+                    0.9098
+                  ],
+                  "hex": "#FFF8E8"
+                }
+              }
+            }
+          }
+        }
+      },
+      "warning-accent": {
+        "$type": "color",
+        "$value": "{primitives.amber.500}",
+        "$description": "Decorative bar at the start of a warning notice, row or dialog. Never the only sign of a warning.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/warning-accent",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-warning-accent",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.amber.500}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8471,
+                    0.5882,
+                    0.1647
+                  ],
+                  "hex": "#D8962A"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.amber.400}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    1,
+                    0.6784,
+                    0
+                  ],
+                  "hex": "#FFAD00"
+                }
+              }
+            }
+          }
+        }
+      },
+      "warning-icon": {
+        "$type": "color",
+        "$value": "{primitives.amber.850}",
+        "$description": "The warning icon, always next to a text title.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/warning-icon",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-warning-icon",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.amber.850}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.549,
+                    0.3529,
+                    0.0431
+                  ],
+                  "hex": "#8C5A0B"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.amber.800}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6392,
+                    0.3569,
+                    0
+                  ],
+                  "hex": "#A35B00"
+                }
+              }
+            }
+          }
+        }
+      },
+      "warning-solid": {
+        "$type": "color",
+        "$value": "{primitives.amber.825}",
+        "$description": "Fill of warning badges, with text/on-warning text at 11px or larger.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/warning-solid",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-warning-solid",
+            "note": "Badges on this fill take text/on-warning, never text/on-solid, at 11px or larger.",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.amber.825}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.651,
+                    0.3294,
+                    0
+                  ],
+                  "hex": "#A65400"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.amber.600}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8784,
+                    0.4392,
+                    0
+                  ],
+                  "hex": "#E07000"
+                }
+              }
+            }
+          }
+        }
+      },
+      "critical": {
+        "$type": "color",
+        "$value": "{primitives.crimson.725}",
+        "$description": "Errors and destructive actions: an input's error border and message, and danger buttons. Shares the loss crimson.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/critical",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-critical",
+            "note": "Shares the loss crimson. Destructive (danger) buttons and input errors use status/critical.",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.crimson.725}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.5882,
+                    0.1333,
+                    0.2235
+                  ],
+                  "hex": "#962239"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.crimson.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6588,
+                    0.0745,
+                    0.1843
+                  ],
+                  "hex": "#A8132F"
+                }
+              }
+            }
+          }
+        }
+      },
+      "neutral-surface": {
+        "$type": "color",
+        "$value": "{primitives.stone.100}",
+        "$description": "Background of a neutral notice, such as an advisory note.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/neutral-surface",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-neutral-surface",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.stone.100}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9569,
+                    0.949,
+                    0.9294
+                  ],
+                  "hex": "#F4F2ED"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.60}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9725,
+                    0.9725,
+                    0.9686
+                  ],
+                  "hex": "#F8F8F7"
+                }
+              }
+            }
+          }
+        }
+      },
+      "neutral-icon": {
+        "$type": "color",
+        "$value": "{primitives.slate.675}",
+        "$description": "The information icon of a neutral notice, always next to its text.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "status/neutral-icon",
+            "collection": "Color",
+            "cssVar": "--cu-color-status-neutral-icon",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.slate.675}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.3294,
+                    0.3725,
+                    0.3647
+                  ],
+                  "hex": "#545F5D"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.650}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.3882,
+                    0.4118,
+                    0.4118
+                  ],
+                  "hex": "#636969"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "finance": {
+      "gain": {
+        "$type": "color",
+        "$value": "{primitives.green.725}",
+        "$description": "A gain, which is data: always with a + sign or an up arrow.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "finance/gain",
+            "collection": "Color",
+            "cssVar": "--cu-color-finance-gain",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.green.725}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1647,
+                    0.4431,
+                    0.251
+                  ],
+                  "hex": "#2A7140"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.green.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0.4784,
+                    0
+                  ],
+                  "hex": "#007A00"
+                }
+              }
+            }
+          }
+        }
+      },
+      "loss": {
+        "$type": "color",
+        "$value": "{primitives.crimson.725}",
+        "$description": "A loss, which is data: always with a − sign or a down arrow.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "finance/loss",
+            "collection": "Color",
+            "cssVar": "--cu-color-finance-loss",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.crimson.725}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.5882,
+                    0.1333,
+                    0.2235
+                  ],
+                  "hex": "#962239"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.crimson.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6588,
+                    0.0745,
+                    0.1843
+                  ],
+                  "hex": "#A8132F"
+                }
+              }
+            }
+          }
+        }
+      },
+      "toward": {
+        "$type": "color",
+        "$value": "{primitives.green.725}",
+        "$description": "An impact that moves an allocation toward its target, always with the signed percentage and the asset class.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "finance/toward",
+            "collection": "Color",
+            "cssVar": "--cu-color-finance-toward",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.green.725}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1647,
+                    0.4431,
+                    0.251
+                  ],
+                  "hex": "#2A7140"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.green.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0.4784,
+                    0
+                  ],
+                  "hex": "#007A00"
+                }
+              }
+            }
+          }
+        }
+      },
+      "away": {
+        "$type": "color",
+        "$value": "{primitives.crimson.725}",
+        "$description": "An impact that moves an allocation away from its target, always with the signed percentage and the asset class.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "finance/away",
+            "collection": "Color",
+            "cssVar": "--cu-color-finance-away",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.crimson.725}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.5882,
+                    0.1333,
+                    0.2235
+                  ],
+                  "hex": "#962239"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.crimson.700}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6588,
+                    0.0745,
+                    0.1843
+                  ],
+                  "hex": "#A8132F"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chart": {
+      "equity": {
+        "$type": "color",
+        "$value": "{primitives.verdigris.650}",
+        "$description": "Equity segments of an allocation bar.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "chart/equity",
+            "collection": "Color",
+            "cssVar": "--cu-color-chart-equity",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.verdigris.650}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1804,
+                    0.4314,
+                    0.4078
+                  ],
+                  "hex": "#2E6E68"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.teal.400}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1686,
+                    0.749,
+                    0.702
+                  ],
+                  "hex": "#2BBFB3"
+                }
+              }
+            }
+          }
+        }
+      },
+      "bonds": {
+        "$type": "color",
+        "$value": "{primitives.copper.650}",
+        "$description": "Bond segments of an allocation bar.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "chart/bonds",
+            "collection": "Color",
+            "cssVar": "--cu-color-chart-bonds",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.copper.650}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6039,
+                    0.3373,
+                    0.2039
+                  ],
+                  "hex": "#9A5634"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.gold.500}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.7843,
+                    0.5647,
+                    0.1647
+                  ],
+                  "hex": "#C8902A"
+                }
+              }
+            }
+          }
+        }
+      },
+      "reserves": {
+        "$type": "color",
+        "$value": "{primitives.slate.625}",
+        "$description": "Cash and reserves segments of an allocation bar.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "chart/reserves",
+            "collection": "Color",
+            "cssVar": "--cu-color-chart-reserves",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.slate.625}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.4,
+                    0.4392,
+                    0.4314
+                  ],
+                  "hex": "#66706E"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.550}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.5333,
+                    0.5333,
+                    0.5333
+                  ],
+                  "hex": "#888888"
+                }
+              }
+            }
+          }
+        }
+      },
+      "label": {
+        "$type": "color",
+        "$value": "{primitives.neutral.0}",
+        "$description": "Percentage labels on allocation bar segments.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "chart/label",
+            "collection": "Color",
+            "cssVar": "--cu-color-chart-label",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.neutral.0}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "hex": "#FFFFFF"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.950}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0157,
+                    0.0196,
+                    0.0196
+                  ],
+                  "hex": "#040505"
+                }
+              }
+            }
+          }
+        }
+      },
+      "equity-target": {
+        "$type": "color",
+        "$value": "{primitives.verdigris.350}",
+        "$description": "Equity segments of the target allocation's bar: chart/equity halfway to white, so the target reads lighter than the current mix.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "chart/equity-target",
+            "collection": "Color",
+            "cssVar": "--cu-color-chart-equity-target",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.verdigris.350}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.5882,
+                    0.7137,
+                    0.7059
+                  ],
+                  "hex": "#96B6B4"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.teal.200}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.5843,
+                    0.8745,
+                    0.851
+                  ],
+                  "hex": "#95DFD9"
+                }
+              }
+            }
+          }
+        }
+      },
+      "bonds-target": {
+        "$type": "color",
+        "$value": "{primitives.copper.300}",
+        "$description": "Bond segments of the target allocation's bar: chart/bonds halfway to white.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "chart/bonds-target",
+            "collection": "Color",
+            "cssVar": "--cu-color-chart-bonds-target",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.copper.300}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8,
+                    0.6667,
+                    0.6039
+                  ],
+                  "hex": "#CCAA9A"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.gold.250}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8941,
+                    0.7843,
+                    0.5804
+                  ],
+                  "hex": "#E4C894"
+                }
+              }
+            }
+          }
+        }
+      },
+      "reserves-target": {
+        "$type": "color",
+        "$value": "{primitives.slate.300}",
+        "$description": "Cash and reserves segments of the target allocation's bar: chart/reserves halfway to white.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "chart/reserves-target",
+            "collection": "Color",
+            "cssVar": "--cu-color-chart-reserves-target",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.slate.300}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.698,
+                    0.7216,
+                    0.7137
+                  ],
+                  "hex": "#B2B8B6"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.300}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.7686,
+                    0.7686,
+                    0.7686
+                  ],
+                  "hex": "#C4C4C4"
+                }
+              }
+            }
+          }
+        }
+      },
+      "label-target": {
+        "$type": "color",
+        "$value": "{primitives.slate.875}",
+        "$description": "Percentage labels on the target allocation's lighter segments.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "chart/label-target",
+            "collection": "Color",
+            "cssVar": "--cu-color-chart-label-target",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.slate.875}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.102,
+                    0.1412,
+                    0.1373
+                  ],
+                  "hex": "#1A2423"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.neutral.950}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0157,
+                    0.0196,
+                    0.0196
+                  ],
+                  "hex": "#040505"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shadow": {
+      "popover": {
+        "$type": "color",
+        "$value": "{primitives.alpha.slate-15}",
+        "$description": "Shadow color of popovers and coach marks. Offset and blur: elevation/popover-y and elevation/popover-blur.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "shadow/popover",
+            "collection": "Color",
+            "cssVar": "--cu-color-shadow-popover",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.alpha.slate-15}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.102,
+                    0.1412,
+                    0.1373
+                  ],
+                  "alpha": 0.15,
+                  "hex": "#1A2423"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.alpha.ink-15}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0157,
+                    0.0196,
+                    0.0196
+                  ],
+                  "alpha": 0.15,
+                  "hex": "#040505"
+                }
+              }
+            }
+          }
+        }
+      },
+      "header": {
+        "$type": "color",
+        "$value": "{primitives.alpha.slate-6}",
+        "$description": "Shadow color of the app header. Blur: elevation/header-blur.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "shadow/header",
+            "collection": "Color",
+            "cssVar": "--cu-color-shadow-header",
+            "modes": {
+              "Patina": {
+                "$value": "{primitives.alpha.slate-6}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.102,
+                    0.1412,
+                    0.1373
+                  ],
+                  "alpha": 0.06,
+                  "hex": "#1A2423"
+                }
+              },
+              "Reference": {
+                "$value": "{primitives.alpha.ink-6}",
+                "resolved": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0157,
+                    0.0196,
+                    0.0196
+                  ],
+                  "alpha": 0.06,
+                  "hex": "#040505"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "spacing": {
+    "$description": "Spacing (gaps and padding) and corner radius.",
+    "space": {
+      "0": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        },
+        "$description": "No gap or padding (0px).",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/0",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-0"
+          }
+        }
+      },
+      "2": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "2px gap or padding, a half-step used in pairs so the total lands on the 4px grid: inside a segmented control's border, and above and below badge text.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/2",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-2"
+          }
+        }
+      },
+      "4": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$description": "4px gap or padding, for tightly related items such as an icon and its label.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/4",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-4"
+          }
+        }
+      },
+      "6": {
+        "$type": "dimension",
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        },
+        "$description": "6px gap or padding, between an icon and its label in a segmented control.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/6",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-6"
+          }
+        }
+      },
+      "8": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$description": "8px gap or padding, the default between related items, and the side padding of badges and pills.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/8",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-8"
+          }
+        }
+      },
+      "12": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "12px gap or padding, inside input fields, table rows, and summary columns.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/12",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-12"
+          }
+        }
+      },
+      "16": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$description": "16px gap or padding, for panel and notice padding and account headers.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/16",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-16"
+          }
+        }
+      },
+      "20": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        },
+        "$description": "20px gap or padding, at the sides of page-level buttons in the compact density and of the section tabs' row.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/20",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-20"
+          }
+        }
+      },
+      "24": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "24px gap or padding, between sections and tabs, and at the sides of a summary banner.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/24",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-24"
+          }
+        }
+      },
+      "28": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        },
+        "$description": "28px gap or padding, at the sides of large buttons.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/28",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-28"
+          }
+        }
+      },
+      "32": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        },
+        "$description": "32px gap or padding, for page margins, dialog padding, and the indent of a nested section.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/32",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-32"
+          }
+        }
+      },
+      "40": {
+        "$type": "dimension",
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        },
+        "$description": "40px gap or padding, above and below the page's content.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "space/40",
+            "collection": "Spacing",
+            "cssVar": "--cu-space-40"
+          }
+        }
+      }
+    },
+    "radius": {
+      "none": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        },
+        "$description": "Square corners (0px).",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "radius/none",
+            "collection": "Spacing",
+            "cssVar": "--cu-radius-none"
+          }
+        }
+      },
+      "xs": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "2px corner radius, for checkboxes and the selected tab's indicator.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "radius/xs",
+            "collection": "Spacing",
+            "cssVar": "--cu-radius-xs"
+          }
+        }
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$description": "4px corner radius, for input fields.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "radius/sm",
+            "collection": "Spacing",
+            "cssVar": "--cu-radius-sm"
+          }
+        }
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$description": "8px corner radius, for cards, dialogs, popovers, and banners.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "radius/md",
+            "collection": "Spacing",
+            "cssVar": "--cu-radius-md"
+          }
+        }
+      },
+      "pill": {
+        "$type": "dimension",
+        "$value": {
+          "value": 9999,
+          "unit": "px"
+        },
+        "$description": "Fully rounded ends, for buttons, segmented controls and their segments, badges, and pills.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "radius/pill",
+            "collection": "Spacing",
+            "cssVar": "--cu-radius-pill"
+          }
+        }
+      }
+    }
+  },
+  "size": {
+    "$description": "Fixed sizes, stroke widths and shadow offsets.",
+    "size": {
+      "8": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$description": "8px width or height, for an allocation bar legend's dots and a selected radio button's dot.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/8",
+            "collection": "Size",
+            "cssVar": "--cu-size-8"
+          }
+        }
+      },
+      "12": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "12px width or height, for the coach-mark beacon's dot and a small allocation bar.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/12",
+            "collection": "Size",
+            "cssVar": "--cu-size-12"
+          }
+        }
+      },
+      "16": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$description": "16px width or height, for icons, checkboxes, and radio buttons.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/16",
+            "collection": "Size",
+            "cssVar": "--cu-size-16"
+          }
+        }
+      },
+      "24": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "24px width or height, for icon buttons such as a kebab menu's button, a coach mark's beacon target, an allocation bar, and the app header's icons.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/24",
+            "collection": "Size",
+            "cssVar": "--cu-size-24"
+          }
+        }
+      },
+      "28": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        },
+        "$description": "28px height, for input fields inside a table row and the segments of a small segmented control.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/28",
+            "collection": "Size",
+            "cssVar": "--cu-size-28"
+          }
+        }
+      },
+      "32": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        },
+        "$description": "32px height, for small buttons in the compact density, the segments of a segmented control, and a menu's items.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/32",
+            "collection": "Size",
+            "cssVar": "--cu-size-32"
+          }
+        }
+      },
+      "36": {
+        "$type": "dimension",
+        "$value": {
+          "value": 36,
+          "unit": "px"
+        },
+        "$description": "36px height, for table header rows and buttons inside a row; 36px square, for the app header's mark.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/36",
+            "collection": "Size",
+            "cssVar": "--cu-size-36"
+          }
+        }
+      },
+      "40": {
+        "$type": "dimension",
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        },
+        "$description": "40px height, for page-level buttons and input fields in the compact density, and the app header's top items.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/40",
+            "collection": "Size",
+            "cssVar": "--cu-size-40"
+          }
+        }
+      },
+      "48": {
+        "$type": "dimension",
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        },
+        "$description": "48px height, for page-level buttons, input fields, tabs, and nested rows.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/48",
+            "collection": "Size",
+            "cssVar": "--cu-size-48"
+          }
+        }
+      },
+      "64": {
+        "$type": "dimension",
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        },
+        "$description": "64px height, for list rows, account headers and the app header's first row; 64px width, for an allocation bar's row label.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/64",
+            "collection": "Size",
+            "cssVar": "--cu-size-64"
+          }
+        }
+      },
+      "120": {
+        "$type": "dimension",
+        "$value": {
+          "value": 120,
+          "unit": "px"
+        },
+        "$description": "120px width, for input fields inside a table row.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/120",
+            "collection": "Size",
+            "cssVar": "--cu-size-120"
+          }
+        }
+      },
+      "160": {
+        "$type": "dimension",
+        "$value": {
+          "value": 160,
+          "unit": "px"
+        },
+        "$description": "160px width, for a kebab menu's menu.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/160",
+            "collection": "Size",
+            "cssVar": "--cu-size-160"
+          }
+        }
+      },
+      "200": {
+        "$type": "dimension",
+        "$value": {
+          "value": 200,
+          "unit": "px"
+        },
+        "$description": "200px width, for a page-level input field and a top item's menu.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/200",
+            "collection": "Size",
+            "cssVar": "--cu-size-200"
+          }
+        }
+      },
+      "320": {
+        "$type": "dimension",
+        "$value": {
+          "value": 320,
+          "unit": "px"
+        },
+        "$description": "320px width, for popovers, coach marks, and an allocation bar in Figma.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/320",
+            "collection": "Size",
+            "cssVar": "--cu-size-320"
+          }
+        }
+      },
+      "448": {
+        "$type": "dimension",
+        "$value": {
+          "value": 448,
+          "unit": "px"
+        },
+        "$description": "448px width, for a comparison card.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/448",
+            "collection": "Size",
+            "cssVar": "--cu-size-448"
+          }
+        }
+      },
+      "520": {
+        "$type": "dimension",
+        "$value": {
+          "value": 520,
+          "unit": "px"
+        },
+        "$description": "520px width, for a small dialog.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/520",
+            "collection": "Size",
+            "cssVar": "--cu-size-520"
+          }
+        }
+      },
+      "560": {
+        "$type": "dimension",
+        "$value": {
+          "value": 560,
+          "unit": "px"
+        },
+        "$description": "560px width, for a medium dialog.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/560",
+            "collection": "Size",
+            "cssVar": "--cu-size-560"
+          }
+        }
+      },
+      "800": {
+        "$type": "dimension",
+        "$value": {
+          "value": 800,
+          "unit": "px"
+        },
+        "$description": "800px width, for a large dialog.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "size/800",
+            "collection": "Size",
+            "cssVar": "--cu-size-800"
+          }
+        }
+      }
+    },
+    "container": {
+      "480": {
+        "$type": "dimension",
+        "$value": {
+          "value": 480,
+          "unit": "px"
+        },
+        "$description": "480px container width: narrower than this, a Processing timeline's steps stack and an Order entry's totals wrap.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "container/480",
+            "collection": "Size",
+            "cssVar": "--cu-container-480"
+          }
+        }
+      },
+      "560": {
+        "$type": "dimension",
+        "$value": {
+          "value": 560,
+          "unit": "px"
+        },
+        "$description": "560px container width: narrower than this, the App header shows its mark without the name.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "container/560",
+            "collection": "Size",
+            "cssVar": "--cu-container-560"
+          }
+        }
+      },
+      "640": {
+        "$type": "dimension",
+        "$value": {
+          "value": 640,
+          "unit": "px"
+        },
+        "$description": "640px container width: narrower than this, an Account group puts its badge and mix on a second line.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "container/640",
+            "collection": "Size",
+            "cssVar": "--cu-container-640"
+          }
+        }
+      },
+      "900": {
+        "$type": "dimension",
+        "$value": {
+          "value": 900,
+          "unit": "px"
+        },
+        "$description": "900px container width: narrower than this, the App header's links show their icons without labels.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "container/900",
+            "collection": "Size",
+            "cssVar": "--cu-container-900"
+          }
+        }
+      }
+    },
+    "stroke": {
+      "1": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$description": "1px stroke for input fields, dividers, borders, and a small segmented control's border.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stroke/1",
+            "collection": "Size",
+            "cssVar": "--cu-stroke-1"
+          }
+        }
+      },
+      "2": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "2px stroke for focus rings, radio buttons, and the navigation items' line (the current or selected item's, and under the pointer).",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stroke/2",
+            "collection": "Size",
+            "cssVar": "--cu-stroke-2"
+          }
+        }
+      },
+      "control": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.5,
+          "unit": "px"
+        },
+        "$description": "1.5px border on every button kind (border/transparent on primary and link, so every kind has the same width), on checkboxes, and on a segmented control (md).",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stroke/control",
+            "collection": "Size",
+            "cssVar": "--cu-stroke-control"
+          }
+        }
+      },
+      "accent": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$description": "Width of the bar at the start of a warning row, notice or dialog, and across the top of a coach mark's tip. Decorative: never the only sign of a warning.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "stroke/accent",
+            "collection": "Size",
+            "cssVar": "--cu-stroke-accent"
+          }
+        }
+      }
+    },
+    "elevation": {
+      "header-blur": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "Blur of the app header's shadow (2px, no offset).",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "elevation/header-blur",
+            "collection": "Size",
+            "cssVar": "--cu-elevation-header-blur"
+          }
+        }
+      },
+      "popover-y": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$description": "Downward offset of a popover's shadow (8px).",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "elevation/popover-y",
+            "collection": "Size",
+            "cssVar": "--cu-elevation-popover-y"
+          }
+        }
+      },
+      "popover-blur": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "Blur of a popover's shadow (24px).",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "elevation/popover-blur",
+            "collection": "Size",
+            "cssVar": "--cu-elevation-popover-blur"
+          }
+        }
+      }
+    }
+  },
+  "density": {
+    "$description": "Heights, paddings and gaps of controls in two densities, Default and Compact. $value is the Default density; both are in $extensions. Every value is an alias of a Size or Spacing step.",
+    "control": {
+      "height": {
+        "$type": "dimension",
+        "$value": "{size.size.48}",
+        "$description": "Height of page-level buttons and input fields (the md size). Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "control/height",
+            "collection": "Density",
+            "cssVar": "--cu-control-height",
+            "modes": {
+              "Default": {
+                "$value": "{size.size.48}",
+                "resolved": {
+                  "value": 48,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{size.size.40}",
+                "resolved": {
+                  "value": 40,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "height-sm": {
+        "$type": "dimension",
+        "$value": "{size.size.36}",
+        "$description": "Height of small buttons, such as the buttons inside a row (the sm size). Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "control/height-sm",
+            "collection": "Density",
+            "cssVar": "--cu-control-height-sm",
+            "modes": {
+              "Default": {
+                "$value": "{size.size.36}",
+                "resolved": {
+                  "value": 36,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{size.size.32}",
+                "resolved": {
+                  "value": 32,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "padding-x": {
+        "$type": "dimension",
+        "$value": "{spacing.space.28}",
+        "$description": "Left and right padding inside page-level buttons. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "control/padding-x",
+            "collection": "Density",
+            "cssVar": "--cu-control-padding-x",
+            "modes": {
+              "Default": {
+                "$value": "{spacing.space.28}",
+                "resolved": {
+                  "value": 28,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{spacing.space.20}",
+                "resolved": {
+                  "value": 20,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "padding-x-sm": {
+        "$type": "dimension",
+        "$value": "{spacing.space.16}",
+        "$description": "Left and right padding inside small buttons. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "control/padding-x-sm",
+            "collection": "Density",
+            "cssVar": "--cu-control-padding-x-sm",
+            "modes": {
+              "Default": {
+                "$value": "{spacing.space.16}",
+                "resolved": {
+                  "value": 16,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{spacing.space.12}",
+                "resolved": {
+                  "value": 12,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "field": {
+      "height-sm": {
+        "$type": "dimension",
+        "$value": "{size.size.28}",
+        "$description": "Height of small input fields, such as an input inside a table row (the sm size). Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "field/height-sm",
+            "collection": "Density",
+            "cssVar": "--cu-field-height-sm",
+            "modes": {
+              "Default": {
+                "$value": "{size.size.28}",
+                "resolved": {
+                  "value": 28,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{size.size.28}",
+                "resolved": {
+                  "value": 28,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "padding-x": {
+        "$type": "dimension",
+        "$value": "{spacing.space.12}",
+        "$description": "Left and right padding inside input fields. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "field/padding-x",
+            "collection": "Density",
+            "cssVar": "--cu-field-padding-x",
+            "modes": {
+              "Default": {
+                "$value": "{spacing.space.12}",
+                "resolved": {
+                  "value": 12,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{spacing.space.8}",
+                "resolved": {
+                  "value": 8,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "{spacing.space.4}",
+        "$description": "Gap between an input field's label, its box and its helper text. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "field/gap",
+            "collection": "Density",
+            "cssVar": "--cu-field-gap",
+            "modes": {
+              "Default": {
+                "$value": "{spacing.space.4}",
+                "resolved": {
+                  "value": 4,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{spacing.space.4}",
+                "resolved": {
+                  "value": 4,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "row": {
+      "height": {
+        "$type": "dimension",
+        "$value": "{size.size.64}",
+        "$description": "Height of a list row, such as a fund row's main line or an account group's band. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "row/height",
+            "collection": "Density",
+            "cssVar": "--cu-row-height",
+            "modes": {
+              "Default": {
+                "$value": "{size.size.64}",
+                "resolved": {
+                  "value": 64,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{size.size.48}",
+                "resolved": {
+                  "value": 48,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "padding-x": {
+        "$type": "dimension",
+        "$value": "{spacing.space.12}",
+        "$description": "Left and right padding of a list row. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "row/padding-x",
+            "collection": "Density",
+            "cssVar": "--cu-row-padding-x",
+            "modes": {
+              "Default": {
+                "$value": "{spacing.space.12}",
+                "resolved": {
+                  "value": 12,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{spacing.space.8}",
+                "resolved": {
+                  "value": 8,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "padding-top": {
+        "$type": "dimension",
+        "$value": "{spacing.space.12}",
+        "$description": "Space above a list row's content: every cell starts there, so the cells' labels share one line. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "row/padding-top",
+            "collection": "Density",
+            "cssVar": "--cu-row-padding-top",
+            "modes": {
+              "Default": {
+                "$value": "{spacing.space.12}",
+                "resolved": {
+                  "value": 12,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{spacing.space.2}",
+                "resolved": {
+                  "value": 2,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "padding-bottom": {
+        "$type": "dimension",
+        "$value": "{spacing.space.8}",
+        "$description": "Space below a list row's content, so every cell's value row ends on one line. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "row/padding-bottom",
+            "collection": "Density",
+            "cssVar": "--cu-row-padding-bottom",
+            "modes": {
+              "Default": {
+                "$value": "{spacing.space.8}",
+                "resolved": {
+                  "value": 8,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{spacing.space.2}",
+                "resolved": {
+                  "value": 2,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "cell-padding-x": {
+        "$type": "dimension",
+        "$value": "{spacing.space.8}",
+        "$description": "Left and right padding of a cell inside a list row. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "row/cell-padding-x",
+            "collection": "Density",
+            "cssVar": "--cu-row-cell-padding-x",
+            "modes": {
+              "Default": {
+                "$value": "{spacing.space.8}",
+                "resolved": {
+                  "value": 8,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{spacing.space.4}",
+                "resolved": {
+                  "value": 4,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "details-height": {
+        "$type": "dimension",
+        "$value": "{size.size.32}",
+        "$description": "Minimum height of a row's details line, such as a fund row's Details row. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "row/details-height",
+            "collection": "Density",
+            "cssVar": "--cu-row-details-height",
+            "modes": {
+              "Default": {
+                "$value": "{size.size.32}",
+                "resolved": {
+                  "value": 32,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{size.size.28}",
+                "resolved": {
+                  "value": 28,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "details-padding-x": {
+        "$type": "dimension",
+        "$value": "{spacing.space.16}",
+        "$description": "Left and right padding of a row's details line, and of an account group's band. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "row/details-padding-x",
+            "collection": "Density",
+            "cssVar": "--cu-row-details-padding-x",
+            "modes": {
+              "Default": {
+                "$value": "{spacing.space.16}",
+                "resolved": {
+                  "value": 16,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{spacing.space.12}",
+                "resolved": {
+                  "value": 12,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "nested-height": {
+        "$type": "dimension",
+        "$value": "{size.size.48}",
+        "$description": "Height of a row in a nested table, such as a lot row's values. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "row/nested-height",
+            "collection": "Density",
+            "cssVar": "--cu-row-nested-height",
+            "modes": {
+              "Default": {
+                "$value": "{size.size.48}",
+                "resolved": {
+                  "value": 48,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{size.size.40}",
+                "resolved": {
+                  "value": 40,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "nested-header-height": {
+        "$type": "dimension",
+        "$value": "{size.size.36}",
+        "$description": "Height of a nested table's heading and its column headings. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "row/nested-header-height",
+            "collection": "Density",
+            "cssVar": "--cu-row-nested-header-height",
+            "modes": {
+              "Default": {
+                "$value": "{size.size.36}",
+                "resolved": {
+                  "value": 36,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{size.size.32}",
+                "resolved": {
+                  "value": 32,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "header-height": {
+        "$type": "dimension",
+        "$value": "{size.size.36}",
+        "$description": "Height of a list's column headings row, such as a fund list's header. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "row/header-height",
+            "collection": "Density",
+            "cssVar": "--cu-row-header-height",
+            "modes": {
+              "Default": {
+                "$value": "{size.size.36}",
+                "resolved": {
+                  "value": 36,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{size.size.32}",
+                "resolved": {
+                  "value": 32,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      },
+      "totals-height": {
+        "$type": "dimension",
+        "$value": "{size.size.40}",
+        "$description": "Height of a totals row under a nested table, its labels over its values. Follows the Density mode.",
+        "$extensions": {
+          "io.github.mcasey10.copper": {
+            "figmaName": "row/totals-height",
+            "collection": "Density",
+            "cssVar": "--cu-row-totals-height",
+            "modes": {
+              "Default": {
+                "$value": "{size.size.40}",
+                "resolved": {
+                  "value": 40,
+                  "unit": "px"
+                }
+              },
+              "Compact": {
+                "$value": "{size.size.36}",
+                "resolved": {
+                  "value": 36,
+                  "unit": "px"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "typography": {
+    "$description": "Text styles. Each is a class in tokens.css, named in $extensions.",
+    "Display": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 30,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.2
+      },
+      "$description": "Page titles.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Display",
+          "cssClass": ".cu-text-display",
+          "lineHeightPx": 36
+        }
+      }
+    },
+    "Title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 20,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4
+      },
+      "$description": "Dialog titles and large figures.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Title",
+          "cssClass": ".cu-text-title",
+          "lineHeightPx": 28
+        }
+      }
+    },
+    "Heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5
+      },
+      "$description": "Section and banner titles, and medium figures.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Heading",
+          "cssClass": ".cu-text-heading",
+          "lineHeightPx": 24
+        }
+      }
+    },
+    "Body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4286
+      },
+      "$description": "Body text and input values.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Body",
+          "cssClass": ".cu-text-body",
+          "lineHeightPx": 20
+        }
+      }
+    },
+    "Body-medium": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4286
+      },
+      "$description": "Option labels, such as a radio button's label.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Body-medium",
+          "cssClass": ".cu-text-body-medium",
+          "lineHeightPx": 20
+        }
+      }
+    },
+    "Body-strong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4286
+      },
+      "$description": "Button labels, values, and account names.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Body-strong",
+          "cssClass": ".cu-text-body-strong",
+          "lineHeightPx": 20
+        }
+      }
+    },
+    "Body-link": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4286
+      },
+      "$description": "For link text: underlined, so a link is never marked by color alone.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Body-link",
+          "cssClass": ".cu-text-body-link",
+          "lineHeightPx": 20,
+          "textDecoration": "underline"
+        }
+      }
+    },
+    "Body-strong-link": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4286
+      },
+      "$description": "For bold link text, such as an identifier in a row: underlined, so a link is never marked by color alone.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Body-strong-link",
+          "cssClass": ".cu-text-body-strong-link",
+          "lineHeightPx": 20,
+          "textDecoration": "underline"
+        }
+      }
+    },
+    "Body-numeric": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4286
+      },
+      "$description": "Amounts in input fields and figures in rows, with tabular figures so digits line up. The plugin can't turn tabular figures on in Figma: set them by hand in the style's type settings.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Body-numeric",
+          "cssClass": ".cu-text-body-numeric",
+          "lineHeightPx": 20,
+          "tabularFigures": true
+        }
+      }
+    },
+    "Body-strong-numeric": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4286
+      },
+      "$description": "Bold figures in rows, such as a fund row's balance and gains, with tabular figures so digits line up. The plugin can't turn tabular figures on in Figma: set them by hand in the style's type settings.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Body-strong-numeric",
+          "cssClass": ".cu-text-body-strong-numeric",
+          "lineHeightPx": 20,
+          "tabularFigures": true
+        }
+      }
+    },
+    "Small": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5385
+      },
+      "$description": "Table cells and secondary names.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Small",
+          "cssClass": ".cu-text-small",
+          "lineHeightPx": 20
+        }
+      }
+    },
+    "Small-strong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5385
+      },
+      "$description": "Group headings and totals headings inside a table.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Small-strong",
+          "cssClass": ".cu-text-small-strong",
+          "lineHeightPx": 20
+        }
+      }
+    },
+    "Small-italic": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5385
+      },
+      "$description": "Detail messages that explain a row.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Small-italic",
+          "cssClass": ".cu-text-small-italic",
+          "lineHeightPx": 20,
+          "fontStyle": "italic"
+        }
+      }
+    },
+    "Label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333
+      },
+      "$description": "Form labels, sub-lines, and nested table cells.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Label",
+          "cssClass": ".cu-text-label",
+          "lineHeightPx": 16
+        }
+      }
+    },
+    "Label-strong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333
+      },
+      "$description": "Column headers, totals values, and impact values.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Label-strong",
+          "cssClass": ".cu-text-label-strong",
+          "lineHeightPx": 16
+        }
+      }
+    },
+    "Label-link": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333
+      },
+      "$description": "For small link text, such as links in banners: underlined, so a link is never marked by color alone.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Label-link",
+          "cssClass": ".cu-text-label-link",
+          "lineHeightPx": 16,
+          "textDecoration": "underline"
+        }
+      }
+    },
+    "Label-numeric": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333
+      },
+      "$description": "Figures in nested table cells, with tabular figures so digits line up. The plugin can't turn tabular figures on in Figma: set them by hand in the style's type settings.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Label-numeric",
+          "cssClass": ".cu-text-label-numeric",
+          "lineHeightPx": 16,
+          "tabularFigures": true
+        }
+      }
+    },
+    "Label-strong-numeric": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333
+      },
+      "$description": "Bold figures in nested table cells, such as a lot's gain or loss, with tabular figures so digits line up. The plugin can't turn tabular figures on in Figma: set them by hand in the style's type settings.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Label-strong-numeric",
+          "cssClass": ".cu-text-label-strong-numeric",
+          "lineHeightPx": 16,
+          "tabularFigures": true
+        }
+      }
+    },
+    "Caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 11,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4545
+      },
+      "$description": "Quantities under a value, and totals labels.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Caption",
+          "cssClass": ".cu-text-caption",
+          "lineHeightPx": 16
+        }
+      }
+    },
+    "Eyebrow": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 11,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4545
+      },
+      "$description": "Uppercase labels above a value inside a row or banner.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Eyebrow",
+          "cssClass": ".cu-text-eyebrow",
+          "lineHeightPx": 16,
+          "textCase": "UPPER"
+        }
+      }
+    },
+    "Badge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": {
+          "value": 11,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0.44,
+          "unit": "px"
+        },
+        "lineHeight": 1.4545
+      },
+      "$description": "Badge text: uppercase, with letter spacing at 4% of the size.",
+      "$extensions": {
+        "io.github.mcasey10.copper": {
+          "figmaName": "Badge",
+          "cssClass": ".cu-text-badge",
+          "lineHeightPx": 16,
+          "textCase": "UPPER"
+        }
+      }
+    }
+  }
+}
