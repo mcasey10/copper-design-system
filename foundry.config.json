@@ -99,7 +99,8 @@
     "spaceXl": "spacing/space/16", "space2xl": "spacing/space/24", "space3xl": "spacing/space/32", "pagePadding": "spacing/space/40", "barHeight": "size/size/12",
     "textDisplay": "typography/Display", "textTitle": "typography/Title", "textHeading": "typography/Heading",
     "textBody": "typography/Body", "textBodyStrong": "typography/Body-strong", "textLabel": "typography/Label",
-    "textCaption": "typography/Caption"
+    "textCaption": "typography/Caption",
+    "raised": "color/surface/raised", "hover": "color/surface/raised"
   },
   "targets": {
     "angular": {
@@ -136,6 +137,46 @@
       }
     }
   },
+  "site": {
+    "out": "site",
+    "brand": "Copper",
+    "themeStorageKey": "copper-theme",
+    "colorCollection": "color",
+    "fonts": {
+      "from": "angular/node_modules/inter-ui/Inter (web)",
+      "license": "angular/node_modules/inter-ui/LICENSE.txt",
+      "files": { "400": "Inter-Regular.woff2", "500": "Inter-Medium.woff2", "600": "Inter-SemiBold.woff2" }
+    },
+    "nav": [
+      {
+        "id": "copper",
+        "label": "Copper",
+        "items": [
+          { "id": "home", "label": "Home", "path": "" },
+          { "id": "storybook", "label": "Components", "path": "storybook/" },
+          { "id": "tokens", "label": "Tokens", "path": "tokens/" },
+          { "id": "install", "label": "Install", "path": "install/" },
+          { "id": "ai-tools", "label": "AI tools", "path": "ai-tools/" }
+        ]
+      }
+    ],
+    "pages": "content/site/pages.ts",
+    "tokenSite": "content/site/tokens.ts",
+    "storybook": { "target": "angular", "path": "storybook/" },
+    "copy": [{ "from": "ai", "to": "ai" }],
+    "llmsTxt": "llms.txt",
+    "check": { "pages": ["", "tokens/", "install/", "ai-tools/"], "phoneWidth": 375 },
+    "family": {
+      "label": "Foundry and the design systems built with it",
+      "sites": [
+        { "label": "Foundry", "address": "FOUNDRY_SITE_URL" },
+        { "label": "Sterling", "address": "STERLING_SITE_URL" },
+        { "label": "Copper", "address": "COPPER_SITE_URL" }
+      ],
+      "current": "Copper",
+      "builtWith": { "label": "Built with Foundry", "address": "FOUNDRY_SITE_URL" }
+    }
+  },
   "addresses": {
     "module": "definitions/addresses.ts",
     "website": "COPPER_SITE_URL",
@@ -159,7 +200,7 @@
     "codeBlock": "angular"
   },
   "release": { "placeholder": "Unreleased" },
-  "commands": { "build-storybook": "npm run build-storybook", "export:ai": "npm run export:ai", "mcp:build": "npm run mcp:build" },
+  "commands": { "build-storybook": "npm run build-storybook", "export:ai": "npm run export:ai", "mcp:build": "npm run mcp:build", "site": "npm run site" },
   "checks": {
     "terms": {
       "banned": { "argument": "--banned", "environment": "COPPER_BANNED_TERMS" },

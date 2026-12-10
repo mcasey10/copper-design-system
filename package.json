@@ -26,6 +26,11 @@
     "mcp:test": "foundry mcp:test",
     "mcp:show": "foundry mcp:show",
     "package": "foundry package",
+    "tokens:site": "foundry tokens:site",
+    "site:pages": "foundry site:pages",
+    "site": "foundry site",
+    "site:serve": "foundry site:serve",
+    "check:site": "foundry check:site",
     "check:sample-data": "node scripts/check-sample-data.mjs",
     "check:readme": "node scripts/check-readme.mjs"
   },

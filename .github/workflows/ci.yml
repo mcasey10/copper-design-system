@@ -105,6 +105,12 @@ jobs:
       # The Angular package (ng-packagr, installed by angular/'s npm ci): angular/package/copper-angular-<version>.tgz.
       - name: Package (copper-angular)
         run: npm run package
+      # The website (site/, not committed): the pages, the token reference, Storybook, ai/ and llms.txt; then every page
+      # in both themes, as loaded and without JavaScript, at phone width, with its links.
+      - name: Website
+        run: npm run site
+      - name: Website, check:site
+        run: npm run check:site
       # Nothing tracked changed: every committed file, generated or not, is as the steps above leave it.
       - name: Committed files unchanged
         run: git diff --exit-code

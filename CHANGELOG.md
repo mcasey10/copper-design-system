@@ -453,6 +453,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
   are `@angular/core` and `@angular/common` ^22.2.5. CI runs it after the Angular checks.
 - Storybook opens with an introduction (`angular/src/introduction.mdx`): what Copper is, what Storybook holds, the
   toolbar, and where else to go, with the addresses as plain text until they are published.
+- The website, built by `npm run site` into `site/` (not committed) in Foundry's page shell, in both themes: Home
+  (what Copper is, its components counted from the definitions, and where to go by reader), Install
+  (`install/`), AI tools (`ai-tools/`: the MCP server's setup with a first prompt, the files for AI tools, and what a
+  tool keeps to), the token reference (`tokens/`), Storybook (`storybook/`), a copy of `ai/` and `llms.txt`. The pages
+  are in `content/site/`; the setup instructions in `definitions/setup.ts`, from the package's and the MCP server's
+  READMEs. A strip above every page links Foundry's and Sterling's sites, with Copper marked. `npm run check:site`
+  checks every page in both themes, as loaded and without JavaScript, at phone width, with its links; CI runs both.
+  Nothing is published yet.
 
 ### Changed
 
