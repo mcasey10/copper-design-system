@@ -9,8 +9,9 @@ Color collection: **Patina** (the default, first mode, `data-theme="patina"`) an
 `tokens/tokens.json` is the **source of truth**. Generated output (`dist/`) is never edited by hand.
 
 ## Hard rules
-- **Fictional data only.** No real company, product, fund or font names, tickers, people, logos or branding
-  in any file: tokens, copy, docs, sample data, comments, commit messages. Use obviously fictional names.
+- **Fictional data only.** No real company, product, fund or people's names, tickers, logos or branding in any
+  file. The investor portal Reference is modeled on is never named, and neither is its own brand font. Inter, the
+  open-source font both themes use, is named where type is described. Use obviously fictional names.
 - **The term lists live outside the repository.** `check:terms` and `check:paths` read them by argument or
   environment variable (`checks.terms` in foundry.config.json). Never copy a list into the repository, and never
   print a term from one; report only file, line and list line, as the checks do.
