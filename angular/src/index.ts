@@ -1,4 +1,5 @@
-// Everything Copper's Angular components export: each component's class. (Not a package yet.)
+// Everything Copper's Angular components export: each component's class. The copper-angular package exports exactly
+// this (its entry, angular-package.ts at the repository's root, re-exports this file).
 export { Button } from "./button/button";
 export { Checkbox } from "./checkbox/checkbox";
 export { Link } from "./link/link";

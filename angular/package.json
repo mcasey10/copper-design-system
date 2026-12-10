@@ -2,7 +2,7 @@
   "name": "copper-angular",
   "version": "0.1.0",
   "private": true,
-  "description": "Copper's components in Angular, with their Storybook. Built and checked with Foundry; not a package yet.",
+  "description": "Copper's components in Angular, with their Storybook. Built and checked with Foundry, and packed as copper-angular by npm run package at the repository's root.",
   "license": "MIT",
   "scripts": {
     "tokens": "foundry tokens:css src/tokens.css",

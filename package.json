@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Copper Design System: tokens in two color themes, built with Foundry. Fictional data only.",
+  "description": "A design system for investment account screens, in two color themes: design tokens, a Figma library, the same components in Angular, and files and an MCP server for AI tools, all from one set of definitions. Fictional data only.",
   "type": "module",
   "engines": {
     "node": ">=22.18"
