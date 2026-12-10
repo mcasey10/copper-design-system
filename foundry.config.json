@@ -120,7 +120,20 @@
         "docsTarget": "figma",
         "docsTitle": "Components/"
       },
-      "css": { "scan": "angular/src", "tokens": "angular/src/tokens.css", "skip": ["angular/src/fonts.css"] }
+      "css": { "scan": "angular/src", "tokens": "angular/src/tokens.css", "skip": ["angular/src/fonts.css"] },
+      "package": {
+        "name": "copper-angular",
+        "description": "Copper's components in Angular, with the token CSS and the Inter font. Installed from its tarball.",
+        "readme": "angular/package-readme.md",
+        "license": "LICENSE",
+        "out": "angular/package",
+        "ngPackage": "angular/ng-package.json",
+        "tsconfig": "angular/tsconfig.lib.json",
+        "prepare": ["tokens"],
+        "styles": ["angular/src/tokens.css"],
+        "fonts": { "css": "angular/src/fonts.css", "from": "angular/node_modules/inter-ui/Inter (web)", "license": "angular/node_modules/inter-ui/LICENSE.txt" },
+        "peerDependencies": { "@angular/common": "^22.2.5", "@angular/core": "^22.2.5" }
+      }
     }
   },
   "addresses": {

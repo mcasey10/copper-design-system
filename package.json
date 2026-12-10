@@ -25,6 +25,7 @@
     "mcp:typecheck": "foundry mcp:typecheck",
     "mcp:test": "foundry mcp:test",
     "mcp:show": "foundry mcp:show",
+    "package": "foundry package",
     "check:sample-data": "node scripts/check-sample-data.mjs",
     "check:readme": "node scripts/check-readme.mjs"
   },

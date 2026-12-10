@@ -7,6 +7,7 @@
 /angular/storybook-static/
 /angular/src/tokens.css
 /angular/a11y-report.json
+/angular/package/
 /mcp/data/
 /mcp/dist/
 *.tgz
