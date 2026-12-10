@@ -436,6 +436,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   Color and meaning, Figures, Words, When room runs out), 800 wide to fit its text; each component's own guidance is in
   its section (`figma.guidance: "sections"`). Each category page has a two-sentence intro, and the Read me's rows say
   what the pages now hold.
+- `definitions/addresses.ts`, the one module for every public address: the website and its pages, the repository,
+  the Release downloads, and Foundry's and Sterling's websites. Nothing is deployed yet. `npm run check:urls` fails if
+  a source file writes an address itself or a document links a page the module doesn't name.
 
 ### Changed
 

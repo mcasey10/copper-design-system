@@ -123,6 +123,13 @@
       "css": { "scan": "angular/src", "tokens": "angular/src/tokens.css", "skip": ["angular/src/fonts.css"] }
     }
   },
+  "addresses": {
+    "module": "definitions/addresses.ts",
+    "website": "COPPER_SITE_URL",
+    "repository": "REPOSITORY_URL",
+    "raw": "RAW_URL",
+    "pages": ["STORYBOOK_URL", "TOKENS_URL", "INSTALL_URL", "AI_PAGE_URL", "AI_FILES_URL", "LLMS_TXT_URL"]
+  },
   "commands": { "build-storybook": "npm run build-storybook" },
   "checks": {
     "terms": {

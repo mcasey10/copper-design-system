@@ -36,6 +36,7 @@ npm run check:tokens       # every published token has a description; the versio
 npm run check:sample-data  # the sample figures add up, and come only from definitions/sample.ts
 npm run check:readme       # this README's component counts match definitions/components.ts
 npm run check:plugin       # the plugin's manifest agrees with foundry.config.json
+npm run check:urls         # every address is written once, in definitions/addresses.ts
 ```
 
 The Figma plugin:
