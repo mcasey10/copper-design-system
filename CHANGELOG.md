@@ -465,6 +465,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   read from the token file, the definitions, the coded table and `ai/` when the site builds; Copper's two builds with
   Foundry underneath; and the Fund row in each file it passes through, eight excerpts read from the real files by
   selector, which `npm run check:excerpts` checks (in CI too). The method is linked on Foundry's site.
+- `npm run check:counts` (`scripts/check-counts.ts`, in CI after the site): the figure of sources on How Copper is
+  built counts the same components as the README's line that `check:readme` keeps, and so does the built page.
 
 ### Changed
 

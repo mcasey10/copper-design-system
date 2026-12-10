@@ -33,7 +33,8 @@
     "check:site": "foundry check:site",
     "check:excerpts": "foundry check:excerpts",
     "check:sample-data": "node scripts/check-sample-data.mjs",
-    "check:readme": "node scripts/check-readme.mjs"
+    "check:readme": "node scripts/check-readme.mjs",
+    "check:counts": "tsx scripts/check-counts.ts"
   },
   "devDependencies": {
     "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.12"
