@@ -9,7 +9,8 @@
 //   • code — the In code card's lines: what only a developer needs.
 //   • use / dont — "Use when" / "Don't use when", shown in the usage note and in the component's own entry under
 //     Guidelines › Component usage.
-//   • related — the Guidelines sections and Patterns with rules that apply to it. Copper has none yet.
+//   • related — the Guidelines sections, then the Patterns, with rules that apply to it (the constants below). The
+//     Figma library draws them as each component's Related row; the files for AI tools point into guidelines.json.
 //   • docs — optional. By default a component's documentation link follows DOCS_TARGET (below).
 //   • annotations — optional: what the Figma library's annotation block shows (status, summary, the example its markers
 //     sit on, the markers' layer paths and notes, key settings, a do / don't pair of examples, accessibility and wording).
@@ -26,6 +27,15 @@ import { dollars, FUNDS, PRICE_AS_OF } from "./sample";
  */
 export const DOCS_TARGET: "figma" | "storybook" = "figma";
 
+// The related links' targets: the Guidelines sections and the Patterns (definitions/guidelines.ts).
+const COLOR: DocTarget = { page: "Guidelines", section: "Color and meaning" };
+const FIGURES: DocTarget = { page: "Guidelines", section: "Figures" };
+const WORDS: DocTarget = { page: "Guidelines", section: "Words" };
+const ROOM: DocTarget = { page: "Guidelines", section: "When room runs out" };
+const FUND_LIST: DocTarget = { page: "Patterns", pattern: "Fund list" };
+const ORDER_TABLE: DocTarget = { page: "Patterns", pattern: "Order review table" };
+const APP_SHELL: DocTarget = { page: "Patterns", pattern: "App shell" };
+
 /** Every published component's documentation, by its Figma name. */
 export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Controls/Button": {
@@ -38,7 +48,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the user goes to another page, or the words sit in a sentence or a small label line (use a Link), or the action " +
       "needs an icon to be understood (Copper has no icons yet).",
-    related: [],
+    related: [WORDS, FUND_LIST],
     definition: {
       variantNotes: { Kind: { link: "Text only, looks the same at both sizes, and is underlined in every state." } },
       layout: ["Height and side padding follow the Density mode."],
@@ -56,7 +66,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "it is an action in a row or a control's own action, such as Edit or a notice's action (use Button's link kind, " +
       "with its 24px target), or the main action of an area (use a primary Button).",
-    related: [],
+    related: [COLOR],
     definition: {
       variantNotes: { Size: { md: "14px (Body-link), for body text.", sm: "12px (Label-link), for banners and small label lines." } },
       variantFoot: "No stroke and no disabled state: don't show a link that can't be used.",
@@ -77,7 +87,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the user may pick several options or none (use Checkboxes), there are many options (use a list the user can " +
       "search), or picking one starts an action at once (use buttons).",
-    related: [],
+    related: [COLOR],
     definition: {
       variantNotes: {
         Checked: { true: "An accent ring with an accent dot, so its center is never mistaken for an empty one." },
@@ -103,7 +113,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "there are more than two options or the choice needs explaining first (use Radios), or choosing starts an action " +
       "(use buttons).",
-    related: [],
+    related: [WORDS, APP_SHELL],
     definition: {
       variantNotes: {
         Size: {
@@ -130,7 +140,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "returns to the button; its label names it (More options).",
     use: "a card or a row has a few secondary actions that would crowd it, such as a scenario's Duplicate and Delete.",
     dont: "the action is the main one of the area (show it as a Button), or there is only one action (show that action).",
-    related: [],
+    related: [COLOR, WORDS],
     definition: {
       variantNotes: { Expanded: { true: "The menu shows below it, right edges aligned, outside its box: a Popover 160 wide, its items 32 tall in Body text." } },
       parts: [
@@ -151,7 +161,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the label is still the box's accessible name.",
     use: "the user turns one option on or off, such as selling all shares of a fund, or picks any number of items from a list.",
     dont: "the user must pick exactly one of several options, or the choice starts an action at once (use a button).",
-    related: [],
+    related: [COLOR, FUND_LIST],
     definition: {
       behavior: ["A checked box is filled and shows a check mark, so it never relies on color alone."],
       layout: ["One size, a 16px box, in both densities: the box takes no height or padding from the Density mode."],
@@ -167,7 +177,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "message. Height and side padding follow the Density mode; the width doesn't.",
     use: "the user types a short value, such as a name or an order number.",
     dont: "the user picks from a few fixed options, or writes more than one line.",
-    related: [],
+    related: [COLOR, WORDS],
     definition: {
       parts: ["The label is in the primary text color."],
       behavior: ["In an error, the border turns the critical color and the helper text becomes the error message."],
@@ -185,7 +195,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "message. Height and side padding follow the Density mode; the width doesn't.",
     use: "the user types a dollar amount or a number of shares, such as an amount to sell: md on a page, sm in a table row.",
     dont: "the value isn't an amount (use a text field), or the amount is shown but not edited (show it as text).",
-    related: [],
+    related: [FIGURES, FUND_LIST],
     definition: {
       parts: ["The value is right-aligned in Body-numeric and never truncated."],
       behavior: [
@@ -207,7 +217,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "Text in the Badge style (11/16, uppercase); 20px tall, the same in both densities.",
     use: "a row or a value needs a short flag the user should notice, such as a holding period, a required amount, or an order's status.",
     dont: "the message needs a sentence or an action (use a notice), or the label would be more than a few words.",
-    related: [],
+    related: [COLOR, WORDS],
     // As approved in review.
     definition: {
       variantNotes: {
@@ -242,7 +252,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "code a gain's direction follows its sign.",
     use: "a figure inside a component is colored by what it means: a gain or loss, or an impact on the mix.",
     dont: "the figure has no direction (use the component's own text), or the meaning isn't in its text too.",
-    related: [],
+    related: [COLOR, FIGURES],
     definition: {
       variantNotes: {
         Direction: {
@@ -271,7 +281,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "long details text.",
     use: "a fund row needs one line of explanation, a flag, or lot details the user can open.",
     dont: "the content isn't about the row above it, or it must always be visible (put it in the row).",
-    related: [],
+    related: [FUND_LIST],
     definition: {
       variantNotes: { State: { disabled: "The trigger is disabled until there is something to show." } },
       propertyNotes: {
@@ -291,7 +301,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "is the heading.",
     use: "a fund's lots are shown inside its Details row: one table for the long-term lots, one for the short-term.",
     dont: "the rows aren't one fund's tax lots, or the user needs to sort or page through them (use a data table).",
-    related: [],
+    related: [FIGURES],
     definition: {
       variantNotes: { Term: { "long-term": "The heading: Long-term holdings.", "short-term": "The heading: Short-term holdings." } },
       propertyNotes: { Lots: "A slot of Lot detail rows, one per lot." },
@@ -309,7 +319,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "follows the Density mode. In code a row of column headers.",
     use: "a Lot details table names its columns (the table places it).",
     dont: "the table isn't a lot table: its headings are fixed.",
-    related: [],
+    related: [FIGURES],
     definition: {
       parts: ["Shares to sell, Shares owned, Total cost, Est. gain/loss, Per share, Est. available proceeds and Date acquired, in Label-strong on the inset panel's header surface, figure columns right-aligned."],
       layout: ["Its height follows the Density mode."],
@@ -333,7 +343,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the row is a fund, not a lot (use a Fund row), or the lot's notice is about something other than its holding " +
       "period (the row has only that notice).",
-    related: [],
+    related: [COLOR, FIGURES],
     definition: {
       variantNotes: {
         Notice: { "hold-period": "Marks a lot that becomes long-term soon: the warning surface, a bar at its start, and a line under the values with a clock, a title and a sentence that says what waiting saves." },
@@ -364,7 +374,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "table whose caption is the heading.",
     use: "a fund's lot details end: after its lot tables, in the Details row's lot details, whether the lots are editable or read-only.",
     dont: "the figures aren't the shares chosen from one fund's lots (use a summary banner for the whole sale).",
-    related: [],
+    related: [COLOR, FIGURES],
     definition: {
       variantNotes: { Direction: { none: "No arrow, for a dash before any shares are chosen." } },
       behavior: [
@@ -388,7 +398,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "row's top edge, so the two never double. In code a row of column headers in the list's thead.",
     use: "a fund list starts: once, above its first Fund row.",
     dont: "the rows aren't Fund rows (their columns differ), or the list is a lot table (it has a Lot detail header).",
-    related: [],
+    related: [ROOM, FUND_LIST],
     definition: {
       parts: ["Fund and Position, in Label-strong on the table header surface, each aligned as its column; the other columns are labeled inside their cells, so their headings are empty."],
       layout: [
@@ -425,7 +435,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the fund isn't in the account the user is selling from (show it read-only in its account's list), or the list " +
       "only reports holdings (use a plain table row).",
-    related: [],
+    related: [FIGURES, ROOM, FUND_LIST],
     // The Definition and In code words as approved in review.
     definition: {
       variantNotes: {
@@ -508,7 +518,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "group with a description list; it reports its links, and the application places what Breakdown and Why? open.",
     use: "a sale has an amount: once, above the fund list, from the moment an amount is entered.",
     dont: "before any amount is entered (show nothing: the page starts with the amount alone), or for the totals of one fund's lots (use Lot detail totals).",
-    related: [],
+    related: [COLOR, FIGURES],
     // The Definition and In code words as approved in review.
     definition: {
       variantNotes: {
@@ -583,7 +593,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the detail must always be seen (show it on the page), it is long or needs a decision (use a dialog), or it opens " +
       "rows below (use a Details row).",
-    related: [],
+    related: [COLOR],
     definition: {
       variantNotes: {
         Expanded: { true: "The chevron turns over and a Popover shows 8 below the line, left edges aligned, outside its box, so it never moves the layout." },
@@ -616,7 +626,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the exact figures matter more than the shape (write them in a table), or the mix has other classes than " +
       "stocks, bonds and reserves.",
-    related: [],
+    related: [COLOR, FIGURES],
     definition: {
       variantNotes: {
         Size: {
@@ -662,7 +672,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the sale is being built or edited (use the Fund rows and the Summary banner), or only the totals are needed (use " +
       "a Summary banner).",
-    related: [],
+    related: [FIGURES, WORDS, ROOM],
     definition: {
       variantNotes: {
         Mode: {
@@ -742,7 +752,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the steps are choices the user makes (use the screens' own navigation), or only the order's status is needed (use " +
       "a Badge: Processing on the order's screens, Executed in the transaction history).",
-    related: [],
+    related: [COLOR],
     definition: {
       variantFoot: "Progress (1 to 4) is how many steps are done.",
       parts: [
@@ -774,7 +784,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the summary is one band of totals above a list (use a Summary banner), or it's a message about the page (use a " +
       "Notice), or it compares sale scenarios (use a Scenario card).",
-    related: [],
+    related: [COLOR, ROOM],
     definition: {
       variantNotes: {
         Tone: {
@@ -807,7 +817,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the user is choosing the funds and amounts to sell (use the Fund rows), or a scenario's funds sit in its card (the " +
       "Scenario card has its own).",
-    related: [],
+    related: [FIGURES, ORDER_TABLE],
     definition: {
       variantNotes: {
         Kind: {
@@ -839,7 +849,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "only the status of one order is needed (use a Badge), or the order is still being reviewed (use Order fund rows " +
       "in a Summary card).",
-    related: [],
+    related: [FIGURES, ORDER_TABLE],
     definition: {
       propertyNotes: { Funds: "A slot of Order fund rows: the header, then one row per fund." },
       parts: [
@@ -875,7 +885,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "only one account is shown (show its name and number in a heading or a Summary card), or the choice isn't of an " +
       "account (use Radios).",
-    related: [],
+    related: [WORDS, ROOM],
     definition: {
       variantNotes: {
         "Read only": { true: "For the lot page: the same look, the radio drawn but not a control, the chevron still working." },
@@ -943,7 +953,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the message is about one row or one lot (use the row's own notice or a badge), or it is an input's error (use the " +
       "field's error).",
-    related: [],
+    related: [COLOR],
     definition: {
       variantNotes: {
         Tone: {
@@ -975,7 +985,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the words are needed to use the control (write them on the page), the message is about the page or the task (use " +
       "a Notice), or it explains a figure (use the figure's own details).",
-    related: [],
+    related: [APP_SHELL],
     definition: {
       variantNotes: {
         Expanded: { true: "The tip shows below the beacon, right edges aligned, outside its box, so an open coach mark never moves the layout: a Popover with its accent bar, the tip's words, then Got it." },
@@ -1002,7 +1012,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "makes it a native pop-up: it closes on Escape or a click outside, and sits below its control; one is open at a time.",
     use: "a control opens something short beside it: a coach mark's tip, an expandable detail, a kebab menu.",
     dont: "the content needs the user's full attention or a decision (use a dialog), or it should stay on the page.",
-    related: [],
+    related: [WORDS],
     definition: {
       propertyNotes: {
         "Show accent": "Off by default: draws a bar in the beacon color across its top, as the coach mark's tip does.",
@@ -1028,7 +1038,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     dont:
       "the content is short and belongs beside its control (use a Popover), or it informs without asking anything (use " +
       "a Notice), or the action can be undone easily (just do it).",
-    related: [],
+    related: [COLOR, WORDS],
     definition: {
       variantNotes: {
         Size: { sm: "520 wide.", md: "560 wide.", lg: "800 wide." },
@@ -1054,7 +1064,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "code the title is an h1; narrow, the toggle moves under the title.",
     use: "every screen's title, with the toggle on the screens where the user chooses how the sale is made.",
     dont: "a section's heading inside a page (use a heading in the content), or a dialog's title (the Dialog has its own).",
-    related: [],
+    related: [APP_SHELL],
     definition: {
       propertyNotes: {
         Title: "The page's one heading, in Display; it wraps, never shortened.",
@@ -1074,7 +1084,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "densities. In code a link named by its label; narrow, the label hides on screen and stays its name.",
     use: "the App header's global features, each going to its page.",
     dont: "an action on the page (use a Button), or a link in text (use a Link).",
-    related: [],
+    related: [APP_SHELL],
     definition: {
       parts: ["The icon is 24px on its own grid, text/primary, over the label in Body.", "No badge."],
       behavior: ["Under the pointer the label is underlined, as every navigation item marks the pointer; focus rings it outside."],
@@ -1096,7 +1106,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "the App header's top row: a few areas of the application, each a short menu of its pages or a link; a plain " +
       "link: Show chevron off.",
     dont: "the second level of navigation (use the Section tabs), or actions (use a Kebab menu or Buttons).",
-    related: [],
+    related: [COLOR, APP_SHELL],
     definition: {
       variantNotes: {
         Current: { true: "Bold words and a 2px ink line under them." },
@@ -1120,7 +1130,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "its address; narrow, the features' labels hide, then the name, and the top items scroll sideways.",
     use: "the top of every screen of an application.",
     dont: "a section's heading or toolbar inside a page.",
-    related: [],
+    related: [APP_SHELL],
     definition: {
       propertyNotes: {
         "Show features": "Shows the global features.",
@@ -1146,7 +1156,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "shows. Focus rings the tab inside its edge. The same in both densities. In code a link; selected, it is the current page.",
     use: "inside the Section tabs.",
     dont: "on its own (use the Section tabs), or for switching panels within a page (the tabs go to pages).",
-    related: [],
+    related: [COLOR, APP_SHELL],
     definition: {
       variantNotes: { Selected: { true: "Bold words and a 2px accent line under them, so never color alone." } },
       parts: ["Body words, 12 on each side."],
@@ -1164,7 +1174,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "tab list (they go to pages); narrow, the bar scrolls sideways with the selected tab in view.",
     use: "the sections of the area the page is in, under the App header.",
     dont: "switching panels within one page, or a long list of destinations (use a menu).",
-    related: [],
+    related: [APP_SHELL],
     definition: {
       parts: ["Its tabs are Section tabs, exposed: set each one's Label and which is Selected on the instance.", "Two show by default; Show tab 3 to Show tab 8 show the others."],
       layout: ["1375 wide in Figma, 48 tall, with a light line under it.", "The same in both densities."],
