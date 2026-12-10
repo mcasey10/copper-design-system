@@ -2,8 +2,9 @@
 # Foundry is private: npm reads it with FOUNDRY_READ_TOKEN (read-only Contents on mcasey10/foundry) through a git
 # URL rewrite, removed again right after the install. check:terms and check:paths run only on the maintainer's
 # computer: their lists never leave it.
-# Node 24.22.2: Angular 22 needs Node 24. The Angular steps (angular/) type-check the components and their templates,
-# compare them with their definitions, build Storybook and run the Chrome checks with the runner's own Chrome, as
+# Node 24.22.2: the version Copper is built and checked with (an application using copper-angular needs only what
+# Angular 22 needs: Node 22.22.3 or later, or 24.15 or later). The Angular steps (angular/) type-check the components
+# and their templates, compare them with their definitions, build Storybook and run the Chrome checks with the runner's own Chrome, as
 # Foundry's Tinplate workflow does.
 name: CI
 on:

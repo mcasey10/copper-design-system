@@ -56,7 +56,9 @@ npm run typecheck          # tsc: the plugin's source
 npm run build              # writes dist/code.js, the plugin Figma runs
 ```
 
-The Angular components need Node 24.22.2 (Angular 22 needs 24.15 or later) and Chrome for the last three checks:
+An application that uses copper-angular needs only what Angular 22 itself needs: Node 22.22.3 or later, or 24.15 or
+later. Building and checking the Angular components here needs Node 24.22.2, the version CI uses, and Chrome for the
+last three checks:
 
 ```bash
 cd angular
