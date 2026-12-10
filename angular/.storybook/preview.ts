@@ -44,7 +44,7 @@ const preview: Preview = {
   initialGlobals: modes.initialGlobals,
   parameters: {
     ...modes.parameters,
-    options: { storySort: { order: ["Components", ["Controls", "Input", "Data"]] } },
+    options: { storySort: { order: ["Introduction", "Components", ["Controls", "Input", "Data"]] } },
   },
 };
 

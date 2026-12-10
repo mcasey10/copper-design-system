@@ -1,0 +1,33 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { AI_FILES_URL, COPPER_SITE_URL, INSTALL_URL, LLMS_TXT_URL, RELEASES_URL } from "../../definitions/addresses";
+
+<Meta title="Introduction" />
+
+# Copper
+
+Copper is a design system for investment account screens, in two color themes: design tokens, a Figma library, the
+same components in Angular (the copper-angular package), and files and an MCP server for AI tools, all from one set of
+definitions.
+
+## What's in Storybook
+
+Every Copper component, coded in Angular and running in the browser, under Components in the sidebar, by category.
+Each component has a Docs page: what it is for, when to use it and when not, and its controls, followed by its
+stories, one of them every variant at once. All sample data in Copper is fictional.
+
+## The toolbar
+
+- **Theme:** Patina, the default, or Reference.
+- **Density:** Default or Compact.
+
+In every story, the toolbar sets them the way an application does. The application, never a component, sets `data-theme` on the root
+element and the density class (`cu-density-compact`) on an ancestor.
+
+## Elsewhere
+
+None of these is published yet, so their addresses are plain text, not links.
+
+- **The website:** <code>{COPPER_SITE_URL}</code>
+- **The files for AI tools:** <code>{AI_FILES_URL}</code>, and <code>{LLMS_TXT_URL}</code> for a tool that reads llms.txt.
+- **The Angular package:** copper-angular, attached to each GitHub Release (<code>{RELEASES_URL}</code>) as
+  `copper-angular-<version>.tgz`. How to install it and use it in an application: <code>{INSTALL_URL}</code>
