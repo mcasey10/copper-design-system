@@ -98,7 +98,7 @@ function article(ctx: SiteContext): ArticlePage {
           {
             kind: "links",
             links: [
-              { label: "How Copper is built", url: BUILT_URL, note: "Copper's sources and what they become, its two builds, and one component followed through its files." },
+              { label: "How Copper is built", url: BUILT_URL, note: "Copper's two builds, what each one makes, and one component followed through its files." },
               { label: "Foundry's site", url: FOUNDRY_SITE_URL, note: "The method Copper is built with, and how a team keeps a design system with it. Not published yet." },
               { label: "The repository", url: REPOSITORY_URL, note: "Every source file, the checks, and the changelog." },
             ],

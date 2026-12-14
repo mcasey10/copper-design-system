@@ -1,11 +1,12 @@
-// How Copper is built (how-its-built/index.html): an article page (@mcasey10/foundry/format/article.ts). Three figures:
-// the sources and what follows from them, drawn when the site builds with Copper's counts (counts.ts); Copper's two
-// builds with Foundry underneath, drawn by hand; and the Fund row in each file it passes through, as excerpts read from
-// the real files (excerpts.ts), which check:excerpts checks. The method itself is Foundry's, on Foundry's site. A page
-// module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
+// How Copper is built (how-its-built/index.html): an article page (@mcasey10/foundry/format/article.ts). Three figures
+// in sequence (figures.ts): Copper's two builds, an overview; Build 1 in detail, followed by the sources and what
+// follows from them, drawn when the site builds with Copper's counts (counts.ts); and Build 2 in detail. Then the Fund
+// row's eight files as a numbered drawing (figures.ts), and the Fund row in each of them, as excerpts read from the real
+// files (excerpts.ts), which check:excerpts checks. The method itself is Foundry's, on Foundry's site. A page module
+// (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { COMPONENTS } from "../../definitions/components";
-import { FOUNDRY_SITE_URL, REPOSITORY_URL, STERLING_SITE_URL, STORYBOOK_URL } from "../../definitions/addresses";
+import { AI_PAGE_URL, FOUNDRY_SITE_URL, INSTALL_URL, REPOSITORY_URL, STERLING_SITE_URL, STORYBOOK_URL } from "../../definitions/addresses";
 import { storybookDocsId } from "../../definitions/docs";
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
@@ -14,6 +15,9 @@ import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { EXCERPT_CSS } from "@mcasey10/foundry/site/render/excerpt";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 import { copperCounts, type CopperCounts } from "./counts";
+import {
+  BUILD_TWO_ALT, FUND_ROW_FILES_ALT, TWO_BUILDS_ALT, buildOneAlt, buildOneDrawing, buildTwoDrawing, fundRowFilesDrawing, twoBuildsDrawing,
+} from "./figures";
 import {
   FUND_ROW, aiExcerpt, angularExcerpt, contractExcerpt, cssExcerpt, definitionExcerpt, docsExcerpt, excerptProblems, pluginExcerpt,
   storiesExcerpt, type FileExcerpt,
@@ -81,30 +85,6 @@ function sourcesAlt(c: CopperCounts): string {
   );
 }
 
-/** Copper's two builds from its sources, with Foundry underneath (drawn by hand; the component count is read). */
-function buildsDrawing(c: CopperCounts): string {
-  return `<svg viewBox="0 0 760 392" xmlns="http://www.w3.org/2000/svg">${arrowhead("cu-builds-arrow")}
-  ${box(230, 0, 300, 70, "Copper's sources", ["tokens/tokens.json and definitions/"], "accent-subtle")}
-  <path class="line" d="M330 70 C330 100 150 96 150 124" marker-end="url(#cu-builds-arrow)"/>
-  <path class="line" d="M430 70 C430 100 610 96 610 124" marker-end="url(#cu-builds-arrow)"/>
-  ${box(0, 128, 300, 108, "Copper's Figma plugin (plugin/)", ["Builds the Figma library: variables, text", `styles, ${c.components} component sets, documentation`, "pages. A person runs it in Figma."])}
-  ${box(460, 128, 300, 108, "Angular (angular/)", [`${c.coded} components that follow the definitions,`, "their Storybook, and the copper-angular", "package"])}
-  <text class="muted" x="380" y="172" text-anchor="middle" font-size="12">Checks fail if</text>
-  <text class="muted" x="380" y="190" text-anchor="middle" font-size="12">either drifts from</text>
-  <text class="muted" x="380" y="208" text-anchor="middle" font-size="12">the definitions</text>
-  <path class="line accent" d="M150 300 L150 240" marker-end="url(#cu-builds-arrow)"/>
-  <path class="line accent" d="M610 300 L610 240" marker-end="url(#cu-builds-arrow)"/>
-  ${box(0, 304, 760, 86, "Foundry, pinned at a tagged version", ["Its commands and checks, the Figma plugin's machinery and the Angular helpers that both builds use"])}
-</svg>`;
-}
-
-const BUILDS_ALT =
-  "Copper's sources, the token file and the definitions, feed two builds. On the left, Copper's Figma plugin builds the " +
-  "Figma library: variables, text styles, component sets and documentation pages; a person runs it in Figma. On the " +
-  "right, the Angular components follow the definitions, with their Storybook and the copper-angular package. Between " +
-  "them: checks fail if either drifts from the definitions. Underneath both is Foundry, pinned at a tagged version: its " +
-  "commands and checks, the Figma plugin's machinery and the Angular helpers that both builds use.";
-
 /** An excerpt block, as the article format takes it. */
 const ex = (e: FileExcerpt) => ({ kind: "excerpt" as const, source: e.source, label: e.label, text: e.text });
 
@@ -116,52 +96,46 @@ function article(ctx: SiteContext): ArticlePage {
   return {
     title: "How Copper is built",
     lead:
-      "Copper's Figma library and its Angular components come from one set of definitions, and checks fail if either " +
-      "drifts from them. This page shows Copper's part: its sources, what they become, and one component followed " +
-      "through its files. The method itself, and how a team keeps a design system with it, is on Foundry's site.",
+      "Copper's Figma library and its Angular components work from one set of definitions, and checks fail if either " +
+      "drifts from them. This page shows Copper's part: its two builds, what each one makes, and one component " +
+      "followed through its files. The method itself, and how a team keeps a design system with it, is on Foundry's site.",
     contents: "On this page",
     sections: [
       {
-        id: "sources",
-        heading: "One set of definitions",
+        id: "builds",
+        heading: "Two builds",
         blocks: [
           {
             kind: "paragraph",
             text:
-              "Copper keeps what it is in a few files of plain data. The token file holds every color in both themes, " +
-              "every space, size and text style, and the contrast rules. The definitions describe each component: its " +
-              "variants and properties as Figma names them, what it takes and reports in code, its documentation, and " +
-              "the guidelines and patterns that apply to it. They hold no Figma or Angular code.",
+              "Copper is built twice. Build 1 makes Copper itself. From Copper's specifications, Design writes the " +
+              "Figma drawing code and Engineering writes the Angular components and their stories. Seven builds then " +
+              "make Copper's elements, each with its checks. People review the Figma library and Storybook before " +
+              "anything is merged, and then the change is merged and released. Build 2 is what a product team does " +
+              "with the release: an AI tool uses the copper MCP server, the files for AI tools and the copper-angular " +
+              "package to build a product screen.",
           },
-          {
-            kind: "figure",
-            svg: sourcesDrawing(c),
-            caption:
-              "Left, Copper's sources, counted when this page was built. Right, what is built from them or checked " +
-              "against them, through Foundry's commands and checks.",
-            alt: sourcesAlt(c),
-          },
-          {
-            kind: "paragraph",
-            text:
-              "A check compares the figure's component count with the README's, which `npm run check:readme` keeps in " +
-              "step with the definitions.",
-          },
+          { kind: "figure", svg: twoBuildsDrawing(), caption: "Copper's two builds: Build 1 makes and releases Copper; Build 2 builds a product with it. Vantage, Copper's sample product, is still to come.", alt: TWO_BUILDS_ALT },
         ],
       },
       {
-        id: "builds",
-        heading: "Two builds, one foundation",
+        id: "build-1",
+        heading: "Build 1: Copper itself",
         blocks: [
           {
             kind: "paragraph",
             text:
-              "Copper is built twice from the same sources. Copper's Figma plugin builds the library in Figma: its " +
-              "variables, text styles, component sets and documentation pages. The Angular components follow the same " +
-              "definitions: each types its variant inputs from them, and its stories, controls and Docs text come from " +
-              "them. Underneath both is Foundry, the tools Copper is built with, pinned at a tagged version.",
+              "Build 1 starts from Copper's specifications: the token file and the definitions, plain data with no " +
+              "Figma or Angular code in them. Design writes the Figma drawing code, one file for each component. " +
+              "Copper's own build script bundles the plugin, with esbuild, and a person runs its Build library command " +
+              "in Figma, where Foundry's machinery inside the run builds the Figma library: its variables, text styles, " +
+              "component sets and documentation pages. Engineering writes the Angular components and their stories, " +
+              "and checks hold them to the same definitions: each component types its variant inputs from them, and " +
+              "its stories, controls and Docs text come from them. Storybook's own builder builds Storybook, on " +
+              "Foundry's Storybook setup. Foundry's commands build the rest: the files for AI tools, the copper MCP " +
+              "server, the copper-angular package, the token CSS and this website.",
           },
-          { kind: "figure", svg: buildsDrawing(c), caption: "Copper's two builds, and Foundry underneath them.", alt: BUILDS_ALT },
+          { kind: "figure", svg: buildOneDrawing(c), caption: "Build 1 in detail: who writes what, and what builds each element.", alt: buildOneAlt(c) },
           {
             kind: "list",
             items: [
@@ -178,6 +152,47 @@ function article(ctx: SiteContext): ArticlePage {
               "Figma plugins don't run in CI, so a person builds the library by running the plugin in Figma, and its " +
               "library checks run there. The other checks above run in CI on every push.",
           },
+          {
+            kind: "paragraph",
+            text:
+              "Copper's specifications, counted when this page was built, and what is built from them or checked " +
+              "against them:",
+          },
+          {
+            kind: "figure",
+            svg: sourcesDrawing(c),
+            caption:
+              "Left, Copper's sources, counted when this page was built. Right, what is built from them or checked " +
+              "against them; Foundry's commands and checks sit between.",
+            alt: sourcesAlt(c),
+          },
+          {
+            kind: "paragraph",
+            text:
+              "A check compares the figure's component count with the README's, which `npm run check:readme` keeps in " +
+              "step with the definitions.",
+          },
+        ],
+      },
+      {
+        id: "build-2",
+        heading: "Build 2: a product built with Copper",
+        blocks: [
+          {
+            kind: "paragraph",
+            text:
+              "Build 2 uses what Copper releases. A product team's AI tool reads the copper MCP server and the files " +
+              "for AI tools to choose Copper's components and tokens, and the screen is written in Angular with the " +
+              "copper-angular package. Vantage, Copper's sample product, is to be built this way; it is still to come.",
+          },
+          { kind: "figure", svg: buildTwoDrawing(), caption: "Build 2 in detail: what an AI tool reads to build a product screen with Copper.", alt: BUILD_TWO_ALT },
+          {
+            kind: "links",
+            links: [
+              { label: "Copper and AI tools", url: AI_PAGE_URL, note: "Set up the copper MCP server, and see the files AI tools read." },
+              { label: "Install copper-angular", url: INSTALL_URL, note: "The package in an Angular application." },
+            ],
+          },
         ],
       },
       {
@@ -191,6 +206,7 @@ function article(ctx: SiteContext): ArticlePage {
               "order. Every excerpt is read from the real file when this page is built, and the build fails if one no " +
               "longer matches.",
           },
+          { kind: "figure", svg: fundRowFilesDrawing(), caption: "The Fund row's eight files, numbered in the order below.", alt: FUND_ROW_FILES_ALT },
           { kind: "paragraph", text: `1. Its definition: ${modes} modes and ${fundRow.properties.length} properties, as Figma names them.` },
           ex(definitionExcerpt(root)),
           {
@@ -250,7 +266,7 @@ function howItsBuiltPage(ctx: SiteContext): string {
   const base = "../";
   return renderPage({
     title: "How Copper is built",
-    description: "How Copper's Figma library and Angular components come from one set of definitions, with Copper's counts and the Fund row followed through its files.",
+    description: "How Copper is built: its two builds, from one set of definitions to a product screen, with Copper's counts and the Fund row followed through its files.",
     base,
     current: "built",
     main: articleHtml(article(ctx), { base }),
