@@ -3,8 +3,8 @@
 // can't import Foundry's site content: Design is marked by a solid accent line, Engineering by a solid neutral line,
 // the product team by an accent outline, Foundry by a light tint under a heavier outline. In Build 1, each build is
 // outlined as Foundry's overview outlines it: dashed for Foundry's own command, dotted for another program on Foundry's
-// setup or machinery, solid for another program run by Copper's own script. Elsewhere a dashed outline (with longer
-// dashes) is something still to come. Every mark is also labeled, so a role never rests on its line alone. Four
+// setup or machinery, solid for another program run by Copper's own script; dashed means nothing else. Something still
+// to come is a muted fill with no outline. Every mark is also labeled, so a role never rests on its line alone. Four
 // drawings, each with its text alternative: Copper's two builds; Build 1 in detail;
 // Build 2 in detail; and the Fund row's eight files, numbered in the page's order.
 
@@ -59,12 +59,12 @@ const OUTLINE_ATTRS: Record<BuildOutline, string> = {
 };
 
 type Kind = "panel" | "accent-subtle" | "foundry" | "coming" | BuildOutline;
-/** A box's outline: a panel, a highlighted box, Foundry's tint, a dashed (coming) outline, or a build's outline. */
+/** A box's outline: a panel, a highlighted box, Foundry's tint, a muted fill with no outline (coming), or a build's outline. */
 function outline(kind: Kind, x: number, y: number, w: number, h: number): string {
   const r = `x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="6"`;
   if (kind === "foundry") return `<rect class="ink" ${r} fill-opacity="0.08"/><rect class="line" ${r} stroke-width="2"/>`;
   if (kind === "command" || kind === "machinery" || kind === "own") return `<rect class="panel" ${r}/><rect class="line" ${r}${OUTLINE_ATTRS[kind]}/>`;
-  if (kind === "coming") return `<rect class="line" ${r} stroke-width="1.5" stroke-dasharray="7 5"/>`;
+  if (kind === "coming") return `<rect class="muted" ${r} fill-opacity="0.12"/>`;
   return `<rect class="${kind}" ${r}/>`;
 }
 
@@ -151,7 +151,7 @@ export const TWO_BUILDS_ALT =
   "for AI tools, the copper MCP server, the package and Storybook. Build 2, a product built with Copper: an arrow from " +
   "the release to a box marked with the product team's " +
   "outline, an AI tool builds a product screen with the copper MCP server, the files for AI tools and copper-angular; " +
-  "then an arrow to a dashed box, Vantage, Copper's sample product, coming.";
+  "then an arrow to a box with a muted fill and no outline, Vantage, Copper's sample product, coming.";
 
 // 2. Build 1 in detail: the specifications, then three columns. Design's: the Figma drawing code, the plugin bundled by
 // Copper's own build script with esbuild (solid), Build library run by a person in Figma with Foundry's machinery
@@ -248,8 +248,8 @@ export const BUILD_TWO_ALT =
   "llms.txt, with the components, tokens, guidelines and patterns; and copper-angular, the package, with the components, " +
   "the token CSS and the fonts. All three lead into a box marked with the product team's outline: a product team's AI " +
   "tool; a person directs it, and it chooses Copper's components and tokens from what it reads. Then a product screen " +
-  "in Angular, built with copper-angular's components. Then a dashed box: Vantage, Copper's sample product, coming. A " +
-  "key: the outline, a product team; the dashed outline, still to come.";
+  "in Angular, built with copper-angular's components. Then a box with a muted fill and no outline: Vantage, Copper's " +
+  "sample product, coming. A key: the outline, a product team; the muted fill, still to come.";
 
 // 4. The Fund row's eight files, numbered in the page's order: four on the first row, four on the second.
 

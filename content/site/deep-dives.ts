@@ -2,8 +2,9 @@
 // group, the four whose Figma library pages carry annotations. Each is an article page (@mcasey10/foundry/format/
 // article.ts) whose first section holds the live block: the component's story, framed from the built Storybook, beside
 // the notes the Figma library's annotation shows (definitions/docs.ts's `annotations`, read when the site builds), as a
-// numbered list; side by side at wide widths, one above the other under 900px. The article format has no frame block,
-// so the page writes a placeholder paragraph and puts the live block in its place (exactly once, or the build stops).
+// numbered list; side by side at wide widths, one above the other under 900px. The two components wider than the
+// story's column (Fund row, Summary banner) take the full width at every width, their notes below. The article format
+// has no frame block, so the page writes a placeholder paragraph and puts the live block in its place (exactly once, or the build stops).
 // The framed story follows the page's color theme through Storybook's globals (the story's address names the theme);
 // without JavaScript it shows the default theme, Patina. Not in the menu: linked from Home and How Copper is built. Page
 // modules (@mcasey10/foundry/site/types.ts), listed in pages.ts.
@@ -35,6 +36,11 @@ interface DeepDive {
    * sideways scroll bar where the story is wider than the frame, at its tallest between 375 and 1280.
    */
   height: number;
+  /**
+   * A component wider than the story's column beside the notes (the Fund row, the Summary banner): its story takes the
+   * full width at every width, its notes below, so the notes describe what's in view.
+   */
+  wide?: boolean;
   /** Who designed it, in plain words. */
   credit: string;
   /** Sections after the notes' own, before the credit. */
@@ -48,6 +54,7 @@ const DEEP_DIVES: DeepDive[] = [
     url: FUND_ROW_URL,
     story: { id: "components-data-fund-row--active", name: "Active" },
     height: 148,
+    wide: true,
     credit:
       "I designed the Fund row's structure in an earlier project: three modes, with an on or off setting for everything " +
       "else. I rebuilt it by hand in Figma after Claude Code's versions kept adding variants. Its basic fields followed a " +
@@ -78,6 +85,7 @@ const DEEP_DIVES: DeepDive[] = [
     url: SUMMARY_BANNER_URL,
     story: { id: "components-data-summary-banner--default", name: "Taxable (default)" },
     height: 156,
+    wide: true,
     credit:
       "The Summary banner began as a mockup Claude made in an earlier project, with suggestions about which figures to " +
       "show. I redesigned it, including how each part lays out its values, and the links that open pop-ups. For Copper's " +
@@ -131,7 +139,7 @@ function liveBlock(d: DeepDive, base: string, defaultMode: string): string {
     ? `<p class="deep-dive__label">Along the top</p><ol>${a.markers.map(note).join("")}</ol>` +
       `<p class="deep-dive__label">Down the side</p><ol start="${a.markers.length + 1}">${a.sideMarkers.map(note).join("")}</ol>`
     : `<ol>${a.markers.map(note).join("")}</ol>`;
-  return `<div class="deep-dive">
+  return `<div class="deep-dive${d.wide ? " deep-dive--wide" : ""}">
   <figure class="deep-dive__story">
     <div class="deep-dive__frame"><iframe src="${esc(src)}" title="${esc(`${d.title}, ${d.story.name}: the story from Copper's Storybook`)}" height="${d.height}"></iframe></div>
     <figcaption>From Copper's Storybook: the story ${esc(d.story.name)}, which shows what the Figma library's example shows (${esc(a.example)}). It follows this page's color theme; without JavaScript it shows ${esc(defaultMode)}.</figcaption>
@@ -213,6 +221,7 @@ const DEEP_DIVE_CSS = `
 .deep-dive__notes ol { margin: 0 0 12px; padding-left: 24px; }
 .deep-dive__notes li { margin: 0 0 8px; }
 .deep-dive__label { margin: 0 0 4px; font-size: 13px; color: role(textMuted); }
+.deep-dive--wide { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 899px) { .deep-dive { grid-template-columns: minmax(0, 1fr); } }
 `;
 

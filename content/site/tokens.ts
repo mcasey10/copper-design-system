@@ -10,7 +10,8 @@ const copy: TokenSiteCopy = {
   lead: ({ modes, version }) =>
     `Every Copper token, with its value in both themes, ${modes[0]} (the default) and ${modes.slice(1).join(" and ")}, and ` +
     `the contrast of every text and background pair in each. The two themes share every size, space and text style, and ` +
-    `differ only in color. Generated from the token file, version ${version}: the same tokens are the Figma library's ` +
+    `differ only in color. Foundry's <code>tokens:site</code> builds this page from the token file, version ${version}: the same ` +
+    `tokens are the Figma library's ` +
     `variables and the custom properties of the copper-angular package.`,
   sections: [
     { id: "color", label: "Color", heading: "Color", intro: "Each color in both themes, with the primitive it names. Components use these, never a raw value." },
