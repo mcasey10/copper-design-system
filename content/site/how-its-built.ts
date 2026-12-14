@@ -2,11 +2,11 @@
 // in sequence (figures.ts): Copper's two builds, an overview; Build 1 in detail, followed by the sources and what
 // follows from them, drawn when the site builds with Copper's counts (counts.ts); and Build 2 in detail. Then the Fund
 // row's eight files as a numbered drawing (figures.ts), and the Fund row in each of them, as excerpts read from the real
-// files (excerpts.ts), which check:excerpts checks. The method itself is Foundry's, on Foundry's site. A page module
-// (@mcasey10/foundry/site/types.ts), listed in pages.ts.
+// files (excerpts.ts), which check:excerpts checks. Then links to the four components up close (deep-dives.ts). The
+// method itself is Foundry's, on Foundry's site. A page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { COMPONENTS } from "../../definitions/components";
-import { AI_PAGE_URL, FOUNDRY_SITE_URL, INSTALL_URL, REPOSITORY_URL, STERLING_SITE_URL, STORYBOOK_URL } from "../../definitions/addresses";
+import { AI_PAGE_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, REPOSITORY_URL, STERLING_SITE_URL, STORYBOOK_URL } from "../../definitions/addresses";
 import { storybookDocsId } from "../../definitions/docs";
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
@@ -15,6 +15,7 @@ import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { EXCERPT_CSS } from "@mcasey10/foundry/site/render/excerpt";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 import { copperCounts, type CopperCounts } from "./counts";
+import { DEEP_DIVE_LINKS } from "./deep-dives";
 import {
   BUILD_TWO_ALT, FUND_ROW_FILES_ALT, TWO_BUILDS_ALT, buildOneAlt, buildOneDrawing, buildTwoDrawing, fundRowFilesDrawing, twoBuildsDrawing,
 } from "./figures";
@@ -232,10 +233,26 @@ function article(ctx: SiteContext): ArticlePage {
           ex(storiesExcerpt(root)),
           {
             kind: "links",
-            links: [{ label: "Fund row in Storybook", url: `${STORYBOOK_URL}?path=/docs/${storybookDocsId(FUND_ROW)}`, note: "Its Docs page and stories, in both themes." }],
+            links: [
+              { label: "Fund row in Storybook", url: `${STORYBOOK_URL}?path=/docs/${storybookDocsId(FUND_ROW)}`, note: "Its Docs page and stories, in both themes." },
+              { label: "Fund row, up close", url: FUND_ROW_URL, note: "The row running live, beside the notes on why it is the way it is." },
+            ],
           },
           { kind: "paragraph", text: "8. Its entry in the files for AI tools: the same words, with the Angular selector and each input with the Figma property it stands for." },
           ex(aiExcerpt(root)),
+        ],
+      },
+      {
+        id: "up-close",
+        heading: "Four components up close",
+        blocks: [
+          {
+            kind: "paragraph",
+            text:
+              "The four components whose Figma library pages carry annotations each have a page of their own: the " +
+              "component running live from Storybook, beside the notes on why it is the way it is.",
+          },
+          { kind: "links", links: DEEP_DIVE_LINKS },
         ],
       },
       {

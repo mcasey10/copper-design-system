@@ -12,6 +12,7 @@ import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import { renderPage } from "@mcasey10/foundry/site/shell.mjs";
 import { ARTICLE_CSS, articleHtml } from "@mcasey10/foundry/site/render/article";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
+import { DEEP_DIVE_LINKS } from "./deep-dives";
 
 /** The version's line, from the changelog: released with its date, or not yet (its heading says "Unreleased"). */
 function status(ctx: SiteContext): string {
@@ -103,6 +104,8 @@ function article(ctx: SiteContext): ArticlePage {
               { label: "The repository", url: REPOSITORY_URL, note: "Every source file, the checks, and the changelog." },
             ],
           },
+          { kind: "paragraph", text: "Four components up close, each running live beside the notes on why it is the way it is:" },
+          { kind: "links", links: DEEP_DIVE_LINKS },
         ],
       },
     ],

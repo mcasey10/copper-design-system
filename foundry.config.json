@@ -166,7 +166,11 @@
     "storybook": { "target": "angular", "path": "storybook/" },
     "copy": [{ "from": "ai", "to": "ai" }],
     "llmsTxt": "llms.txt",
-    "check": { "pages": ["", "tokens/", "install/", "ai-tools/", "how-its-built/"], "phoneWidth": 375 },
+    "check": {
+      "pages": ["", "tokens/", "install/", "ai-tools/", "how-its-built/",
+                "deep-dives/fund-row/", "deep-dives/summary-banner/", "deep-dives/scenario-card/", "deep-dives/account-group/"],
+      "phoneWidth": 375
+    },
     "family": {
       "label": "Foundry and the design systems built with it",
       "sites": [
@@ -183,7 +187,8 @@
     "website": "COPPER_SITE_URL",
     "repository": "REPOSITORY_URL",
     "raw": "RAW_URL",
-    "pages": ["STORYBOOK_URL", "TOKENS_URL", "INSTALL_URL", "AI_PAGE_URL", "AI_FILES_URL", "LLMS_TXT_URL", "BUILT_URL"]
+    "pages": ["STORYBOOK_URL", "TOKENS_URL", "INSTALL_URL", "AI_PAGE_URL", "AI_FILES_URL", "LLMS_TXT_URL", "BUILT_URL",
+              "FUND_ROW_URL", "SUMMARY_BANNER_URL", "SCENARIO_CARD_URL", "ACCOUNT_GROUP_URL"]
   },
   "ai": {
     "out": "ai",

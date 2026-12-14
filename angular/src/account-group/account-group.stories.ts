@@ -102,6 +102,31 @@ export const ReadOnly: Story = {
   }),
 };
 
+/**
+ * The Figma library's example: the traditional IRA selected, on a sale page (no chevron, closed), with its remaining RMD
+ * in the badge. Its band shows every part the documentation's notes point at: the radio, the masked number, the badge,
+ * the mix and the balance.
+ */
+export const TraditionalIraSelected: Story = {
+  name: "Traditional IRA, selected",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    template:
+      `<div role="radiogroup" aria-label="Accounts">` +
+      group("traditional IRA", `[showChevron]="false" selected="true" expanded="false"`) +
+      `</div>`,
+  }),
+  // Selected and closed, no chevron, the badge's words shown; the radio named for the account.
+  play: async ({ canvas, canvasElement }) => {
+    const ira = account("traditional IRA");
+    await expect(canvas.getByRole("radio", { name: new RegExp(`^${ira.accountName},`) })).toBeChecked();
+    await expect(canvas.queryByRole("button", { name: `${ACCOUNT_WORDS.fundsIn} ${ira.accountName}` })).toBeNull();
+    await expect((canvasElement.querySelector(".cu-account-group__funds") as HTMLElement).hidden).toBe(true);
+    await expect(canvasElement.querySelector("cu-badge")?.textContent?.trim()).toBe(ira.badge);
+  },
+};
+
 /** The sample sale's rows (as the Fund row's stories): the growth fund automated, the bond fund active, the international fund inactive. */
 const EVERY_MODE = [
   { mode: "automated", row: fundRow("growth", "automated"), details: "Sells the short-term lot with the lowest gain to keep this year's tax low." },

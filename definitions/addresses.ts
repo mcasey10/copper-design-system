@@ -25,6 +25,15 @@ export const AI_FILES_URL = `${COPPER_SITE_URL}ai/`;
 export const LLMS_TXT_URL = `${COPPER_SITE_URL}llms.txt`;
 /** How Copper is built: its sources, its two builds, and one component through its files. */
 export const BUILT_URL = `${COPPER_SITE_URL}how-its-built/`;
+// Four components up close: each live from Storybook beside its notes. Not in the menu.
+/** Fund row, up close. */
+export const FUND_ROW_URL = `${COPPER_SITE_URL}deep-dives/fund-row/`;
+/** Summary banner, up close. */
+export const SUMMARY_BANNER_URL = `${COPPER_SITE_URL}deep-dives/summary-banner/`;
+/** Scenario card, up close. */
+export const SCENARIO_CARD_URL = `${COPPER_SITE_URL}deep-dives/scenario-card/`;
+/** Account group, up close. */
+export const ACCOUNT_GROUP_URL = `${COPPER_SITE_URL}deep-dives/account-group/`;
 
 // Releases: the files each GitHub Release attaches.
 export const RELEASES_URL = `${REPOSITORY_URL}/releases`;
