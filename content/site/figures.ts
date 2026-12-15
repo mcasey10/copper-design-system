@@ -4,7 +4,8 @@
 // the product team by an accent outline, Foundry by a light tint under a heavier outline. In Build 1, each build is
 // outlined as Foundry's overview outlines it: dashed for Foundry's own command, dotted for another program on Foundry's
 // setup or machinery, solid for another program run by Copper's own script; dashed means nothing else. Something still
-// to come is a muted fill with no outline. Every mark is also labeled, so a role never rests on its line alone. Four
+// to come is a muted fill with no outline. Text on a tinted fill (Foundry's and the muted one) is in the ink color:
+// muted text can't keep 4.5:1 on a tint in Reference. Every mark is also labeled, so a role never rests on its line alone. Four
 // drawings, each with its text alternative: Copper's two builds; Build 1 in detail;
 // Build 2 in detail; and the Fund row's eight files, numbered in the page's order.
 
@@ -79,10 +80,13 @@ function box(x: number, y: number, w: number, h: number, title: string, rows: st
   );
 }
 
+/** The class of a box's lines: muted, or ink on a tinted fill (muted text fails 4.5:1 on a tint in Reference). */
+const rowClass = (kind: Kind) => (kind === "foundry" || kind === "coming" ? "ink" : "muted");
+
 /** A box with its title and lines centered. */
 function centered(x: number, y: number, w: number, h: number, title: string, rows: string[], kind: Kind = "panel") {
   const top = rows.length ? y + 24 : y + h / 2 + 5;
-  return outline(kind, x, y, w, h) + text(x + w / 2, top, title, { size: 14, weight: 600 }) + lines(x + w / 2, y + 44, rows, 18, { cls: "muted", size: 12 });
+  return outline(kind, x, y, w, h) + text(x + w / 2, top, title, { size: 14, weight: 600 }) + lines(x + w / 2, y + 44, rows, 18, { cls: rowClass(kind), size: 12 });
 }
 
 type KeyMark = Role | Kind;
@@ -122,7 +126,7 @@ export function twoBuildsDrawing(): string {
     box(0, 228, 560, 118, "Seven builds, each with its checks", ["The Figma library (bundled, then run in Figma), Storybook,", "the token CSS, the files for AI tools, the copper MCP server,", "this website and the copper-angular package.", "They run again in CI on every pull request, apart from the run in Figma."]),
     outline("foundry", 580, 228, 180, 118),
     lines(670, 262, ["Foundry,", "at a tagged version"], 18, { size: 13, weight: 600 }),
-    lines(670, 302, ["the commands, checks", "and machinery they use"], 17, { cls: "muted", size: 12 }),
+    lines(670, 302, ["the commands, checks", "and machinery they use"], 17, { cls: rowClass("foundry"), size: 12 }),
     arrow(id, C, 346, C, 378),
     centered(30, 382, 500, 62, "Review, before anything is merged", ["People review the Figma library and Storybook, and compare them"]),
     arrow(id, C, 444, C, 476),

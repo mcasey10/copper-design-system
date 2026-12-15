@@ -31,7 +31,7 @@ function article(ctx: SiteContext): ArticlePage {
     title: "Copper",
     lead:
       "A design system for investment account screens, in two color themes: design tokens, a Figma library, the same " +
-      "components in Angular, and files and an MCP server for AI tools, all from one set of definitions.",
+      "components in Angular, and files and an MCP server for AI tools, from one set of definitions.",
     sections: [
       {
         id: "what-copper-is",

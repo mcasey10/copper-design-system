@@ -6,8 +6,9 @@
 // story's column (Fund row, Summary banner) take the full width at every width, their notes below. The article format
 // has no frame block, so the page writes a placeholder paragraph and puts the live block in its place (exactly once, or the build stops).
 // The framed story follows the page's color theme through Storybook's globals (the story's address names the theme);
-// without JavaScript it shows the default theme, Patina. Not in the menu: linked from Home and How Copper is built. Page
-// modules (@mcasey10/foundry/site/types.ts), listed in pages.ts.
+// without JavaScript it shows the default theme, Patina. In the menu, the four are the second group, Up close
+// (foundry.config.json's site.nav, its item ids the pages' folder names); Home and How Copper is built link to them too.
+// Page modules (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import {
   ACCOUNT_GROUP_URL, BUILT_URL, COPPER_SITE_URL, FUND_ROW_URL, REPOSITORY_URL, SCENARIO_CARD_URL, STORYBOOK_URL, SUMMARY_BANNER_URL,
@@ -234,26 +235,25 @@ function deepDivePage(d: DeepDive, ctx: SiteContext): string {
   const main = articleHtml(article(d), { base });
   const placeholder = `<p>${LIVE}</p>`;
   if (main.split(placeholder).length !== 2) throw new Error(`deep dives: ${d.title}: the live block's placeholder isn't there exactly once`);
-  const html = renderPage({
+  return renderPage({
     title: `${d.title}, up close: Copper`,
     description: `${d.title}, up close: ${doc.description}`,
     base,
-    current: "built",
+    current: menuId(d),
     main: main.replace(placeholder, liveBlock(d, base, defaultMode)),
     css: cssRules(ARTICLE_CSS, DEEP_DIVE_CSS),
     script: followTheme(names, defaultMode),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });
-  // Not a page of the menu: its group (Copper) stays marked, and no menu item is marked as this page.
-  const marked = ' aria-current="page"';
-  if (html.split(marked).length !== 2) throw new Error(`deep dives: ${d.title}: expected one menu item marked as the page`);
-  return html.replace(marked, "");
 }
 
-/** The page modules, in DEEP_DIVES's order. `id` is the menu item they sit under (How Copper is built). */
+/** A deep dive's menu item id in the Up close group: its folder's name (deep-dives/<id>/). */
+const menuId = (d: DeepDive) => d.url.slice(COPPER_SITE_URL.length).split("/")[1];
+
+/** The page modules, in DEEP_DIVES's order. `id` is the page's item in the menu's Up close group. */
 export const deepDivePages: PageModule[] = DEEP_DIVES.map((d) => ({
-  id: "built",
+  id: menuId(d),
   out: `${d.url.slice(COPPER_SITE_URL.length)}index.html`,
   build: (ctx: SiteContext) => deepDivePage(d, ctx),
 }));

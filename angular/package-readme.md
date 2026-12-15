@@ -2,7 +2,7 @@
 
 Copper's components in Angular. Copper is a design system for investment account screens, in two color themes:
 design tokens, a Figma library, the same components in Angular (the copper-angular package), and files and an MCP
-server for AI tools, all from one set of definitions.
+server for AI tools, from one set of definitions.
 
 It needs Angular 22, version 22.2.5 or later (`@angular/core` and `@angular/common`): the version it was built and
 tested with.

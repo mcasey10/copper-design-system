@@ -25,7 +25,7 @@ export const AI_FILES_URL = `${COPPER_SITE_URL}ai/`;
 export const LLMS_TXT_URL = `${COPPER_SITE_URL}llms.txt`;
 /** How Copper is built: its sources, its two builds, and one component through its files. */
 export const BUILT_URL = `${COPPER_SITE_URL}how-its-built/`;
-// Four components up close: each live from Storybook beside its notes. Not in the menu.
+// Four components up close: each live from Storybook beside its notes. The menu's Up close group.
 /** Fund row, up close. */
 export const FUND_ROW_URL = `${COPPER_SITE_URL}deep-dives/fund-row/`;
 /** Summary banner, up close. */

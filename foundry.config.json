@@ -159,6 +159,16 @@
           { "id": "ai-tools", "label": "AI tools", "path": "ai-tools/" },
           { "id": "built", "label": "How Copper is built", "path": "how-its-built/" }
         ]
+      },
+      {
+        "id": "up-close",
+        "label": "Up close",
+        "items": [
+          { "id": "fund-row", "label": "Fund row", "path": "deep-dives/fund-row/" },
+          { "id": "summary-banner", "label": "Summary banner", "path": "deep-dives/summary-banner/" },
+          { "id": "scenario-card", "label": "Scenario card", "path": "deep-dives/scenario-card/" },
+          { "id": "account-group", "label": "Account group", "path": "deep-dives/account-group/" }
+        ]
       }
     ],
     "pages": "content/site/pages.ts",

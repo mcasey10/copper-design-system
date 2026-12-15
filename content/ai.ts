@@ -95,10 +95,10 @@ const content: AiContent = {
   index: ({ version, files, tools, packageName: PACKAGE }) => ({
     description:
       "A design system for investment account screens, in two color themes: design tokens, a Figma library, the same " +
-      "components in Angular, and files and an MCP server for AI tools, all from one set of definitions.",
+      "components in Angular, and files and an MCP server for AI tools, from one set of definitions.",
     summary:
       "Copper is a design system for investment account screens, in two color themes: design tokens, a Figma library, the " +
-      "same components in Angular (the copper-angular package), and files and an MCP server for AI tools, all from one set " +
+      "same components in Angular (the copper-angular package), and files and an MCP server for AI tools, from one set " +
       "of definitions.",
     links: {
       website: COPPER_SITE_URL,
