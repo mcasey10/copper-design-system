@@ -28,8 +28,9 @@ by `npm run site` from `content/site/` and `definitions/setup.ts`; nothing is pu
 This is the full check set, in the order CI runs it on every push. Every check must pass.
 
 You need Node 24.22.2, the version CI uses (the root checks alone also run on Node 22.18 or later), and read access
-to Foundry's repository over SSH: `npm ci` fetches Foundry from `git@github.com`, so your GitHub account needs an SSH
-key. `ssh -T git@github.com` checks it: it answers with your GitHub user name.
+to Foundry's repository on GitHub. `npm ci` fetches Foundry with git: over HTTPS with git's saved GitHub sign-in, or
+else over SSH with your key. If neither can read it, `npm ci` stops with "Permission denied (publickey)". Either one
+fixes it: sign git in to GitHub, or add an SSH key to your GitHub account.
 
 ```bash
 npm ci
