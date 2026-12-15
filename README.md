@@ -28,7 +28,8 @@ by `npm run site` from `content/site/` and `definitions/setup.ts`; nothing is pu
 This is the full check set, in the order CI runs it on every push. Every check must pass.
 
 You need Node 24.22.2, the version CI uses (the root checks alone also run on Node 22.18 or later), and read access
-to Foundry's repository.
+to Foundry's repository over SSH: `npm ci` fetches Foundry from `git@github.com`, so your GitHub account needs an SSH
+key. `ssh -T git@github.com` checks it: it answers with your GitHub user name.
 
 ```bash
 npm ci
@@ -58,7 +59,7 @@ npm run build              # writes dist/code.js, the plugin Figma runs
 
 An application that uses copper-angular needs only what Angular 22 itself needs: Node 22.22.3 or later, or 24.15 or
 later. Building and checking the Angular components here needs Node 24.22.2, the version CI uses, and Chrome for the
-last three checks:
+last three checks, installed in its usual place or named by the `CHROME_PATH` environment variable:
 
 ```bash
 cd angular

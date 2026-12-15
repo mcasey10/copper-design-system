@@ -21,10 +21,11 @@ yet).
 
 ## The stylesheets
 
-List `fonts.css` and `styles.css` in the application's global styles (`angular.json`):
+List `fonts.css` and `styles.css` in the application's global styles (`angular.json`), before the application's own
+`src/styles.css`:
 
 ```json
-"styles": ["node_modules/copper-angular/fonts.css", "node_modules/copper-angular/styles.css"]
+"styles": ["node_modules/copper-angular/fonts.css", "node_modules/copper-angular/styles.css", "src/styles.css"]
 ```
 
 - `styles.css` holds the tokens (`--cu-…` custom properties) and the text style classes (`.cu-text-…`).

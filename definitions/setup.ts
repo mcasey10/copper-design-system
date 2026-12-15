@@ -43,6 +43,7 @@ export const installPackage = (version: string): SetupBlock => {
         what: "An Angular 22 application, version 22.2.5 or later: the version Copper was built and tested with",
         check: "npm ls @angular/core",
         expect: "`@angular/core@22.2.5` or a later 22.x",
+        get: "make one with Angular's command line, `npx @angular/cli@22 new`, or move an older one to 22 with `ng update`.",
       },
     ],
     steps: [
@@ -58,9 +59,12 @@ export const installPackage = (version: string): SetupBlock => {
         {
           text:
             "Open `angular.json` in your editor and list Copper's two stylesheets in the application's global styles " +
-            "(its build options' `styles`), then save:",
+            "(its build options' `styles`), before the application's own `src/styles.css`, then save:",
         },
-        { command: '"styles": ["node_modules/copper-angular/fonts.css", "node_modules/copper-angular/styles.css"]' },
+        {
+          command:
+            '"styles": ["node_modules/copper-angular/fonts.css", "node_modules/copper-angular/styles.css", "src/styles.css"]',
+        },
         {
           text:
             "`styles.css` holds the tokens (`--cu-…` custom properties) and the text style classes (`.cu-text-…`); " +
@@ -79,7 +83,11 @@ export const installPackage = (version: string): SetupBlock => {
             '  selector: "app-sale",\n  imports: [Button],\n  template: `<cu-button kind="primary" label="Review order" (press)="review()" />`,\n' +
             "})\nexport class Sale {\n  review() {}\n}",
         },
-        { text: "Then run `npm start` and open the address it prints." },
+        {
+          text:
+            "To see it, import `Sale` in the root component (`src/app/app.ts`), add it to that component's imports, and put " +
+            "`<app-sale />` in its template (`src/app/app.html`). Then run `npm start` and open the address it prints.",
+        },
       ],
       [
         {

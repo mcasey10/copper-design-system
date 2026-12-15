@@ -118,7 +118,8 @@ const content: AiContent = {
       setup: INSTALL_URL,
       styles: [`node_modules/${PACKAGE}/fonts.css`, `node_modules/${PACKAGE}/styles.css`],
       stylesNote:
-        "List fonts.css and styles.css in the application's global styles (angular.json): styles.css holds the tokens (--cu-… custom properties) " +
+        "List fonts.css and styles.css in the application's global styles (angular.json), before the application's own " +
+        "src/styles.css: styles.css holds the tokens (--cu-… custom properties) " +
         "and the text style classes (.cu-text-…), and fonts.css loads Inter. Each component brings its own CSS.",
       components: `import { Button, FundRow } from "${PACKAGE}";`,
       componentsNote: "Each component is a standalone Angular component: import its class into the component that uses it.",
