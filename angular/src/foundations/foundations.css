@@ -1,0 +1,142 @@
+/* The Foundations pages' layout (foundations.ts), in the form of Sterling's. Tokens only. */
+
+.cu-docs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-24);
+  max-width: calc(var(--cu-size-40) * 28);
+  color: var(--cu-color-text-primary);
+}
+
+.cu-docs section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-12);
+}
+
+.cu-docs h1,
+.cu-docs h2,
+.cu-docs h3,
+.cu-docs p {
+  margin: 0;
+}
+
+.cu-docs h3 {
+  margin-bottom: var(--cu-space-8);
+}
+
+.cu-docs p,
+.cu-docs .cu-docs-note {
+  color: var(--cu-color-text-muted);
+}
+
+/* Wide tables scroll inside their region, which a keyboard user can focus and scroll. */
+.cu-docs-scroll {
+  overflow-x: auto;
+}
+
+.cu-docs table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cu-docs th,
+.cu-docs td {
+  padding: var(--cu-space-8) var(--cu-space-12);
+  border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.cu-docs thead th {
+  color: var(--cu-color-text-muted);
+  border-bottom-color: var(--cu-color-border-strong);
+}
+
+.cu-docs tbody th {
+  font-weight: inherit;
+}
+
+.cu-docs td.cu-docs-number {
+  text-align: right;
+}
+
+.cu-docs code {
+  white-space: nowrap;
+}
+
+.cu-docs-swatch {
+  display: inline-block;
+  width: var(--cu-size-40);
+  height: var(--cu-size-24);
+  border: var(--cu-stroke-1) solid var(--cu-color-border-strong);
+  border-radius: var(--cu-radius-sm);
+  vertical-align: middle;
+}
+
+.cu-docs-ramp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cu-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cu-docs-ramp li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-2);
+}
+
+/* The previews: a bar as long as a space or size, a line as thick as a stroke, a box with a radius's corners. */
+.cu-docs-bar {
+  display: inline-block;
+  height: var(--cu-size-12);
+  background: var(--cu-color-accent-default);
+  vertical-align: middle;
+}
+
+.cu-docs-line {
+  display: inline-block;
+  width: var(--cu-size-64);
+  background: var(--cu-color-accent-default);
+  vertical-align: middle;
+}
+
+.cu-docs-box {
+  display: inline-block;
+  width: var(--cu-size-40);
+  height: var(--cu-size-24);
+  border: var(--cu-stroke-1) solid var(--cu-color-accent-default);
+  background: var(--cu-color-surface-selected);
+  vertical-align: middle;
+}
+
+/* A live sample sized by the Density tokens, so it follows the Density toolbar. */
+.cu-docs-sample {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cu-space-12);
+}
+
+.cu-docs-sample-row {
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-24);
+  height: var(--cu-row-height);
+  padding: 0 var(--cu-row-padding-x);
+  border: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  background: var(--cu-color-surface-raised);
+}
+
+.cu-docs-sample-control {
+  display: inline-flex;
+  align-items: center;
+  height: var(--cu-control-height);
+  padding: 0 var(--cu-control-padding-x);
+  border: var(--cu-stroke-1) solid var(--cu-color-border-strong);
+  border-radius: var(--cu-radius-sm);
+  background: var(--cu-color-surface-raised);
+}
