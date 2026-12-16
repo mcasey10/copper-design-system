@@ -4,10 +4,11 @@
 // the product team by an accent outline, Foundry by a light tint under a heavier outline. In Build 1, each build is
 // outlined as Foundry's overview outlines it: dashed for Foundry's own command, dotted for another program on Foundry's
 // setup or machinery, solid for another program run by Copper's own script; dashed means nothing else. Something still
-// to come is a muted fill with no outline. Text on a tinted fill (Foundry's and the muted one) is in the ink color:
-// muted text can't keep 4.5:1 on a tint in Reference. Every mark is also labeled, so a role never rests on its line alone. Four
-// drawings, each with its text alternative: Copper's two builds; Build 1 in detail;
-// Build 2 in detail; and the Fund row's eight files, numbered in the page's order.
+// to come is a muted fill with no outline. Text on a tinted fill (Foundry's, the muted one and the highlighted one) is in the ink color:
+// muted text can't keep 4.5:1 on a tint in Reference. Every mark is also labeled, so a role never rests on its line alone. Five
+// drawings, each with its text alternative: Copper's two builds; the two builds side by side, in the layout of
+// Sterling's (Start here's); Build 1 in detail; Build 2 in detail; and the Fund row's eight files, numbered in the
+// page's order.
 
 import type { CopperCounts } from "./counts";
 
@@ -69,19 +70,19 @@ function outline(kind: Kind, x: number, y: number, w: number, h: number): string
   return `<rect class="${kind}" ${r}/>`;
 }
 
-/** A box: its title in bold, then its lines in muted text, left-aligned; with a role's bar at its left edge if given. */
+/** The class of a box's lines: muted, or ink on a tinted fill (muted text fails 4.5:1 on a tint in Reference). */
+const rowClass = (kind: Kind) => (kind === "foundry" || kind === "coming" || kind === "accent-subtle" ? "ink" : "muted");
+
+/** A box: its title in bold, then its lines (muted, or ink on a tint), left-aligned; with a role's bar at its left edge if given. */
 function box(x: number, y: number, w: number, h: number, title: string, rows: string[], kind: Kind = "panel", role?: Role) {
   const left = role ? x + 24 : x + 14;
   return (
     outline(kind, x, y, w, h) +
     (role ? roleBar(role, x + 10, y + 10, h - 20) : "") +
     text(left, y + 24, title, { size: 14, weight: 600, anchor: "start" }) +
-    lines(left, y + 44, rows, 18, { cls: "muted", size: 12, anchor: "start" })
+    lines(left, y + 44, rows, 18, { cls: rowClass(kind), size: 12, anchor: "start" })
   );
 }
-
-/** The class of a box's lines: muted, or ink on a tinted fill (muted text fails 4.5:1 on a tint in Reference). */
-const rowClass = (kind: Kind) => (kind === "foundry" || kind === "coming" ? "ink" : "muted");
 
 /** A box with its title and lines centered. */
 function centered(x: number, y: number, w: number, h: number, title: string, rows: string[], kind: Kind = "panel") {
@@ -156,6 +157,97 @@ export const TWO_BUILDS_ALT =
   "the release to a box marked with the product team's " +
   "outline, an AI tool builds a product screen with the copper MCP server, the files for AI tools and copper-angular; " +
   "then an arrow to a box with a muted fill and no outline, Vantage, Copper's sample product, coming.";
+
+/** Copper's two builds as a figure, with its caption, on How Copper is built. */
+export const twoBuildsFigure = () => ({
+  kind: "figure" as const,
+  svg: twoBuildsDrawing(),
+  caption: "Copper's two builds: Build 1 makes and releases Copper; Build 2 builds a product with it. Vantage, Copper's sample product, is still to come.",
+  alt: TWO_BUILDS_ALT,
+});
+
+// 1b. Start here's two builds, side by side in the layout of Sterling's: building Copper on the left (the
+// specifications, then the three things that follow them and are checked against them), building with Copper on the
+// right (what the user brings, the AI tool, the screen, the review), and the review's gaps going back to Copper's
+// backlog and on to the next version of the specifications. Copper's boxes are highlighted, so their lines are in the
+// ink color; what the user brings carries the product team's mark; the build and its review are plain panels.
+
+export function sideBySideDrawing(): string {
+  const id = "cu-side-arrow";
+  const L = 20, LW = 360; // building Copper: the specifications and the backlog
+  const O = 68, OW = 312; // the three things that follow the specifications
+  const R = 460, RW = 440; // building with Copper
+  const UW = (RW - 24) / 3; // the three things the user brings
+  const H = 54; // a box with a title and one line
+  const top = 30; // the specifications and what the user brings
+  const out = [124, 188, 252]; // the tops of the three that follow the specifications
+  const AI = { y: 180, h: out[2] + H - 180 };
+  const screen = 338, review = 418; // the screen's and the review's tops; the backlog sits beside the review
+  const mid = (y: number) => y + H / 2;
+  const elbow = (d: string) => `<path class="line" d="${d}" marker-end="url(#${id})"/>`;
+  return [
+    `<svg viewBox="0 0 920 520" xmlns="http://www.w3.org/2000/svg">${marker(id)}`,
+    text(L, 16, "Building Copper", { size: 13, weight: 600, anchor: "start" }),
+    text(R, 16, "Building with Copper", { size: 13, weight: 600, anchor: "start" }),
+    // Building Copper.
+    box(L, top, LW, H, "Copper's specifications", ["tokens, definitions, docs and guidelines"], "accent-subtle"),
+    `<path class="line" d="M44 ${top + H} L44 ${mid(out[2])}"/>`,
+    text(56, 108, "each follows them and is checked against them", { cls: "muted", size: 12, anchor: "start" }),
+    ...out.map((y) => arrow(id, 44, mid(y), O - 4, mid(y))),
+    box(O, out[0], OW, H, "Figma library", ["variables, text styles, components"], "accent-subtle"),
+    box(O, out[1], OW, H, "copper-angular package", ["Angular components"], "accent-subtle"),
+    box(O, out[2], OW, H, "AI files and copper MCP server", ["guidance for AI tools"], "accent-subtle"),
+    box(L, review, LW, H, "Copper backlog: gaps and new needs", ["feeds the next version of the specifications"], "accent-subtle"),
+    elbow(`M${L} ${mid(review)} L6 ${mid(review)} L6 ${mid(top)} L${L - 4} ${mid(top)}`),
+    // Building with Copper.
+    ...(["Design mockup", "Request", "Sample data"] as const).map((title, i) =>
+      box(R + i * (UW + 12), top, UW, H, title, [["what it looks like", "what it does", "what it shows"][i]], "panel", "product")),
+    ...[0, 1, 2].map((i) => arrow(id, R + i * (UW + 12) + UW / 2, top + H, R + i * (UW + 12) + UW / 2, AI.y - 4)),
+    arrow(id, O + OW, mid(out[1]), R - 4, mid(out[1])),
+    arrow(id, O + OW, mid(out[2]), R - 4, mid(out[2])),
+    // The AI tool's box, its words in the middle of its height, as in Sterling's.
+    outline("panel", R, AI.y, RW, AI.h),
+    text(R + 14, AI.y + AI.h / 2 - 4, "AI coding tool", { size: 14, weight: 600, anchor: "start" }),
+    text(R + 14, AI.y + AI.h / 2 + 16, "builds the screen", { cls: "muted", size: 12, anchor: "start" }),
+    arrow(id, R + RW / 2, AI.y + AI.h, R + RW / 2, screen - 4),
+    box(R, screen, RW, H, "A product screen", ["the AI's draft"]),
+    arrow(id, R + RW / 2, screen + H, R + RW / 2, review - 4),
+    box(R, review, RW, H, "Review", ["checks, judgment, iteration"]),
+    arrow(id, R, mid(review), L + LW + 4, mid(review)),
+    text(420, mid(review) - 8, "gaps reported", { cls: "muted", size: 11 }),
+    // The key.
+    key(506, [["accent-subtle", "Copper"], ["product", "From the user"], ["panel", "The build and its review"]]),
+    `</svg>`,
+  ].join("");
+}
+
+export const SIDE_BY_SIDE_ALT =
+  "Diagram of two builds, side by side. On the left, building Copper: a highlighted box, Copper's specifications " +
+  "(tokens, definitions, docs and guidelines), with a line down to three highlighted boxes, labeled: each follows them " +
+  "and is checked against them. The three are the Figma library (variables, text styles, components), the " +
+  "copper-angular package (Angular components), and the AI files and copper MCP server (guidance for AI tools). On the " +
+  "right, building with Copper: three boxes marked with the product team's outline, from the user: a design mockup " +
+  "(what it looks like), a request (what it does) and sample data (what it shows). They go, with the package and the " +
+  "AI files and MCP server, to an AI coding tool, which builds the screen: a product screen, the AI's draft. A review " +
+  "of it (checks, judgment, iteration) reports gaps to Copper's backlog of gaps and new needs, which feeds the next " +
+  "version of the specifications. A key: highlighted, Copper; the product team's outline, from the user; a plain box, " +
+  "the build and its review.";
+
+/** Start here's figure: the two builds side by side, with Sterling's headline and its note on a team, in Copper's names. */
+export const sideBySideFigure = () => ({
+  kind: "figure" as const,
+  svg: sideBySideDrawing(),
+  caption:
+    "One build makes Copper. The other builds a screen with it, and what the review finds goes back into Copper. In a " +
+    "team, the people building with Copper refine the AI's draft and report gaps; the design system's owners decide " +
+    "what goes into the next version. Vantage, Copper's sample product, is still to come.",
+  alt: SIDE_BY_SIDE_ALT,
+});
+
+/** The figures read best at their drawn size or a little larger, never stretched to a wide window. */
+export const FIGURE_SIZE_CSS = `
+.article-figure__frame svg { max-width: 920px; margin: 0 auto; }
+`;
 
 // 2. Build 1 in detail: the specifications, then three columns. Design's: the Figma drawing code, the plugin bundled by
 // Copper's own build script with esbuild (solid), Build library run by a person in Figma with Foundry's machinery

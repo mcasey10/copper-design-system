@@ -1,6 +1,8 @@
-// Copper's home page (index.html): what Copper is, in the README's words, its components counted from the definitions,
-// its status from the changelog, then where to go by reader. An article page (@mcasey10/foundry/format/article.ts); a
-// page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
+// Copper's Start here (index.html), in the form of Sterling's: what Copper is, in the README's words, its components
+// counted from the definitions and its status from the changelog; then who Copper is for and where each should go (the
+// audience matrix below, drawn by Foundry's audienceTable), setup, and Copper's two builds side by side (in the layout
+// of Sterling's figure, figures.ts). An article page (@mcasey10/foundry/format/article.ts), with the two panels placed before its
+// last section; a page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -9,10 +11,15 @@ import {
   AI_PAGE_URL, BUILT_URL, FIGMA_LIBRARY_URL, FOUNDRY_SITE_URL, INSTALL_URL, LLMS_TXT_URL, REPOSITORY_URL, STORYBOOK_URL, TOKENS_URL,
 } from "../../definitions/addresses";
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
-import { renderPage } from "@mcasey10/foundry/site/shell.mjs";
+import type { Audience, Place } from "@mcasey10/foundry/format/audiences";
+import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
 import { ARTICLE_CSS, articleHtml } from "@mcasey10/foundry/site/render/article";
+import { AUDIENCE_CSS, audienceKey, audienceTable, type Matrix } from "@mcasey10/foundry/site/render/audiences";
+import { cssRules } from "@mcasey10/foundry/site/render/css";
+import { local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 import { DEEP_DIVE_LINKS } from "./deep-dives";
+import { FIGURE_SIZE_CSS, sideBySideFigure } from "./figures";
 
 /** The version's line, from the changelog: released with its date, or not yet (its heading says "Unreleased"). */
 function status(ctx: SiteContext): string {
@@ -25,6 +32,79 @@ function status(ctx: SiteContext): string {
         "Figma library are built from the repository."
     : `Version ${ctx.version}, released ${heading[1].trim()}.`;
 }
+
+/** How a reader gets something: the label beside each place, explained in the key under the table. */
+type How = "Browser" | "Read by URL" | "Install" | "Register once" | "Clone";
+
+/** What each "how" means, in a line: the key under the table, in this order. */
+const HOW: Record<How, string> = {
+  Browser: "Open it in a web browser.",
+  "Read by URL": "Give your AI tool the address.",
+  Install: "Install the package into an Angular application: see Install copper-angular.",
+  "Register once": "Register one file with your AI tool, once: see Set up the MCP server.",
+  Clone: "Clone the repository: its README says how to build each part.",
+};
+
+/** The hows that need nothing set up first; the rest need some setup, once. */
+const NO_SETUP: readonly How[] = ["Browser", "Read by URL"];
+
+/** A place with a single link. */
+const place = (label: string, url: string, note: string, how: How, or?: boolean): Place<How> => ({
+  links: [{ label, url }],
+  note,
+  how,
+  ...(or ? { or } : {}),
+});
+
+const components = (note: string) => place("Components", STORYBOOK_URL, note, "Browser");
+const tokens = (note: string) => place("Tokens", TOKENS_URL, note, "Browser");
+
+/** Who Copper is for, and where each should go: one row per reader, in the order of Sterling's rows (the evaluator
+ * first), each id the anchor the reader's section had. */
+const AUDIENCES: Audience<How>[] = [
+  {
+    id: "how-its-made",
+    role: "Evaluator",
+    why: "You want to know how it's made, and to see four components up close, each running live beside the notes on why it is the way it is.",
+    places: [
+      place("How Copper is built", BUILT_URL, "Copper's two builds, what each one makes, and one component followed through its files.", "Browser"),
+      place("Foundry's site", FOUNDRY_SITE_URL, "The method Copper is built with, and how a team keeps a design system with it. Not published yet.", "Browser"),
+      place("The repository", REPOSITORY_URL, "Every source file, the checks, and the changelog.", "Clone"),
+      ...DEEP_DIVE_LINKS.map((l) => place(l.label, l.url, l.note, "Browser")),
+    ],
+  },
+  {
+    id: "design",
+    role: "Product designer",
+    why: "You design screens.",
+    places: [
+      components("Every component running in the browser, with its Docs page: what it is for, when to use it and when not, and every variant, in both themes."),
+      tokens("Every color in both themes, every space, size and text style, and the contrast of every text and background pair."),
+      place("The Figma library", FIGMA_LIBRARY_URL, "Built in Figma by Copper's plugin, from the same definitions. Not on Figma Community yet: the plugin is in the repository.", "Clone"),
+    ],
+  },
+  {
+    id: "engineer",
+    role: "Angular developer",
+    why: "You build screens in Angular.",
+    places: [
+      place("Install copper-angular", INSTALL_URL, "The package in your Angular application: install it, add its two stylesheets, use a component.", "Install"),
+      components("Each component's inputs, outputs and stories, with the toolbar's theme and density."),
+      tokens("The custom property behind every token, and the class for every text style: the only styling that's public."),
+    ],
+  },
+  {
+    id: "ai",
+    role: "AI-assisted developer",
+    why: "You use an AI coding tool.",
+    places: [
+      place("Copper and AI tools", AI_PAGE_URL, "Set up the copper MCP server for your project, try a first prompt, and see the files AI tools read.", "Register once"),
+      place("llms.txt", LLMS_TXT_URL, "The plain-text entry point, for a tool that reads by URL.", "Read by URL", true),
+    ],
+  },
+];
+
+const MATRIX: Matrix = { audiences: AUDIENCES, how: HOW, noSetup: NO_SETUP };
 
 function article(ctx: SiteContext): ArticlePage {
   return {
@@ -51,75 +131,59 @@ function article(ctx: SiteContext): ArticlePage {
           { kind: "paragraph", text: status(ctx) },
         ],
       },
-      {
-        id: "design",
-        heading: "If you design screens",
-        blocks: [
-          {
-            kind: "links",
-            links: [
-              { label: "Components", url: STORYBOOK_URL, note: "Every component running in the browser, with its Docs page: what it is for, when to use it and when not, and every variant, in both themes." },
-              { label: "Tokens", url: TOKENS_URL, note: "Every color in both themes, every space, size and text style, and the contrast of every text and background pair." },
-              { label: "The Figma library", url: FIGMA_LIBRARY_URL, note: "Built in Figma by Copper's plugin, from the same definitions. Not on Figma Community yet: the plugin is in the repository." },
-            ],
-          },
-        ],
-      },
-      {
-        id: "engineer",
-        heading: "If you build screens in Angular",
-        blocks: [
-          {
-            kind: "links",
-            links: [
-              { label: "Install copper-angular", url: INSTALL_URL, note: "The package in your Angular application: install it, add its two stylesheets, use a component." },
-              { label: "Components", url: STORYBOOK_URL, note: "Each component's inputs, outputs and stories, with the toolbar's theme and density." },
-              { label: "Tokens", url: TOKENS_URL, note: "The custom property behind every token, and the class for every text style: the only styling that's public." },
-            ],
-          },
-        ],
-      },
-      {
-        id: "ai",
-        heading: "If you use an AI coding tool",
-        blocks: [
-          {
-            kind: "links",
-            links: [
-              { label: "Copper and AI tools", url: AI_PAGE_URL, note: "Set up the copper MCP server for your project, try a first prompt, and see the files AI tools read." },
-              { label: "llms.txt", url: LLMS_TXT_URL, note: "The plain-text entry point, for a tool that reads by URL." },
-            ],
-          },
-        ],
-      },
-      {
-        id: "how-its-made",
-        heading: "If you want to know how it's made",
-        blocks: [
-          {
-            kind: "links",
-            links: [
-              { label: "How Copper is built", url: BUILT_URL, note: "Copper's two builds, what each one makes, and one component followed through its files." },
-              { label: "Foundry's site", url: FOUNDRY_SITE_URL, note: "The method Copper is built with, and how a team keeps a design system with it. Not published yet." },
-              { label: "The repository", url: REPOSITORY_URL, note: "Every source file, the checks, and the changelog." },
-            ],
-          },
-          { kind: "paragraph", text: "Four components up close, each running live beside the notes on why it is the way it is:" },
-          { kind: "links", links: DEEP_DIVE_LINKS },
-        ],
-      },
+      { id: "two-builds", heading: "Two builds", blocks: [sideBySideFigure()] },
     ],
   };
 }
 
+/** Who Copper is for (the table and its key), then setup: the panels that come before Two builds. */
+function panels(base: string): string {
+  const link = (url: string, label: string) => `<a href="${esc(local(url, base))}">${esc(label)}</a>`;
+  return `<section class="panel" aria-labelledby="start-title">
+  <h2 id="start-title">Start with your role</h2>
+  <p>Find the row that matches what you want to do with Copper, then follow its links.</p>
+  ${audienceTable(MATRIX, base)}
+  ${audienceKey(MATRIX)}
+</section>
+
+<section class="panel" aria-labelledby="set-up-title">
+  <h2 id="set-up-title">Set up</h2>
+  <ul class="setups">
+    <li>${link(INSTALL_URL, "Install copper-angular")}: add the components to an Angular application</li>
+    <li>${link(`${AI_PAGE_URL}#set-up`, "Set up the MCP server")}: connect Copper to your AI tool</li>
+  </ul>
+</section>
+`;
+}
+
+/** The article with the panels placed before its last section, Two builds. */
+function startHere(ctx: SiteContext, base: string): string {
+  const html = articleHtml(article(ctx), { base });
+  const last = `<section class="article-section" id="two-builds"`;
+  const parts = html.split(last);
+  if (parts.length !== 2) throw new Error(`home: the article has ${parts.length - 1} Two builds sections, not one`);
+  return `${parts[0]}${panels(base)}\n${last}${parts[1]}`;
+}
+
+/** The panels sit inside the article: its list rules give way to the table's and Set up's own. A "setup needed"
+ * label has a tinted fill, so its words are in the full text color. */
+const PANEL_CSS = `
+.article .places { margin: 0; padding: 0; max-width: none; }
+.article .place { margin: 0; }
+.article .setups { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: none; }
+.article .setups li { margin: 0; }
+.how--setup { color: role(text); }
+`;
+
 function homePage(ctx: SiteContext): string {
+  const base = "";
   return renderPage({
     title: "Copper",
     description: "Copper, a design system for investment account screens, in two color themes, from one set of definitions.",
-    base: "",
+    base,
     current: "home",
-    main: articleHtml(article(ctx), { base: "" }),
-    css: ARTICLE_CSS,
+    main: startHere(ctx, base),
+    css: cssRules(ARTICLE_CSS, AUDIENCE_CSS.hidden, AUDIENCE_CSS.table, PANEL_CSS, AUDIENCE_CSS.narrow, FIGURE_SIZE_CSS),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });

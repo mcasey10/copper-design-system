@@ -12,7 +12,7 @@ import install from "./install";
 const list: PageList = {
   pages: [home, install, aiTools, howItsBuilt, ...deepDivePages],
   done:
-    "Wrote site/index.html (Home), site/install/ (Install copper-angular), site/ai-tools/ (Copper and AI tools), " +
+    "Wrote site/index.html (Start here), site/install/ (Install copper-angular), site/ai-tools/ (Copper and AI tools), " +
     "site/how-its-built/ (How Copper is built) and site/deep-dives/ (four components up close).",
   footer: {
     repository: "Source on GitHub",

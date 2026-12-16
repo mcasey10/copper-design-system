@@ -20,7 +20,7 @@ in step with `definitions/components.ts`. In Figma, a component's documentation 
 Design mode's properties panel.
 [docs/themes.md](docs/themes.md) describes each theme. The files for AI tools are in `ai/`, generated from the
 same definitions by `npm run export:ai`, and `copper`, the MCP server built from them, is in `mcp/`
-([mcp/README.md](mcp/README.md)). The website (Home, Install, AI tools, How Copper is built, the token reference and Storybook) is built
+([mcp/README.md](mcp/README.md)). The website (Start here, Install, the token reference, Storybook, How Copper is built, and Set up for AI tools) is built
 by `npm run site` from `content/site/` and `definitions/setup.ts`; nothing is published yet.
 
 ## Run the checks

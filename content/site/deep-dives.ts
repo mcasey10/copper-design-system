@@ -6,8 +6,8 @@
 // story's column (Fund row, Summary banner) take the full width at every width, their notes below. The article format
 // has no frame block, so the page writes a placeholder paragraph and puts the live block in its place (exactly once, or the build stops).
 // The framed story follows the page's color theme through Storybook's globals (the story's address names the theme);
-// without JavaScript it shows the default theme, Patina. In the menu, the four are the second group, Up close
-// (foundry.config.json's site.nav, its item ids the pages' folder names); Home and How Copper is built link to them too.
+// without JavaScript it shows the default theme, Patina. In the menu, the four are the third group, Up close
+// (foundry.config.json's site.nav, its item ids the pages' folder names); Start here and How Copper is built link to them too.
 // Page modules (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import {
@@ -258,5 +258,5 @@ export const deepDivePages: PageModule[] = DEEP_DIVES.map((d) => ({
   build: (ctx: SiteContext) => deepDivePage(d, ctx),
 }));
 
-/** The four pages' links, for Home and How Copper is built: each with its component's one-sentence description. */
+/** The four pages' links, for Start here and How Copper is built: each with its component's one-sentence description. */
 export const DEEP_DIVE_LINKS = DEEP_DIVES.map((d) => ({ label: `${d.title}, up close`, url: d.url, note: COMPONENT_DOCS[d.name].description }));

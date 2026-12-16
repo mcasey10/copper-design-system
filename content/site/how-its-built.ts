@@ -17,7 +17,7 @@ import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 import { copperCounts, type CopperCounts } from "./counts";
 import { DEEP_DIVE_LINKS } from "./deep-dives";
 import {
-  BUILD_TWO_ALT, FUND_ROW_FILES_ALT, TWO_BUILDS_ALT, buildOneAlt, buildOneDrawing, buildTwoDrawing, fundRowFilesDrawing, twoBuildsDrawing,
+  BUILD_TWO_ALT, FIGURE_SIZE_CSS, FUND_ROW_FILES_ALT, buildOneAlt, buildOneDrawing, buildTwoDrawing, fundRowFilesDrawing, twoBuildsFigure,
 } from "./figures";
 import {
   FUND_ROW, aiExcerpt, angularExcerpt, contractExcerpt, cssExcerpt, definitionExcerpt, docsExcerpt, excerptProblems, pluginExcerpt,
@@ -116,7 +116,7 @@ function article(ctx: SiteContext): ArticlePage {
               "with the release: an AI tool uses the copper MCP server, the files for AI tools and the copper-angular " +
               "package to build a product screen.",
           },
-          { kind: "figure", svg: twoBuildsDrawing(), caption: "Copper's two builds: Build 1 makes and releases Copper; Build 2 builds a product with it. Vantage, Copper's sample product, is still to come.", alt: TWO_BUILDS_ALT },
+          twoBuildsFigure(),
         ],
       },
       {
@@ -279,6 +279,11 @@ function article(ctx: SiteContext): ArticlePage {
   };
 }
 
+/** An excerpt's caption is in muted text, but the file name in it sits on code's tinted fill: in the full text color. */
+const EXCERPT_TINT_CSS = `
+.excerpt figcaption code { color: role(text); }
+`;
+
 function howItsBuiltPage(ctx: SiteContext): string {
   const base = "../";
   return renderPage({
@@ -287,16 +292,11 @@ function howItsBuiltPage(ctx: SiteContext): string {
     base,
     current: "built",
     main: articleHtml(article(ctx), { base }),
-    css: cssRules(ARTICLE_CSS, EXCERPT_CSS, BUILT_CSS),
+    css: cssRules(ARTICLE_CSS, EXCERPT_CSS, EXCERPT_TINT_CSS, FIGURE_SIZE_CSS),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });
 }
-
-/** The figures read best at their drawn size or a little larger, never stretched to a wide window. */
-const BUILT_CSS = `
-.article-figure__frame svg { max-width: 920px; margin: 0 auto; }
-`;
 
 const page: PageModule = {
   id: "built",

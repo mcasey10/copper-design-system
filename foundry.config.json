@@ -88,7 +88,7 @@
     "guidance": "sections"
   },
   "roles": {
-    "surface": "color/surface/page", "panel": "color/surface/page", "card": "color/surface/raised", "accentSubtle": "color/surface/selected",
+    "surface": "color/surface/page", "panel": "color/surface/raised", "card": "color/surface/raised", "accentSubtle": "color/surface/selected",
     "border": "color/border/default", "borderStrong": "color/border/strong",
     "text": "color/text/primary", "textMuted": "color/text/muted", "accent": "color/text/link", "onAccent": "color/text/on-solid", "focus": "color/focus/ring",
     "positive": "color/status/success-icon", "positiveBorder": "color/status/success-icon",
@@ -100,7 +100,8 @@
     "textDisplay": "typography/Display", "textTitle": "typography/Title", "textHeading": "typography/Heading",
     "textBody": "typography/Body", "textBodyStrong": "typography/Body-strong", "textLabel": "typography/Label",
     "textCaption": "typography/Caption",
-    "raised": "color/surface/raised", "hover": "color/surface/raised"
+    "raised": "color/surface/raised", "hover": "color/surface/hover",
+    "hairline": "size/stroke/1"
   },
   "targets": {
     "angular": {
@@ -152,12 +153,18 @@
         "id": "copper",
         "label": "Copper",
         "items": [
-          { "id": "home", "label": "Home", "path": "" },
-          { "id": "storybook", "label": "Components", "path": "storybook/" },
-          { "id": "tokens", "label": "Tokens", "path": "tokens/" },
+          { "id": "home", "label": "Start here", "path": "" },
           { "id": "install", "label": "Install", "path": "install/" },
-          { "id": "ai-tools", "label": "AI tools", "path": "ai-tools/" },
+          { "id": "tokens", "label": "Tokens", "path": "tokens/" },
+          { "id": "storybook", "label": "Storybook", "path": "storybook/" },
           { "id": "built", "label": "How Copper is built", "path": "how-its-built/" }
+        ]
+      },
+      {
+        "id": "build-with-ai",
+        "label": "Build with AI",
+        "items": [
+          { "id": "ai-tools", "label": "Set up", "path": "ai-tools/" }
         ]
       },
       {
