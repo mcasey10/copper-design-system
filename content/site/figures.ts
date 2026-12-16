@@ -5,11 +5,14 @@
 // outlined as Foundry's overview outlines it: dashed for Foundry's own command, dotted for another program on Foundry's
 // setup or machinery, solid for another program run by Copper's own script; dashed means nothing else. Something still
 // to come is a muted fill with no outline. Text on a tinted fill (Foundry's, the muted one and the highlighted one) is in the ink color:
-// muted text can't keep 4.5:1 on a tint in Reference. Every mark is also labeled, so a role never rests on its line alone. Five
+// muted text can't keep 4.5:1 on a tint in Reference. Every mark is also labeled, so a role never rests on its line alone. Six
 // drawings, each with its text alternative: Copper's two builds; the two builds side by side, in the layout of
-// Sterling's (Start here's); Build 1 in detail; Build 2 in detail; and the Fund row's eight files, numbered in the
-// page's order.
+// Sterling's (Start here's), and the AI layer (the Set up page's), both with outline colors as Sterling's figure marks
+// its boxes; Build 1 in detail; Build 2 in detail; and the Fund row's eight files, numbered in the page's order.
 
+import { drawingProblems } from "@mcasey10/foundry/format/article";
+import { esc as escAttr } from "@mcasey10/foundry/site/shell.mjs";
+import { inlineText } from "@mcasey10/foundry/site/render/text";
 import type { CopperCounts } from "./counts";
 
 type Role = "product" | "design" | "engineering";
@@ -169,8 +172,69 @@ export const twoBuildsFigure = () => ({
 // 1b. Start here's two builds, side by side in the layout of Sterling's: building Copper on the left (the
 // specifications, then the three things that follow them and are checked against them), building with Copper on the
 // right (what the user brings, the AI tool, the screen, the review), and the review's gaps going back to Copper's
-// backlog and on to the next version of the specifications. Copper's boxes are highlighted, so their lines are in the
-// ink color; what the user brings carries the product team's mark; the build and its review are plain panels.
+// backlog and on to the next version of the specifications. As in Sterling's figure, each kind of box has one mark, its
+// outline's color, and every box has the same fill: Copper's boxes are outlined in the link color (blue), what the user
+// brings in the warning badge's fill (orange), and the build and its review in the muted text color (grey). Each
+// outline is 2px and at least 3:1 against the white it sits on, in both themes. Text inside every box is in the ink
+// color. The key shows the same outlines.
+
+/** The three kinds of box on Start here's figure, each marked only by its outline's color. */
+type SideKind = "copper" | "user" | "build";
+const SIDE_KEY: [SideKind, string][] = [["copper", "Copper"], ["user", "From the user"], ["build", "The build and its review"]];
+
+/** A box's outline in its kind's color, over the same panel fill as every other box. */
+function sideOutline(kind: SideKind, x: number, y: number, w: number, h: number, radius = 6): string {
+  const r = `x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${radius}"`;
+  return `<rect class="panel" ${r}/><rect class="outline-${kind}" ${r} stroke-width="2"/>`;
+}
+
+/** A box of one kind: its title in bold, then its lines, left-aligned, all in the ink color. */
+function sideBox(x: number, y: number, w: number, h: number, title: string, rows: string[], kind: SideKind): string {
+  return (
+    sideOutline(kind, x, y, w, h) +
+    text(x + 14, y + 24, title, { size: 14, weight: 600, anchor: "start" }) +
+    lines(x + 14, y + 44, rows, 18, { size: 12, anchor: "start" })
+  );
+}
+
+/** The key for outlined boxes: each kind's outline and what it means, in one row from the left. */
+function sideKey(y: number, items: [SideKind, string][]): string {
+  let x = 0;
+  const out: string[] = [];
+  for (const [kind, label] of items) {
+    out.push(sideOutline(kind, x, y - 8, 22, 16, 3));
+    out.push(text(x + 30, y + 4, label, { cls: "muted", size: 12, anchor: "start" }));
+    x += 46 + label.length * 6.4;
+  }
+  return out.join("");
+}
+
+/**
+ * Copper's own figure classes, the three outline colors. The article format's figure classes (ink, muted, line, panel,
+ * accent, accent-subtle) offer one accent color, so a drawing that uses these is written by figureHtml, not by the
+ * article renderer.
+ */
+const OUTLINE_CLASSES = ["outline-copper", "outline-user", "outline-build"];
+
+/**
+ * A drawing with its caption, in the markup the article renderer writes for a figure (Foundry's site/render/
+ * article.ts), for a drawing that uses the outline classes. It stops on anything Foundry's drawingProblems finds
+ * (a color written into the drawing, a style, a script, a shape without a class), except the outline classes.
+ */
+export function figureHtml(f: { svg: string; alt: string; caption: string }, base: string): string {
+  const allowed = new RegExp(`^uses the class "(${OUTLINE_CLASSES.join("|")})", which isn't a figure class`);
+  const problems = drawingProblems(f.svg).filter((p) => !allowed.test(p));
+  if (problems.length) throw new Error(`figureHtml: the drawing ${problems[0]}`);
+  const svg = f.svg.trim().replace(/^<svg/, `<svg role="img" aria-label="${escAttr(f.alt)}"`);
+  return `<figure class="article-figure"><div class="article-figure__frame">${svg}</div><figcaption>${inlineText(f.caption, base)}</figcaption></figure>`;
+}
+
+/** The outline colors, by token: the link color, the warning badge's fill and the muted text color. */
+export const FIGURE_OUTLINE_CSS = `
+.article-figure svg .outline-copper { fill: none; stroke: var(--color-text-link); }
+.article-figure svg .outline-user { fill: none; stroke: var(--color-status-warning-solid); }
+.article-figure svg .outline-build { fill: none; stroke: var(--color-text-muted); }
+`;
 
 export function sideBySideDrawing(): string {
   const id = "cu-side-arrow";
@@ -190,48 +254,49 @@ export function sideBySideDrawing(): string {
     text(L, 16, "Building Copper", { size: 13, weight: 600, anchor: "start" }),
     text(R, 16, "Building with Copper", { size: 13, weight: 600, anchor: "start" }),
     // Building Copper.
-    box(L, top, LW, H, "Copper's specifications", ["tokens, definitions, docs and guidelines"], "accent-subtle"),
+    sideBox(L, top, LW, H, "Copper's specifications", ["tokens, definitions, docs and guidelines"], "copper"),
     `<path class="line" d="M44 ${top + H} L44 ${mid(out[2])}"/>`,
     text(56, 108, "each follows them and is checked against them", { cls: "muted", size: 12, anchor: "start" }),
     ...out.map((y) => arrow(id, 44, mid(y), O - 4, mid(y))),
-    box(O, out[0], OW, H, "Figma library", ["variables, text styles, components"], "accent-subtle"),
-    box(O, out[1], OW, H, "copper-angular package", ["Angular components"], "accent-subtle"),
-    box(O, out[2], OW, H, "AI files and copper MCP server", ["guidance for AI tools"], "accent-subtle"),
-    box(L, review, LW, H, "Copper backlog: gaps and new needs", ["feeds the next version of the specifications"], "accent-subtle"),
+    sideBox(O, out[0], OW, H, "Figma library", ["variables, text styles, components"], "copper"),
+    sideBox(O, out[1], OW, H, "copper-angular package", ["Angular components"], "copper"),
+    sideBox(O, out[2], OW, H, "AI files and copper MCP server", ["guidance for AI tools"], "copper"),
+    sideBox(L, review, LW, H, "Copper backlog: gaps and new needs", ["feeds the next version of the specifications"], "copper"),
     elbow(`M${L} ${mid(review)} L6 ${mid(review)} L6 ${mid(top)} L${L - 4} ${mid(top)}`),
     // Building with Copper.
     ...(["Design mockup", "Request", "Sample data"] as const).map((title, i) =>
-      box(R + i * (UW + 12), top, UW, H, title, [["what it looks like", "what it does", "what it shows"][i]], "panel", "product")),
+      sideBox(R + i * (UW + 12), top, UW, H, title, [["what it looks like", "what it does", "what it shows"][i]], "user")),
     ...[0, 1, 2].map((i) => arrow(id, R + i * (UW + 12) + UW / 2, top + H, R + i * (UW + 12) + UW / 2, AI.y - 4)),
     arrow(id, O + OW, mid(out[1]), R - 4, mid(out[1])),
     arrow(id, O + OW, mid(out[2]), R - 4, mid(out[2])),
     // The AI tool's box, its words in the middle of its height, as in Sterling's.
-    outline("panel", R, AI.y, RW, AI.h),
+    sideOutline("build", R, AI.y, RW, AI.h),
     text(R + 14, AI.y + AI.h / 2 - 4, "AI coding tool", { size: 14, weight: 600, anchor: "start" }),
-    text(R + 14, AI.y + AI.h / 2 + 16, "builds the screen", { cls: "muted", size: 12, anchor: "start" }),
+    text(R + 14, AI.y + AI.h / 2 + 16, "builds the screen", { size: 12, anchor: "start" }),
     arrow(id, R + RW / 2, AI.y + AI.h, R + RW / 2, screen - 4),
-    box(R, screen, RW, H, "A product screen", ["the AI's draft"]),
+    sideBox(R, screen, RW, H, "A product screen", ["the AI's draft"], "build"),
     arrow(id, R + RW / 2, screen + H, R + RW / 2, review - 4),
-    box(R, review, RW, H, "Review", ["checks, judgment, iteration"]),
+    sideBox(R, review, RW, H, "Review", ["checks, judgment, iteration"], "build"),
     arrow(id, R, mid(review), L + LW + 4, mid(review)),
     text(420, mid(review) - 8, "gaps reported", { cls: "muted", size: 11 }),
-    // The key.
-    key(506, [["accent-subtle", "Copper"], ["product", "From the user"], ["panel", "The build and its review"]]),
+    // The key: the same outlines.
+    sideKey(506, SIDE_KEY),
     `</svg>`,
   ].join("");
 }
 
 export const SIDE_BY_SIDE_ALT =
-  "Diagram of two builds, side by side. On the left, building Copper: a highlighted box, Copper's specifications " +
-  "(tokens, definitions, docs and guidelines), with a line down to three highlighted boxes, labeled: each follows them " +
+  "Diagram of two builds, side by side. Each kind of box has its own outline color: blue for Copper, orange for what " +
+  "the user brings, grey for the build and its review. On the left, building Copper, in blue: Copper's specifications " +
+  "(tokens, definitions, docs and guidelines), with a line down to three boxes, labeled: each follows them " +
   "and is checked against them. The three are the Figma library (variables, text styles, components), the " +
   "copper-angular package (Angular components), and the AI files and copper MCP server (guidance for AI tools). On the " +
-  "right, building with Copper: three boxes marked with the product team's outline, from the user: a design mockup " +
+  "right, building with Copper: three boxes in orange, from the user: a design mockup " +
   "(what it looks like), a request (what it does) and sample data (what it shows). They go, with the package and the " +
-  "AI files and MCP server, to an AI coding tool, which builds the screen: a product screen, the AI's draft. A review " +
-  "of it (checks, judgment, iteration) reports gaps to Copper's backlog of gaps and new needs, which feeds the next " +
-  "version of the specifications. A key: highlighted, Copper; the product team's outline, from the user; a plain box, " +
-  "the build and its review.";
+  "AI files and MCP server, to an AI coding tool, in grey, which builds the screen: a product screen, the AI's draft, in " +
+  "grey. A review of it (checks, judgment, iteration), in grey, reports gaps to Copper's backlog of gaps and new needs, " +
+  "in blue, which feeds the next version of the specifications. A key shows the three outlines: blue, Copper; orange, " +
+  "from the user; grey, the build and its review.";
 
 /** Start here's figure: the two builds side by side, with Sterling's headline and its note on a team, in Copper's names. */
 export const sideBySideFigure = () => ({
@@ -242,6 +307,70 @@ export const sideBySideFigure = () => ({
     "team, the people building with Copper refine the AI's draft and report gaps; the design system's owners decide " +
     "what goes into the next version. Vantage, Copper's sample product, is still to come.",
   alt: SIDE_BY_SIDE_ALT,
+});
+
+// 1c. The Set up page's figure: how Copper's AI layer is built and used, in the order of Sterling's ("How the AI layer
+// is built and used"), drawn top to bottom, 760 wide like Copper's other figures (Sterling's is 1325). Copper's sources; npm run export:ai
+// writes the files for AI tools (ai/); npm run site puts them on the website with llms.txt (read by URL), and
+// npm run mcp:build bundles them into the copper MCP server (tool calls); npm run package makes copper-angular, which
+// your code imports; your AI tool writes your code. Until the first Release, the server is mcp/dist/server.js and the
+// package the file npm run package writes; the website isn't deployed yet (the caption says so). Copper's parts are
+// outlined in Copper's blue, yours in orange, as on Start here's figure; every command is a label on its arrow.
+
+/** Where npm run package writes the package, for one version (foundry.config.json's targets.angular.package.out). */
+export const packageFile = (version: string) => `angular/package/copper-angular-${version}.tgz`;
+
+export function aiLayerDrawing(version: string): string {
+  const id = "cu-ai-arrow";
+  const label = (x: number, y: number, s: string, anchor: "start" | "end" = "start") => text(x, y, s, { cls: "muted", size: 12, anchor });
+  return [
+    `<svg viewBox="0 0 760 500" xmlns="http://www.w3.org/2000/svg">${marker(id)}`,
+    sideBox(0, 0, 760, 58, "Copper's sources", ["tokens/tokens.json and definitions/"], "copper"),
+    arrow(id, 200, 58, 200, 126),
+    label(208, 98, "npm run export:ai"),
+    arrow(id, 600, 58, 600, 126),
+    label(608, 98, "npm run package"),
+    sideBox(0, 130, 400, 76, "The files for AI tools, ai/", ["index.json, components.json,", "tokens.dtcg.json, guidelines.json"], "copper"),
+    sideBox(440, 130, 320, 76, "copper-angular", ["Angular components; for now, the file", packageFile(version)], "copper"),
+    arrow(id, 80, 206, 80, 266),
+    label(88, 242, "npm run site"),
+    arrow(id, 285, 206, 285, 266),
+    label(293, 242, "npm run mcp:build"),
+    sideBox(0, 270, 160, 76, "The website", ["llms.txt and ai/"], "copper"),
+    sideBox(170, 270, 230, 76, "The copper MCP server", ["copper-mcp.js once released;", "for now, mcp/dist/server.js"], "copper"),
+    arrow(id, 80, 346, 80, 406),
+    label(88, 382, "read by URL"),
+    arrow(id, 285, 346, 285, 406),
+    label(293, 382, "tool calls"),
+    arrow(id, 600, 206, 600, 406),
+    label(608, 310, "imported by"),
+    sideBox(0, 410, 400, 50, "Your AI tool", [], "user"),
+    arrow(id, 400, 435, 476, 435),
+    text(438, 426, "writes", { cls: "muted", size: 12 }),
+    sideBox(480, 410, 280, 50, "Your code", [], "user"),
+    sideKey(490, [["copper", "Copper"], ["user", "Yours"]]),
+    `</svg>`,
+  ].join("");
+}
+
+export const aiLayerAlt = (version: string): string =>
+  "How Copper's AI layer is built and used, top to bottom. Copper's parts are outlined in blue, yours in orange. At the " +
+  "top, Copper's sources: tokens/tokens.json and definitions/. An arrow labeled npm run export:ai leads to the files " +
+  "for AI tools, ai/: index.json, components.json, tokens.dtcg.json and guidelines.json. An arrow labeled npm run " +
+  `package leads to copper-angular, the Angular components; for now, the file ${packageFile(version)}. From ai/, an ` +
+  "arrow labeled npm run site leads to the website, with llms.txt and ai/, and an arrow labeled npm run mcp:build to " +
+  "the copper MCP server: copper-mcp.js once released, for now mcp/dist/server.js. The website reaches your AI tool, " +
+  "read by URL; the MCP server reaches it through tool calls. Your AI tool writes your code, and copper-angular is " +
+  "imported by your code. A key: blue, Copper; orange, yours.";
+
+/** The Set up page's figure, with its caption: what is true until the first Release. */
+export const aiLayerFigure = (version: string) => ({
+  svg: aiLayerDrawing(version),
+  alt: aiLayerAlt(version),
+  caption:
+    "How the AI layer is built and used. Nothing is published yet: until the first Release, the website isn't " +
+    "deployed (npm run site builds it into the site folder), the MCP server is mcp/dist/server.js, and the package is " +
+    "the file npm run package writes.",
 });
 
 /** The figures read best at their drawn size or a little larger, never stretched to a wide window. */

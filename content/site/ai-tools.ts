@@ -1,4 +1,5 @@
-// Copper and AI tools (ai-tools/index.html): the two ways an AI tool reads Copper, the MCP server's setup block
+// Copper and AI tools (ai-tools/index.html): the two ways an AI tool reads Copper, how the AI layer is built and used
+// (a drawing, figures.ts, in the order of Sterling's diagram on its page), the MCP server's setup block
 // (definitions/setup.ts, with a first prompt), the files for AI tools and what a tool keeps to. The files' notes and the
 // rules are read from the committed export (ai/index.json: llms.txt's sections and guidance), so this page and
 // llms.txt say the same. A page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
@@ -8,10 +9,12 @@ import { resolve } from "node:path";
 import { mcpServer } from "../../definitions/setup";
 import { AI_FILES_URL, LLMS_TXT_URL, REPOSITORY_URL } from "../../definitions/addresses";
 import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
+import { ARTICLE_CSS } from "@mcasey10/foundry/site/render/article";
 import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { PROMPT_CSS, SETUP_CSS, setupHtml } from "@mcasey10/foundry/site/render/setup";
 import { inlineText, local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
+import { FIGURE_OUTLINE_CSS, FIGURE_SIZE_CSS, aiLayerFigure, figureHtml } from "./figures";
 
 interface LlmsTxt {
   intro: string;
@@ -42,6 +45,7 @@ is for, which token to use, and the rules that apply. Copper gives AI tools the 
 </ul>
 <p>Both routes lead to the same files: the server carries a copy of them. An MCP client doesn't read llms.txt, and a tool
 reading llms.txt doesn't use the server. Use whichever your tool supports.</p>
+${figureHtml(aiLayerFigure(ctx.version), base)}
 ${setupHtml(mcpServer(ctx.version), 2, base)}
 
 <section class="panel" id="files" aria-labelledby="files-title">
@@ -66,7 +70,7 @@ ${setupHtml(mcpServer(ctx.version), 2, base)}
     base,
     current: "ai-tools",
     main,
-    css: cssRules(SETUP_CSS, PROMPT_CSS, AI_PAGE_CSS),
+    css: cssRules(SETUP_CSS, PROMPT_CSS, AI_PAGE_CSS, ARTICLE_CSS, FIGURE_SIZE_CSS, FIGURE_OUTLINE_CSS),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });

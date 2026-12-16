@@ -1,14 +1,16 @@
 // Copper's Start here (index.html), in the form of Sterling's: what Copper is, in the README's words, its components
 // counted from the definitions and its status from the changelog; then who Copper is for and where each should go (the
 // audience matrix below, drawn by Foundry's audienceTable), setup, and Copper's two builds side by side (in the layout
-// of Sterling's figure, figures.ts). An article page (@mcasey10/foundry/format/article.ts), with the two panels placed before its
-// last section; a page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
+// of Sterling's figure, figures.ts). An article page (@mcasey10/foundry/format/article.ts), with the two panels and the
+// Two builds section after its one section, in the article's markup (the figure's outline colors are Copper's own
+// classes, which the article renderer doesn't take); a page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { componentSummary } from "../../definitions/components";
 import {
-  AI_PAGE_URL, BUILT_URL, FIGMA_LIBRARY_URL, FOUNDRY_SITE_URL, INSTALL_URL, LLMS_TXT_URL, REPOSITORY_URL, STORYBOOK_URL, TOKENS_URL,
+  AI_PAGE_URL, BUILT_URL, FIGMA_LIBRARY_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, LLMS_TXT_URL, REPOSITORY_URL, STORYBOOK_URL,
+  TOKENS_URL,
 } from "../../definitions/addresses";
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import type { Audience, Place } from "@mcasey10/foundry/format/audiences";
@@ -18,8 +20,7 @@ import { AUDIENCE_CSS, audienceKey, audienceTable, type Matrix } from "@mcasey10
 import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
-import { DEEP_DIVE_LINKS } from "./deep-dives";
-import { FIGURE_SIZE_CSS, sideBySideFigure } from "./figures";
+import { FIGURE_OUTLINE_CSS, FIGURE_SIZE_CSS, figureHtml, sideBySideFigure } from "./figures";
 
 /** The version's line, from the changelog: released with its date, or not yet (its heading says "Unreleased"). */
 function status(ctx: SiteContext): string {
@@ -60,7 +61,8 @@ const components = (note: string) => place("Components", STORYBOOK_URL, note, "B
 const tokens = (note: string) => place("Tokens", TOKENS_URL, note, "Browser");
 
 /** Who Copper is for, and where each should go: one row per reader, in the order of Sterling's rows (the evaluator
- * first), each id the anchor the reader's section had. */
+ * first), each id the anchor the reader's section had. The four components up close are one link, to the first
+ * (the Fund row): the Up close menu lists all four. */
 const AUDIENCES: Audience<How>[] = [
   {
     id: "how-its-made",
@@ -70,7 +72,12 @@ const AUDIENCES: Audience<How>[] = [
       place("How Copper is built", BUILT_URL, "Copper's two builds, what each one makes, and one component followed through its files.", "Browser"),
       place("Foundry's site", FOUNDRY_SITE_URL, "The method Copper is built with, and how a team keeps a design system with it. Not published yet.", "Browser"),
       place("The repository", REPOSITORY_URL, "Every source file, the checks, and the changelog.", "Clone"),
-      ...DEEP_DIVE_LINKS.map((l) => place(l.label, l.url, l.note, "Browser")),
+      place(
+        "Four components, up close",
+        FUND_ROW_URL,
+        "Each running live beside its notes. This opens the first, the Fund row; the Up close menu lists all four.",
+        "Browser",
+      ),
     ],
   },
   {
@@ -131,9 +138,17 @@ function article(ctx: SiteContext): ArticlePage {
           { kind: "paragraph", text: status(ctx) },
         ],
       },
-      { id: "two-builds", heading: "Two builds", blocks: [sideBySideFigure()] },
     ],
   };
+}
+
+/** The Two builds section, in the markup the article renderer writes for a section. Its drawing uses Copper's outline
+ * classes, so figureHtml writes the figure (figures.ts). */
+function twoBuilds(base: string): string {
+  return `<section class="article-section" id="two-builds" aria-labelledby="two-builds-title">
+  <h2 id="two-builds-title">Two builds</h2>
+  ${figureHtml(sideBySideFigure(), base)}
+</section>`;
 }
 
 /** Who Copper is for (the table and its key), then setup: the panels that come before Two builds. */
@@ -156,13 +171,12 @@ function panels(base: string): string {
 `;
 }
 
-/** The article with the panels placed before its last section, Two builds. */
+/** The article, then the panels and the Two builds section, inside the article's end. */
 function startHere(ctx: SiteContext, base: string): string {
   const html = articleHtml(article(ctx), { base });
-  const last = `<section class="article-section" id="two-builds"`;
-  const parts = html.split(last);
-  if (parts.length !== 2) throw new Error(`home: the article has ${parts.length - 1} Two builds sections, not one`);
-  return `${parts[0]}${panels(base)}\n${last}${parts[1]}`;
+  const end = "\n</article>";
+  if (!html.endsWith(end) || html.indexOf(end) !== html.length - end.length) throw new Error("home: the article doesn't end once with </article>");
+  return `${html.slice(0, -end.length)}\n${panels(base)}\n${twoBuilds(base)}${end}`;
 }
 
 /** The panels sit inside the article: its list rules give way to the table's and Set up's own. A "setup needed"
@@ -183,7 +197,7 @@ function homePage(ctx: SiteContext): string {
     base,
     current: "home",
     main: startHere(ctx, base),
-    css: cssRules(ARTICLE_CSS, AUDIENCE_CSS.hidden, AUDIENCE_CSS.table, PANEL_CSS, AUDIENCE_CSS.narrow, FIGURE_SIZE_CSS),
+    css: cssRules(ARTICLE_CSS, AUDIENCE_CSS.hidden, AUDIENCE_CSS.table, PANEL_CSS, AUDIENCE_CSS.narrow, FIGURE_SIZE_CSS, FIGURE_OUTLINE_CSS),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });
