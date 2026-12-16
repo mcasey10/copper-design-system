@@ -1,9 +1,11 @@
-// How Copper is built (how-its-built/index.html): an article page (@mcasey10/foundry/format/article.ts). Three figures
-// in sequence (figures.ts): Copper's two builds, an overview; Build 1 in detail, followed by the sources and what
-// follows from them, drawn when the site builds with Copper's counts (counts.ts); and Build 2 in detail. Then the Fund
-// row's eight files as a numbered drawing (figures.ts), and the Fund row in each of them, as excerpts read from the real
-// files (excerpts.ts), which check:excerpts checks. Then links to the four components up close (deep-dives.ts). The
-// method itself is Foundry's, on Foundry's site. A page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
+// How Copper is built (how-its-built/index.html): an article page (@mcasey10/foundry/format/article.ts). Three diagrams
+// in this order (figures.ts): 1, the concept, the two builds side by side, from the same definition as Start here's;
+// 2, Build 1 in detail, followed by the sources and what follows from them, drawn when the site builds with Copper's
+// counts (counts.ts); and 3, Build 2 in detail. Then the Fund row's eight files as a numbered drawing (figures.ts), and
+// the Fund row in each of them, as excerpts read from the real files (excerpts.ts), which check:excerpts checks. Then
+// links to the four components up close (deep-dives.ts). The method itself is Foundry's, on Foundry's site. Every
+// drawing marks its kinds of box by Copper's outline classes, so the article gets a stand-in for each and figures.ts's
+// outlineFigures puts the real figure in its place. A page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { COMPONENTS } from "../../definitions/components";
 import { AI_PAGE_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, REPOSITORY_URL, STERLING_SITE_URL, STORYBOOK_URL } from "../../definitions/addresses";
@@ -17,7 +19,8 @@ import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 import { copperCounts, type CopperCounts } from "./counts";
 import { DEEP_DIVE_LINKS } from "./deep-dives";
 import {
-  BUILD_TWO_ALT, FIGURE_SIZE_CSS, FUND_ROW_FILES_ALT, buildOneAlt, buildOneDrawing, buildTwoDrawing, fundRowFilesDrawing, twoBuildsFigure,
+  CI_RUNS, FIGURE_DETAIL_CSS, FIGURE_OUTLINE_CSS, FIGURE_SIZE_CSS, FUND_ROW_FILES_ALT, buildOneFigure, buildTwoFigure, figureKey, figureOutline,
+  fundRowFilesDrawing, outlineFigures, sideBySideFigure,
 } from "./figures";
 import {
   FUND_ROW, aiExcerpt, angularExcerpt, contractExcerpt, cssExcerpt, definitionExcerpt, docsExcerpt, excerptProblems, pluginExcerpt,
@@ -28,68 +31,107 @@ import {
 const arrowhead = (id: string) =>
   `<defs><marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="line" d="M1 1 L7 4 L1 7"/></marker></defs>`;
 
-/** A box: its title in bold, then its lines in muted text. */
-function box(x: number, y: number, w: number, h: number, title: string, lines: string[], kind: "panel" | "accent-subtle" = "panel") {
-  const text = lines.map((l, i) => `<text class="muted" x="${x + 14}" y="${y + 46 + i * 19}" font-size="12">${esc(l)}</text>`).join("");
-  return `<rect class="${kind}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text class="ink" x="${x + 14}" y="${y + 25}" font-size="14" font-weight="600">${esc(title)}</text>${text}`;
-}
-
-/** The sources on the left, what follows from them on the right, Foundry's commands and checks between: Copper's counts. */
-function sourcesDrawing(c: CopperCounts): string {
-  const [first, ...rest] = c.colorThemes;
-  const left: [string, string[]][] = [
-    ["tokens/tokens.json", [`${c.tokens.color} colors in ${c.colorThemes.length} themes: ${first}, ${rest.join(", ")}`, `Spacing ${c.tokens.spacing} · Size ${c.tokens.size} · Density ${c.tokens.density} (${c.densityModes.length} modes)`, `${c.textStyles} text styles · ${c.tokens.primitives} primitives`]],
-    ["definitions/components.ts", [`${c.components} components in ${c.categories.length} categories`, `${c.variants} variants, ${c.properties} properties`]],
-    ["definitions/contract.ts", [`What ${c.contracts} components take and report`, "in code, beyond their Figma properties"]],
-    ["definitions/docs.ts, guidelines.ts", [`${c.docs} documentation entries`, `${c.sections} guideline sections, ${c.patterns} patterns`]],
-  ];
-  const right: [string, string[]][] = [
-    ["The Figma library", ["Variables: Color, Spacing, Size, Density", `${c.textStyles} text styles · ${c.components} component sets`, `${c.variants} variants · documentation pages`]],
-    ["Angular components", [`${c.coded} components that follow the definitions`, "Stories and Docs pages; copper-angular"]],
-    ["Files for AI tools (ai/)", [`${c.aiEntries} component entries · the tokens (DTCG)`, `${c.sections} sections, ${c.patterns} patterns · the copper server`]],
-    ["This website", [`The token reference: ${c.contrastPairsPerTheme} contrast`, "pairs in each theme · Storybook"]],
-  ];
-  const H = 100;
-  const GAP = 16;
-  const TOP = 36;
-  const y = (i: number) => TOP + i * (H + GAP);
-  const bottom = y(4) - GAP;
-  const parts = [
-    `<text class="muted" x="0" y="20" font-size="12">Copper's sources</text>`,
-    `<text class="muted" x="460" y="20" font-size="12">What is built from them, or checked against them</text>`,
-    `<rect class="accent-subtle" x="330" y="${TOP}" width="100" height="${bottom - TOP}" rx="6"/>`,
-    `<text class="ink" x="380" y="${(TOP + bottom) / 2 - 8}" text-anchor="middle" font-size="14" font-weight="600">Foundry</text>`,
-    `<text class="ink" x="380" y="${(TOP + bottom) / 2 + 12}" text-anchor="middle" font-size="12">commands</text>`,
-    `<text class="ink" x="380" y="${(TOP + bottom) / 2 + 28}" text-anchor="middle" font-size="12">and checks</text>`,
-    ...left.map(([title, lines], i) => box(0, y(i), 300, H, title, lines)),
-    ...right.map(([title, lines], i) => box(460, y(i), 300, H, title, lines)),
-    ...left.map((_, i) => `<path class="line" d="M300 ${y(i) + H / 2} L326 ${y(i) + H / 2}" marker-end="url(#cu-sources-arrow)"/>`),
-    ...right.map((_, i) => `<path class="line" d="M430 ${y(i) + H / 2} L456 ${y(i) + H / 2}" marker-end="url(#cu-sources-arrow)"/>`),
-  ];
-  return `<svg viewBox="0 0 760 ${bottom + 4}" xmlns="http://www.w3.org/2000/svg">${arrowhead("cu-sources-arrow")}${parts.join("")}</svg>`;
-}
-
-/** The sources drawing's text alternative: every box, in reading order. */
-function sourcesAlt(c: CopperCounts): string {
+/** A count's box: the count in bold, then the file it is counted from, both in the ink color. */
+function countBox(x: number, y: number, w: number, h: number, count: string, file: string, kind: "copper" | "people" | "command") {
+  const outline = kind === "command" ? figureOutline("build", x, y, w, h, 6, "command") : figureOutline(kind, x, y, w, h);
   return (
-    `Copper's sources, each read by Foundry's commands and checks. The token file holds ${c.tokens.color} colors in ` +
-    `${c.colorThemes.length} themes (${c.colorThemes.join(" and ")}), ${c.tokens.spacing} spacing, ${c.tokens.size} size and ` +
-    `${c.tokens.density} density tokens in ${c.densityModes.length} modes, ${c.textStyles} text styles and ${c.tokens.primitives} ` +
-    `primitives. definitions/components.ts holds ${c.components} components in ${c.categories.length} categories, with ` +
-    `${c.variants} variants and ${c.properties} properties. definitions/contract.ts says what ${c.contracts} components take ` +
-    `and report in code. definitions/docs.ts and guidelines.ts hold ${c.docs} documentation entries, ${c.sections} guideline ` +
-    `sections and ${c.patterns} patterns. From them: the Figma library (its variables, ${c.textStyles} text styles, ` +
-    `${c.components} component sets with ${c.variants} variants, and documentation pages); ${c.coded} Angular components ` +
-    `that follow the definitions, with stories, Docs pages and the copper-angular package; the files for AI tools ` +
-    `(${c.aiEntries} component entries, the tokens, ${c.sections} sections and ${c.patterns} patterns) and the copper MCP ` +
-    `server; and this website, whose token reference shows ${c.contrastPairsPerTheme} contrast pairs in each theme.`
+    outline +
+    `<text class="ink" x="${x + 14}" y="${y + 24}" font-size="14" font-weight="600">${esc(count)}</text>` +
+    `<text class="ink" x="${x + 14}" y="${y + 44}" font-size="12">${esc(file)}</text>`
   );
+}
+
+/** The counts that pair across the figure: each row what the specifications set, then where it appears, each counted from its own file. */
+function countRows(c: CopperCounts) {
+  const themes = (n: number) => `${n} themes`;
+  return [
+    {
+      what: "components",
+      left: [`${c.components} components`, "definitions/components.ts"],
+      right: [
+        [`${c.appears.pluginComponents} component files`, "plugin/src/components/"],
+        [`${c.appears.angularComponents} component classes`, "@Component in angular/src/"],
+        [`${c.appears.aiComponents} component entries`, "ai/components.json"],
+      ],
+    },
+    { what: "variants", left: [`${c.variants} variants`, "definitions/components.ts"], right: [null, null, [`${c.appears.aiVariants} variants`, "ai/components.json"]] },
+    { what: "text styles", left: [`${c.textStyles} text styles`, "tokens/tokens.json"], right: [null, null, [`${c.appears.aiTextStyles} text styles`, "ai/tokens.dtcg.json"]] },
+    {
+      what: "colors",
+      left: [`${c.tokens.color} colors in ${themes(c.colorThemes.length)}`, "tokens/tokens.json"],
+      right: [null, null, [`${c.appears.aiColors} colors in ${themes(c.appears.aiColorThemes.length)}`, "ai/tokens.dtcg.json"]],
+    },
+  ] as { what: string; left: [string, string]; right: ([string, string] | null)[] }[];
+}
+
+/** Where each right-hand column's counts come from, and its kind of box. */
+const COUNT_COLUMNS: { title: string; kind: "people" | "command" }[] = [
+  { title: "Figma drawing code", kind: "people" },
+  { title: "Angular components", kind: "people" },
+  { title: "Files for AI tools", kind: "command" },
+];
+
+/**
+ * The counts that pair across the two sides, lined up: on the left what Copper's specifications set, on the right where
+ * it appears, each count read from its own file when the site builds (counts.ts). Boxes are marked as on Build 1: the
+ * specifications in Copper's blue, what Design or Engineering writes in green, the files Foundry's own command writes
+ * (npm run export:ai) in grey and dashed.
+ */
+function countsDrawing(c: CopperCounts): string {
+  const id = "cu-counts-arrow";
+  const L = { x: 0, w: 240 };
+  const COL = (i: number) => ({ x: 278 + i * 216, w: 204 });
+  const H = 58, GAP = 12, TOP = 52;
+  const y = (i: number) => TOP + i * (H + GAP);
+  const rows = countRows(c);
+  const bottom = y(rows.length) - GAP;
+  const parts = [
+    `<text class="muted" x="0" y="16" font-size="12">Set by Copper's specifications</text>`,
+    `<text class="muted" x="${COL(0).x}" y="16" font-size="12">Where it appears, each counted from its own file</text>`,
+    ...COUNT_COLUMNS.map((col, i) => `<text class="ink" x="${COL(i).x}" y="38" font-size="13" font-weight="600">${esc(col.title)}</text>`),
+  ];
+  rows.forEach((r, i) => {
+    const first = r.right.findIndex(Boolean);
+    parts.push(`<path class="line" d="M${L.w} ${y(i) + H / 2} L${COL(first).x - 4} ${y(i) + H / 2}" marker-end="url(#${id})"/>`);
+    parts.push(countBox(L.x, y(i), L.w, H, r.left[0], r.left[1], "copper"));
+    r.right.forEach((cell, j) => { if (cell) parts.push(countBox(COL(j).x, y(i), COL(j).w, H, cell[0], cell[1], COUNT_COLUMNS[j].kind)); });
+  });
+  parts.push(
+    figureKey(bottom + 30, [["copper", "Copper's specifications"], ["people", "Written by Design or Engineering"], ["build", "Written by Foundry's own command, npm run export:ai", "command"]]),
+  );
+  // One unit of room on every side, so the outlines at the edges aren't cut in half.
+  return `<svg viewBox="-1 -1 922 ${bottom + 46}" xmlns="http://www.w3.org/2000/svg">${arrowhead(id)}${parts.join("")}</svg>`;
+}
+
+/** The counts drawing's text alternative: each row, in reading order. */
+function countsAlt(c: CopperCounts): string {
+  const rows = countRows(c).map((r) => {
+    const right = r.right.map((cell, j) => (cell ? `${COUNT_COLUMNS[j].title.toLowerCase()}, ${cell[0]} in ${cell[1]}` : "")).filter(Boolean);
+    return `${r.left[0]} in ${r.left[1]}; on the right, ${right.join("; ")}`;
+  });
+  return (
+    "The counts that pair across the two sides, counted from the files each time the site is built, one row each. On the " +
+    "left, outlined in blue, what Copper's specifications set; on the right, where it appears, under three headings: the " +
+    "Figma drawing code and the Angular components, outlined in green, and the files for AI tools, outlined in grey and " +
+    `dashed. ${rows.map((r) => `${r[0].toUpperCase()}${r.slice(1)}.`).join(" ")} A key: blue, Copper's specifications; green, ` +
+    "written by Design or Engineering; grey and dashed, written by Foundry's own command, npm run export:ai."
+  );
+}
+
+/** The counts that don't pair across the figure, as a short list under it. */
+function atAGlance(c: CopperCounts): string[] {
+  return [
+    `${c.components} components in ${c.categories.length} categories, with ${c.properties} properties; ${c.contracts} of them have a contract for what they take and report in code.`,
+    `${c.docs} documentation entries, ${c.sections} guideline sections and ${c.patterns} patterns.`,
+    `${c.tokens.primitives} primitive colors; ${c.tokens.spacing} spacing, ${c.tokens.size} size and ${c.tokens.density} density tokens, in ${c.densityModes.length} density modes.`,
+    `${c.contrastPairsPerTheme} text and background pairs, each checked for contrast in each theme.`,
+  ];
 }
 
 /** An excerpt block, as the article format takes it. */
 const ex = (e: FileExcerpt) => ({ kind: "excerpt" as const, source: e.source, label: e.label, text: e.text });
 
-function article(ctx: SiteContext): ArticlePage {
+function article(ctx: SiteContext, fig: ReturnType<typeof outlineFigures>): ArticlePage {
   const c = copperCounts(ctx.root);
   const fundRow = COMPONENTS[FUND_ROW];
   const modes = Object.values(fundRow.variants)[0].length;
@@ -109,14 +151,14 @@ function article(ctx: SiteContext): ArticlePage {
           {
             kind: "paragraph",
             text:
-              "Copper is built twice. Build 1 makes Copper itself. From Copper's specifications, Design writes the " +
-              "Figma drawing code and Engineering writes the Angular components and their stories. Seven builds then " +
-              "make Copper's elements, each with its checks. People review the Figma library and Storybook before " +
-              "anything is merged, and then the change is merged and released. Build 2 is what a product team does " +
-              "with the release: an AI tool uses the copper MCP server, the files for AI tools and the copper-angular " +
-              "package to build a product screen.",
+              "Copper is built twice. One build makes Copper: the Figma library, the copper-angular package, and the " +
+              "files for AI tools with the copper MCP server each follow Copper's specifications and are checked " +
+              "against them. The other builds a screen with Copper: an AI coding tool takes what the user brings, a " +
+              "design mockup, a request and sample data, and builds the screen, and a review of it reports gaps to " +
+              "Copper's backlog, which feeds the next version of the specifications. The two figures after this one " +
+              "show each build in detail.",
           },
-          twoBuildsFigure(),
+          fig.block(sideBySideFigure()),
         ],
       },
       {
@@ -134,9 +176,11 @@ function article(ctx: SiteContext): ArticlePage {
               "and checks hold them to the same definitions: each component types its variant inputs from them, and " +
               "its stories, controls and Docs text come from them. Storybook's own builder builds Storybook, on " +
               "Foundry's Storybook setup. Foundry's commands build the rest: the files for AI tools, the copper MCP " +
-              "server, the copper-angular package, the token CSS and this website.",
+              "server, the copper-angular package, the token CSS and this website. Each build runs again in CI " +
+              `${CI_RUNS}, apart from the run in Figma. People review the Figma library and Storybook, and ` +
+              "compare them, before anything is merged; then the change is merged and released.",
           },
-          { kind: "figure", svg: buildOneDrawing(c), caption: "Build 1 in detail: who writes what, and what builds each element.", alt: buildOneAlt(c) },
+          fig.block(buildOneFigure()),
           {
             kind: "list",
             items: [
@@ -151,22 +195,23 @@ function article(ctx: SiteContext): ArticlePage {
             label: "By hand",
             text:
               "Figma plugins don't run in CI, so a person builds the library by running the plugin in Figma, and its " +
-              "library checks run there. The other checks above run in CI on every push.",
+              `library checks run there. The other checks above run in CI ${CI_RUNS}.`,
           },
           {
             kind: "paragraph",
             text:
-              "Copper's specifications, counted when this page was built, and what is built from them or checked " +
-              "against them:",
+              "These counts are taken from the files each time the site is built. What Copper's specifications set, " +
+              "on the left, appears on the right, each count read from its own file:",
           },
-          {
-            kind: "figure",
-            svg: sourcesDrawing(c),
+          fig.block({
+            svg: countsDrawing(c),
             caption:
-              "Left, Copper's sources, counted when this page was built. Right, what is built from them or checked " +
-              "against them; Foundry's commands and checks sit between.",
-            alt: sourcesAlt(c),
-          },
+              "Left, what Copper's specifications set. Right, where it appears: the Figma drawing code, the Angular " +
+              "components and the files for AI tools. Every number is counted from its file when the site is built.",
+            alt: countsAlt(c),
+          }),
+          { kind: "paragraph", text: "Copper at a glance, counted the same way:" },
+          { kind: "list", items: atAGlance(c) },
           {
             kind: "paragraph",
             text:
@@ -182,11 +227,13 @@ function article(ctx: SiteContext): ArticlePage {
           {
             kind: "paragraph",
             text:
-              "Build 2 uses what Copper releases. A product team's AI tool reads the copper MCP server and the files " +
-              "for AI tools to choose Copper's components and tokens, and the screen is written in Angular with the " +
-              "copper-angular package. Vantage, Copper's sample product, is to be built this way; it is still to come.",
+              "Build 2 uses what Copper releases, with what the product's people bring: the request, the design and " +
+              "the sample data. An AI tool, or a developer, builds the screen with them. The review sorts what it " +
+              "finds: fixes are rework on the screen, and gaps go to the product's backlog or to Copper's. The " +
+              "product owner accepts the screen. Vantage, Copper's sample product, is to be built this way; it is " +
+              "still to come.",
           },
-          { kind: "figure", svg: buildTwoDrawing(), caption: "Build 2 in detail: what an AI tool reads to build a product screen with Copper.", alt: BUILD_TWO_ALT },
+          fig.block(buildTwoFigure()),
           {
             kind: "links",
             links: [
@@ -207,7 +254,7 @@ function article(ctx: SiteContext): ArticlePage {
               "order. Every excerpt is read from the real file when this page is built, and the build fails if one no " +
               "longer matches.",
           },
-          { kind: "figure", svg: fundRowFilesDrawing(), caption: "The Fund row's eight files, numbered in the order below.", alt: FUND_ROW_FILES_ALT },
+          fig.block({ svg: fundRowFilesDrawing(), caption: "The Fund row's eight files, numbered in the order below.", alt: FUND_ROW_FILES_ALT }),
           { kind: "paragraph", text: `1. Its definition: ${modes} modes and ${fundRow.properties.length} properties, as Figma names them.` },
           ex(definitionExcerpt(root)),
           {
@@ -286,13 +333,14 @@ const EXCERPT_TINT_CSS = `
 
 function howItsBuiltPage(ctx: SiteContext): string {
   const base = "../";
+  const fig = outlineFigures(base);
   return renderPage({
     title: "How Copper is built",
     description: "How Copper is built: its two builds, from one set of definitions to a product screen, with Copper's counts and the Fund row followed through its files.",
     base,
     current: "built",
-    main: articleHtml(article(ctx), { base }),
-    css: cssRules(ARTICLE_CSS, EXCERPT_CSS, EXCERPT_TINT_CSS, FIGURE_SIZE_CSS),
+    main: fig.fill(articleHtml(article(ctx, fig), { base })),
+    css: cssRules(ARTICLE_CSS, EXCERPT_CSS, EXCERPT_TINT_CSS, FIGURE_SIZE_CSS, FIGURE_OUTLINE_CSS, FIGURE_DETAIL_CSS),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });

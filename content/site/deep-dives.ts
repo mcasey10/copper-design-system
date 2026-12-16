@@ -20,7 +20,7 @@ import { ARTICLE_CSS, articleHtml } from "@mcasey10/foundry/site/render/article"
 import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
-import { FUND_ROW_FILES_ALT, fundRowFilesDrawing } from "./figures";
+import { FIGURE_DETAIL_CSS, FIGURE_OUTLINE_CSS, FUND_ROW_FILES_ALT, fundRowFilesDrawing, outlineFigures } from "./figures";
 
 /** One deep dive: the component, its page, the story that shows the Figma library's example, and who designed it. */
 interface DeepDive {
@@ -44,8 +44,11 @@ interface DeepDive {
   wide?: boolean;
   /** Who designed it, in plain words. */
   credit: string;
-  /** Sections after the notes' own, before the credit. */
-  more?: ArticleSection[];
+  /**
+   * Sections after the notes' own, before the credit. A figure in them goes through `fig` (figures.ts's outlineFigures),
+   * since its drawing marks its kinds of box by Copper's outline classes.
+   */
+  more?: (fig: ReturnType<typeof outlineFigures>) => ArticleSection[];
 }
 
 const DEEP_DIVES: DeepDive[] = [
@@ -63,7 +66,7 @@ const DEEP_DIVES: DeepDive[] = [
       "forms, are mine. Claude Code built Copper's version from a written specification, and I set how its labels and " +
       "values line up. The notes beside the story are Claude Code's drafts, which I accepted, except the first, which is " +
       "in my words.",
-    more: [
+    more: (fig) => [
       {
         id: "files",
         heading: "Its eight files",
@@ -74,7 +77,7 @@ const DEEP_DIVES: DeepDive[] = [
               "The Fund row passes through eight files, from its definition to its entry in the files for AI tools. How " +
               "Copper is built shows each one, with an excerpt read from the file.",
           },
-          { kind: "figure", svg: fundRowFilesDrawing(), caption: "The Fund row's eight files, numbered in the order How Copper is built follows them.", alt: FUND_ROW_FILES_ALT },
+          fig.block({ svg: fundRowFilesDrawing(), caption: "The Fund row's eight files, numbered in the order How Copper is built follows them.", alt: FUND_ROW_FILES_ALT }),
           { kind: "links", links: [{ label: "The Fund row through its files", url: `${BUILT_URL}#fund-row`, note: "Each file, with an excerpt read from it when the site is built." }] },
         ],
       },
@@ -152,7 +155,7 @@ function liveBlock(d: DeepDive, base: string, defaultMode: string): string {
 </div>`;
 }
 
-function article(d: DeepDive): ArticlePage {
+function article(d: DeepDive, fig: ReturnType<typeof outlineFigures>): ArticlePage {
   const doc = COMPONENT_DOCS[d.name];
   const a = doc.annotations!;
   return {
@@ -176,7 +179,7 @@ function article(d: DeepDive): ArticlePage {
       { id: "do-and-dont", heading: "Do and don't", blocks: [{ kind: "list", items: [`Do: ${a.pair.do.note}`, `Don't: ${a.pair.dont.note}`] }] },
       { id: "accessibility", heading: "Accessibility", blocks: [{ kind: "list", items: a.accessibility }] },
       { id: "wording", heading: "Wording", blocks: [{ kind: "list", items: a.wording }] },
-      ...(d.more ?? []),
+      ...(d.more?.(fig) ?? []),
       { id: "credit", heading: "Who designed it", blocks: [{ kind: "paragraph", text: d.credit }] },
       {
         id: "more",
@@ -232,7 +235,8 @@ function deepDivePage(d: DeepDive, ctx: SiteContext): string {
   const defaultMode = Object.values(names)[0];
   const doc = COMPONENT_DOCS[d.name];
   if (!doc?.annotations) throw new Error(`deep dives: ${d.name} has no annotations in definitions/docs.ts`);
-  const main = articleHtml(article(d), { base });
+  const fig = outlineFigures(base);
+  const main = fig.fill(articleHtml(article(d, fig), { base }));
   const placeholder = `<p>${LIVE}</p>`;
   if (main.split(placeholder).length !== 2) throw new Error(`deep dives: ${d.title}: the live block's placeholder isn't there exactly once`);
   return renderPage({
@@ -241,7 +245,8 @@ function deepDivePage(d: DeepDive, ctx: SiteContext): string {
     base,
     current: menuId(d),
     main: main.replace(placeholder, liveBlock(d, base, defaultMode)),
-    css: cssRules(ARTICLE_CSS, DEEP_DIVE_CSS),
+    // The outline colors only where a figure uses them (the Fund row's files), so the other pages are as they were.
+    css: cssRules(ARTICLE_CSS, DEEP_DIVE_CSS, ...(d.more ? [FIGURE_OUTLINE_CSS, FIGURE_DETAIL_CSS] : [])),
     script: followTheme(names, defaultMode),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
