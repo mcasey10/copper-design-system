@@ -11,8 +11,8 @@
 //   - kind5, a step every build passes through (a band across a drawing): the ink color, roles.kind5 (Foundry's Build 1
 //     draws the bands);
 //   - still to come: a muted fill with no outline.
-// The drawings, each with its text alternative: the two builds side by side (Start here's and How Copper is built's,
-// in the layout of Sterling's); the AI layer (the Set up page's); and the Fund row's eight files, numbered in the page's
+// The drawings, each with its text alternative: the two builds side by side, the build that makes Copper and a product
+// team building a screen with it (How Copper is built's, in the layout of Sterling's); the AI layer (the Set up page's); and the Fund row's eight files, numbered in the page's
 // order, each a link to its excerpt. Build 1 and Build 2 in detail are Foundry's (site/build-diagrams.ts), drawn from
 // foundry.config.json in the same kinds.
 
@@ -126,7 +126,7 @@ export const FIGURE_SIZE_CSS = `
 // 1. The two builds, side by side in the layout of Sterling's: building Copper on the left (the specifications, then
 // the three things that follow them and are checked against them), building with Copper on the right (what the user
 // brings, the AI tool, the screen, the review), and the review's gaps going back to Copper's backlog and on to the next
-// version of the specifications. Start here shows it, and How Copper is built shows it first, from this one definition.
+// version of the specifications. How Copper is built shows it first; it is on no other page.
 
 /** The three kinds of box on the two builds' figure. */
 const SIDE_KEY: KeyItem[] = [["copper", "Copper"], ["user", "From the user"], ["build", "The build and its review"]];
@@ -180,7 +180,8 @@ export function sideBySideDrawing(): string {
 }
 
 export const SIDE_BY_SIDE_ALT =
-  "Diagram of two builds, side by side. Each kind of box has its own outline color: blue for Copper, orange for what " +
+  "Diagram of two builds, side by side: on the left, the build that makes Copper; on the right, a product team " +
+  "building a screen with Copper. Each kind of box has its own outline color: blue for Copper, orange for what " +
   "the user brings, grey for the build and its review. On the left, building Copper, in blue: Copper's specifications " +
   "(tokens, definitions, docs and guidelines), with a line down to three boxes, labeled: each follows them " +
   "and is checked against them. The three are the Figma library (variables, text styles, components), the " +
@@ -197,7 +198,7 @@ export const sideBySideFigure = () => ({
   kind: "figure" as const,
   svg: sideBySideDrawing(),
   caption:
-    "One build makes Copper. The other builds a screen with it, and what the review finds goes back into Copper. In a " +
+    "One build makes Copper. In the other, a product team builds a screen with it, and what the review finds goes back into Copper. In a " +
     "team, the people building with Copper refine the AI's draft and report gaps; the design system's owners decide " +
     "what goes into the next version. Vantage, Copper's sample product, is still to come.",
   alt: SIDE_BY_SIDE_ALT,

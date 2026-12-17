@@ -1,5 +1,6 @@
 // How Copper is built (how-its-built/index.html): an article page (@mcasey10/foundry/format/article.ts). Three diagrams
-// in this order: 1, the concept, the two builds side by side, from the same definition as Start here's (figures.ts);
+// in this order: 1, the concept, the two builds side by side: the build that makes Copper, and a product team building a
+// screen with it (figures.ts; on this page only);
 // 2, Build 1 in detail, followed by the counts that pair across the two sides, drawn when the site builds with Copper's
 // counts (counts.ts); and 3, Build 2 in detail. Build 1 and Build 2 are Foundry's (site/build-diagrams.ts), drawn from
 // foundry.config.json (site.buildDiagrams), with every name they show checked against the repository. Then the Fund
@@ -129,8 +130,9 @@ function article(ctx: SiteContext): ArticlePage {
     title: "How Copper is built",
     lead:
       "Copper's Figma library and its Angular components work from one set of definitions, and checks fail if either " +
-      "drifts from them. This page shows Copper's part: its two builds, what each one makes, and one component " +
-      "followed through its files. The method itself, and how a team keeps a design system with it, is on Foundry's site.",
+      "drifts from them. This page shows Copper's part: the build that makes Copper, a product team building a screen " +
+      "with it, and one component followed through its files. The method itself, and how a team keeps a design system " +
+      "with it, is on Foundry's site.",
     contents: "On this page",
     collapseContents: true,
     sections: [
@@ -141,9 +143,9 @@ function article(ctx: SiteContext): ArticlePage {
           {
             kind: "paragraph",
             text:
-              "Copper is built twice. One build makes Copper: the Figma library, the copper-angular package, and the " +
-              "files for AI tools with the copper MCP server each follow Copper's specifications and are checked " +
-              "against them. The other builds a screen with Copper: an AI coding tool takes what the user brings, a " +
+              "Build 1 makes Copper: the Figma library, the copper-angular package, and the files for AI tools with " +
+              "the copper MCP server each follow Copper's specifications and are checked against them. Build 2 is a " +
+              "product team building a screen with Copper: an AI coding tool takes what the user brings, a " +
               "design mockup, a request and sample data, and builds the screen, and a review of it reports gaps to " +
               "Copper's backlog, which feeds the next version of the specifications. The two figures after this one " +
               "show each build in detail.",
@@ -322,7 +324,7 @@ function howItsBuiltPage(ctx: SiteContext): string {
   const page = article(ctx);
   return renderPage({
     title: "How Copper is built",
-    description: "How Copper is built: its two builds, from one set of definitions to a product screen, with Copper's counts and the Fund row followed through its files.",
+    description: "How Copper is built: the build that makes Copper from one set of definitions, a product team building a screen with it, Copper's counts, and the Fund row followed through its files.",
     base,
     current: "built",
     main: articleHtml(page, { base }),

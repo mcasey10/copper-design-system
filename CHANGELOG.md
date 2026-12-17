@@ -462,8 +462,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   checks every page in both themes, as loaded and without JavaScript, at phone width, with its links; CI runs both.
   Nothing is published yet.
 - How Copper is built (`how-its-built/`), an article page: Copper's sources and what is built from them, with counts
-  read from the token file, the definitions, the coded table and `ai/` when the site builds; Copper's two builds with
-  Foundry underneath; and the Fund row in each file it passes through, eight excerpts read from the real files by
+  read from the token file, the definitions, the coded table and `ai/` when the site builds; the build that makes
+  Copper and a product team building a screen with it, with Foundry underneath; and the Fund row in each file it passes through, eight excerpts read from the real files by
   selector, which `npm run check:excerpts` checks (in CI too). The method is linked on Foundry's site.
 - `npm run check:counts` (`scripts/check-counts.ts`, in CI after the site): the figure of sources on How Copper is
   built counts the same components as the README's line that `check:readme` keeps, and so does the built page.

@@ -189,7 +189,7 @@ function article(d: DeepDive): ArticlePage {
             kind: "links",
             links: [
               { label: `${d.title} in Storybook`, url: `${STORYBOOK_URL}?path=/docs/${storybookDocsId(d.name)}`, note: "Its Docs page and every story, with the toolbar's theme and density." },
-              { label: "How Copper is built", url: BUILT_URL, note: "Copper's two builds, and the Fund row followed through its files." },
+              { label: "How Copper is built", url: BUILT_URL, note: "The build that makes Copper, a product team building a screen with it, and the Fund row followed through its files." },
             ],
           },
         ],

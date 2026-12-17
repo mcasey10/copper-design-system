@@ -1,13 +1,11 @@
-// Copper's Start here (index.html), in the form of Sterling's: what Copper is, in the README's words, its components
-// counted from the definitions and its status from the changelog; then who Copper is for and where each should go (the
-// audience matrix below, drawn by Foundry's audienceTable), setup, and Copper's two builds side by side (in the layout
-// of Sterling's figure, figures.ts, its boxes in Copper's kinds). An article page (@mcasey10/foundry/format/article.ts)
-// of two sections, What Copper is and Two builds, with the two panels placed between them; a page module
-// (@mcasey10/foundry/site/types.ts), listed in pages.ts.
+// Copper's Start here (index.html), in the form of Sterling's: what Copper is, in the README's words, and its status
+// from the changelog; then who Copper is for and where each should go (the audience matrix below, drawn by Foundry's
+// audienceTable), and setup. An article page (@mcasey10/foundry/format/article.ts) of one section, What Copper is, with
+// the two panels placed after it; a page module (@mcasey10/foundry/site/types.ts), listed in pages.ts. The two builds'
+// figure is on How Copper is built only.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { componentSummary } from "../../definitions/components";
 import {
   AI_PAGE_URL, BUILT_URL, FIGMA_LIBRARY_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, LLMS_TXT_URL, REPOSITORY_URL, STORYBOOK_URL,
   TOKENS_URL,
@@ -20,7 +18,6 @@ import { AUDIENCE_CSS, audienceKey, audienceTable, type Matrix } from "@mcasey10
 import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
-import { FIGURE_SIZE_CSS, sideBySideFigure } from "./figures";
 
 /** The version's line, from the changelog: released with its date, or not yet (its heading says "Unreleased"). */
 function status(ctx: SiteContext): string {
@@ -69,7 +66,7 @@ const AUDIENCES: Audience<How>[] = [
     role: "Evaluator",
     why: "You want to know how it's made, and to see four components up close, each running live beside the notes on why it is the way it is.",
     places: [
-      place("How Copper is built", BUILT_URL, "Copper's two builds, what each one makes, and one component followed through its files.", "Browser"),
+      place("How Copper is built", BUILT_URL, "The build that makes Copper, a product team building a screen with it, and one component followed through its files.", "Browser"),
       place("Foundry's site", FOUNDRY_SITE_URL, "The method Copper is built with, and how a team keeps a design system with it. Not published yet.", "Browser"),
       place("The repository", REPOSITORY_URL, "Every source file, the checks, and the changelog.", "Clone"),
       place(
@@ -127,23 +124,22 @@ function article(ctx: SiteContext): ArticlePage {
           {
             kind: "paragraph",
             text:
-              "Copper is a design system built with Foundry. Its two light themes share one type scale, one spacing " +
-              "scale and one set of sizes, and differ only in color. Reference is modeled on a public investor " +
+              "Copper is a design system built with Foundry, in two densities, default and compact, and two light " +
+              "themes. In each density the two themes share the same type, spacing and size scales, and differ only " +
+              "in color. Reference is modeled on a public investor " +
               "portal's visual language, as measured from a working prototype, with a few colors adjusted where they " +
               "fell short of WCAG contrast. Patina, the default, is Copper's own theme: Claude proposed its palette, " +
               "and I accepted it unchanged. Every text and background pair the color roles define is checked for " +
               "contrast in both themes.",
           },
-          { kind: "paragraph", text: `It has ${componentSummary()}.` },
           { kind: "paragraph", text: status(ctx) },
         ],
       },
-      { id: "two-builds", heading: "Two builds", blocks: [sideBySideFigure()] },
     ],
   };
 }
 
-/** Who Copper is for (the table and its key), then setup: the panels that come before Two builds. */
+/** Who Copper is for (the table and its key), then setup: the panels that come after What Copper is. */
 function panels(base: string): string {
   const link = (url: string, label: string) => `<a href="${esc(local(url, base))}">${esc(label)}</a>`;
   return `<section class="panel" aria-labelledby="start-title">
@@ -163,12 +159,12 @@ function panels(base: string): string {
 `;
 }
 
-/** The article, with the panels placed before its Two builds section. */
+/** The article, with the panels placed after its last section, inside the article. */
 function startHere(page: ArticlePage, base: string): string {
   const html = articleHtml(page, { base });
-  const twoBuilds = `\n<section class="article-section" id="two-builds"`;
-  if (html.split(twoBuilds).length !== 2) throw new Error("home: the Two builds section isn't in the article exactly once");
-  return html.replace(twoBuilds, `\n${panels(base)}${twoBuilds}`);
+  const end = `\n</article>`;
+  if (html.split(end).length !== 2) throw new Error("home: the article's end isn't there exactly once");
+  return html.replace(end, `\n${panels(base)}${end}`);
 }
 
 /** The panels sit inside the article: its list rules give way to the table's and Set up's own. A "setup needed"
@@ -190,7 +186,7 @@ function homePage(ctx: SiteContext): string {
     base,
     current: "home",
     main: startHere(page, base),
-    css: cssRules(articleCss(page), AUDIENCE_CSS.hidden, AUDIENCE_CSS.table, PANEL_CSS, AUDIENCE_CSS.narrow, FIGURE_SIZE_CSS),
+    css: cssRules(articleCss(page), AUDIENCE_CSS.hidden, AUDIENCE_CSS.table, PANEL_CSS, AUDIENCE_CSS.narrow),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });
