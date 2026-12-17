@@ -1,9 +1,10 @@
-// Input/Amount input: Unit (dollars / shares) × Size (md / sm) × State (default / focus / error / error-focus /
-// disabled), 20 variants, from definitions/components.ts. Properties: Label, Value, Helper (text), Show label and Show
+// Input/Amount input: Unit (dollars / shares / percent) × Size (md / sm) × State (default / focus / error / error-focus /
+// disabled), 30 variants, from definitions/components.ts. Properties: Label, Value, Helper (text), Show label and Show
 // helper (boolean).
-// One field for dollars and shares: the two units look the same and differ only in how code formats the value (dollars
-// with 2 decimals, shares with 3). Figma keeps one default per text property, so every variant shows Value's default,
-// $1,250.00, shares too; the Components page's shares previews set it to 12.500. The label above (Label, text/primary),
+// One field for dollars, shares and percent: the units look the same and differ only in how code formats the value
+// (dollars with 2 decimals, shares with 3, percent a whole number with % after it). Figma keeps one default per text
+// property, so every variant shows Value's default, $1,250.00, shares and percent too; the Components page's shares
+// previews set it to 12.500 and its percent preview to 55%. The label above (Label, text/primary),
 // the field, and the helper text below (Label, text/muted-on-tint), as Text field: the field's
 // height and side padding and the gaps between the three come from the Density collection (control/height or
 // field/height-sm, field/padding-x, field/gap); the width doesn't change with density (size/200, size/120: the in-row

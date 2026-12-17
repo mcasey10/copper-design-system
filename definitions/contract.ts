@@ -118,15 +118,23 @@ export const CONTRACT: Record<string, ComponentContract> = {
   },
   "Input/Amount input": {
     // When invalid is true, the field shows Helper as the error message. value (the text property Value) and
-    // valueChange form a two-way pair: in Angular one model(), [(value)].
+    // valueChange form a two-way pair: in Angular one model(), [(value)]. valueInput is not part of the pair: it
+    // reports each keystroke without changing value.
     stateInputs: { error: "invalid" },
     members: [
       {
         event: "valueChange",
         note:
           "The amount changed: reported, formatted, when the field loses focus or the user presses Enter. What is " +
-          "typed is read as written, a decimal point marking cents (25000 is $25,000.00, 150.5 is $150.50); text " +
-          "that isn't an amount is reported as typed.",
+          "typed is read as written, a decimal point marking the fraction (25000 is $25,000.00, 150.5 is $150.50, " +
+          "25 is 25% in percent); text that isn't an amount, a negative number included, is reported as typed.",
+      },
+      {
+        event: "valueInput",
+        note:
+          "The user changed the text (each key typed, a deletion, a paste): reported on every change, as the field " +
+          "would hold it if it were left then (in percent, 35 is reported as 35%), so totals can follow as the user " +
+          "types. The field keeps showing what was typed, and value doesn't change until valueChange.",
       },
     ],
   },

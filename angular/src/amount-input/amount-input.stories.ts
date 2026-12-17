@@ -20,7 +20,7 @@ const def = COMPONENTS[NAME];
 const doc = docFor(NAME);
 
 /** Each Unit's sample value, as the field formats it. */
-const SAMPLE: Record<string, string> = { dollars: "$1,250.00", shares: "12.500" };
+const SAMPLE: Record<string, string> = { dollars: "$1,250.00", shares: "12.500", percent: "55%" };
 
 const meta: Meta<AmountInput> = {
   title: "Components/Input/Amount input",
@@ -29,7 +29,7 @@ const meta: Meta<AmountInput> = {
   decorators: [moduleMetadata({ imports: [AmountInput] })],
   parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
   argTypes: angularArgTypes(def, CONTRACT[NAME]),
-  args: { ...angularDefaultArgs(def, CONTRACT[NAME]), value: SAMPLE["dollars"], valueChange: fn() },
+  args: { ...angularDefaultArgs(def, CONTRACT[NAME]), value: SAMPLE["dollars"], valueChange: fn(), valueInput: fn() },
 };
 export default meta;
 type Story = StoryObj<AmountInput>;
@@ -39,6 +39,9 @@ export const Default: Story = { name: "Dollars (default)" };
 
 /** Unit "shares": three decimals. */
 export const Shares: Story = { args: { unit: "shares", label: "Shares", value: SAMPLE["shares"] } };
+
+/** Unit "percent": a whole percent, with % after it. */
+export const Percent: Story = { args: { unit: "percent", label: "Percent", value: SAMPLE["percent"] } };
 
 /** Error: the border turns status/critical, and Helper becomes the error message. */
 export const Invalid: Story = { name: "Error", args: { invalid: true, helper: "Enter no more than the fund's balance" } };
@@ -103,6 +106,37 @@ export const FormatOnBlur: Story = {
     await userEvent.clear(dollars);
     await userEvent.type(dollars, "7{Enter}");
     await expect(dollars).toHaveValue("$7.00");
+  },
+};
+
+/**
+ * Percent, typed: 25 becomes 25% when the field is left, a typed % is read too, 33.5 rounds to 34%, 120 stays 120% (the
+ * application sets the range), and a negative number stays as typed. Each keystroke reports valueInput, as the field
+ * would hold it if left then, while the field shows what was typed; valueChange comes once, on leaving the field.
+ */
+export const PercentTyping: Story = {
+  name: "Percent typing",
+  tags: ["play-fn"],
+  args: { unit: "percent", label: "Stocks", value: "" },
+  play: async ({ canvas, args, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Stocks" });
+    await userEvent.type(field, "3");
+    await expect(args.valueInput).toHaveBeenLastCalledWith("3%");
+    await userEvent.type(field, "5");
+    await expect(field).toHaveValue("35");
+    await expect(args.valueInput).toHaveBeenCalledTimes(2);
+    await expect(args.valueInput).toHaveBeenLastCalledWith("35%");
+    await expect(args.valueChange).not.toHaveBeenCalled();
+    await userEvent.tab();
+    await expect(field).toHaveValue("35%");
+    await expect(args.valueChange).toHaveBeenCalledTimes(1);
+    await expect(args.valueChange).toHaveBeenLastCalledWith("35%");
+    for (const [typed, shown] of [["25%", "25%"], ["33.5", "34%"], ["120", "120%"], ["-5", "-5"]]) {
+      await userEvent.clear(field);
+      await userEvent.type(field, `${typed}{Enter}`);
+      await expect(field).toHaveValue(shown);
+      await expect(args.valueChange).toHaveBeenLastCalledWith(shown);
+    }
   },
 };
 

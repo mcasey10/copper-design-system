@@ -19,6 +19,7 @@
     [attr.aria-label]="showLabel() ? null : label()"
     [attr.aria-invalid]="invalid() ? 'true' : null"
     [attr.aria-describedby]="showHelper() ? helperId : null"
+    (input)="report($event)"
     (blur)="commit($event)"
     (keydown.enter)="commit($event)"
   />

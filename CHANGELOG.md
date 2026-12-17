@@ -487,3 +487,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   reset before they're written too, so a rebuild clears any override left on them.
 - The library checks that read instances skip the cover's copy of the Scenario card, as they skip a "Don't"
   example: the copy is scaled, so its sizes aren't the library's.
+- Amount input gains a third Unit, `percent`: 30 variants (from 20). What is typed is read as written and shown as a
+  whole percent with "%" after it, right-aligned like the other units (25 becomes 25%, 33.5 becomes 34%), formatted
+  when the field loses focus or on Enter. Every unit now also reports each change as it is typed (`valueInput`, as the
+  field would hold it if left then), so a total can follow the typing; `value` and `valueChange` are unchanged. A
+  negative number is still left as typed, in every unit, for the application to mark. Two new stories, Percent and
+  Percent typing; the Components page in Figma gains a percent preview (55%).
