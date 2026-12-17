@@ -37,6 +37,6 @@
     "check:counts": "tsx scripts/check-counts.ts"
   },
   "devDependencies": {
-    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.12"
+    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.13"
   }
 }
