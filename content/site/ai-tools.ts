@@ -9,12 +9,11 @@ import { resolve } from "node:path";
 import { mcpServer } from "../../definitions/setup";
 import { AI_FILES_URL, LLMS_TXT_URL, REPOSITORY_URL } from "../../definitions/addresses";
 import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
-import { ARTICLE_CSS } from "@mcasey10/foundry/site/render/article";
 import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { PROMPT_CSS, SETUP_CSS, setupHtml } from "@mcasey10/foundry/site/render/setup";
 import { inlineText, local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
-import { FIGURE_OUTLINE_CSS, FIGURE_SIZE_CSS, aiLayerFigure, figureHtml } from "./figures";
+import { FIGURE_SIZE_CSS, aiLayerFigure, figureOutsideArticle } from "./figures";
 
 interface LlmsTxt {
   intro: string;
@@ -32,6 +31,8 @@ function aiToolsPage(ctx: SiteContext): string {
   <ul class="files">${s.links.map((l) => `<li>${link(l.url, l.title)}${l.note ? `<span class="files__note">${inlineText(l.note, base)}</span>` : ""}</li>`).join("")}</ul>`
     )
     .join("\n  ");
+  // The figure, written by Foundry's article renderer (this page isn't an article), with the CSS its kinds need.
+  const figure = figureOutsideArticle(aiLayerFigure(ctx.version), base);
   const main = `<div class="column">
 <h1>Copper and AI tools</h1>
 <p class="lead">An AI tool builds better screens with Copper when it can look things up: which components exist, what each
@@ -45,7 +46,7 @@ is for, which token to use, and the rules that apply. Copper gives AI tools the 
 </ul>
 <p>Both routes lead to the same files: the server carries a copy of them. An MCP client doesn't read llms.txt, and a tool
 reading llms.txt doesn't use the server. Use whichever your tool supports.</p>
-${figureHtml(aiLayerFigure(ctx.version), base)}
+${figure.html}
 ${setupHtml(mcpServer(ctx.version), 2, base)}
 
 <section class="panel" id="files" aria-labelledby="files-title">
@@ -70,7 +71,7 @@ ${setupHtml(mcpServer(ctx.version), 2, base)}
     base,
     current: "ai-tools",
     main,
-    css: cssRules(SETUP_CSS, PROMPT_CSS, AI_PAGE_CSS, ARTICLE_CSS, FIGURE_SIZE_CSS, FIGURE_OUTLINE_CSS),
+    css: cssRules(SETUP_CSS, PROMPT_CSS, AI_PAGE_CSS, figure.css, FIGURE_SIZE_CSS),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });

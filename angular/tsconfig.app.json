@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "noEmit": true },
+  "compilerOptions": { "noEmit": true, "paths": { "copper-angular": ["./src/index.ts"] } },
   "include": ["src/**/*.ts"],
   "exclude": ["src/**/*.stories.ts", "src/foundations/**"]
 }

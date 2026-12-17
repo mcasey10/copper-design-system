@@ -5,7 +5,8 @@
     "name": "Copper",
     "id": "copper",
     "tagline": "A design system for investment account screens, in two color themes",
-    "versionFrom": "package.json"
+    "versionFrom": "package.json",
+    "sampleProduct": { "name": "Vantage", "status": "coming" }
   },
   "tokens": {
     "file": "tokens/tokens.json",
@@ -101,7 +102,9 @@
     "textBody": "typography/Body", "textBodyStrong": "typography/Body-strong", "textLabel": "typography/Label",
     "textCaption": "typography/Caption",
     "raised": "color/surface/raised", "hover": "color/surface/hover",
-    "hairline": "size/stroke/1"
+    "hairline": "size/stroke/1",
+    "kind1": "color/text/link", "kind2": "color/status/warning-solid", "kind3": "color/text/muted",
+    "kind4": "color/status/success-solid", "kind5": "color/text/primary"
   },
   "targets": {
     "angular": {
@@ -123,6 +126,7 @@
         "docsTitle": "Components/"
       },
       "css": { "scan": "angular/src", "tokens": "angular/src/tokens.css", "skip": ["angular/src/fonts.css"] },
+      "examples": { "folder": "angular/src/examples", "allowImports": ["copper-angular", "@angular/*"], "allowClassPrefixes": ["text-", "density-"] },
       "package": {
         "name": "copper-angular",
         "description": "Copper's components in Angular, with the token CSS and the Inter font. Installed from its tarball.",
@@ -180,7 +184,12 @@
     ],
     "pages": "content/site/pages.ts",
     "tokenSite": "content/site/tokens.ts",
-    "storybook": { "target": "angular", "path": "storybook/" },
+    "storybook": { "target": "angular", "path": "storybook/", "scan": true },
+    "buildDiagrams": {
+      "target": "angular",
+      "ci": ".github/workflows/ci.yml",
+      "kinds": { "designSystem": 1, "product": 2, "build": 3, "people": 4, "band": 5 }
+    },
     "copy": [{ "from": "ai", "to": "ai" }],
     "llmsTxt": "llms.txt",
     "check": {
@@ -222,8 +231,18 @@
     "fixture": "mcp/test/fixture.json",
     "codeBlock": "angular"
   },
-  "release": { "placeholder": "Unreleased" },
-  "commands": { "build-storybook": "npm run build-storybook", "export:ai": "npm run export:ai", "mcp:build": "npm run mcp:build", "site": "npm run site" },
+  "release": {
+    "placeholder": "Unreleased",
+    "assets": { "package": "copper-angular-{version}.tgz", "mcp": "copper-mcp.js" },
+    "demoKit": { "template": "demo/template", "package": "angular/package",
+                 "files": [{ "from": "angular/src/examples/vantage/engine", "to": "src/engine" }],
+                 "out": "demo/kit", "localSettings": "demo/kit.local.json", "localExample": "demo/kit.local.example.json",
+                 "tarballPlaceholder": "COPPER_ANGULAR_TARBALL", "readme": "demo/README.md" },
+    "replay": { "record": "docs/demo/session.json", "prompt": "demo/prompt.md",
+                "label": "As the copper MCP server answered in Vantage's first build" }
+  },
+  "commands": { "build-storybook": "npm run build-storybook", "export:ai": "npm run export:ai", "mcp:build": "npm run mcp:build", "site": "npm run site",
+                "tokens:css": "npm run tokens:css", "package": "npm run package", "build-plugin": "npm run build" },
   "checks": {
     "terms": {
       "banned": { "argument": "--banned", "environment": "COPPER_BANNED_TERMS" },

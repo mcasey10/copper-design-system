@@ -114,7 +114,7 @@ jobs:
         run: npm run site
       - name: Website, check:site
         run: npm run check:site
-      - name: Website, check:counts (How Copper is built counts the README's components)
+      - name: Website, check:counts (every pair on How Copper is built's counts figure, and the README's components)
         run: npm run check:counts
       # Nothing tracked changed: every committed file, generated or not, is as the steps above leave it.
       - name: Committed files unchanged

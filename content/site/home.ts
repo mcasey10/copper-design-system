@@ -1,9 +1,9 @@
 // Copper's Start here (index.html), in the form of Sterling's: what Copper is, in the README's words, its components
 // counted from the definitions and its status from the changelog; then who Copper is for and where each should go (the
 // audience matrix below, drawn by Foundry's audienceTable), setup, and Copper's two builds side by side (in the layout
-// of Sterling's figure, figures.ts). An article page (@mcasey10/foundry/format/article.ts), with the two panels and the
-// Two builds section after its one section, in the article's markup (the figure's outline colors are Copper's own
-// classes, which the article renderer doesn't take); a page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
+// of Sterling's figure, figures.ts, its boxes in Copper's kinds). An article page (@mcasey10/foundry/format/article.ts)
+// of two sections, What Copper is and Two builds, with the two panels placed between them; a page module
+// (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -15,12 +15,12 @@ import {
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import type { Audience, Place } from "@mcasey10/foundry/format/audiences";
 import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
-import { ARTICLE_CSS, articleHtml } from "@mcasey10/foundry/site/render/article";
+import { articleCss, articleHtml } from "@mcasey10/foundry/site/render/article";
 import { AUDIENCE_CSS, audienceKey, audienceTable, type Matrix } from "@mcasey10/foundry/site/render/audiences";
 import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
-import { FIGURE_OUTLINE_CSS, FIGURE_SIZE_CSS, figureHtml, sideBySideFigure } from "./figures";
+import { FIGURE_SIZE_CSS, sideBySideFigure } from "./figures";
 
 /** The version's line, from the changelog: released with its date, or not yet (its heading says "Unreleased"). */
 function status(ctx: SiteContext): string {
@@ -138,17 +138,9 @@ function article(ctx: SiteContext): ArticlePage {
           { kind: "paragraph", text: status(ctx) },
         ],
       },
+      { id: "two-builds", heading: "Two builds", blocks: [sideBySideFigure()] },
     ],
   };
-}
-
-/** The Two builds section, in the markup the article renderer writes for a section. Its drawing uses Copper's outline
- * classes, so figureHtml writes the figure (figures.ts). */
-function twoBuilds(base: string): string {
-  return `<section class="article-section" id="two-builds" aria-labelledby="two-builds-title">
-  <h2 id="two-builds-title">Two builds</h2>
-  ${figureHtml(sideBySideFigure(), base)}
-</section>`;
 }
 
 /** Who Copper is for (the table and its key), then setup: the panels that come before Two builds. */
@@ -171,12 +163,12 @@ function panels(base: string): string {
 `;
 }
 
-/** The article, then the panels and the Two builds section, inside the article's end. */
-function startHere(ctx: SiteContext, base: string): string {
-  const html = articleHtml(article(ctx), { base });
-  const end = "\n</article>";
-  if (!html.endsWith(end) || html.indexOf(end) !== html.length - end.length) throw new Error("home: the article doesn't end once with </article>");
-  return `${html.slice(0, -end.length)}\n${panels(base)}\n${twoBuilds(base)}${end}`;
+/** The article, with the panels placed before its Two builds section. */
+function startHere(page: ArticlePage, base: string): string {
+  const html = articleHtml(page, { base });
+  const twoBuilds = `\n<section class="article-section" id="two-builds"`;
+  if (html.split(twoBuilds).length !== 2) throw new Error("home: the Two builds section isn't in the article exactly once");
+  return html.replace(twoBuilds, `\n${panels(base)}${twoBuilds}`);
 }
 
 /** The panels sit inside the article: its list rules give way to the table's and Set up's own. A "setup needed"
@@ -191,13 +183,14 @@ const PANEL_CSS = `
 
 function homePage(ctx: SiteContext): string {
   const base = "";
+  const page = article(ctx);
   return renderPage({
     title: "Copper",
     description: "Copper, a design system for investment account screens, in two color themes, from one set of definitions.",
     base,
     current: "home",
-    main: startHere(ctx, base),
-    css: cssRules(ARTICLE_CSS, AUDIENCE_CSS.hidden, AUDIENCE_CSS.table, PANEL_CSS, AUDIENCE_CSS.narrow, FIGURE_SIZE_CSS, FIGURE_OUTLINE_CSS),
+    main: startHere(page, base),
+    css: cssRules(articleCss(page), AUDIENCE_CSS.hidden, AUDIENCE_CSS.table, PANEL_CSS, AUDIENCE_CSS.narrow, FIGURE_SIZE_CSS),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });

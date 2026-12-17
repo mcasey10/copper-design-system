@@ -1,20 +1,29 @@
-// Checks that the figure of Copper's sources on How Copper is built counts the same components as the README: the
-// figure's count comes from content/site/counts.ts; the README's is the line check:readme keeps equal to
-// componentSummary() ("36 components: Controls (6), …"). Both read definitions/components.ts, so they agree unless one
-// of them stops counting the same way. When the site is built (site/how-its-built/index.html), the count the page shows
-// is checked too: the counts figure's left-hand "N components" box. Prints what it compared and exits 1 on a mismatch. Run with tsx (Foundry's dependency), at the root.
+// Checks the counts figure on How Copper is built. Every pair the figure shows (content/site/counts.ts's countPairs: the
+// components, the variants, the text styles and the colors with their themes) is compared, the two sides of each
+// counted from their own files: on the left the specifications (definitions/components.ts, tokens/tokens.json), on the
+// right the Figma drawing code's component files, the Angular sources' @Component classes and the committed files for
+// AI tools. Then the figure's component count against the README's: the line check:readme keeps equal to
+// componentSummary() ("36 components: Controls (6), …"). When the site is built (site/how-its-built/index.html), the
+// count the page shows is checked too: the counts figure's left-hand "N components" box. Prints what it compared and
+// exits 1 on a mismatch. Run with tsx (Foundry's dependency), at the root.
+// `--root <folder>` reads the files from another folder holding the same paths (the specifications' definitions are
+// always this repository's): a copy with one count changed shows the check failing.
 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { componentSummary } from "../definitions/components";
-import { copperCounts } from "../content/site/counts";
+import { copperCounts, countPairProblems, countPairs } from "../content/site/counts";
 
-const root = resolve(import.meta.dirname, "..");
-const figure = copperCounts(root).components;
+const at = process.argv.indexOf("--root");
+const root = at > 0 ? resolve(process.argv[at + 1]) : resolve(import.meta.dirname, "..");
+const counts = copperCounts(root);
+const pairs = countPairs(counts);
+const failures: string[] = countPairProblems(pairs);
+for (const p of pairs) console.log(`${p.what}: ${p.left.shown} (${p.left.file}); ${p.right.map((r) => `${r.shown} (${r.file})`).join("; ")}`);
+const figure = counts.components;
 // check:readme's count: the number its line starts with, as the README holds it (lines wrapped, read with spaces).
 const line = `${componentSummary()}.`;
 const readme = readFileSync(resolve(root, "README.md"), "utf8").replace(/\r\n/g, "\n").replace(/\n(?!\n)/g, " ");
-const failures: string[] = [];
 if (!readme.includes(line)) failures.push(`the README doesn't hold check:readme's line "${line}" (run npm run check:readme)`);
 const readmeCount = Number(line.split(" ")[0]);
 if (figure !== readmeCount) failures.push(`the figure counts ${figure} components; check:readme's line says ${readmeCount}`);
@@ -32,4 +41,4 @@ if (failures.length) {
   for (const f of failures) console.log(`FAIL ${f}`);
   process.exit(1);
 }
-console.log("check:counts passed");
+console.log(`check:counts passed: ${pairs.reduce((n, p) => n + p.right.length, 0)} pairs in ${pairs.length} rows, and the README's count`);

@@ -11,6 +11,8 @@
 /mcp/data/
 /mcp/dist/
 /site/
+/demo/kit/
+/demo/kit.local.json
 *.tgz
 *.log
 .env*

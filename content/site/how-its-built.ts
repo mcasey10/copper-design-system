@@ -1,27 +1,27 @@
 // How Copper is built (how-its-built/index.html): an article page (@mcasey10/foundry/format/article.ts). Three diagrams
-// in this order (figures.ts): 1, the concept, the two builds side by side, from the same definition as Start here's;
-// 2, Build 1 in detail, followed by the sources and what follows from them, drawn when the site builds with Copper's
-// counts (counts.ts); and 3, Build 2 in detail. Then the Fund row's eight files as a numbered drawing (figures.ts), and
-// the Fund row in each of them, as excerpts read from the real files (excerpts.ts), which check:excerpts checks. Then
-// links to the four components up close (deep-dives.ts). The method itself is Foundry's, on Foundry's site. Every
-// drawing marks its kinds of box by Copper's outline classes, so the article gets a stand-in for each and figures.ts's
-// outlineFigures puts the real figure in its place. A page module (@mcasey10/foundry/site/types.ts), listed in pages.ts.
+// in this order: 1, the concept, the two builds side by side, from the same definition as Start here's (figures.ts);
+// 2, Build 1 in detail, followed by the counts that pair across the two sides, drawn when the site builds with Copper's
+// counts (counts.ts); and 3, Build 2 in detail. Build 1 and Build 2 are Foundry's (site/build-diagrams.ts), drawn from
+// foundry.config.json (site.buildDiagrams), with every name they show checked against the repository. Then the Fund
+// row's eight files as a numbered drawing whose boxes open their excerpts (figures.ts), and the Fund row in each of
+// them, as excerpts read from the real files (excerpts.ts), which check:excerpts checks. Then links to the four
+// components up close (deep-dives.ts). The method itself is Foundry's, on Foundry's site. The drawings mark their kinds
+// of box by Copper's kinds (roles.kindN). The contents list is closed under one line. A page module
+// (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { COMPONENTS } from "../../definitions/components";
 import { AI_PAGE_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, REPOSITORY_URL, STERLING_SITE_URL, STORYBOOK_URL } from "../../definitions/addresses";
 import { storybookDocsId } from "../../definitions/docs";
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
-import { ARTICLE_CSS, articleHtml } from "@mcasey10/foundry/site/render/article";
+import { ARTICLE_SCRIPT, articleCss, articleHtml } from "@mcasey10/foundry/site/render/article";
+import { buildDiagrams } from "@mcasey10/foundry/site/build-diagrams";
 import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { EXCERPT_CSS } from "@mcasey10/foundry/site/render/excerpt";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
-import { copperCounts, type CopperCounts } from "./counts";
+import { COUNT_COLUMNS, copperCounts, countPairs, type CopperCounts } from "./counts";
 import { DEEP_DIVE_LINKS } from "./deep-dives";
-import {
-  CI_RUNS, FIGURE_DETAIL_CSS, FIGURE_OUTLINE_CSS, FIGURE_SIZE_CSS, FUND_ROW_FILES_ALT, buildOneFigure, buildTwoFigure, figureKey, figureOutline,
-  fundRowFilesDrawing, outlineFigures, sideBySideFigure,
-} from "./figures";
+import { CI_RUNS, FIGURE_SIZE_CSS, FUND_ROW_FILES, figureKey, figureOutline, fundRowFilesFigure, sideBySideFigure } from "./figures";
 import {
   FUND_ROW, aiExcerpt, angularExcerpt, contractExcerpt, cssExcerpt, definitionExcerpt, docsExcerpt, excerptProblems, pluginExcerpt,
   storiesExcerpt, type FileExcerpt,
@@ -41,35 +41,20 @@ function countBox(x: number, y: number, w: number, h: number, count: string, fil
   );
 }
 
-/** The counts that pair across the figure: each row what the specifications set, then where it appears, each counted from its own file. */
+/**
+ * The counts that pair across the figure, as counts.ts's countPairs gives them (check:counts compares the same pairs):
+ * each row what the specifications set, then where it appears, each counted from its own file.
+ */
 function countRows(c: CopperCounts) {
-  const themes = (n: number) => `${n} themes`;
-  return [
-    {
-      what: "components",
-      left: [`${c.components} components`, "definitions/components.ts"],
-      right: [
-        [`${c.appears.pluginComponents} component files`, "plugin/src/components/"],
-        [`${c.appears.angularComponents} component classes`, "@Component in angular/src/"],
-        [`${c.appears.aiComponents} component entries`, "ai/components.json"],
-      ],
-    },
-    { what: "variants", left: [`${c.variants} variants`, "definitions/components.ts"], right: [null, null, [`${c.appears.aiVariants} variants`, "ai/components.json"]] },
-    { what: "text styles", left: [`${c.textStyles} text styles`, "tokens/tokens.json"], right: [null, null, [`${c.appears.aiTextStyles} text styles`, "ai/tokens.dtcg.json"]] },
-    {
-      what: "colors",
-      left: [`${c.tokens.color} colors in ${themes(c.colorThemes.length)}`, "tokens/tokens.json"],
-      right: [null, null, [`${c.appears.aiColors} colors in ${themes(c.appears.aiColorThemes.length)}`, "ai/tokens.dtcg.json"]],
-    },
-  ] as { what: string; left: [string, string]; right: ([string, string] | null)[] }[];
+  return countPairs(c).map((p) => ({
+    what: p.what,
+    left: [p.left.shown, p.left.file] as [string, string],
+    right: COUNT_COLUMNS.map((col) => {
+      const cell = p.right.find((r) => r.column === col.title);
+      return cell ? ([cell.shown, cell.file] as [string, string]) : null;
+    }),
+  }));
 }
-
-/** Where each right-hand column's counts come from, and its kind of box. */
-const COUNT_COLUMNS: { title: string; kind: "people" | "command" }[] = [
-  { title: "Figma drawing code", kind: "people" },
-  { title: "Angular components", kind: "people" },
-  { title: "Files for AI tools", kind: "command" },
-];
 
 /**
  * The counts that pair across the two sides, lined up: on the left what Copper's specifications set, on the right where
@@ -128,11 +113,15 @@ function atAGlance(c: CopperCounts): string[] {
   ];
 }
 
-/** An excerpt block, as the article format takes it. */
-const ex = (e: FileExcerpt) => ({ kind: "excerpt" as const, source: e.source, label: e.label, text: e.text });
+/**
+ * An excerpt block, as the article format takes it, with the id its box in the Fund row's drawing opens (the file's
+ * place in FUND_ROW_FILES, numbered from 1).
+ */
+const ex = (e: FileExcerpt, file: number) => ({ kind: "excerpt" as const, source: e.source, label: e.label, text: e.text, id: FUND_ROW_FILES[file - 1].excerpt });
 
-function article(ctx: SiteContext, fig: ReturnType<typeof outlineFigures>): ArticlePage {
+function article(ctx: SiteContext): ArticlePage {
   const c = copperCounts(ctx.root);
+  const drawn = buildDiagrams(ctx);
   const fundRow = COMPONENTS[FUND_ROW];
   const modes = Object.values(fundRow.variants)[0].length;
   const root = ctx.root;
@@ -143,6 +132,7 @@ function article(ctx: SiteContext, fig: ReturnType<typeof outlineFigures>): Arti
       "drifts from them. This page shows Copper's part: its two builds, what each one makes, and one component " +
       "followed through its files. The method itself, and how a team keeps a design system with it, is on Foundry's site.",
     contents: "On this page",
+    collapseContents: true,
     sections: [
       {
         id: "builds",
@@ -158,7 +148,7 @@ function article(ctx: SiteContext, fig: ReturnType<typeof outlineFigures>): Arti
               "Copper's backlog, which feeds the next version of the specifications. The two figures after this one " +
               "show each build in detail.",
           },
-          fig.block(sideBySideFigure()),
+          sideBySideFigure(),
         ],
       },
       {
@@ -180,7 +170,7 @@ function article(ctx: SiteContext, fig: ReturnType<typeof outlineFigures>): Arti
               `${CI_RUNS}, apart from the run in Figma. People review the Figma library and Storybook, and ` +
               "compare them, before anything is merged; then the change is merged and released.",
           },
-          fig.block(buildOneFigure()),
+          drawn.buildOne,
           {
             kind: "list",
             items: [
@@ -203,13 +193,14 @@ function article(ctx: SiteContext, fig: ReturnType<typeof outlineFigures>): Arti
               "These counts are taken from the files each time the site is built. What Copper's specifications set, " +
               "on the left, appears on the right, each count read from its own file:",
           },
-          fig.block({
+          {
+            kind: "figure",
             svg: countsDrawing(c),
             caption:
               "Left, what Copper's specifications set. Right, where it appears: the Figma drawing code, the Angular " +
               "components and the files for AI tools. Every number is counted from its file when the site is built.",
             alt: countsAlt(c),
-          }),
+          },
           { kind: "paragraph", text: "Copper at a glance, counted the same way:" },
           { kind: "list", items: atAGlance(c) },
           {
@@ -233,7 +224,7 @@ function article(ctx: SiteContext, fig: ReturnType<typeof outlineFigures>): Arti
               "product owner accepts the screen. Vantage, Copper's sample product, is to be built this way; it is " +
               "still to come.",
           },
-          fig.block(buildTwoFigure()),
+          drawn.buildTwo,
           {
             kind: "links",
             links: [
@@ -254,30 +245,30 @@ function article(ctx: SiteContext, fig: ReturnType<typeof outlineFigures>): Arti
               "order. Every excerpt is read from the real file when this page is built, and the build fails if one no " +
               "longer matches.",
           },
-          fig.block({ svg: fundRowFilesDrawing(), caption: "The Fund row's eight files, numbered in the order below.", alt: FUND_ROW_FILES_ALT }),
+          fundRowFilesFigure("The Fund row's eight files, numbered in the order below. Each box opens its file's excerpt.", (id) => `#${id}`),
           { kind: "paragraph", text: `1. Its definition: ${modes} modes and ${fundRow.properties.length} properties, as Figma names them.` },
-          ex(definitionExcerpt(root)),
+          ex(definitionExcerpt(root), 1),
           {
             kind: "paragraph",
             text: "2. Its contract: in code it is a native table row group, its Details row goes in a slot, and each input and event has a name and a note.",
           },
-          ex(contractExcerpt(root)),
+          ex(contractExcerpt(root), 2),
           {
             kind: "paragraph",
             text: "3. Its documentation: the one sentence Figma shows as its description, when to use it and when not, and the guidelines and the pattern that apply.",
           },
-          ex(docsExcerpt(root)),
+          ex(docsExcerpt(root), 3),
           { kind: "paragraph", text: "4. The Figma plugin's spec for it: the columns it draws, their widths on the 8px grid." },
-          ex(pluginExcerpt(root)),
+          ex(pluginExcerpt(root), 4),
           {
             kind: "paragraph",
             text: "5. The Angular component: a `tbody`, its Mode input typed from the definition, so a value the definition doesn't have fails to compile.",
           },
-          ex(angularExcerpt(root)),
+          ex(angularExcerpt(root), 5),
           { kind: "paragraph", text: "6. Its CSS: the same widths, from the spacing tokens. The row keeps them in any table." },
-          ex(cssExcerpt(root)),
+          ex(cssExcerpt(root), 6),
           { kind: "paragraph", text: "7. Its stories: the Docs text, the controls and their defaults come from the definition, the contract and the documentation." },
-          ex(storiesExcerpt(root)),
+          ex(storiesExcerpt(root), 7),
           {
             kind: "links",
             links: [
@@ -286,7 +277,7 @@ function article(ctx: SiteContext, fig: ReturnType<typeof outlineFigures>): Arti
             ],
           },
           { kind: "paragraph", text: "8. Its entry in the files for AI tools: the same words, with the Angular selector and each input with the Figma property it stands for." },
-          ex(aiExcerpt(root)),
+          ex(aiExcerpt(root), 8),
         ],
       },
       {
@@ -326,21 +317,18 @@ function article(ctx: SiteContext, fig: ReturnType<typeof outlineFigures>): Arti
   };
 }
 
-/** An excerpt's caption is in muted text, but the file name in it sits on code's tinted fill: in the full text color. */
-const EXCERPT_TINT_CSS = `
-.excerpt figcaption code { color: role(text); }
-`;
-
 function howItsBuiltPage(ctx: SiteContext): string {
   const base = "../";
-  const fig = outlineFigures(base);
+  const page = article(ctx);
   return renderPage({
     title: "How Copper is built",
     description: "How Copper is built: its two builds, from one set of definitions to a product screen, with Copper's counts and the Fund row followed through its files.",
     base,
     current: "built",
-    main: fig.fill(articleHtml(article(ctx, fig), { base })),
-    css: cssRules(ARTICLE_CSS, EXCERPT_CSS, EXCERPT_TINT_CSS, FIGURE_SIZE_CSS, FIGURE_OUTLINE_CSS, FIGURE_DETAIL_CSS),
+    main: articleHtml(page, { base }),
+    css: cssRules(articleCss(page), EXCERPT_CSS, FIGURE_SIZE_CSS),
+    // A box of the Fund row's drawing opens its excerpt in a pop-up (without JavaScript, it goes to the excerpt).
+    script: ARTICLE_SCRIPT,
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });

@@ -1,6 +1,12 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": { "allowSyntheticDefaultImports": true, "resolveJsonModule": true },
+  "compilerOptions": {
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    // An example (src/examples/) imports Copper as an application does, from copper-angular: in Storybook's build and
+    // its type-check, that is the package's entry, src/index.ts (tsconfig.app.json says the same).
+    "paths": { "copper-angular": ["../src/index.ts"] }
+  },
   "include": [
     "../src/**/*.ts",
     "./preview.ts",
