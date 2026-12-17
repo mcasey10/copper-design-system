@@ -493,3 +493,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   field would hold it if left then), so a total can follow the typing; `value` and `valueChange` are unchanged. A
   negative number is still left as typed, in every unit, for the application to mark. Two new stories, Percent and
   Percent typing; the Components page in Figma gains a percent preview (55%).
+- Data/Fund row and Data/Lot detail row pass their Amount input's keystroke event on: `sellAmountInput` beside
+  `sellAmountChange`, and `sharesToSellInput` beside `sharesToSellChange`, each the amount as the field would hold it
+  if left then, so the row's figures can follow the typing. Checking All on a Lot detail row still reports only
+  `sharesToSellChange`. Two new stories, Amount as it is typed and Shares as they are typed. Nothing changes in Figma.

@@ -145,7 +145,8 @@ export const CONTRACT: Record<string, ComponentContract> = {
   "Data/Lot detail row": {
     // One row group per lot (<tbody cu-lot-detail-row>): the lot's values, then, for a hold-period lot, the notice line
     // as a second row. In Figma the Amount input and the Checkbox are exposed instances; in code sharesToSell is the inner
-    // Amount input's [(value)] (and the read-only text) and all the inner Checkbox's checked.
+    // Amount input's [(value)] (and the read-only text), sharesToSellInput passes on its valueInput, and all is the inner
+    // Checkbox's checked.
     host: "tbody",
     notInCode: {
       "Show read-only shares": "In code the shares show as text whenever showSharesInput is false: one input, not two.",
@@ -157,6 +158,13 @@ export const CONTRACT: Record<string, ComponentContract> = {
           "The shares to sell changed: reported, formatted to 3 decimals, when the field loses focus or on Enter (the " +
           "inner Amount input's valueChange), or when All is checked (the lot's shares owned). With Shares to sell, one " +
           "two-way pair.",
+      },
+      {
+        event: "sharesToSellInput",
+        note:
+          "The shares as they are typed: the inner Amount input's valueInput, passed on, on every change the user makes " +
+          "to the field, as it would hold them if left then (12.5 is reported as 12.500), so the lot's figures can follow " +
+          "the typing. Shares to sell doesn't change until sharesToSellChange; checking All reports only that.",
       },
       { input: "all", note: "Whether All is checked: every share of the lot is sold." },
       { event: "allChange", note: "The user checked or unchecked All. With all, one two-way pair." },
@@ -198,7 +206,8 @@ export const CONTRACT: Record<string, ComponentContract> = {
   "Data/Fund row": {
     // One row group per fund (<tbody cu-fund-row>): the main row, then its Details row. In Figma the Amount input, the
     // Checkbox, the Details row and the Figures (the gains, the Impact) are exposed instances; in code sellAmount is the
-    // inner Amount input's [(value)], sellAll the inner Checkbox's checked, and each Figure's value and direction an input
+    // inner Amount input's [(value)], sellAmountInput passes on its valueInput, sellAll the inner Checkbox's checked, and
+    // each Figure's value and direction an input
     // of the row (a gain's direction follows its sign). The symbol is a cu-link (md) with no address, so a button the row
     // reports as fundPress, with the symbol; the Scenario card's symbols report the same event.
     host: "tbody",
@@ -213,6 +222,13 @@ export const CONTRACT: Record<string, ComponentContract> = {
         note:
           "The amount changed: reported, formatted, when the field loses focus or on Enter (the inner Amount input's " +
           "valueChange). With Sell amount, one two-way pair.",
+      },
+      {
+        event: "sellAmountInput",
+        note:
+          "The amount as it is typed: the inner Amount input's valueInput, passed on, on every change the user makes to " +
+          "the field, as it would hold it if left then (250 is reported as $250.00), so the row's figures and the Lot " +
+          "details button can follow the typing. Sell amount doesn't change until sellAmountChange.",
       },
       { input: "estShortTermGains", note: "The estimated short-term gains: signed dollars, or a dash. In Figma the exposed Figure's Value; its color follows the sign." },
       { input: "estLongTermGains", note: "The estimated long-term gains, as estShortTermGains." },

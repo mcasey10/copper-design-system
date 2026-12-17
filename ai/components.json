@@ -1618,7 +1618,12 @@
             "eventNote": "The user checked or unchecked All. With all, one two-way pair."
           }
         ],
-        "outputs": [],
+        "outputs": [
+          {
+            "name": "sharesToSellInput",
+            "note": "The shares as they are typed: the inner Amount input's valueInput, passed on, on every change the user makes to the field, as it would hold them if left then (12.5 is reported as 12.500), so the lot's figures can follow the typing. Shares to sell doesn't change until sharesToSellChange; checking All reports only that."
+          }
+        ],
         "content": [],
         "states": [],
         "figmaOnly": [
@@ -2225,6 +2230,10 @@
           }
         ],
         "outputs": [
+          {
+            "name": "sellAmountInput",
+            "note": "The amount as it is typed: the inner Amount input's valueInput, passed on, on every change the user makes to the field, as it would hold it if left then (250 is reported as $250.00), so the row's figures and the Lot details button can follow the typing. Sell amount doesn't change until sellAmountChange."
+          },
           {
             "name": "sell",
             "note": "The Sell button was activated (inactive rows)."

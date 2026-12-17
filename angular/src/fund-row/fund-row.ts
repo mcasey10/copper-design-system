@@ -12,7 +12,8 @@
 // Figures are bold, in tabular figures, right-aligned and never truncated. The gains and the impact are Figures: a gain
 // colored by its sign (none for zero or a dash), the impact toward or away from the target allocation (impactStatus);
 // its text always carries the signed percent and the asset class, so nothing relies on color alone. sellAmount is the inner Amount input's value and, with sellAmountChange, one model(), bound as
-// [(sellAmount)]; sellAll is the inner Checkbox's checked, with sellAllChange, [(sellAll)]. In every cell the label is
+// [(sellAmount)]; sellAmountInput passes on the input's valueInput, each change as it is typed, so the row's figures
+// can follow the typing; sellAll is the inner Checkbox's checked, with sellAllChange, [(sellAll)]. In every cell the label is
 // pinned to the top and the value is centered in a row as tall as the Amount input, so the values, the input's text
 // and the checkbox share one line. The row's height and paddings follow the Density mode; the column widths don't
 // (fund-row.css). The divider under the row group is the
@@ -51,6 +52,11 @@ export class FundRow {
    * then the read-only text shows "—". With the event sellAmountChange: bind it as [(sellAmount)].
    */
   readonly sellAmount = model<string>("");
+  /**
+   * The amount as it is typed: the inner Amount input's valueInput, passed on, on every change the user makes, as the
+   * field would hold it if left then ("250" reports "$250.00"). sellAmount doesn't change until sellAmountChange.
+   */
+  readonly sellAmountInput = output<string>();
   /** Method (text property): the cost basis method. */
   readonly method = input<string>("MinTax");
   /** Est short term gains: signed dollars, or "—" before an amount; colored by its sign. */

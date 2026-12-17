@@ -75,6 +75,7 @@ const meta: Meta<FundRow> = {
     ...angularDefaultArgs(def, CONTRACT[NAME]),
     ...GROWTH,
     sellAmountChange: fn(),
+    sellAmountInput: fn(),
     sellAllChange: fn(),
     sell: fn(),
     cancel: fn(),
@@ -314,6 +315,32 @@ export const EnterAmount: Story = {
     await userEvent.type(field, "25000{Enter}");
     await expect(field).toHaveValue("$25,000.00");
     await expect(args.sellAmountChange).toHaveBeenLastCalledWith("$25,000.00");
+  },
+};
+
+/**
+ * The amount as it is typed: each keystroke in the active row's Amount input is reported as sellAmountInput, as the
+ * field would hold it if left then, so the row's figures can follow the typing; the field shows what was typed, and
+ * sellAmountChange comes once, on Enter.
+ */
+export const TypeAmount: Story = {
+  name: "Amount as it is typed",
+  tags: ["play-fn"],
+  args: { mode: "active", sellAmount: "" },
+  play: async ({ canvas, args, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: "Sell amount, SGF01" });
+    await userEvent.type(field, "25");
+    await expect(args.sellAmountInput).toHaveBeenCalledTimes(2);
+    await expect(args.sellAmountInput).toHaveBeenLastCalledWith("$25.00");
+    await userEvent.type(field, "0");
+    await expect(field).toHaveValue("250");
+    await expect(args.sellAmountInput).toHaveBeenCalledTimes(3);
+    await expect(args.sellAmountInput).toHaveBeenLastCalledWith("$250.00");
+    await expect(args.sellAmountChange).not.toHaveBeenCalled();
+    await userEvent.type(field, "{Enter}");
+    await expect(field).toHaveValue("$250.00");
+    await expect(args.sellAmountChange).toHaveBeenCalledTimes(1);
+    await expect(args.sellAmountChange).toHaveBeenLastCalledWith("$250.00");
   },
 };
 

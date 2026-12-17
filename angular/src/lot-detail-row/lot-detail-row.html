@@ -2,7 +2,7 @@
   <td class="cu-lot-detail-row__cell cu-lot-detail-row__shares-to-sell">
     <div class="cu-lot-detail-row__value cu-lot-detail-row__shares">
       @if (showSharesInput()) {
-        <cu-amount-input unit="shares" size="sm" [label]="sharesLabel()" [showLabel]="false" [showHelper]="false" [(value)]="sharesToSell" />
+        <cu-amount-input unit="shares" size="sm" [label]="sharesLabel()" [showLabel]="false" [showHelper]="false" [(value)]="sharesToSell" (valueInput)="sharesToSellInput.emit($event)" />
         <cu-checkbox label="All" [checked]="all() ? 'true' : 'false'" (checkedChange)="onAll($event)" />
       } @else {
         <span class="cu-lot-detail-row__read-only cu-lot-detail-row__line cu-text-body-strong-numeric">{{ sharesToSell() }}</span>

@@ -6,10 +6,12 @@
 // estimated proceeds, and the date acquired (the row's header: a lot is known by the day it was bought). Figures are in
 // tabular figures, right-aligned and never truncated. Every value is centered in a row as tall as the Amount input, so
 // the values, the field's text, the checkbox and the arrow share one line. sharesToSell is the inner Amount input's
-// value (and the read-only text) and, with sharesToSellChange, one model(), bound as [(sharesToSell)]; all is the inner
-// Checkbox's checked, with allChange, [(all)]. Checking All fills the field with the shares owned and reports it. The
+// value (and the read-only text) and, with sharesToSellChange, one model(), bound as [(sharesToSell)]; sharesToSellInput
+// passes on the input's valueInput, each change as it is typed, so the lot's figures can follow the typing; all is the
+// inner Checkbox's checked, with allChange, [(all)]. Checking All fills the field with the shares owned and reports it
+// as sharesToSellChange (it isn't typing, so not as sharesToSellInput). The
 // row's height and side paddings follow the Density mode; the column widths don't (lot-detail-row.css).
-import { ChangeDetectionStrategy, Component, computed, input, model, ViewEncapsulation } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input, model, output, ViewEncapsulation } from "@angular/core";
 import type { VariantValue } from "../../../definitions/components";
 import { GLYPHS } from "../../../definitions/glyphs";
 import { AmountInput } from "../amount-input/amount-input";
@@ -33,6 +35,11 @@ export class LotDetailRow {
    * method chose, as text, without showSharesInput. With the event sharesToSellChange: bind it as [(sharesToSell)].
    */
   readonly sharesToSell = model<string>("0.000");
+  /**
+   * The shares as they are typed: the inner Amount input's valueInput, passed on, on every change the user makes, as the
+   * field would hold it if left then ("12.5" reports "12.500"). sharesToSell doesn't change until sharesToSellChange.
+   */
+  readonly sharesToSellInput = output<string>();
   /** Shares owned (text property), 3 decimals, such as "200.000". */
   readonly sharesOwned = input<string>("0.000");
   /** Total cost (text property), such as "$6,820.00". */

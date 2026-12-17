@@ -46,6 +46,7 @@ const meta: Meta<LotDetailRow> = {
     sharesToSell: "0.000",
     ...GAIN_LOT,
     sharesToSellChange: fn(),
+    sharesToSellInput: fn(),
     allChange: fn(),
   },
 };
@@ -106,6 +107,29 @@ export const EnterShares: Story = {
     await userEvent.type(field, "12.5{Enter}");
     await expect(field).toHaveValue("12.500");
     await expect(args.sharesToSellChange).toHaveBeenLastCalledWith("12.500");
+  },
+};
+
+/**
+ * The shares as they are typed: each keystroke in the field is reported as sharesToSellInput, as the field would hold it
+ * if left then, so the lot's figures can follow the typing; the field shows what was typed. Leaving the field reports
+ * sharesToSellChange; checking All reports it too, and never sharesToSellInput (it isn't typing).
+ */
+export const TypeShares: Story = {
+  ...Default,
+  name: "Shares as they are typed",
+  tags: ["play-fn"],
+  args: { sharesToSell: "" },
+  play: async ({ canvas, args, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: FIELD });
+    await userEvent.type(field, "12.5");
+    await expect(field).toHaveValue("12.5");
+    await expect(args.sharesToSellInput).toHaveBeenCalledTimes(4);
+    await expect(args.sharesToSellInput).toHaveBeenLastCalledWith("12.500");
+    await expect(args.sharesToSellChange).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "All" }));
+    await expect(args.sharesToSellChange).toHaveBeenLastCalledWith(GAIN_LOT.sharesOwned);
+    await expect(args.sharesToSellInput).toHaveBeenCalledTimes(4);
   },
 };
 
