@@ -112,12 +112,11 @@ type Kind = DialogState['kind'];
       <p class="plain cu-text-body">Your manually entered amounts will be cleared and the system recommendation will be restored.</p>
     </cu-dialog>
 
-    <!-- The dialog's own second button can't be told from its close button or Escape, which keep everything as it was -->
-    <cu-dialog title="Switch to Automated mode?" primaryLabel="Save as scenario" [showSecondaryButton]="false"
-      [primaryDisabled]="!store.canGoOn()" [open]="kind() === 'switch'" (openChange)="close()" (primary)="store.saveAndSwitch()">
+    <!-- Cancel, the close button and Escape all keep everything as it was -->
+    <cu-dialog title="Switch to Automated mode?" primaryLabel="Save as scenario" [primaryDisabled]="!store.canGoOn()" [open]="kind() === 'switch'" (openChange)="close()" (primary)="store.saveAndSwitch()">
       <p class="plain cu-text-body">You have entered sell amounts manually. Switching to Automated mode will replace your current
         entries with the system recommendation.</p>
-      <div><cu-button kind="secondary" size="sm" label="Discard and switch" (press)="store.switchToAutomated()" /></div>
+      <cu-button actions kind="secondary" size="sm" label="Discard and switch" (press)="store.switchToAutomated()" />
     </cu-dialog>
 
     <cu-dialog [title]="'Switch to the ' + askedAccount() + '?'" primaryLabel="Switch account" [open]="kind() === 'account'"

@@ -26,6 +26,7 @@
   </div>
   <div class="cu-dialog__footer">
     <cu-button class="cu-dialog__primary" kind="primary" size="sm" [label]="primaryLabel()" [disabled]="primaryDisabled()" (press)="onPrimary()" />
+    <ng-content select="[actions]" />
     @if (showSecondaryButton()) {
       <cu-button class="cu-dialog__secondary" kind="secondary" size="sm" [label]="secondaryLabel()" (press)="dismiss()" />
     }

@@ -474,7 +474,8 @@ export const CONTRACT: Record<string, ComponentContract> = {
     // page behind is inert and the scrim (surface/scrim) is its backdrop; focus moves into it: the first field of its
     // content (or the one marked autofocus), otherwise the main button; in the warning tone, the secondary button (the
     // least destructive action). False closes it, and focus goes back to what had it before. In Figma the two Buttons are
-    // exposed instances; in code their words are inputs. The Figma slot Content is the default slot.
+    // exposed instances; in code their words are inputs. The Figma slot Content is the default slot. The slot actions is
+    // code's alone: Figma's Dialog has places for the two Buttons only.
     members: [
       { input: "open", note: "Whether the dialog is open: true shows it modally over the page, false closes it." },
       {
@@ -487,6 +488,13 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { input: "secondaryLabel", note: "The secondary button's words. Default: Cancel. In Figma the exposed Secondary Button's Label." },
       { input: "primaryDisabled", note: "Whether the main button is disabled, such as until something has changed." },
       { event: "primary", note: "The main button was activated. The dialog stays open: the application decides what follows, and closes it." },
+      {
+        slot: "actions",
+        note:
+          "A third way to answer, when the question has one: a cu-button (secondary, sm), in the row between the main " +
+          "button and the secondary one, such as Discard and switch between Save as scenario and Cancel. The application " +
+          "decides what it does, and closes the dialog.",
+      },
     ],
   },
   "Navigation/Page title": {

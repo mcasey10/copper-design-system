@@ -2,7 +2,8 @@
 // and definitions/contract.ts. A native <dialog>, named by its title (a heading): open (with openChange, one model(),
 // bound as [(open)]) true opens it with showModal(), so the page behind is inert and the scrim (surface/scrim) is its
 // backdrop; false closes it. Escape (the browser's), the close button and the secondary button close it and report
-// openChange false; the main button reports primary and leaves it open, for the application to decide. On opening, focus
+// openChange false; the main button reports primary and leaves it open, for the application to decide, and so does a
+// button the application puts between the two (the slot actions: <cu-button actions …>). On opening, focus
 // moves in: the first field of its content (or the one marked autofocus), otherwise the main button; in the warning tone,
 // the secondary button, the least destructive action (or the close button without one). On closing, focus goes back to
 // what had it before. The warning tone is an alertdialog, described by its content, with the warning sign (an image named

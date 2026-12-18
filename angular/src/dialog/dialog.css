@@ -10,8 +10,8 @@
    The content scrolls between the header and the footer when the dialog is too tall for the window. Its scroll box
    reaches the dialog's sides and gives back what it takes (space/24 at the sides, space/6 above and below), so its
    fields' focus rings aren't cut and the content sits where the spacing puts it.
-   The footer: the main Button, then the secondary one, both sm, space/8 apart, on the left. Only they follow the Density
-   mode. Warning: a stroke/accent stripe in status/warning-accent down the left edge, over the padding, so it never moves
+   The footer: the main Button, then any the application adds (the slot actions), then the secondary one, all sm, space/8
+   apart, on the left, wrapping when they don't fit. Only they follow the Density mode. Warning: a stroke/accent stripe in status/warning-accent down the left edge, over the padding, so it never moves
    the content. Closed, the dialog shows nothing (the browser hides it); the stories' "All variants" grid shows each
    panel in place. */
 :host {
@@ -146,6 +146,7 @@
 .cu-dialog__footer {
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--cu-space-8);
   padding-top: var(--cu-space-8);

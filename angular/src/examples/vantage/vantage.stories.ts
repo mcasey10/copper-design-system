@@ -9,7 +9,7 @@
 // Demo settings, clears them.
 import { Component, ViewEncapsulation, inject, provideEnvironmentInitializer } from "@angular/core";
 import { applicationConfig, type Decorator, type Meta, type StoryObj } from "@storybook/angular";
-import { expect, waitFor } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { App } from "./app/app";
 import { Store, type Density, type Theme } from "./app/store";
 
@@ -147,6 +147,37 @@ export const FundSentence: Story = {
     }
     await press(play, "Review order");
     await expect(await canvas.findByText(/^Selling \$/)).toHaveTextContent(tax);
+  },
+};
+
+/**
+ * Going back to Automated with changes made by hand asks first: Save as scenario, Discard and switch and Cancel, in one
+ * row. Cancel keeps everything as it was; Discard and switch goes back to the recommendation.
+ */
+export const SwitchToAutomated: Story = {
+  name: "Switch to Automated",
+  tags: ["play-fn"],
+  beforeEach: asFirstVisit,
+  play: async (play) => {
+    const { canvas, userEvent } = play;
+    await recommend(play, "25000");
+    await choose(play, "Manual");
+    const amount = await canvas.findByRole("textbox", { name: "Sell amount, SGF01" });
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "12000");
+    await choose(play, "Automated");
+    const dialog = await canvas.findByRole("dialog", { name: "Switch to Automated mode?" });
+    const buttons = [...dialog.querySelectorAll("cu-button")] as HTMLElement[];
+    await expect(buttons.map((b) => b.textContent?.trim())).toEqual(["Save as scenario", "Discard and switch", "Cancel"]);
+    await expect(new Set(buttons.map((b) => b.getBoundingClientRect().top)).size).toBe(1);
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(dialog).not.toHaveAttribute("open"));
+    await expect(canvas.getByRole("radio", { name: "Manual" })).toBeChecked();
+    await expect(amount).toHaveValue("$12,000.00");
+    await choose(play, "Automated");
+    await press(play, "Discard and switch");
+    await waitFor(() => expect(canvas.getByRole("radio", { name: "Automated" })).toBeChecked());
+    await expect(canvas.getByRole("textbox", { name: "Total sell amount" })).toHaveValue("$25,000.00");
   },
 };
 

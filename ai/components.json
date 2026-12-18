@@ -4051,6 +4051,12 @@
           {
             "name": "default",
             "figmaProperty": "Content"
+          },
+          {
+            "name": "actions",
+            "select": "[actions]",
+            "figmaProperty": null,
+            "note": "A third way to answer, when the question has one: a cu-button (secondary, sm), in the row between the main button and the secondary one, such as Discard and switch between Save as scenario and Cancel. The application decides what it does, and closes the dialog."
           }
         ],
         "states": [],

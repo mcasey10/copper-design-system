@@ -209,6 +209,42 @@ export const PrimaryDisabled: Story = {
   },
 };
 
+/**
+ * A third way to answer (the slot actions): the application's own button, in the row between the main one and Cancel,
+ * space/8 from each, on one line. It reports its own press and leaves the dialog open; Cancel closes it as before.
+ */
+export const ThirdButton: Story = {
+  name: "Third button",
+  tags: ["play-fn"],
+  args: { title: "Save your changes?", primaryLabel: "Save" },
+  render: (args) => ({
+    props: { ...args, isOpen: false, others: 0 },
+    template:
+      `<div class="cu-story-row"><cu-button kind="secondary" label="${OPENER}" (press)="isOpen = true"></cu-button>` +
+      `<output class="cu-text-label">Discard pressed: {{ others }}</output></div>` +
+      `<cu-dialog ${argsToTemplate(args, { exclude: ["open", "openChange"] })} [open]="isOpen" (openChange)="isOpen = $event; openChange($event)">` +
+      `${CONTENT}<cu-button actions kind="secondary" size="sm" label="Discard" (press)="others = others + 1"></cu-button></cu-dialog>`,
+  }),
+  play: async ({ canvas, canvasElement, args, userEvent }) => {
+    const { dialog, opener } = parts(canvasElement);
+    await userEvent.click(opener);
+    await waitFor(() => expect(dialog.open).toBe(true));
+    const buttons = [...dialog.querySelectorAll<HTMLElement>(".cu-dialog__footer button")];
+    await expect(buttons.map((b) => b.textContent?.trim())).toEqual(["Save", "Discard", "Cancel"]);
+    const [save, discard, cancel] = buttons.map((b) => b.getBoundingClientRect());
+    await expect([discard.left - save.right, cancel.left - discard.right]).toEqual([8, 8]);
+    await expect([discard.top, cancel.top]).toEqual([save.top, save.top]);
+    await userEvent.click(canvas.getByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(canvasElement.querySelector("output")).toHaveTextContent("Discard pressed: 1"));
+    await expect(dialog.open).toBe(true);
+    await expect(args.openChange).not.toHaveBeenCalled();
+    await expect(args.primary).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(args.openChange).toHaveBeenLastCalledWith(false));
+    await focusOn(opener, "the Button that opened it, after Cancel");
+  },
+};
+
 /** Where focus starts: on the field (With a field), on Cancel in the warning tone, on the main button otherwise. */
 export const FirstFocus: Story = {
   name: "First focus",
