@@ -234,7 +234,8 @@
   "release": {
     "placeholder": "Unreleased",
     "assets": { "package": "copper-angular-{version}.tgz", "mcp": "copper-mcp.js" },
-    "demoKit": { "template": "demo/template", "package": "angular/package",
+    "demoKit": { "prepare": [{ "folder": ".", "script": "package" }, { "folder": ".", "script": "mcp:build" }, { "folder": ".", "script": "check:vantage-data" }],
+                 "template": "demo/template", "package": "angular/package", "data": "data/vantage-2026-04.json",
                  "files": [{ "from": "angular/src/examples/vantage/engine", "to": "src/engine" }],
                  "out": "demo/kit", "localSettings": "demo/kit.local.json", "localExample": "demo/kit.local.example.json",
                  "tarballPlaceholder": "COPPER_ANGULAR_TARBALL", "readme": "demo/README.md" },

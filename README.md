@@ -23,6 +23,10 @@ same definitions by `npm run export:ai`, and `copper`, the MCP server built from
 ([mcp/README.md](mcp/README.md)). The website (Start here, Install, the token reference, Storybook, How Copper is built, and Set up for AI tools) is built
 by `npm run site` from `content/site/` and `definitions/setup.ts`; nothing is published yet.
 
+Vantage, an example product whose screens an AI tool will build from Copper, is in progress too: its tax engine is in
+`angular/src/examples/vantage/engine/`, its sample data in `data/`, and the kit the AI tool is given is described in
+[demo/README.md](demo/README.md).
+
 ## Run the checks
 
 This is the full check set, in the order CI runs it on every push. Every check must pass.
@@ -40,6 +44,8 @@ npm run tokens:dtcg        # writes dist/tokens.dtcg.json
 npm run contrast           # every contrast pair, in both themes
 npm run check:tokens       # every published token has a description; the versions agree
 npm run check:sample-data  # the sample figures add up, and come only from definitions/sample.ts
+npm run check:vantage-data # data/vantage-2026-04.json, the example's data, matches definitions/sample.ts
+npm run test:engine        # the tests of the example's tax engine
 npm run check:readme       # this README's component counts match definitions/components.ts
 npm run check:plugin       # the plugin's manifest agrees with foundry.config.json
 npm run check:urls         # every address is written once, in definitions/addresses.ts
@@ -74,9 +80,10 @@ npm run check:interactions  # every play function
 npm run check:docs          # every component has its Docs page
 ```
 
-The Angular package, from the repository's root once `angular/` is installed:
+The example and the Angular package, from the repository's root once `angular/` is installed:
 
 ```bash
+npm run check:examples     # an example uses only copper-angular, Angular and its own files
 npm run package            # writes angular/package/copper-angular-<version>.tgz
 ```
 

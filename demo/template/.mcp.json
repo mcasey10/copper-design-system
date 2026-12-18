@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "copper": {
+      "command": "node",
+      "args": ["./mcp/server.js"]
+    }
+  }
+}

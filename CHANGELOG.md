@@ -467,6 +467,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
   selector, which `npm run check:excerpts` checks (in CI too). The method is linked on Foundry's site.
 - `npm run check:counts` (`scripts/check-counts.ts`, in CI after the site): the figure of sources on How Copper is
   built counts the same components as the README's line that `check:readme` keeps, and so does the built page.
+- The start of Vantage, an example product whose screens an AI tool will build from what Copper publishes. Its tax
+  engine (`angular/src/examples/vantage/engine/`), brought from an earlier project of the maintainer's under fictional
+  names, no calculation changed; its 107 tests run with `npm run test:engine`. Its sample data
+  (`data/vantage-2026-04.json`), written from `definitions/sample.ts` by `npm run export:vantage-data` and checked by
+  `npm run check:vantage-data`. `npm run check:examples`: an example uses only copper-angular, Angular and its own
+  files. CI runs all three. The kit the AI tool is given (`demo/`, `npm run demo:kit`): an empty Angular app, the
+  package, the MCP server, the engine, the data and the design pictures, which stay outside the repository.
 
 ### Changed
 

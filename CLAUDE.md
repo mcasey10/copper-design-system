@@ -66,3 +66,15 @@ with `npx foundry angular:stub "<Figma name>"`, then add it to `src/coded.ts` an
 density with the class on an element in its template, never with its own `density` global (the density loop sets
 that). Run in `angular/`, each must exit 0: `npm run typecheck`, `check:parity`, `check:css`, `build-storybook`,
 then `check:a11y` (both themes × both densities), `check:interactions` and `check:docs`.
+In a play function, wait (`waitFor`) for the focus to return after a pop-up closes, and for a kebab menu's first item to
+have it before acting on the menu: the menu focuses it a frame after it opens.
+
+## Vantage, the example product (`angular/src/examples/vantage/`)
+An AI tool builds Vantage's screens from what Copper publishes, in a kit outside this repository (`demo/README.md`);
+its name and things are the product's, never Copper's. `engine/` is the product's own tax engine, brought in as it was
+under fictional names: never change a calculation, and keep its tests' numbers (`npm run test:engine`;
+`angular/test/vantage-engine/`, outside `src/` because the kit takes the engine folder whole). `data/vantage-2026-04.json`
+is written from `definitions/sample.ts` (`npm run export:vantage-data`; `check:vantage-data` fails if it is out of date):
+never edit it. `npm run check:examples`: an example imports only `copper-angular`, Angular and its own files, and never
+uses a component's own class names. The design pictures are private and never in this repository; `demo/kit.local.json`
+(gitignored) names their folder.

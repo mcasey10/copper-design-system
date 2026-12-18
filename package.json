@@ -34,7 +34,12 @@
     "check:excerpts": "foundry check:excerpts",
     "check:sample-data": "node scripts/check-sample-data.mjs",
     "check:readme": "node scripts/check-readme.mjs",
-    "check:counts": "tsx scripts/check-counts.ts"
+    "check:counts": "tsx scripts/check-counts.ts",
+    "check:examples": "foundry check:examples",
+    "test:engine": "tsx --test \"angular/test/vantage-engine/*.test.ts\"",
+    "export:vantage-data": "tsx scripts/export-vantage-data.ts",
+    "check:vantage-data": "tsx scripts/export-vantage-data.ts --check",
+    "demo:kit": "foundry demo:kit"
   },
   "devDependencies": {
     "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.13"
