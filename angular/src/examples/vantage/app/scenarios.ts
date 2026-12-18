@@ -139,7 +139,9 @@ export class IraScenarioCard {
     .strip p { margin: 0 0 0 auto; }
     .cards { display: grid; align-items: start; gap: var(--cu-space-16); grid-auto-flow: column;
       grid-auto-columns: minmax(var(--cu-size-448), 1fr); }
-    .cards.open { grid-template-columns: repeat(var(--cards), minmax(var(--cu-size-448), 1fr)) var(--cu-size-200); }
+    /* One or two cards, then the place for another */
+    .cards.one { grid-template-columns: minmax(var(--cu-size-448), 1fr) var(--cu-size-200); }
+    .cards.two { grid-template-columns: repeat(2, minmax(var(--cu-size-448), 1fr)) var(--cu-size-200); }
     .add { display: flex; align-items: center; justify-content: center; align-self: stretch; min-height: var(--cu-size-320);
       border: var(--cu-stroke-1) dashed var(--cu-color-border-strong); border-radius: var(--cu-radius-md); }
     .none { display: flex; flex-direction: column; align-items: center; gap: var(--cu-space-16); padding: var(--cu-space-40) 0; }
@@ -165,7 +167,7 @@ export class IraScenarioCard {
       store.duplicateRefused() ? 'Three scenarios are saved, the most that can be compared. Duplicate is available with fewer.' : '' }}</p>
 
     @if (scenarios().length) {
-      <div class="cards" [class.open]="canAdd()" [style.--cards]="scenarios().length">
+      <div class="cards" [class.one]="scenarios().length === 1" [class.two]="scenarios().length === 2">
         @for (s of scenarios(); track s.id) {
           @if (s.ira) {
             <app-ira-scenario-card [scenario]="s.scenario" [name]="s.name"

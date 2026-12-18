@@ -30,25 +30,24 @@ function overTarget(p: Portfolio, h: FundHolding): boolean {
     .nothing { padding: var(--cu-space-16) var(--cu-row-details-padding-x); }
 
     /* What Copper's fund row has no place for lies over it, from the details row under it: the row's height and its
-       columns' widths are the ones Copper gives it. Only the beacons take the pointer. */
-    .details { --from-fund: calc(var(--cu-row-padding-x) + var(--cu-space-8) * 31);
-      --to-method: calc(var(--from-fund) + var(--cu-space-8) * 48);
-      --to-impact: calc(var(--to-method) + var(--cu-space-8) * 62);
-      position: relative; }
+       columns' widths are the ones Copper gives it. A column starts after the row's side padding and the columns before
+       it, in steps of 8: the sell amount 47, the method 79, the impact 141. Only the beacons take the pointer. */
+    .details { position: relative; }
     .over { position: absolute; pointer-events: none; display: flex; align-items: center; gap: var(--cu-space-2);
       height: var(--cu-size-16); top: calc(var(--cu-row-padding-top) - var(--cu-row-height));
       padding: 0 var(--cu-row-cell-padding-x); white-space: nowrap; }
     .over app-tip { pointer-events: auto; }
     .ghost { visibility: hidden; }
-    .method { inset-inline-start: var(--to-method); }
-    .impact { box-sizing: border-box; inset-inline-start: var(--to-impact); display: grid; min-width: calc(var(--cu-space-8) * 14); }
+    .method { inset-inline-start: calc(var(--cu-row-padding-x) + var(--cu-space-8) * 79); }
+    .impact { box-sizing: border-box; inset-inline-start: calc(var(--cu-row-padding-x) + var(--cu-space-8) * 141);
+      display: grid; min-width: calc(var(--cu-space-8) * 14); }
     .impact .label { display: flex; align-items: center; justify-content: flex-end; height: var(--cu-size-16); }
     .impact cu-figure { height: 0; overflow: hidden; }
     /* No top of its own: it takes the middle of the row, which grows when the sentence wraps */
     .lots { inset-inline-end: var(--cu-row-details-padding-x); top: auto; align-self: center; padding: 0; }
     .lots .chevron { width: calc(var(--cu-size-16) + var(--cu-space-2)); }
     .mark { position: absolute; box-sizing: border-box; pointer-events: none;
-      inset-inline-start: calc(var(--from-fund) + var(--cu-space-8) * 16 + var(--cu-space-4));
+      inset-inline-start: calc(var(--cu-row-padding-x) + var(--cu-space-8) * 47 + var(--cu-space-4));
       top: calc(-1 * (var(--cu-row-padding-bottom) + var(--cu-field-height-sm)));
       width: var(--cu-size-120); height: var(--cu-field-height-sm);
       border: var(--cu-stroke-2) solid var(--cu-color-status-critical); border-radius: var(--cu-radius-sm); }
