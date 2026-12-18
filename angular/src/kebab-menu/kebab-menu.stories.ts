@@ -76,12 +76,42 @@ export const ChooseAnItem: Story = {
     await expect(args.expandedChange).toHaveBeenLastCalledWith("true");
     const items = [...menuOf(button).querySelectorAll("[role=menuitem]")] as HTMLElement[];
     await expect(items.map((i) => i.textContent?.trim())).toEqual([DUPLICATE, DELETE]);
-    // The menu focuses its first item a frame after it opens: choose once it has, or that focus lands after the choice.
+    // The menu focuses its first item a frame after it opens: choose once it has (Choose at once chooses before).
     await waitFor(() => expect(items[0]).toHaveFocus());
     await userEvent.click(items[1]);
     await expect(args.select).toHaveBeenLastCalledWith(1);
     await waitFor(() => expect(isOpen(button)).toBe(false));
     await waitFor(() => expect(button).toHaveFocus());
+  },
+};
+
+/**
+ * An item chosen before the menu has focused its first item, as a script or an assistive tool can: focus goes back to
+ * the button and stays there. The frame the menu waits for is held until the choice, so the order is the same each time.
+ */
+export const ChooseAtOnce: Story = {
+  name: "Choose at once",
+  tags: ["play-fn"],
+  play: async ({ canvas, args }) => {
+    const button = canvas.getByRole("button", { name: SCENARIO_MENU.label });
+    const real = window.requestAnimationFrame;
+    const held: FrameRequestCallback[] = [];
+    window.requestAnimationFrame = (callback) => held.push(callback);
+    try {
+      button.click();
+      await waitFor(() => expect(isOpen(button)).toBe(true));
+      const items = [...menuOf(button).querySelectorAll("[role=menuitem]")] as HTMLElement[];
+      await expect(items[0]).not.toHaveFocus();
+      // The choice and the late frame in one step: the menu is still showing when the frame comes.
+      items[1].click();
+      for (const callback of held.splice(0)) callback(performance.now());
+    } finally {
+      window.requestAnimationFrame = real;
+      for (const callback of held) real(callback);
+    }
+    await expect(args.select).toHaveBeenLastCalledWith(1);
+    await waitFor(() => expect(isOpen(button)).toBe(false));
+    await expect(button).toHaveFocus();
   },
 };
 

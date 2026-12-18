@@ -113,8 +113,9 @@ export class KebabMenu implements PopUpOwner {
   private openAt(index: number): void {
     openingPopUp(this);
     this.expanded.set("true");
-    // The menu is shown by the effect; focus its item once it is.
-    queueMicrotask(() => requestAnimationFrame(() => this.focusItem(index)));
+    // The menu is shown by the effect; focus its item once it is, unless the menu has closed since: an item chosen before
+    // the frame has already put focus back on the button.
+    queueMicrotask(() => requestAnimationFrame(() => { if (this.open()) this.focusItem(index); }));
   }
 
   private focusItem(index: number): void {
