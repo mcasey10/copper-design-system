@@ -72,13 +72,14 @@ have it before acting on the menu: the menu focuses it a frame after it opens.
 ## Vantage, the example product (`angular/src/examples/vantage/`)
 An AI tool built Vantage's screens from what Copper publishes, in a kit outside this repository (`demo/README.md`);
 its name and things are the product's, never Copper's. `app/` and `styles.css` are that tool's code, committed as
-delivered (one import path changed for the move); every later change is a commit of its own, saying what the review
-found. `vantage.stories.ts` (Storybook › Examples › Vantage) only mounts the app: the toolbar's Theme and Density set the
-app's own two choices. `engine/` is the product's own tax engine, brought in from an
+delivered (one import path changed for the move); every later change is a commit of its own, "Vantage, after review: …",
+saying what the review found. `request.md` is the request that tool was given, word for word: never edit it.
+`vantage.stories.ts` (Storybook › Examples › Vantage) mounts the app, the toolbar's Theme and Density setting the app's own
+two choices, and holds the review's tests, a story with a play function for each change in behavior. `engine/` is the product's own tax engine, brought in from an
 earlier project under fictional names: never change a calculation unless the maintainer decides it, then with a test that
 fails without the change, and keep its tests' numbers (`npm run test:engine`; `angular/test/vantage-engine/`, outside
 `src/` because the kit takes the engine folder whole). `data/vantage-2026-04.json`
 and its copy in `angular/src/examples/vantage/data/`, which the screens import, are written from `definitions/sample.ts`
 (`npm run export:vantage-data`; `check:vantage-data` fails if either is out of date): never edit them. `npm run check:examples`: an example imports only `copper-angular`, Angular and its own files, and never
 uses a component's own class names. The design pictures are private and never in this repository; `demo/kit.local.json`
-(gitignored) names their folder and the request's file.
+(gitignored) names their folder.

@@ -473,17 +473,25 @@ and versions follow [Semantic Versioning](https://semver.org/).
   the target mix, the sample scenarios and the sentences. It corrects five things the project had wrong, each with a
   test: an IRA's sale no longer changes the year's realized gains; a sale by average cost takes shares from every lot; what
   waiting for a lot saves is rounded once; the saving against selling the oldest lots first nets gains and losses on both
-  sides; and a scenario's sentence says rightly whether the mix ends closer to its target. Its 137 tests run with
+  sides; and a scenario's sentence says rightly whether the mix ends closer to its target. Its 143 tests run with
   `npm run test:engine`. Its sample data
   (`data/vantage-2026-04.json`), written from `definitions/sample.ts` by `npm run export:vantage-data` and checked by
   `npm run check:vantage-data`. `npm run check:examples`: an example uses only copper-angular, Angular and its own
   files. CI runs all three. The kit the AI tool is given (`demo/`, `npm run demo:kit`): an empty Angular app, the
-  package, the MCP server, the engine, the data, and the request and the design pictures, which stay outside the
-  repository.
+  package, the MCP server, the engine, the data, the request (`angular/src/examples/vantage/request.md`) and the design
+  pictures, which stay outside the repository.
 - Vantage's screens (`angular/src/examples/vantage/app/` and `styles.css`): the draft an AI tool built from that kit, as
-  it delivered it, not yet reviewed. One import path is changed. `npm run export:vantage-data` writes the sample data
+  it delivered it, in one commit. One import path is changed. `npm run export:vantage-data` writes the sample data
   beside the screens too, so the example uses only its own files. In Storybook, Examples › Vantage is the whole app in one
   story, in both themes and both densities.
+- What the first review of Vantage changed, each in a commit of its own, with a test where the behavior changes: Demo
+  settings says which date the demo is set on; the focus goes back to the amount after Recalculate; Breakdown's net
+  taxable gain is its figure alone; a fund's sentence leaves out the whole sale's tax; the Sell & Rebalance tab and menu
+  item lead back from "Not in this example" without losing the sale; Switch to Automated mode? has its three answers in
+  one row; Wait & save shows only when the sale takes shares from a lot worth waiting for, with what waiting saves on those
+  shares (`savingByWaiting` in the engine); and the sell amount's focus ring is whole in Compact.
+- Overlay/Dialog takes a third button in code: the slot `actions`, between the main button and the secondary one. A new
+  story, Third button. Figma's Dialog is unchanged.
 
 ### Changed
 

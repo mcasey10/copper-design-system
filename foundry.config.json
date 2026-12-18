@@ -236,10 +236,10 @@
     "assets": { "package": "copper-angular-{version}.tgz", "mcp": "copper-mcp.js" },
     "demoKit": { "prepare": [{ "folder": ".", "script": "package" }, { "folder": ".", "script": "mcp:build" }, { "folder": ".", "script": "check:vantage-data" }],
                  "template": "demo/template", "package": "angular/package", "data": "data/vantage-2026-04.json",
-                 "files": [{ "from": "angular/src/examples/vantage/engine", "to": "src/engine" }],
+                 "files": [{ "from": "angular/src/examples/vantage/engine", "to": "src/engine" }, { "from": "angular/src/examples/vantage/request.md", "to": "request.md" }],
                  "out": "demo/kit", "localSettings": "demo/kit.local.json", "localExample": "demo/kit.local.example.json",
                  "tarballPlaceholder": "COPPER_ANGULAR_TARBALL", "readme": "demo/README.md" },
-    "replay": { "record": "docs/demo/session.json", "prompt": "demo/prompt.md",
+    "replay": { "record": "docs/demo/session.json", "prompt": "angular/src/examples/vantage/request.md",
                 "label": "As the copper MCP server answered in Vantage's first build" }
   },
   "commands": { "build-storybook": "npm run build-storybook", "export:ai": "npm run export:ai", "mcp:build": "npm run mcp:build", "site": "npm run site",

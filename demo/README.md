@@ -13,20 +13,22 @@ team's earlier app. Claude Code drafted the request from the team's product docu
 | | |
 |---|---|
 | `template/` | What the kit is built from: an empty Angular app with its `package-lock.json`, the session's `CLAUDE.md`, `.mcp.json` and `.claude/settings.json` |
-| `kit.local.example.json` | A model for `kit.local.json`, this computer's own setting: where the kit is built, the design pictures' folder, the request's file, and the folders the session must not read |
+| `kit.local.example.json` | A model for `kit.local.json`, this computer's own setting: where the kit is built, the design pictures' folder, and the folders the session must not read |
 
 Four parts of the kit come from elsewhere:
 
 - **The sample data**, `data/vantage-2026-04.json`, is written from `definitions/sample.ts` by
   `npm run export:vantage-data`. `npm run check:vantage-data` fails if it is out of date.
 - **The tax engine** is `angular/src/examples/vantage/engine/`, copied whole. `npm run test:engine` runs its tests.
-- **The design pictures and the request** aren't in this repository. `kit.local.json` names them, so the kit is always
-  built outside the repository too.
+- **The request** is `angular/src/examples/vantage/request.md`, word for word the one the first build was given. What its
+  review changed afterwards, in the app and in the engine, isn't in it.
+- **The design pictures** aren't in this repository. `kit.local.json` names their folder, so the kit is always built
+  outside the repository too.
 
 ## Build the kit
 
 1. Copy `kit.local.example.json` to `kit.local.json` and fill it in: the folder to build in (`out`), the design
-   pictures' folder and the request (`files`), and the folders (`denyPaths`) and single files (`denyFiles`) the session must not read:
+   pictures' folder (`files`), and the folders (`denyPaths`) and single files (`denyFiles`) the session must not read:
    this repository, and anything else on the computer it could learn Copper from. `kit.local.json` is never committed,
    so the paths exist only on this computer and in the built kit's settings.
 2. From the repository's root, with Node.js 24.22.2:

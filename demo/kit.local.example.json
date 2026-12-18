@@ -1,9 +1,8 @@
 {
-  "about": "Copy to demo/kit.local.json (never committed). out: where the kit is built, an absolute path outside this repository. files: what the kit takes from outside it (the design pictures and the request). denyPaths: folders the session must not read, with everything in them. denyFiles: single files it must not read. Deny paths are absolute, with a leading double slash.",
+  "about": "Copy to demo/kit.local.json (never committed). out: where the kit is built, an absolute path outside this repository. files: what the kit takes from outside it (the design pictures). denyPaths: folders the session must not read, with everything in them. denyFiles: single files it must not read. Deny paths are absolute, with a leading double slash.",
   "out": "/path/outside/this/repository/kit",
   "files": [
-    { "from": "/path/outside/this/repository/pictures", "to": "design" },
-    { "from": "/path/outside/this/repository/request.md", "to": "request.md" }
+    { "from": "/path/outside/this/repository/pictures", "to": "design" }
   ],
   "denyPaths": [
     "//path/to/this/repository",
