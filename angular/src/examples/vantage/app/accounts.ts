@@ -267,7 +267,7 @@ export class Accounts {
     };
   }
 
-  /** "Wait & save $227.09", on the fund opened to its lots. */
+  /** The "Wait & save" badge's words, on the fund opened to its lots. */
   private saving(account: Account, holding: FundHolding): string | null {
     for (const lot of holding.lots) {
       const saving = waitingSaving(this.store.portfolio(), account, holding, lot, this.store.rates());

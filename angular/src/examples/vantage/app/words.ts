@@ -20,7 +20,7 @@ export function shares3(n: number): string {
   return n.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 }
 
-/** "2026-04-11" as "04/11/2026". */
+/** A date as the data file writes it, YYYY-MM-DD, as the screens show it: MM/DD/YYYY. */
 export function usDate(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split('-');
   return `${m}/${d}/${y}`;
