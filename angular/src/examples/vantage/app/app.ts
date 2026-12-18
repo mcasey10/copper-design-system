@@ -156,7 +156,7 @@ export class App {
     const to = link?.getAttribute('href');
     if (!to) return;
     event.preventDefault();
-    if (to === SELL) this.store.openSell();
+    if (to === SELL) this.store.goToSell();
     else if (to === HISTORY) this.store.openHistory();
     else this.store.openElsewhere();
     // Also when the screen is already this one: the menu closes as the focus leaves it

@@ -149,3 +149,38 @@ export const FundSentence: Story = {
     await expect(await canvas.findByText(/^Selling \$/)).toHaveTextContent(tax);
   },
 };
+
+/**
+ * A sale built by hand is still there after a look at "Not in this example", whichever way leads back: its Back link, the
+ * Sell & Rebalance tab, or the same item in the Transact menu.
+ */
+export const ThereAndBack: Story = {
+  name: "There and back",
+  tags: ["play-fn"],
+  beforeEach: asFirstVisit,
+  play: async (play) => {
+    const { canvas, canvasElement, userEvent } = play;
+    const link = (bar: string) => canvasElement.querySelector(`${bar} a[href="#sell"]`) as HTMLElement;
+    const ways: [string, () => Promise<void>][] = [
+      ["Back", () => press(play, "Back")],
+      ["the tab", () => userEvent.click(link("cu-section-tabs"))],
+      ["the menu", async () => {
+        await press(play, "Transact");
+        await userEvent.click(link("cu-app-header"));
+      }],
+    ];
+    await recommend(play, "25000");
+    await choose(play, "Manual");
+    const amount = () => canvas.findByRole("textbox", { name: "Sell amount, SGF01" });
+    await userEvent.clear(await amount());
+    await userEvent.type(await amount(), "12000");
+    for (const [way, back] of ways) {
+      await userEvent.click(canvas.getByRole("link", { name: "Search" }));
+      await canvas.findByRole("heading", { name: "Not in this example" });
+      await back();
+      await canvas.findByRole("heading", { name: "Sell & Rebalance" });
+      await expect(`${way}: ${canvas.getByRole("radio", { name: "Manual" }).matches(":checked") ? "Manual" : "Automated"}`).toBe(`${way}: Manual`);
+      await expect(await amount()).toHaveValue("$12,000.00");
+    }
+  },
+};

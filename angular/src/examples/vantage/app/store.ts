@@ -224,6 +224,16 @@ export class Store {
     this.open('entry');
   }
 
+  /**
+   * The Sell & Rebalance tab and menu item. A new sale, but from "Not in this example" the way back, as its Back link is:
+   * to the screen left, or from the history or a submitted order to the sale in progress, if there is one.
+   */
+  goToSell(): void {
+    if (this.screen() !== 'elsewhere') this.openSell();
+    else if (this.backTo === 'history' || this.backTo === 'submitted') this.backToFunds();
+    else this.back();
+  }
+
   openHistory(): void {
     this.open('history');
   }
