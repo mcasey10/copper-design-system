@@ -15,6 +15,8 @@ team outside Copper would: from what Copper publishes, and nothing else.
   engine's input). All of it is fictional.
 - **`design/*.png`**: pictures of the screens as an earlier version had them, for their content, order and layout. They
   are not in Copper's look: the look comes from Copper. Where a picture and the request differ, the request wins.
+- **`request.md`**: the request you are given, to look back at. Check your work against it, part by part, before you
+  finish.
 
 ## Rules for this session
 

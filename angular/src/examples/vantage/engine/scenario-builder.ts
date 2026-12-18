@@ -5,6 +5,8 @@
  */
 
 import type {
+  Account,
+  AllocationImpact,
   SavedScenario,
   Recommendation,
   FundSaleResult,
@@ -13,6 +15,7 @@ import type {
 } from './types'
 import { formatCurrency } from './format'
 import { computeNetTax } from './index'
+import { direction } from './target'
 
 // ---------------------------------------------------------------------------
 // A duplicate: the same priority, funds, amounts (within 1 cent) and
@@ -38,59 +41,46 @@ export function isDuplicateScenario(
 }
 
 // ---------------------------------------------------------------------------
-// The summary: the tax, the losses, and the class furthest from its target, in
-// plain words
+// The summary: the net tax; what the losses offset, in the taxable account
+// only; and the class that ends furthest from its target (the first of a tie),
+// how far above or below, and whether that is closer to it than now
 // ---------------------------------------------------------------------------
 
 function generateTradeoffSummary(
   est_net_tax: number,
+  gains: number,
   losses_harvested: number,
-  projected_st_gains: number,
-  afterStocks: number,
-  afterBonds: number,
-  afterRes: number,
-  targetStocks: number,
-  targetBonds: number,
-  targetRes: number
+  accountType: Account['account_type'] | undefined,
+  ai: AllocationImpact | null,
+  target: { stocks: number; bonds: number; reserves: number }
 ): string {
-  const taxStr = formatCurrency(est_net_tax)
+  const parts = [`Net tax ${formatCurrency(est_net_tax)}.`]
 
-  // Part 1: losses
-  const harvestingPart = losses_harvested < -50
-    ? `Loss harvesting offsets ${projected_st_gains > 0 ? 'some ST gains' : 'gains'}.`
-    : 'No loss harvesting.'
-
-  // Part 2: the class that ends furthest from its target
-  const stocksDiff = afterStocks - targetStocks
-  const bondsDiff  = afterBonds  - targetBonds
-  const resDiff    = afterRes    - targetRes
-
-  const maxAbsDiff = Math.max(Math.abs(stocksDiff), Math.abs(bondsDiff), Math.abs(resDiff))
-
-  let allocPart: string
-  if (maxAbsDiff < 0.5) {
-    allocPart = 'Allocation stays close to target.'
-  } else if (Math.abs(stocksDiff) >= Math.abs(bondsDiff) && Math.abs(stocksDiff) >= Math.abs(resDiff)) {
-    if (stocksDiff < 0) {
-      allocPart = `Stocks move closer to ${targetStocks.toFixed(0)}% target.`
-    } else {
-      allocPart = `Stocks drift further from ${targetStocks.toFixed(0)}% target.`
-    }
-  } else if (Math.abs(bondsDiff) >= Math.abs(resDiff)) {
-    if (bondsDiff < 0) {
-      allocPart = `Bonds drift further from ${targetBonds.toFixed(0)}% target.`
-    } else {
-      allocPart = `Bonds move closer to ${targetBonds.toFixed(0)}% target.`
-    }
-  } else {
-    if (resDiff < 0) {
-      allocPart = 'Reserves decrease below target.'
-    } else {
-      allocPart = 'Reserves move above target.'
-    }
+  // In an IRA gains and losses aren't taxed, so nothing is offset
+  if (accountType === 'taxable_brokerage') {
+    const losses = formatCurrency(Math.abs(losses_harvested))
+    if (losses_harvested >= 0) parts.push('No losses offset the gains.')
+    else if (gains <= 0) parts.push(`${losses} of harvested losses, with no gains to offset.`)
+    else parts.push(`${losses} of harvested losses offset ${gains + losses_harvested > 0 ? 'part' : 'all'} of the gains.`)
   }
 
-  return `Net tax ${taxStr}. ${harvestingPart} ${allocPart}`
+  if (ai) {
+    const r1 = (n: number) => Math.round(n * 10) / 10
+    const r2 = (n: number) => Math.round(n * 100) / 100
+    const furthest = [
+      { name: 'Stocks', before: r2(ai.domestic_equity_before + ai.international_equity_before), after: r2(ai.domestic_equity_after + ai.international_equity_after), target: target.stocks },
+      { name: 'Bonds', before: ai.domestic_bonds_before, after: ai.domestic_bonds_after, target: target.bonds },
+      { name: 'Reserves', before: ai.short_term_reserves_before, after: ai.short_term_reserves_after, target: target.reserves },
+    ].reduce((a, b) => (Math.abs(b.after - b.target) > Math.abs(a.after - a.target) ? b : a))
+    const gap = r1(furthest.after - furthest.target)
+    const moved = direction(furthest.before, furthest.after, furthest.target)
+    const trend = moved === 'toward' ? ', closer to it than now' : moved === 'away' ? ', further from it than now' : ''
+    parts.push(gap === 0
+      ? 'Every class ends on its target.'
+      : `${furthest.name} end ${Math.abs(gap).toFixed(1)}% ${gap > 0 ? 'above' : 'below'} the ${furthest.target.toFixed(0)}% target${trend}.`)
+  }
+
+  return parts.join(' ')
 }
 
 // ---------------------------------------------------------------------------
@@ -123,10 +113,7 @@ export function buildScenarioFromRecommendation(
   const losses_harvested   = r2(rec.fund_results.reduce((s, fr) => s + Math.min(0, fr.est_st_gain_loss) + Math.min(0, fr.est_lt_gain_loss), 0))
   const net_taxable_gain   = r2(projected_st_gains + projected_lt_gains + losses_harvested)
 
-  const ai = rec.allocation_impact
-  const afterStocks = r2(ai.domestic_equity_after + ai.international_equity_after)
-  const afterBonds  = r2(ai.domestic_bonds_after)
-  const afterRes    = r2(ai.short_term_reserves_after)
+  const account = portfolio?.accounts.find(a => a.account_id === activeAccountId)
 
   const ta = portfolio?.target_allocation
   const targetStocks = ta ? r2(ta.domestic_equity_pct + (ta.international_equity_pct ?? 0)) : 55
@@ -134,9 +121,8 @@ export function buildScenarioFromRecommendation(
   const targetRes    = ta ? r2(ta.short_term_reserves_pct) : 10
 
   const tradeoff_summary = generateTradeoffSummary(
-    rec.est_net_tax, losses_harvested, projected_st_gains,
-    afterStocks, afterBonds, afterRes,
-    targetStocks, targetBonds, targetRes
+    rec.est_net_tax, r2(projected_st_gains + projected_lt_gains), losses_harvested, account?.account_type,
+    rec.allocation_impact, { stocks: targetStocks, bonds: targetBonds, reserves: targetRes }
   )
 
   const taxSet: TaxAssumptionSet = rec.tax_assumption_set ?? {
@@ -146,8 +132,6 @@ export function buildScenarioFromRecommendation(
     source: 'default',
     selection_timestamp: new Date().toISOString(),
   }
-
-  const account = portfolio?.accounts.find(a => a.account_id === activeAccountId)
 
   return {
     scenario_id: `sc-auto-${Date.now()}`,
@@ -222,14 +206,9 @@ export function buildScenarioFromFundResults(
   const targetBonds  = ta ? r2(ta.domestic_bonds_pct) : 35
   const targetRes    = ta ? r2(ta.short_term_reserves_pct) : 10
 
-  const afterStocks = ai ? r2(ai.domestic_equity_after + ai.international_equity_after) : targetStocks
-  const afterBonds  = ai ? r2(ai.domestic_bonds_after) : targetBonds
-  const afterRes    = ai ? r2(ai.short_term_reserves_after) : targetRes
-
   const tradeoff_summary = generateTradeoffSummary(
-    est_net_tax, losses_harvested, projected_st_gains,
-    afterStocks, afterBonds, afterRes,
-    targetStocks, targetBonds, targetRes
+    est_net_tax, r2(projected_st_gains + projected_lt_gains), losses_harvested, account?.account_type,
+    ai, { stocks: targetStocks, bonds: targetBonds, reserves: targetRes }
   )
 
   const taxSet: TaxAssumptionSet = {

@@ -11,7 +11,8 @@
       "mcp__claude-in-chrome",
       "Edit(/src/engine/**)",
       "Edit(/data/**)",
-      "Edit(/design/**)"
+      "Edit(/design/**)",
+      "Edit(/request.md)"
     ]
   },
   "enabledMcpjsonServers": ["copper"]

@@ -469,11 +469,17 @@ and versions follow [Semantic Versioning](https://semver.org/).
   built counts the same components as the README's line that `check:readme` keeps, and so does the built page.
 - The start of Vantage, an example product whose screens an AI tool will build from what Copper publishes. Its tax
   engine (`angular/src/examples/vantage/engine/`), brought from an earlier project of the maintainer's under fictional
-  names, no calculation changed; its 107 tests run with `npm run test:engine`. Its sample data
+  names, with everything that project worked out on its screens: a sale built by hand, the order, the portfolio after it,
+  the target mix, the sample scenarios and the sentences. It corrects five things the project had wrong, each with a
+  test: an IRA's sale no longer changes the year's realized gains; a sale by average cost takes shares from every lot; what
+  waiting for a lot saves is rounded once; the saving against selling the oldest lots first nets gains and losses on both
+  sides; and a scenario's sentence says rightly whether the mix ends closer to its target. Its 137 tests run with
+  `npm run test:engine`. Its sample data
   (`data/vantage-2026-04.json`), written from `definitions/sample.ts` by `npm run export:vantage-data` and checked by
   `npm run check:vantage-data`. `npm run check:examples`: an example uses only copper-angular, Angular and its own
   files. CI runs all three. The kit the AI tool is given (`demo/`, `npm run demo:kit`): an empty Angular app, the
-  package, the MCP server, the engine, the data and the design pictures, which stay outside the repository.
+  package, the MCP server, the engine, the data, and the request and the design pictures, which stay outside the
+  repository.
 
 ### Changed
 

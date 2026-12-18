@@ -111,6 +111,11 @@ export function shortAssetClass(assetClass: string): string {
   return assetClass
 }
 
+/** An asset class's words inside a sentence. US stocks are "US equity" there, as in a fund's row. */
+export function assetClassWords(assetClass: string): string {
+  return assetClass === 'domestic_equity' ? 'US equity' : assetClass.replace(/_/g, ' ')
+}
+
 /** A partial sale's cost basis: the lot's cost, in proportion to the shares sold */
 function partialCost(sharesSold: number, totalShares: number, totalCostBasis: number): number {
   return (sharesSold / totalShares) * totalCostBasis
@@ -379,7 +384,7 @@ function buildRationale(
 ): string {
   const hasLoss = lotSales.some(ls => ls.gain < 0)
   const totalGain = r2(lotSales.reduce((s, ls) => s + ls.gain, 0))
-  const assetClass = holding.asset_class.replace('_', ' ')
+  const assetClass = assetClassWords(holding.asset_class)
   const lotDesc = lotSales.length === 1
     ? `lot acquired ${lotSales[0].lot.acquisition_date.substring(0, 7).replace('-', ' ')}`
     : `${lotSales.length} lots`
@@ -425,8 +430,8 @@ function detectWaitAndSave(
       if (lot.days_to_lt_conversion > 30) continue  // a notice only within a month of becoming long-term
 
       // What waiting saves: the gain taxed at the long-term rate instead of the short-term one
-      const savingsPerShare = r2((rates.st_rate - rates.lt_rate) * (lot.current_nav - lot.cost_basis_per_share))
-      const savings = r2(savingsPerShare * lotDetail.shares_to_sell)
+      // (rounded once, at the end, so a whole lot's saving is the one the data file gives)
+      const savings = r2((rates.st_rate - rates.lt_rate) * (lot.current_nav - lot.cost_basis_per_share) * lotDetail.shares_to_sell)
 
       notices.push({
         lot_id: lot.lot_id,
