@@ -6,8 +6,11 @@
 //
 // A lot turns long-term the day after the anniversary of its purchase, as sample.ts counts it.
 //
+// It writes the same file twice: data/, which the demo kit gives the AI tool, and angular/src/examples/vantage/data/,
+// which Vantage's screens import (an example uses only its own files).
+//
 // Usage: npm run export:vantage-data   (tsx scripts/export-vantage-data.ts [--check])
-//   --check writes nothing and fails if the file isn't what this script would write (npm run check:vantage-data).
+//   --check writes nothing and fails if either file isn't what this script would write (npm run check:vantage-data).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
@@ -18,7 +21,7 @@ import {
 import type { PortfolioFile } from "../angular/src/examples/vantage/engine/portfolio";
 import type { User } from "../angular/src/examples/vantage/engine/types";
 
-const FILE = "data/vantage-2026-04.json";
+const FILES = ["data/vantage-2026-04.json", "angular/src/examples/vantage/data/vantage-2026-04.json"];
 
 const cents = (x: number) => Math.round((x + Math.sign(x) * 1e-9) * 100) / 100;
 const sum = (xs: number[]) => cents(xs.reduce((s, x) => s + x, 0));
@@ -178,24 +181,27 @@ const data: { about: Record<string, unknown>; user: User } & PortfolioFile = {
   },
 };
 
-const path = resolve(import.meta.dirname, "..", FILE);
 const text = JSON.stringify(data, null, 2) + "\n";
 const lots = data.accounts.flatMap((a) => a.holdings).flatMap((h) => h.lots).length;
 const holds = `${data.accounts.length} accounts, ${data.accounts.flatMap((a) => a.holdings).length} holdings, ${lots} lots, $${total.toFixed(2)}, as of ${AS_OF}`;
+const pathOf = (file: string) => resolve(import.meta.dirname, "..", file);
 if (process.argv.includes("--check")) {
-  let current = "";
-  try {
-    current = readFileSync(path, "utf8").replace(/\r\n/g, "\n");
-  } catch {
-    // missing: reported as out of date
-  }
-  if (current !== text) {
-    console.error(`${FILE} is out of date with definitions/sample.ts. Run \`npm run export:vantage-data\`.`);
+  const stale = FILES.filter((file) => {
+    try {
+      return readFileSync(pathOf(file), "utf8").replace(/\r\n/g, "\n") !== text;
+    } catch {
+      return true; // missing
+    }
+  });
+  if (stale.length) {
+    console.error(`${stale.join(" and ")}: out of date with definitions/sample.ts. Run \`npm run export:vantage-data\`.`);
     process.exit(1);
   }
-  console.log(`${FILE} is up to date (${holds}).`);
+  console.log(`${FILES.join(" and ")}: up to date (${holds}).`);
 } else {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text);
-  console.log(`Wrote ${FILE} (${holds}).`);
+  for (const file of FILES) {
+    mkdirSync(dirname(pathOf(file)), { recursive: true });
+    writeFileSync(pathOf(file), text);
+  }
+  console.log(`Wrote ${FILES.join(" and ")} (${holds}).`);
 }

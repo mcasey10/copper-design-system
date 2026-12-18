@@ -1,0 +1,44 @@
+/* Vantage's own global styles: Copper's tokens only. The screens are laid out for a window 1440 wide; below that the
+   page scrolls sideways (the summary band keeps its width, and the page follows it). */
+
+html {
+  background: var(--cu-color-surface-page);
+  color: var(--cu-color-text-primary);
+}
+
+body {
+  margin: 0;
+  min-width: calc(var(--cu-container-900) + var(--cu-size-520) + var(--cu-space-20));
+}
+
+/* For a screen reader only */
+.sr-only {
+  position: absolute;
+  width: var(--cu-stroke-1);
+  height: var(--cu-stroke-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--cu-color-text-muted);
+}
+
+.muted-on-tint {
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.plain {
+  margin: 0;
+}
+
+/* A place focus is put when the control it was on has gone */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+[tabindex="-1"]:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) * -1);
+}

@@ -1,0 +1,802 @@
+{
+  "about": {
+    "description": "Vantage's sample portfolio. All of it is fictional: the investor, the accounts, the funds and every figure. Written by scripts/export-vantage-data.ts from definitions/sample.ts; don't edit it.",
+    "as_of_date": "2026-04-11",
+    "default_tax_rates": {
+      "st_rate": 0.24,
+      "lt_rate": 0.15
+    },
+    "filing_status": "single"
+  },
+  "user": {
+    "user_id": "USR-000001",
+    "display_name": "Sample Investor",
+    "age": 73,
+    "birth_year": 1953,
+    "first_session_completed": true,
+    "prior_session": {
+      "session_id": "SES-000001",
+      "session_status": "completed",
+      "session_duration_minutes": 18,
+      "scenario_saved": true
+    }
+  },
+  "portfolio": {
+    "portfolio_id": "PRT-000001",
+    "user_id": "USR-000001",
+    "total_investable_balance": 870619.4,
+    "current_allocation": {
+      "domestic_equity_pct": 41.75,
+      "international_equity_pct": 16.02,
+      "domestic_bonds_pct": 32.53,
+      "short_term_reserves_pct": 9.69
+    }
+  },
+  "target_allocation": {
+    "allocation_id": "TGT-000001",
+    "portfolio_id": "PRT-000001",
+    "domestic_equity_pct": 40,
+    "international_equity_pct": 15,
+    "domestic_bonds_pct": 35,
+    "short_term_reserves_pct": 10,
+    "fund_level_targets": null,
+    "source": "allocation_tool",
+    "as_of_date": "2026-04-11"
+  },
+  "accounts": [
+    {
+      "account_id": "taxable",
+      "portfolio_id": "PRT-000001",
+      "account_type": "taxable_brokerage",
+      "account_balance": 513802.4,
+      "rmd_applicable": false,
+      "settlement_account_id": "SETT-000001",
+      "masked_number": "...4782",
+      "holdings": [
+        {
+          "fund_id": "SGF01",
+          "fund_name": "Sample Growth Fund",
+          "asset_class": "domestic_equity",
+          "total_shares": 1597,
+          "current_balance": 231884.4,
+          "current_allocation_weight_pct": 26.63,
+          "available_accounting_methods": [
+            "FIFO",
+            "average_cost",
+            "specific_lot_identification"
+          ],
+          "unrealized_st_gain_loss": 4443.24,
+          "unrealized_lt_gain_loss": 115862.25,
+          "total_unrealized_gain_loss": 120305.49,
+          "total_cost_basis": 111578.91,
+          "lots": [
+            {
+              "lot_id": "T-SGF01-01",
+              "acquisition_date": "2004-03-15",
+              "shares": 200,
+              "cost_basis_per_share": 35.2,
+              "total_cost_basis": 7040,
+              "current_nav": 145.2,
+              "current_value": 29040,
+              "unrealized_gain_loss": 22000,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SGF01-02",
+              "acquisition_date": "2008-11-20",
+              "shares": 300,
+              "cost_basis_per_share": 25.4,
+              "total_cost_basis": 7620,
+              "current_nav": 145.2,
+              "current_value": 43560,
+              "unrealized_gain_loss": 35940,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SGF01-03",
+              "acquisition_date": "2012-06-10",
+              "shares": 250,
+              "cost_basis_per_share": 45.8,
+              "total_cost_basis": 11450,
+              "current_nav": 145.2,
+              "current_value": 36300,
+              "unrealized_gain_loss": 24850,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SGF01-04",
+              "acquisition_date": "2016-09-15",
+              "shares": 200,
+              "cost_basis_per_share": 62.3,
+              "total_cost_basis": 12460,
+              "current_nav": 145.2,
+              "current_value": 29040,
+              "unrealized_gain_loss": 16580,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SGF01-05",
+              "acquisition_date": "2020-04-01",
+              "shares": 150,
+              "cost_basis_per_share": 72.5,
+              "total_cost_basis": 10875,
+              "current_nav": 145.2,
+              "current_value": 21780,
+              "unrealized_gain_loss": 10905,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SGF01-06",
+              "acquisition_date": "2023-07-15",
+              "shares": 100,
+              "cost_basis_per_share": 110.2,
+              "total_cost_basis": 11020,
+              "current_nav": 145.2,
+              "current_value": 14520,
+              "unrealized_gain_loss": 3500,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SGF01-07",
+              "acquisition_date": "2024-11-10",
+              "shares": 75,
+              "cost_basis_per_share": 117.37,
+              "total_cost_basis": 8802.75,
+              "current_nav": 145.2,
+              "current_value": 10890,
+              "unrealized_gain_loss": 2087.25,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SGF01-08",
+              "acquisition_date": "2025-08-15",
+              "shares": 150,
+              "cost_basis_per_share": 132.4,
+              "total_cost_basis": 19860,
+              "current_nav": 145.2,
+              "current_value": 21780,
+              "unrealized_gain_loss": 1920,
+              "holding_period": "ST",
+              "days_to_lt_conversion": 127,
+              "lt_conversion_date": "2026-08-16"
+            },
+            {
+              "lot_id": "T-SGF01-09",
+              "acquisition_date": "2025-11-20",
+              "shares": 172,
+              "cost_basis_per_share": 130.53,
+              "total_cost_basis": 22451.16,
+              "current_nav": 145.2,
+              "current_value": 24974.4,
+              "unrealized_gain_loss": 2523.24,
+              "holding_period": "ST",
+              "days_to_lt_conversion": 224,
+              "lt_conversion_date": "2026-11-21",
+              "wait_and_save_flag": true,
+              "wait_and_save_detail": {
+                "days_until_lt": 224,
+                "lt_conversion_date": "2026-11-21",
+                "unrealized_gain": 2523.24,
+                "tax_if_sold_now_st_rate_24pct": 605.58,
+                "tax_if_sold_after_conversion_lt_rate_15pct": 378.49,
+                "estimated_tax_savings_by_waiting": 227.09,
+                "note": "The whole lot's gain, taxed at the short-term rate today or at the long-term rate from its long-term date."
+              }
+            }
+          ]
+        },
+        {
+          "fund_id": "SBF02",
+          "fund_name": "Sample Bond Fund",
+          "asset_class": "domestic_bonds",
+          "total_shares": 5600,
+          "current_balance": 58016,
+          "current_allocation_weight_pct": 6.66,
+          "available_accounting_methods": [
+            "FIFO",
+            "average_cost",
+            "specific_lot_identification"
+          ],
+          "unrealized_st_gain_loss": 684,
+          "unrealized_lt_gain_loss": -2375,
+          "total_unrealized_gain_loss": -1691,
+          "total_cost_basis": 59707,
+          "lots": [
+            {
+              "lot_id": "T-SBF02-01",
+              "acquisition_date": "2019-07-15",
+              "shares": 1500,
+              "cost_basis_per_share": 11.2,
+              "total_cost_basis": 16800,
+              "current_nav": 10.36,
+              "current_value": 15540,
+              "unrealized_gain_loss": -1260,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null,
+              "harvestable_loss_flag": true,
+              "harvestable_loss_detail": {
+                "unrealized_loss": -1260,
+                "holding_period": "LT",
+                "note": "Selling this lot realizes a loss that offsets realized gains."
+              }
+            },
+            {
+              "lot_id": "T-SBF02-02",
+              "acquisition_date": "2021-10-20",
+              "shares": 2000,
+              "cost_basis_per_share": 11.45,
+              "total_cost_basis": 22900,
+              "current_nav": 10.36,
+              "current_value": 20720,
+              "unrealized_gain_loss": -2180,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null,
+              "harvestable_loss_flag": true,
+              "harvestable_loss_detail": {
+                "unrealized_loss": -2180,
+                "holding_period": "LT",
+                "note": "Selling this lot realizes a loss that offsets realized gains."
+              }
+            },
+            {
+              "lot_id": "T-SBF02-03",
+              "acquisition_date": "2023-05-10",
+              "shares": 1500,
+              "cost_basis_per_share": 9.65,
+              "total_cost_basis": 14475,
+              "current_nav": 10.36,
+              "current_value": 15540,
+              "unrealized_gain_loss": 1065,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SBF02-04",
+              "acquisition_date": "2025-09-20",
+              "shares": 600,
+              "cost_basis_per_share": 9.22,
+              "total_cost_basis": 5532,
+              "current_nav": 10.36,
+              "current_value": 6216,
+              "unrealized_gain_loss": 684,
+              "holding_period": "ST",
+              "days_to_lt_conversion": 163,
+              "lt_conversion_date": "2026-09-21"
+            }
+          ]
+        },
+        {
+          "fund_id": "SIF03",
+          "fund_name": "Sample International Fund With A Long Name",
+          "asset_class": "international_equity",
+          "total_shares": 3600,
+          "current_balance": 139500,
+          "current_allocation_weight_pct": 16.02,
+          "available_accounting_methods": [
+            "FIFO",
+            "average_cost",
+            "specific_lot_identification"
+          ],
+          "unrealized_st_gain_loss": 620,
+          "unrealized_lt_gain_loss": 37100,
+          "total_unrealized_gain_loss": 37720,
+          "total_cost_basis": 101780,
+          "lots": [
+            {
+              "lot_id": "T-SIF03-01",
+              "acquisition_date": "2006-05-20",
+              "shares": 500,
+              "cost_basis_per_share": 18.4,
+              "total_cost_basis": 9200,
+              "current_nav": 38.75,
+              "current_value": 19375,
+              "unrealized_gain_loss": 10175,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SIF03-02",
+              "acquisition_date": "2010-08-15",
+              "shares": 700,
+              "cost_basis_per_share": 22.6,
+              "total_cost_basis": 15820,
+              "current_nav": 38.75,
+              "current_value": 27125,
+              "unrealized_gain_loss": 11305,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SIF03-03",
+              "acquisition_date": "2015-03-10",
+              "shares": 400,
+              "cost_basis_per_share": 28.9,
+              "total_cost_basis": 11560,
+              "current_nav": 38.75,
+              "current_value": 15500,
+              "unrealized_gain_loss": 3940,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SIF03-04",
+              "acquisition_date": "2019-11-20",
+              "shares": 500,
+              "cost_basis_per_share": 32.4,
+              "total_cost_basis": 16200,
+              "current_nav": 38.75,
+              "current_value": 19375,
+              "unrealized_gain_loss": 3175,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SIF03-05",
+              "acquisition_date": "2022-06-10",
+              "shares": 600,
+              "cost_basis_per_share": 34.2,
+              "total_cost_basis": 20520,
+              "current_nav": 38.75,
+              "current_value": 23250,
+              "unrealized_gain_loss": 2730,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SIF03-06",
+              "acquisition_date": "2024-09-05",
+              "shares": 500,
+              "cost_basis_per_share": 27.2,
+              "total_cost_basis": 13600,
+              "current_nav": 38.75,
+              "current_value": 19375,
+              "unrealized_gain_loss": 5775,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SIF03-07",
+              "acquisition_date": "2025-04-25",
+              "shares": 400,
+              "cost_basis_per_share": 37.2,
+              "total_cost_basis": 14880,
+              "current_nav": 38.75,
+              "current_value": 15500,
+              "unrealized_gain_loss": 620,
+              "holding_period": "ST",
+              "days_to_lt_conversion": 15,
+              "lt_conversion_date": "2026-04-26",
+              "wait_and_save_flag": true,
+              "wait_and_save_detail": {
+                "days_until_lt": 15,
+                "lt_conversion_date": "2026-04-26",
+                "unrealized_gain": 620,
+                "tax_if_sold_now_st_rate_24pct": 148.8,
+                "tax_if_sold_after_conversion_lt_rate_15pct": 93,
+                "estimated_tax_savings_by_waiting": 55.8,
+                "note": "The whole lot's gain, taxed at the short-term rate today or at the long-term rate from its long-term date."
+              }
+            }
+          ]
+        },
+        {
+          "fund_id": "SRF04",
+          "fund_name": "Sample Reserves Fund",
+          "asset_class": "short_term_reserves",
+          "total_shares": 8100,
+          "current_balance": 84402,
+          "current_allocation_weight_pct": 9.69,
+          "available_accounting_methods": [
+            "FIFO",
+            "average_cost",
+            "specific_lot_identification"
+          ],
+          "unrealized_st_gain_loss": 0,
+          "unrealized_lt_gain_loss": -891,
+          "total_unrealized_gain_loss": -891,
+          "total_cost_basis": 85293,
+          "lots": [
+            {
+              "lot_id": "T-SRF04-01",
+              "acquisition_date": "2018-04-10",
+              "shares": 2000,
+              "cost_basis_per_share": 10.35,
+              "total_cost_basis": 20700,
+              "current_nav": 10.42,
+              "current_value": 20840,
+              "unrealized_gain_loss": 140,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "T-SRF04-02",
+              "acquisition_date": "2021-08-20",
+              "shares": 2500,
+              "cost_basis_per_share": 10.65,
+              "total_cost_basis": 26625,
+              "current_nav": 10.42,
+              "current_value": 26050,
+              "unrealized_gain_loss": -575,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null,
+              "harvestable_loss_flag": true,
+              "harvestable_loss_detail": {
+                "unrealized_loss": -575,
+                "holding_period": "LT",
+                "note": "Selling this lot realizes a loss that offsets realized gains."
+              }
+            },
+            {
+              "lot_id": "T-SRF04-03",
+              "acquisition_date": "2023-02-15",
+              "shares": 1500,
+              "cost_basis_per_share": 10.78,
+              "total_cost_basis": 16170,
+              "current_nav": 10.42,
+              "current_value": 15630,
+              "unrealized_gain_loss": -540,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null,
+              "harvestable_loss_flag": true,
+              "harvestable_loss_detail": {
+                "unrealized_loss": -540,
+                "holding_period": "LT",
+                "note": "Selling this lot realizes a loss that offsets realized gains."
+              }
+            },
+            {
+              "lot_id": "T-SRF04-04",
+              "acquisition_date": "2024-06-10",
+              "shares": 2100,
+              "cost_basis_per_share": 10.38,
+              "total_cost_basis": 21798,
+              "current_nav": 10.42,
+              "current_value": 21882,
+              "unrealized_gain_loss": 84,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "account_id": "traditional-ira",
+      "portfolio_id": "PRT-000001",
+      "account_type": "traditional_IRA",
+      "account_balance": 225225,
+      "rmd_applicable": true,
+      "settlement_account_id": "SETT-000001",
+      "masked_number": "...2973",
+      "holdings": [
+        {
+          "fund_id": "SBF02",
+          "fund_name": "Sample Bond Fund",
+          "asset_class": "domestic_bonds",
+          "total_shares": 12000,
+          "current_balance": 124320,
+          "current_allocation_weight_pct": 14.28,
+          "available_accounting_methods": [
+            "FIFO",
+            "average_cost"
+          ],
+          "unrealized_st_gain_loss": 0,
+          "unrealized_lt_gain_loss": 3726,
+          "total_unrealized_gain_loss": 3726,
+          "total_cost_basis": 120594,
+          "lots": [
+            {
+              "lot_id": "IRA-SBF02-01",
+              "acquisition_date": "2008-03-20",
+              "shares": 3000,
+              "cost_basis_per_share": 9.85,
+              "total_cost_basis": 29550,
+              "current_nav": 10.36,
+              "current_value": 31080,
+              "unrealized_gain_loss": 1530,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "IRA-SBF02-02",
+              "acquisition_date": "2012-07-15",
+              "shares": 2000,
+              "cost_basis_per_share": 10.1,
+              "total_cost_basis": 20200,
+              "current_nav": 10.36,
+              "current_value": 20720,
+              "unrealized_gain_loss": 520,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "IRA-SBF02-03",
+              "acquisition_date": "2016-11-10",
+              "shares": 1800,
+              "cost_basis_per_share": 10.55,
+              "total_cost_basis": 18990,
+              "current_nav": 10.36,
+              "current_value": 18648,
+              "unrealized_gain_loss": -342,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "IRA-SBF02-04",
+              "acquisition_date": "2020-05-15",
+              "shares": 2000,
+              "cost_basis_per_share": 11.2,
+              "total_cost_basis": 22400,
+              "current_nav": 10.36,
+              "current_value": 20720,
+              "unrealized_gain_loss": -1680,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "IRA-SBF02-05",
+              "acquisition_date": "2023-08-10",
+              "shares": 1500,
+              "cost_basis_per_share": 9.3,
+              "total_cost_basis": 13950,
+              "current_nav": 10.36,
+              "current_value": 15540,
+              "unrealized_gain_loss": 1590,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "IRA-SBF02-06",
+              "acquisition_date": "2024-08-20",
+              "shares": 1700,
+              "cost_basis_per_share": 9.12,
+              "total_cost_basis": 15504,
+              "current_nav": 10.36,
+              "current_value": 17612,
+              "unrealized_gain_loss": 2108,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            }
+          ]
+        },
+        {
+          "fund_id": "STF05",
+          "fund_name": "Sample Treasury Fund",
+          "asset_class": "domestic_bonds",
+          "total_shares": 9300,
+          "current_balance": 100905,
+          "current_allocation_weight_pct": 11.59,
+          "available_accounting_methods": [
+            "FIFO",
+            "average_cost"
+          ],
+          "unrealized_st_gain_loss": -15,
+          "unrealized_lt_gain_loss": 1000,
+          "total_unrealized_gain_loss": 985,
+          "total_cost_basis": 99920,
+          "lots": [
+            {
+              "lot_id": "IRA-STF05-01",
+              "acquisition_date": "2009-06-15",
+              "shares": 2000,
+              "cost_basis_per_share": 10.4,
+              "total_cost_basis": 20800,
+              "current_nav": 10.85,
+              "current_value": 21700,
+              "unrealized_gain_loss": 900,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "IRA-STF05-02",
+              "acquisition_date": "2014-03-20",
+              "shares": 2500,
+              "cost_basis_per_share": 10.6,
+              "total_cost_basis": 26500,
+              "current_nav": 10.85,
+              "current_value": 27125,
+              "unrealized_gain_loss": 625,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "IRA-STF05-03",
+              "acquisition_date": "2018-09-10",
+              "shares": 2000,
+              "cost_basis_per_share": 10.9,
+              "total_cost_basis": 21800,
+              "current_nav": 10.85,
+              "current_value": 21700,
+              "unrealized_gain_loss": -100,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "IRA-STF05-04",
+              "acquisition_date": "2022-04-15",
+              "shares": 1500,
+              "cost_basis_per_share": 11.2,
+              "total_cost_basis": 16800,
+              "current_nav": 10.85,
+              "current_value": 16275,
+              "unrealized_gain_loss": -525,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "IRA-STF05-05",
+              "acquisition_date": "2024-10-05",
+              "shares": 1000,
+              "cost_basis_per_share": 10.75,
+              "total_cost_basis": 10750,
+              "current_nav": 10.85,
+              "current_value": 10850,
+              "unrealized_gain_loss": 100,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "IRA-STF05-06",
+              "acquisition_date": "2025-06-15",
+              "shares": 300,
+              "cost_basis_per_share": 10.9,
+              "total_cost_basis": 3270,
+              "current_nav": 10.85,
+              "current_value": 3255,
+              "unrealized_gain_loss": -15,
+              "holding_period": "ST",
+              "days_to_lt_conversion": 66,
+              "lt_conversion_date": "2026-06-16"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "account_id": "roth-ira",
+      "portfolio_id": "PRT-000001",
+      "account_type": "roth_IRA",
+      "account_balance": 131592,
+      "rmd_applicable": false,
+      "settlement_account_id": "SETT-000001",
+      "masked_number": "...8148",
+      "holdings": [
+        {
+          "fund_id": "SXF06",
+          "fund_name": "Sample Index Fund",
+          "asset_class": "domestic_equity",
+          "total_shares": 240,
+          "current_balance": 131592,
+          "current_allocation_weight_pct": 15.11,
+          "available_accounting_methods": [
+            "FIFO",
+            "average_cost",
+            "specific_lot_identification"
+          ],
+          "unrealized_st_gain_loss": 524,
+          "unrealized_lt_gain_loss": 56642.5,
+          "total_unrealized_gain_loss": 57166.5,
+          "total_cost_basis": 74425.5,
+          "lots": [
+            {
+              "lot_id": "ROTH-SXF06-01",
+              "acquisition_date": "2010-04-15",
+              "shares": 50,
+              "cost_basis_per_share": 105.2,
+              "total_cost_basis": 5260,
+              "current_nav": 548.3,
+              "current_value": 27415,
+              "unrealized_gain_loss": 22155,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "ROTH-SXF06-02",
+              "acquisition_date": "2014-08-20",
+              "shares": 40,
+              "cost_basis_per_share": 185.4,
+              "total_cost_basis": 7416,
+              "current_nav": 548.3,
+              "current_value": 21932,
+              "unrealized_gain_loss": 14516,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "ROTH-SXF06-03",
+              "acquisition_date": "2018-01-15",
+              "shares": 35,
+              "cost_basis_per_share": 260.8,
+              "total_cost_basis": 9128,
+              "current_nav": 548.3,
+              "current_value": 19190.5,
+              "unrealized_gain_loss": 10062.5,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "ROTH-SXF06-04",
+              "acquisition_date": "2020-09-10",
+              "shares": 30,
+              "cost_basis_per_share": 348.6,
+              "total_cost_basis": 10458,
+              "current_nav": 548.3,
+              "current_value": 16449,
+              "unrealized_gain_loss": 5991,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "ROTH-SXF06-05",
+              "acquisition_date": "2022-12-20",
+              "shares": 25,
+              "cost_basis_per_share": 420.3,
+              "total_cost_basis": 10507.5,
+              "current_nav": 548.3,
+              "current_value": 13707.5,
+              "unrealized_gain_loss": 3200,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "ROTH-SXF06-06",
+              "acquisition_date": "2024-07-15",
+              "shares": 20,
+              "cost_basis_per_share": 512.4,
+              "total_cost_basis": 10248,
+              "current_nav": 548.3,
+              "current_value": 10966,
+              "unrealized_gain_loss": 718,
+              "holding_period": "LT",
+              "days_to_lt_conversion": null
+            },
+            {
+              "lot_id": "ROTH-SXF06-07",
+              "acquisition_date": "2025-11-10",
+              "shares": 40,
+              "cost_basis_per_share": 535.2,
+              "total_cost_basis": 21408,
+              "current_nav": 548.3,
+              "current_value": 21932,
+              "unrealized_gain_loss": 524,
+              "holding_period": "ST",
+              "days_to_lt_conversion": 214,
+              "lt_conversion_date": "2026-11-11"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rmd_records": [
+    {
+      "rmd_id": "RMD-000001",
+      "account_id": "traditional-ira",
+      "tax_year": 2026,
+      "account_balance_prior_year_end": 208500,
+      "irs_life_expectancy_factor": 26.5,
+      "rmd_required_for_year": 7867.92,
+      "rmd_distributed_ytd": 4200,
+      "rmd_remaining": 3667.92,
+      "as_of_date": "2026-04-11",
+      "source": "sample"
+    }
+  ],
+  "ytd_gains_record": {
+    "ytd_id": "YTD-000001",
+    "portfolio_id": "PRT-000001",
+    "tax_year": 2026,
+    "st_gains_realized_ytd": 1245,
+    "lt_gains_realized_ytd": 8750,
+    "as_of_date": "2026-04-11",
+    "data_completeness_flag": "complete",
+    "source": "sample"
+  }
+}
