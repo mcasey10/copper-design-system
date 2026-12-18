@@ -40,7 +40,7 @@ import { DASH, accountInSentence, money, parseAmount, percent1, ratesText, signe
 
     @if (draft().mode === 'automated') {
       <div class="row">
-        <div #amountRow class="field" role="group" tabindex="-1" [attr.aria-label]="entry() ? 'Amount to sell' : 'Total sell amount'"
+        <div #amountRow class="field" role="group" [attr.aria-label]="entry() ? 'Amount to sell' : 'Total sell amount'"
           (keydown.enter)="onEnter($event)">
           <cu-amount-input unit="dollars" [label]="entry() ? 'How much would you like to sell?' : 'Total sell amount'"
             [showHelper]="amountError() !== null" [invalid]="amountError() !== null" [helper]="amountError() ?? ''"
@@ -209,9 +209,9 @@ export class Sell {
     if (event.target instanceof HTMLInputElement) this.store.applyAmount();
   }
 
-  /** The button can't be pressed again for the same amount, so the focus goes to the field's group. */
+  /** The button can't be pressed again for the same amount, so the focus goes back to the amount. */
   apply(): void {
     this.store.applyAmount();
-    setTimeout(() => this.amountRow()?.nativeElement.focus());
+    setTimeout(() => this.amountRow()?.nativeElement.querySelector('input')?.focus());
   }
 }
