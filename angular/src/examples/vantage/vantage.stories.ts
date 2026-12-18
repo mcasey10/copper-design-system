@@ -187,6 +187,38 @@ export const WaitAndSave: Story = {
 };
 
 /**
+ * The whole focus ring of a fund's sell amount shows in Compact, where it reaches into the row below. A positioned row is
+ * drawn over a ring that crosses into it, so nothing the ring reaches may be one.
+ */
+export const FocusRingInCompact: Story = {
+  name: "Focus ring in Compact",
+  tags: ["play-fn"],
+  beforeEach: asFirstVisit,
+  render: () => ({
+    moduleMetadata: { imports: [VantageExample] },
+    template: `<div class="cu-density-compact"><vantage-example></vantage-example></div>`,
+  }),
+  play: async (play) => {
+    const { canvas } = play;
+    await recommend(play, "25000");
+    await choose(play, "Manual");
+    for (const fund of ["SGF01", "SBF02"]) {
+      const amount = await canvas.findByRole("textbox", { name: `Sell amount, ${fund}` });
+      amount.focus();
+      amount.scrollIntoView({ block: "center" });
+      const box = amount.getBoundingClientRect();
+      const style = getComputedStyle(amount);
+      const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      const under = document.elementFromPoint(box.left + box.width / 2, box.bottom + reach - 0.5) as HTMLElement;
+      await expect(under.closest("tr")).not.toBe(amount.closest("tr"));
+      const over: string[] = [];
+      for (let e = under; !e.contains(amount); e = e.parentElement as HTMLElement) if (getComputedStyle(e).position !== "static") over.push(`${fund}: ${e.tagName}`);
+      await expect(over).toEqual([]);
+    }
+  },
+};
+
+/**
  * Going back to Automated with changes made by hand asks first: Save as scenario, Discard and switch and Cancel, in one
  * row. Cancel keeps everything as it was; Discard and switch goes back to the recommendation.
  */

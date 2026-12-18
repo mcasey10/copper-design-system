@@ -29,12 +29,14 @@ function overTarget(p: Portfolio, h: FundHolding): boolean {
     .message { color: var(--cu-color-status-critical); }
     .nothing { padding: var(--cu-space-16) var(--cu-row-details-padding-x); }
 
-    /* What Copper's fund row has no place for lies over it, from the details row under it: the row's height and its
-       columns' widths are the ones Copper gives it. A column starts after the row's side padding and the columns before
-       it, in steps of 8: the sell amount 47, the method 79, the impact 141. Only the beacons take the pointer. */
-    .details { position: relative; }
+    /* What Copper's fund row has no place for lies over it, placed from the whole fund's top left corner. Never from the
+       details row: a positioned row is drawn over the one above it, and would cut the sell amount's focus ring, which
+       reaches into it in Compact. The row's height and its columns' widths are the ones Copper gives it. A column starts
+       after the row's side padding and the columns before it, in steps of 8: the sell amount 47, the method 79, the
+       impact 141. Only the beacons take the pointer. */
+    .fund { position: relative; }
     .over { position: absolute; pointer-events: none; display: flex; align-items: center; gap: var(--cu-space-2);
-      height: var(--cu-size-16); top: calc(var(--cu-row-padding-top) - var(--cu-row-height));
+      height: var(--cu-size-16); top: var(--cu-row-padding-top);
       padding: 0 var(--cu-row-cell-padding-x); white-space: nowrap; }
     .over app-tip { pointer-events: auto; }
     .ghost { visibility: hidden; }
@@ -48,7 +50,7 @@ function overTarget(p: Portfolio, h: FundHolding): boolean {
     .lots .chevron { width: calc(var(--cu-size-16) + var(--cu-space-2)); }
     .mark { position: absolute; box-sizing: border-box; pointer-events: none;
       inset-inline-start: calc(var(--cu-row-padding-x) + var(--cu-space-8) * 47 + var(--cu-space-4));
-      top: calc(-1 * (var(--cu-row-padding-bottom) + var(--cu-field-height-sm)));
+      top: calc(var(--cu-row-height) - var(--cu-row-padding-bottom) - var(--cu-field-height-sm));
       width: var(--cu-size-120); height: var(--cu-field-height-sm);
       border: var(--cu-stroke-2) solid var(--cu-color-status-critical); border-radius: var(--cu-radius-sm); }
 
@@ -75,7 +77,7 @@ function overTarget(p: Portfolio, h: FundHolding): boolean {
         } @else if (a.active) {
           <thead><tr cu-fund-table-header></tr></thead>
           @for (row of rows(); track row.id) {
-            <tbody cu-fund-row tabindex="-1" [id]="'fund-' + row.id" [attr.aria-label]="row.name"
+            <tbody cu-fund-row class="fund" tabindex="-1" [id]="'fund-' + row.id" [attr.aria-label]="row.name"
               [mode]="row.mode" [fundName]="row.name" [symbol]="row.id" [shares]="row.shares" [balance]="row.balance"
               [sellAmount]="row.amount" [showSellAmountInput]="!row.specId" [sellAll]="row.all" [method]="row.method"
               [estShortTermGains]="row.st" [estLongTermGains]="row.lt" [estTax]="row.tax"
@@ -93,7 +95,7 @@ function overTarget(p: Portfolio, h: FundHolding): boolean {
                   </td>
                 </tr>
               } @else if (row.mode === 'active') {
-                <tr cu-details-row details class="details" [columns]="10" [detailsText]="row.sentence"
+                <tr cu-details-row details [columns]="10" [detailsText]="row.sentence"
                   [showDetailsText]="!!row.sentence && !row.error" [disabled]="!row.canOpen"
                   [expanded]="row.open ? 'true' : 'false'" (expandedChange)="store.toggleLots(row.id, $event === 'true')">
                   <ng-container badge>
