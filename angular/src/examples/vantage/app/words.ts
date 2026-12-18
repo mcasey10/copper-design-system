@@ -86,9 +86,12 @@ export const METHODS: { id: CostBasisMethod; name: string; text: string }[] = [
   },
 ];
 
+/** {date} is the sample's own date, as usDate() writes it. Said in Demo settings and in its tip. */
+export const DEMO_DATE = 'The demo is set on {date}; prices, holding periods and orders all assume that date.';
+
 export const TIPS = {
   nav: 'Only Sell & Rebalance is built in this example.',
-  demo: "Demo settings isn't part of the product. It changes the look, clears the coach marks, or resets the demo to how it started.",
+  demo: `Demo settings isn't part of the product. It changes the look, clears the coach marks, or resets the demo to how it started. ${DEMO_DATE}`,
   appearance: 'See the same screens in another theme or density. No figure changes.',
   modes:
     'Automated mode recommends which funds to sell and how much, keeping your estimated tax low while moving your mix toward its target. Manual mode lets you choose the funds, the cost basis method and the lots yourself.',

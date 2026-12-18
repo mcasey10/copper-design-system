@@ -6,9 +6,9 @@ import {
 } from '../engine/tax-brackets-2026';
 import type { CostBasisMethod } from '../engine/types';
 import { findAccount, findHolding } from './sale';
-import { Store, type DialogState } from './store';
+import { AS_OF, Store, type DialogState } from './store';
 import { Tip } from './tip';
-import { METHODS, accountInSentence, parseAmount, ratesText, wholeRate } from './words';
+import { DEMO_DATE, METHODS, accountInSentence, parseAmount, ratesText, usDate, wholeRate } from './words';
 
 type Kind = DialogState['kind'];
 
@@ -274,7 +274,7 @@ export class Dialogs {
   template: `
     <cu-dialog title="Demo settings" size="sm" primaryLabel="Done" [showSecondaryButton]="false" [open]="open()"
       (openChange)="store.dialog.set(null)" (primary)="store.dialog.set(null)">
-      <p class="plain cu-text-label muted">The accounts, funds and figures are fictional, and no order is placed.</p>
+      <p class="plain cu-text-label muted">The accounts, funds and figures are fictional, and no order is placed. {{ demoDate }}</p>
       <section>
         <div class="heading"><h3 class="cu-text-body-strong">Appearance</h3><app-tip tip="appearance" /></div>
         <div class="choice">
@@ -317,6 +317,7 @@ export class Dialogs {
 })
 export class DemoSettings {
   readonly store = inject(Store);
+  readonly demoDate = DEMO_DATE.replace('{date}', usDate(AS_OF));
   readonly open = computed(() => this.store.dialog()?.kind === 'demo');
   readonly asking = signal(false);
   readonly cleared = signal(false);

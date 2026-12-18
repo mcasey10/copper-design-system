@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, computed, inject, input } from '@angular/core';
 import { CoachMark } from 'copper-angular';
-import { Store } from './store';
-import { TIPS, TIP_LABELS, type TipId } from './words';
+import { AS_OF, Store } from './store';
+import { TIPS, TIP_LABELS, usDate, type TipId } from './words';
 
 /**
  * One tip's beacon, until Got it is pressed. The coach mark reports only that it closed, not how: Got it, Escape and a
@@ -28,7 +28,7 @@ export class Tip {
   readonly days = input<number>();
 
   readonly shown = computed(() => !this.store.closedTips().includes(this.tip()));
-  readonly text = computed(() => TIPS[this.tip()].replace('{days}', String(this.days() ?? '')));
+  readonly text = computed(() => TIPS[this.tip()].replace('{days}', String(this.days() ?? '')).replace('{date}', usDate(AS_OF)));
   readonly label = computed(() => TIP_LABELS[this.tip()]);
 
   private clickInside = false;
