@@ -1,6 +1,6 @@
 /**
- * The "Breakdown" panel's lines: the netting is shown only when something is netted (two or more funds with an amount,
- * of different signs), otherwise the net figure alone; and the lines agree with the engine's own total, from a real
+ * The "Breakdown" panel's lines: a term's netting is shown only when something is netted (two or more funds with an amount,
+ * of different signs), otherwise the net figure alone; the net taxable gain is always its figure alone; and the lines agree with the engine's own total, from a real
  * computeNetTaxBreakdown() result. Run at the root with `npm run test:engine`.
  */
 
@@ -89,10 +89,9 @@ describe('buildTaxBreakdownDisplay — end-to-end against real computeNetTaxBrea
     if (display.kind !== 'taxable_brokerage') throw new Error('expected taxable_brokerage')
     expect(display.netSTLine).toBe('$645.81 − $483.69 = +$162.12') // two funds, mixed sign
     expect(display.netLTLine).toBe('−$1,057.00') // one fund, no netting
-    // The two terms offset each other, so the line between them and the tax
-    // shows that netting too
-    expect(display.netTaxableGainLine).toBe(`${formatNettingEquation([breakdown.netSTGain, breakdown.netLTGain])}`)
-    expect(display.netTaxableGainLine).toBe('$162.12 − $1,057.00 = −$894.88')
+    // The two terms offset each other; both are in the lines above, so the line
+    // between them and the tax gives the figure alone, no equation
+    expect(display.netTaxableGainLine).toBe('−$894.88')
     expect(display.totalLine).toBe(`$${breakdown.total.toFixed(2)}`)
     // The two tax lines add up to the total
     expect(breakdown.stTax + breakdown.ltTax).toBeCloseTo(breakdown.total, 2)
@@ -127,7 +126,7 @@ describe('buildTaxBreakdownDisplay — end-to-end against real computeNetTaxBrea
     if (display.kind !== 'taxable_brokerage') throw new Error('expected taxable_brokerage')
     expect(display.netSTLine).toBe('−$500.00') // the net loss, for information
     // −$500 ST and +$1,000 LT net to +$500, the amount the LT tax line taxes
-    expect(display.netTaxableGainLine).toBe('−$500.00 + $1,000.00 = +$500.00')
+    expect(display.netTaxableGainLine).toBe('+$500.00')
     expect(display.stTaxLine).toBe('$0.00 × 24% = $0.00') // the amount taxed at the ST rate
     expect(display.ltTaxLine).toBe('$500.00 × 15% = $75.00')
     expect(display.totalLine).toBe('$75.00')

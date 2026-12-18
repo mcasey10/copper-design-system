@@ -124,9 +124,9 @@ export function buildTaxBreakdownDisplay(
     netSTLine: formatNetGainLine(funds.map(f => f.est_st_gain_loss)),
     netLTLine: formatNetGainLine(funds.map(f => f.est_lt_gain_loss)),
     // The step between the two net figures above and the amounts taxed below:
-    // the two terms netted against each other, written the same way. The same
-    // figure as a scenario's net_taxable_gain.
-    netTaxableGainLine: formatNetGainLine([breakdown.netSTGain, breakdown.netLTGain]),
+    // the two terms netted against each other. The figure alone: both terms are
+    // in the lines above it. The same figure as a scenario's net_taxable_gain.
+    netTaxableGainLine: fmtSignedCurrency(breakdown.netSTGain + breakdown.netLTGain),
     stTaxLine: formatTaxLine(breakdown.taxableAtST, taxRates.st_rate, breakdown.stTax),
     ltTaxLine: formatTaxLine(breakdown.taxableAtLT, taxRates.lt_rate, breakdown.ltTax),
     totalLine: formatCurrency(breakdown.total),
