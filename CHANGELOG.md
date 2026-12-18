@@ -480,6 +480,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   files. CI runs all three. The kit the AI tool is given (`demo/`, `npm run demo:kit`): an empty Angular app, the
   package, the MCP server, the engine, the data, and the request and the design pictures, which stay outside the
   repository.
+- Vantage's screens (`angular/src/examples/vantage/app/` and `styles.css`): the draft an AI tool built from that kit, as
+  it delivered it, not yet reviewed. One import path is changed. `npm run export:vantage-data` writes the sample data
+  beside the screens too, so the example uses only its own files. In Storybook, Examples › Vantage is the whole app in one
+  story, in both themes and both densities.
 
 ### Changed
 

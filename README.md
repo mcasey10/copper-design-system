@@ -23,8 +23,9 @@ same definitions by `npm run export:ai`, and `copper`, the MCP server built from
 ([mcp/README.md](mcp/README.md)). The website (Start here, Install, the token reference, Storybook, How Copper is built, and Set up for AI tools) is built
 by `npm run site` from `content/site/` and `definitions/setup.ts`; nothing is published yet.
 
-Vantage, an example product whose screens an AI tool will build from Copper, is in progress too: its tax engine is in
-`angular/src/examples/vantage/engine/`, its sample data in `data/`, and the kit the AI tool is given is described in
+Vantage, an example product whose screens an AI tool built from Copper, is in progress too. The AI's draft, as delivered
+and not yet reviewed, is in `angular/src/examples/vantage/` (in Storybook, Examples › Vantage), on the product's own tax
+engine (`engine/` there). Its sample data is in `data/`, and the kit the AI tool was given is described in
 [demo/README.md](demo/README.md).
 
 ## Run the checks
