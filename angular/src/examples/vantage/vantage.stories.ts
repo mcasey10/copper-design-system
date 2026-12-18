@@ -95,6 +95,9 @@ async function recommend(play: Play, amount: string): Promise<void> {
   await play.canvas.findByRole("button", { name: "Review order" });
 }
 
+/** Automated or Manual, as the page's control chooses it. */
+const choose = ({ canvas, userEvent }: Play, mode: "Automated" | "Manual") => userEvent.click(canvas.getByRole("radio", { name: mode }));
+
 /** What a screen reader is told once the typing has stopped. */
 const announced = ({ canvas }: Play, words: RegExp) => canvas.findByText(words, {}, { timeout: 3000 });
 
@@ -121,5 +124,28 @@ export const FocusStaysOnTheAmount: Story = {
     await userEvent.type(amount, "31000{Enter}");
     await announced(play, /^Sale total \$31,000\.00\./);
     await expect(amount).toHaveFocus();
+  },
+};
+
+/**
+ * A fund's sentence says what is sold of it and the gain or loss, in Automated and in Manual; only the sentence for the
+ * whole sale, on Review order, ends with the sale's tax.
+ */
+export const FundSentence: Story = {
+  name: "A fund's sentence",
+  tags: ["play-fn"],
+  beforeEach: asFirstVisit,
+  play: async (play) => {
+    const { canvas } = play;
+    const tax = /Estimated net tax across this transaction/;
+    await recommend(play, "25000");
+    for (const mode of ["Automated", "Manual"] as const) {
+      if (mode === "Manual") await choose(play, mode);
+      const sentences = await canvas.findAllByText(/^Selling \$/);
+      await expect(sentences.length).toBe(2);
+      for (const sentence of sentences) await expect(sentence).not.toHaveTextContent(tax);
+    }
+    await press(play, "Review order");
+    await expect(await canvas.findByText(/^Selling \$/)).toHaveTextContent(tax);
   },
 };

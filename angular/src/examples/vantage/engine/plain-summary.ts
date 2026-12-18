@@ -27,8 +27,8 @@ function assetClassOf(portfolio: Portfolio, fundId: string): string {
 }
 
 /**
- * One sentence for each fund sold, then the sale's tax. `past` once the order is submitted ("Sold"), otherwise not
- * ("Selling"). For one fund's row, give that fund alone, with the whole sale's tax.
+ * One sentence for each fund sold, then the sale's tax when it is given. `past` once the order is submitted ("Sold"),
+ * otherwise not ("Selling"). For one fund's row, give that fund alone, without the tax, which is the whole sale's.
  */
 export function plainSummary(
   lines: Pick<SaleLine, 'fund_id' | 'fund_name' | 'sell_amount' | 'accounting_method' | 'est_st_gain_loss' | 'est_lt_gain_loss'>[],

@@ -187,8 +187,8 @@ export class Accounts {
   readonly rows = computed(() => {
     const account = this.store.account();
     const results = new Map(this.store.results().map((r) => [r.fund_id, r]));
-    const view = this.store.view();
-    const context = { portfolio: this.store.portfolio(), accountType: account.account_type, estNetTax: view?.figures.est_net_tax };
+    // A fund's sentence is about that fund: the whole sale's tax is in the band
+    const context = { portfolio: this.store.portfolio(), accountType: account.account_type };
     const given = new Set<TipId>();
     const first = (tip: TipId, applies: boolean) => {
       if (!applies || given.has(tip)) return false;
