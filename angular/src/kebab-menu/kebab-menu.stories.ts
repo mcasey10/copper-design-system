@@ -76,10 +76,12 @@ export const ChooseAnItem: Story = {
     await expect(args.expandedChange).toHaveBeenLastCalledWith("true");
     const items = [...menuOf(button).querySelectorAll("[role=menuitem]")] as HTMLElement[];
     await expect(items.map((i) => i.textContent?.trim())).toEqual([DUPLICATE, DELETE]);
+    // The menu focuses its first item a frame after it opens: choose once it has, or that focus lands after the choice.
+    await waitFor(() => expect(items[0]).toHaveFocus());
     await userEvent.click(items[1]);
     await expect(args.select).toHaveBeenLastCalledWith(1);
     await waitFor(() => expect(isOpen(button)).toBe(false));
-    await expect(button).toHaveFocus();
+    await waitFor(() => expect(button).toHaveFocus());
   },
 };
 
@@ -105,7 +107,7 @@ export const Keyboard: Story = {
     await expect(items[1]).toHaveFocus();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(isOpen(button)).toBe(false));
-    await expect(button).toHaveFocus();
+    await waitFor(() => expect(button).toHaveFocus());
     await userEvent.keyboard("{ArrowUp}");
     await waitFor(() => expect(isOpen(button)).toBe(true));
     await waitFor(() => expect(items[1]).toHaveFocus());
@@ -114,7 +116,7 @@ export const Keyboard: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(args.select).toHaveBeenLastCalledWith(0);
     await waitFor(() => expect(isOpen(button)).toBe(false));
-    await expect(button).toHaveFocus();
+    await waitFor(() => expect(button).toHaveFocus());
   },
 };
 

@@ -137,7 +137,7 @@ export const Keyboard: Story = {
     await waitFor(() => expect(isOpen(trigger)).toBe(true));
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(isOpen(trigger)).toBe(false));
-    await expect(trigger).toHaveFocus();
+    await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.keyboard(" ");
     await waitFor(() => expect(isOpen(trigger)).toBe(true));
   },
@@ -226,6 +226,8 @@ export const OnePopUpAtATime: Story = {
     kebab.focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(open(kebab)).toBe(true));
+    // The menu focuses its first item a frame after it opens: move on once it has, or it takes the focus back.
+    await waitFor(() => expect(panelOf(kebab).querySelector("[role=menuitem]")).toHaveFocus());
     trigger.focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(open(trigger)).toBe(true));

@@ -144,7 +144,7 @@ export const Keyboard: Story = {
     await expect(got).toHaveTextContent("Got it");
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(isOpen(beacon)).toBe(false));
-    await expect(beacon).toHaveFocus();
+    await waitFor(() => expect(beacon).toHaveFocus());
     await userEvent.keyboard(" ");
     await waitFor(() => expect(isOpen(beacon)).toBe(true));
   },
@@ -160,7 +160,7 @@ export const Escape: Story = {
     (tipOf(beacon).querySelector("button") as HTMLButtonElement).focus();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(isOpen(beacon)).toBe(false));
-    await expect(beacon).toHaveFocus();
+    await waitFor(() => expect(beacon).toHaveFocus());
   },
 };
 

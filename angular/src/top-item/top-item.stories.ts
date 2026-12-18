@@ -116,7 +116,7 @@ export const OpenAndClose: Story = {
     links[1].focus();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(isOpen(button)).toBe(false));
-    await expect(button).toHaveFocus();
+    await waitFor(() => expect(button).toHaveFocus());
     await expect(args.expandedChange).toHaveBeenLastCalledWith("false");
   },
 };

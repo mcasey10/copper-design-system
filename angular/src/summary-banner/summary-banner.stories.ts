@@ -318,7 +318,7 @@ export const Buttons: Story = {
     await expect(panel).toHaveTextContent(breakdownLines()[3].figure);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(panel.matches(":popover-open")).toBe(false));
-    await expect(breakdown).toHaveFocus();
+    await waitFor(() => expect(breakdown).toHaveFocus());
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Target allocation" })).toHaveFocus();
     await userEvent.click(canvas.getByRole("button", { name: "Target allocation" }));
