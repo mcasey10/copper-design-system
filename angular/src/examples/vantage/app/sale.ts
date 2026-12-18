@@ -217,25 +217,3 @@ export function sampleRecipes(p: Portfolio, rates: Rates): Recipe[] {
     };
   });
 }
-
-/**
- * What waiting for a lot's long-term date saves, at the rates in use. The engine reports it for lots within a month of
- * that date only; the data file marks others too, with the saving at the default rates. So the lot is given to the
- * engine alone, as if within the month, and the saving is the engine's. Null when waiting saves nothing.
- */
-export function waitingSaving(p: Portfolio, account: Account, holding: FundHolding, lot: Lot, rates: Rates): number | null {
-  if (!lot.wait_and_save_flag || account.account_type !== 'taxable_brokerage') return null;
-  const alone: Portfolio = {
-    ...p,
-    accounts: [{
-      ...account,
-      account_balance: lot.current_value,
-      holdings: [{
-        ...holding, total_shares: lot.shares, current_balance: lot.current_value,
-        lots: [{ ...lot, days_to_lt_conversion: 1 }],
-      }],
-    }],
-  };
-  const notice = recommend(alone, account.account_id, lot.current_value, 'tax-first', rates).wait_and_save_notices[0];
-  return notice && notice.tax_savings_by_waiting > 0 ? notice.tax_savings_by_waiting : null;
-}

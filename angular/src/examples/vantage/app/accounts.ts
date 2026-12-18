@@ -2,12 +2,12 @@ import { Component, ElementRef, computed, inject } from '@angular/core';
 import { AccountGroup, Badge, DetailsRow, Figure, FundRow, FundTableHeader, Link } from 'copper-angular';
 import { accountAllocStr, accountTypeLabel, formatTaxFigure } from '../engine/format';
 import { assetClassWords } from '../engine/index';
-import { fromAccountingMethod, lotTotals, methodLabel, toAccountingMethod } from '../engine/manual';
+import { fromAccountingMethod, lotTotals, methodLabel, savingByWaiting, toAccountingMethod } from '../engine/manual';
 import { plainSummary } from '../engine/plain-summary';
 import { fundImpact } from '../engine/target';
 import type { Account, FundHolding, FundSaleResult, Portfolio } from '../engine/types';
 import { FundLots } from './lots';
-import { fundOver, waitingSaving, type HandFund } from './sale';
+import { fundOver, type HandFund } from './sale';
 import { Store } from './store';
 import { Tip } from './tip';
 import { DASH, money, parseAmount, shares3, shownDirection, signedMoney, signedPoints, type TipId } from './words';
@@ -230,7 +230,7 @@ export class Accounts {
         error: !over ? null : specId
           ? 'Enter no more shares than each lot has.'
           : `You hold ${money(holding.current_balance)} of this fund. Enter that or less.`,
-        saving: open ? this.saving(account, holding) : null,
+        saving: open ? this.saving(account, holding, result) : null,
         tips: {
           method: first('method', active),
           impact: first('impact', active && overTarget(this.store.portfolio(), holding)),
@@ -266,13 +266,10 @@ export class Accounts {
     };
   }
 
-  /** The "Wait & save" badge's words, on the fund opened to its lots. */
-  private saving(account: Account, holding: FundHolding): string | null {
-    for (const lot of holding.lots) {
-      const saving = waitingSaving(this.store.portfolio(), account, holding, lot, this.store.rates());
-      if (saving !== null) return `Wait & save ${money(saving)}`;
-    }
-    return null;
+  /** The "Wait & save" badge's words, on the fund opened to its lots, when the sale takes shares from one worth waiting for. */
+  private saving(account: Account, holding: FundHolding, result: FundSaleResult | undefined): string | null {
+    const saving = result ? savingByWaiting(result, holding, account.account_type, this.store.rates()).total : 0;
+    return saving > 0 ? `Wait & save ${money(saving)}` : null;
   }
 
   onSelected(id: string, selected: 'true' | 'false'): void {

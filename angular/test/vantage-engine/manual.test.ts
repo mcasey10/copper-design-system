@@ -8,8 +8,8 @@ import { expect } from './expect'
 import { testPortfolio } from './test-portfolio'
 import { computeNetTax, runOptimization } from '../../src/examples/vantage/engine/index'
 import {
-  canChooseLots, fromAccountingMethod, fundsWithoutLots, gainPerShare, lotTotals, lotsToStartFrom, methodLabel, moveToAccount, sellByHand,
-  startFromRecommendation, toAccountingMethod, type FundByHand,
+  canChooseLots, fromAccountingMethod, fundsWithoutLots, gainPerShare, lotTotals, lotsToStartFrom, methodLabel, moveToAccount, savingByWaiting,
+  sellByHand, startFromRecommendation, toAccountingMethod, type FundByHand,
 } from '../../src/examples/vantage/engine/manual'
 import type { CostBasisMethod, Recommendation } from '../../src/examples/vantage/engine/types'
 
@@ -92,5 +92,56 @@ describe('lots chosen by hand', () => {
     const none: FundByHand[] = [{ fund_id: 'SGF01', method: 'SpecID', sell_amount: 15000, lots: { 'T-SGF01-08': 0 } }, start[1]]
     expect(fundsWithoutLots(none).join()).toBe('SGF01')
     expect(sellByHand(portfolio, 'taxable', none, RATES).fund_results.map(f => f.fund_id).join()).toBe('SBF02')
+  })
+})
+
+describe('what waiting would save on the shares sold', () => {
+  // The data file marks two lots: 172 shares of the growth fund, at a gain of $14.67 each, and 400 of the international
+  // fund's, at $1.55
+  const taxable = portfolio.accounts[0]
+  const saving = (fund: FundByHand, rates = RATES, p = portfolio) => {
+    const account = p.accounts[0]
+    return savingByWaiting(sellByHand(p, 'taxable', [fund], rates).fund_results[0], account.holdings.find(h => h.fund_id === fund.fund_id)!, account.account_type, rates)
+  }
+  const lots = (fund_id: string, chosen: Record<string, number>): FundByHand => ({ fund_id, method: 'SpecID', sell_amount: 0, lots: chosen })
+  const said = (s: ReturnType<typeof savingByWaiting>) => `${s.total}: ${s.lots.map(l => `${l.lot_id} ${l.saving}`).join('; ') || 'nothing'}`
+
+  test('the first sale takes nothing from a marked lot: nothing to say', () => {
+    expect(said(saving(start[0]))).toBe('0: nothing')
+  })
+
+  test('the whole of a marked lot: the saving the data file gives, and the lot\'s own days', () => {
+    expect(said(saving(lots('SGF01', { 'T-SGF01-09': 172 })))).toBe('227.09: T-SGF01-09 227.09')
+    const marked = taxable.holdings.flatMap(h => h.lots.filter(l => l.wait_and_save_flag).map(l => ({ h, l })))
+    expect(marked.map(({ l }) => l.lot_id).join()).toBe('T-SGF01-09,T-SIF03-07')
+    for (const { h, l } of marked) {
+      const all = saving(lots(h.fund_id, { [l.lot_id]: l.shares }))
+      expect(all.total).toBe(l.wait_and_save_detail!.estimated_tax_savings_by_waiting)
+      expect(all.lots[0].days).toBe(l.days_to_lt_conversion)
+    }
+  })
+
+  test('part of it: only the shares sold count, whatever else the fund sells', () => {
+    expect(saving(lots('SGF01', { 'T-SGF01-09': 100 })).total).toBe(132.03) // 100 × 14.67 × 9%
+    expect(said(saving(lots('SGF01', { 'T-SGF01-08': 50, 'T-SGF01-09': 10 })))).toBe('13.2: T-SGF01-09 13.2')
+  })
+
+  test('the shares a method takes count too: $30,000 by MinTax takes the 08 lot whole, then 56.612 of the 09', () => {
+    const r = sellByHand(portfolio, 'taxable', [{ fund_id: 'SGF01', method: 'MinTax', sell_amount: 30000 }], RATES).fund_results[0]
+    expect(r.lots_sold.map(l => `${l.lot_id} ${l.shares_to_sell.toFixed(3)}`).join('; ')).toBe('T-SGF01-08 150.000; T-SGF01-09 56.612')
+    expect(saving({ fund_id: 'SGF01', method: 'MinTax', sell_amount: 30000 }).total).toBe(74.74) // 56.612 × 14.67 × 9%
+  })
+
+  test('it follows the tax bracket', () => {
+    expect(saving(lots('SGF01', { 'T-SGF01-09': 172 }), { st_rate: 0.32, lt_rate: 0.15 }).total).toBe(428.95) // 17%
+  })
+
+  test('average cost chooses no lots; an IRA has no such saving; nor has a lot without a gain', () => {
+    expect(said(saving({ fund_id: 'SGF01', method: 'AvgCost', sell_amount: 231884.4 }))).toBe('0: nothing')
+    const growth = taxable.holdings[0]
+    const all = sellByHand(portfolio, 'taxable', [lots('SGF01', { 'T-SGF01-09': 172 })], RATES).fund_results[0]
+    for (const ira of ['traditional_IRA', 'roth_IRA'] as const) expect(said(savingByWaiting(all, growth, ira, RATES))).toBe('0: nothing')
+    const flat = { lots: growth.lots.map(l => ({ ...l, cost_basis_per_share: l.current_nav })) }
+    expect(said(savingByWaiting(all, flat, 'taxable_brokerage', RATES))).toBe('0: nothing')
   })
 })

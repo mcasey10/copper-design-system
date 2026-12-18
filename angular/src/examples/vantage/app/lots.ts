@@ -1,8 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { LotDetailHeader, LotDetailRow, LotDetailTotals, LotDetailsTable } from 'copper-angular';
-import { gainPerShare, lotTotals } from '../engine/manual';
+import { gainPerShare, lotTotals, savingByWaiting } from '../engine/manual';
 import type { FundHolding, FundSaleResult, Lot } from '../engine/types';
-import { lotOver, waitingSaving, type HandFund } from './sale';
+import { lotOver, type HandFund } from './sale';
 import { AS_OF, Store } from './store';
 import { Tip } from './tip';
 import { money, parseAmount, shares3, signedMoney, usDate } from './words';
@@ -26,7 +26,6 @@ import { money, parseAmount, shares3, signedMoney, usDate } from './words';
       width: var(--cu-size-120); height: var(--cu-field-height-sm);
       bottom: calc(100% + (var(--cu-row-nested-height) - var(--cu-field-height-sm)) / 2);
       border: var(--cu-stroke-2) solid var(--cu-color-status-critical); border-radius: var(--cu-radius-sm); }
-    .mark.waiting { bottom: calc(100% + var(--cu-row-details-height) + (var(--cu-row-nested-height) - var(--cu-field-height-sm)) / 2); }
     .tip { position: absolute; display: flex; align-items: center; height: var(--cu-row-details-height); bottom: 100%;
       inset-inline-end: calc(var(--cu-row-padding-x) + var(--cu-row-cell-padding-x)); }
   `,
@@ -61,7 +60,7 @@ import { money, parseAmount, shares3, signedMoney, usDate } from './words';
                       <div class="tip"><app-tip tip="waiting" [days]="row.lot.days_to_lt_conversion ?? 0" /></div>
                     }
                     @if (row.over) {
-                      <div class="mark" [class.waiting]="row.waiting !== null"></div>
+                      <div class="mark"></div>
                       <p class="message plain cu-text-label-strong" role="alert">This lot has {{ row.owned }} shares. Enter that or fewer.</p>
                     }
                   </td>
@@ -99,14 +98,18 @@ export class FundLots {
   readonly price = computed(() => `${money(this.holding().lots[0]?.current_nav ?? 0)} per share`);
 
   readonly groups = computed(() => {
-    const sold = new Map((this.result()?.lots_sold ?? []).map((l) => [l.lot_id, l.shares_to_sell]));
+    const result = this.result();
+    const sold = new Map((result?.lots_sold ?? []).map((l) => [l.lot_id, l.shares_to_sell]));
+    const waiting = new Map((result
+      ? savingByWaiting(result, this.holding(), this.store.account().account_type, this.store.rates()).lots
+      : []).map((l) => [l.lot_id, l]));
     const fund = this.fund();
     let tipGiven = false;
     return (['long-term', 'short-term'] as const).map((term) => ({
       term,
       rows: this.holding().lots.filter((l) => (l.holding_period === 'LT') === (term === 'long-term')).map((lot) => {
-        const waits = waitingSaving(this.store.portfolio(), this.store.account(), this.holding(), lot, this.store.rates());
-        const tip = waits !== null && !tipGiven;
+        const waits = waiting.get(lot.lot_id);
+        const tip = waits !== undefined && !tipGiven;
         tipGiven ||= tip;
         const chosen = fund.lots[lot.lot_id] ?? 0;
         return {
@@ -122,8 +125,9 @@ export class FundLots {
           perShare: signedMoney(gainPerShare(lot)),
           proceeds: money(lot.current_value),
           date: usDate(lot.acquisition_date),
-          waiting: waits === null ? null
-            : `Your estimated tax goes down by ${money(waits)} if you wait until this lot becomes long-term, in ${lot.days_to_lt_conversion} days.`,
+          waiting: waits
+            ? `Your estimated tax goes down by ${money(waits.saving)} if you wait until this lot becomes long-term, in ${waits.days} days.`
+            : null,
           tip,
         };
       }),

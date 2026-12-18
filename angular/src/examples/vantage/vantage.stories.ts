@@ -12,6 +12,9 @@ import { applicationConfig, type Decorator, type Meta, type StoryObj } from "@st
 import { expect, waitFor, within } from "storybook/test";
 import { App } from "./app/app";
 import { Store, type Density, type Theme } from "./app/store";
+import { money, usDate } from "./app/words";
+import file from "./data/vantage-2026-04.json";
+import { buildPortfolio } from "./engine/portfolio";
 
 /** The app with its global styles, which Angular adds to the page with this component and removes with it. */
 @Component({
@@ -151,6 +154,39 @@ export const FundSentence: Story = {
 };
 
 /**
+ * The Wait & save badge and the lot's notice show only while the sale takes shares from a lot the data file marks as
+ * worth waiting for: not for the first sale's lots, and with the saving on those shares once the marked lot is chosen.
+ */
+export const WaitAndSave: Story = {
+  name: "Wait and save",
+  tags: ["play-fn"],
+  beforeEach: asFirstVisit,
+  play: async (play) => {
+    const { canvas, userEvent } = play;
+    const shown = () => [canvas.queryByText(/^Wait & save \$/), canvas.queryByText(/^Your estimated tax goes down/)].map((e) => e?.textContent?.trim() ?? null);
+    const marked = buildPortfolio(file).accounts[0].holdings[0].lots.find((l) => l.wait_and_save_flag)!;
+    const saving = money(marked.wait_and_save_detail!.estimated_tax_savings_by_waiting);
+    await recommend(play, "25000");
+    await choose(play, "Manual");
+    await userEvent.click((await canvas.findAllByRole("button", { name: /^Lot details/ }))[0]);
+    await canvas.findByText(usDate(marked.acquisition_date));
+    await expect(shown()).toEqual([null, null]);
+    await userEvent.click(canvas.getAllByRole("button", { name: "Edit" })[0]);
+    await userEvent.click(await canvas.findByRole("radio", { name: /^Specific identification/ }));
+    await press(play, "Continue");
+    const all = await waitFor(() => within(canvas.getByText(usDate(marked.acquisition_date)).closest("tr") as HTMLElement).getByRole("checkbox", { name: "All" }));
+    await expect(shown()).toEqual([null, null]);
+    await userEvent.click(all);
+    await waitFor(() => expect(shown()).toEqual([
+      `Wait & save ${saving}`,
+      `Your estimated tax goes down by ${saving} if you wait until this lot becomes long-term, in ${marked.days_to_lt_conversion} days.`,
+    ]));
+    await userEvent.click(all);
+    await waitFor(() => expect(shown()).toEqual([null, null]));
+  },
+};
+
+/**
  * Going back to Automated with changes made by hand asks first: Save as scenario, Discard and switch and Cancel, in one
  * row. Cancel keeps everything as it was; Discard and switch goes back to the recommendation.
  */
@@ -172,7 +208,7 @@ export const SwitchToAutomated: Story = {
     await expect(new Set(buttons.map((b) => b.getBoundingClientRect().top)).size).toBe(1);
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(dialog).not.toHaveAttribute("open"));
-    await expect(canvas.getByRole("radio", { name: "Manual" })).toBeChecked();
+    await waitFor(() => expect(canvas.getByRole("radio", { name: "Manual" })).toBeChecked());
     await expect(amount).toHaveValue("$12,000.00");
     await choose(play, "Automated");
     await press(play, "Discard and switch");

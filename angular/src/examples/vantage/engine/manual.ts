@@ -1,10 +1,11 @@
 /**
  * A sale built by hand: the funds, amounts, cost basis methods and lots the investor chose in Manual mode, turned into
- * the engine's own call, and the totals Lot detail shows. Every gain and tax comes from runOptimization().
+ * the engine's own call, the totals Lot detail shows, and what waiting for a lot would save. Every gain and tax comes from
+ * runOptimization().
  */
 
 import type {
-  AccountingMethod, CostBasisMethod, FundHolding, FundSaleResult, Lot, ManualConfiguration, Portfolio, Recommendation,
+  AccountingMethod, AccountType, CostBasisMethod, FundHolding, FundSaleResult, Lot, ManualConfiguration, Portfolio, Recommendation,
   TaxAssumptionSet,
 } from './types'
 import { runOptimization } from './index'
@@ -158,4 +159,42 @@ export function lotTotals(result: FundSaleResult): LotTotals {
     gain_loss_per_share: shares > 0 ? r2(gain_loss / shares) : 0,
     proceeds: result.sell_amount,
   }
+}
+
+// ---------------------------------------------------------------------------
+// What waiting would save
+// ---------------------------------------------------------------------------
+
+export interface SavingByWaiting {
+  /** The fund's badge: what waiting would save on all the lots below. */
+  total: number
+  /** Each lot's notice: what waiting would save on the shares sold from it, and the days until it is long-term. */
+  lots: { lot_id: string; days: number; saving: number }[]
+}
+
+/**
+ * What waiting would save on one fund's sale: for each lot it takes shares from that the portfolio file marks as worth
+ * waiting for (wait_and_save_flag), those shares × the gain per share × (short-term rate − long-term rate), at the rates
+ * in use, rounded once, at the end. No lots and 0 when there is nothing to say: no share of a marked lot is sold, the lot
+ * has no gain, the account is an IRA, or the method is average cost, which chooses no lots.
+ *
+ * For a sale built by hand. A recommendation's own notices (wait_and_save_notices) keep their rule: any lot sold that is
+ * within a month of its long-term date.
+ */
+export function savingByWaiting(
+  result: Pick<FundSaleResult, 'lots_sold'>,
+  holding: Pick<FundHolding, 'lots'>,
+  accountType: AccountType,
+  activeTaxRates: Rates
+): SavingByWaiting {
+  const lots: SavingByWaiting['lots'] = []
+  if (accountType === 'taxable_brokerage') {
+    for (const sold of result.lots_sold) {
+      const lot = holding.lots.find(l => l.lot_id === sold.lot_id)
+      if (!lot?.wait_and_save_flag || lot.holding_period !== 'ST' || lot.days_to_lt_conversion === null) continue
+      const saving = r2(sold.shares_to_sell * (lot.current_nav - lot.cost_basis_per_share) * (activeTaxRates.st_rate - activeTaxRates.lt_rate))
+      if (saving > 0) lots.push({ lot_id: lot.lot_id, days: lot.days_to_lt_conversion, saving })
+    }
+  }
+  return { total: r2(lots.reduce((s, l) => s + l.saving, 0)), lots }
 }
