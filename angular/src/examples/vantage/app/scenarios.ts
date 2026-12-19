@@ -167,7 +167,9 @@ export class IraScenarioCard {
       store.duplicateRefused() ? 'Three scenarios are saved, the most that can be compared. Duplicate is available with fewer.' : '' }}</p>
 
     @if (scenarios().length) {
-      <div class="cards" [class.one]="scenarios().length === 1" [class.two]="scenarios().length === 2">
+      <!-- Each card's name is an h3, Copper's Scenario card's own level: this is the heading between it and the page's -->
+      <h2 class="sr-only">Saved scenarios</h2>
+      <div class="cards"[class.one]="scenarios().length === 1" [class.two]="scenarios().length === 2">
         @for (s of scenarios(); track s.id) {
           @if (s.ira) {
             <app-ira-scenario-card [scenario]="s.scenario" [name]="s.name"
