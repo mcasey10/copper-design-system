@@ -11,7 +11,7 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { scenarioCard, scenarioValues, type ScenarioKey } from "../../../definitions/sample";
 import {
-  ACTIONS, BREAKDOWN_LABEL, FUND_COLUMNS, MIX_COLUMNS, PRIORITIES, SCENARIO_ACTIONS, SUMMARY_LINES, badgeOf, menuLabel, scenarioBreakdown,
+  ACTIONS, BREAKDOWN_LABEL, FUND_COLUMNS, MIX_COLUMNS, PRIORITIES, SCENARIO_ACTIONS, SECTION_TITLES, SUMMARY_LINES, badgeOf, menuLabel, scenarioBreakdown,
   type ScenarioSummary,
 } from "../../../definitions/scenario";
 import { breakdownLines, EFFECTIVE_RATE_LABEL } from "../../../definitions/words";
@@ -211,6 +211,42 @@ export const FiguresBySign: Story = {
     }
   },
 };
+
+/**
+ * The card under the heading it belongs to, one level above its name's: the headings then go down one level at a time (the
+ * heading over it, the name, the two section titles), which the accessibility check reads too. The name still names the
+ * article, and the headings look the same at every level: the name's and the titles' text styles, with no margin.
+ */
+const underItsHeading = (level: 2 | 3 | 4): Story => ({
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    props: { cards: CARDS },
+    template:
+      `<div class="cu-story-stack cu-story-width-448"><h${level - 1} class="cu-text-heading">Saved scenarios</h${level - 1}>` +
+      // Level 3 is the default: the card isn't given one.
+      `<cu-scenario-card ${level === 3 ? "" : `[headingLevel]="${level}" `}${bind(0)}>${breakdownOf(CARDS[0].summary)}</cu-scenario-card></div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const headings = [...canvasElement.querySelectorAll("h1, h2, h3, h4, h5, h6")] as HTMLElement[];
+    await expect(headings.map((h) => `${h.tagName} ${h.textContent?.trim()}`)).toEqual([
+      `H${level - 1} Saved scenarios`, `H${level} ${CARDS[0].name}`, `H${level + 1} ${SECTION_TITLES.summary}`, `H${level + 1} ${SECTION_TITLES.mix}`,
+    ]);
+    const [, name, ...titles] = headings;
+    await expect(canvasElement.querySelector("article")?.getAttribute("aria-labelledby")).toBe(name.id);
+    await expect(name.matches(".cu-scenario-card__name.cu-text-body-strong")).toBe(true);
+    for (const t of titles) await expect(t.matches(".cu-scenario-card__title.cu-text-body-strong")).toBe(true);
+    for (const h of [name, ...titles]) await expect(getComputedStyle(h).margin).toBe("0px");
+  },
+});
+
+/** headingLevel 2: cards right under the page's title, as on Vantage's Scenario Analysis. */
+export const HeadingLevel2: Story = { name: "Heading level 2", tags: ["play-fn"], ...underItsHeading(2) };
+
+/** headingLevel 3, the default: cards in a section with a heading of its own. */
+export const HeadingLevel3: Story = { name: "Heading level 3 (default)", tags: ["play-fn"], ...underItsHeading(3) };
+
+/** headingLevel 4: cards a level deeper. */
+export const HeadingLevel4: Story = { name: "Heading level 4", tags: ["play-fn"], ...underItsHeading(4) };
 
 /** Duplicate and Delete in the kebab menu are reported as duplicate and remove; the buttons as edit and reviewOrder. */
 export const Actions: Story = {

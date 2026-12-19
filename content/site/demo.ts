@@ -89,7 +89,7 @@ const CHANGES: Change[] = [
   { what: "Wait & save shows only when the sale takes shares from a lot worth waiting for, with what waiting saves on those shares.", found: "First look", owner: "The request: it asked for the whole lot's saving.", commit: "8e7c053" },
   { what: "The sell amount's focus ring is whole in the Compact density.", found: "First look", owner: "Copper: its Fund row has no place for a coach mark, and the app's way round covered the ring.", commit: "02eb13c" },
   { what: "The Wait & save badge shows with a fund's lots closed too.", found: "Second look", owner: "The design: it had the badge on an open fund only.", commit: "75531ad" },
-  { what: "Scenario Analysis's cards have a heading over them, for screen readers.", found: "The accessibility check", owner: "Copper: its Scenario card's heading is always level 3, and nothing says so.", commit: "377a50a" },
+  { what: "Scenario Analysis's cards have a heading over them, for screen readers.", found: "The accessibility check", owner: "Copper: its Scenario card's heading was always level 3, and nothing said so. The app sets its level now, and needs no heading over the cards.", commit: "377a50a" },
   { what: "The sell amount's focus ring is clear of its label.", found: "A look at the live example", owner: "Copper: its Fund row drew the ring over the label, so the component changed.", commit: "a32a613" },
 ];
 

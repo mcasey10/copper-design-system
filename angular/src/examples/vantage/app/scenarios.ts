@@ -34,11 +34,11 @@ const fundRows = (s: Scenario) => s.view.figures.lines.map((l) => ({
       padding: 0 var(--cu-space-16); border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
       background: var(--cu-color-surface-subtle); }
     .titles { flex: 1 1 0; min-width: var(--cu-size-64); }
-    h3, h4, header p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    h2, h3, header p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     section { padding: var(--cu-space-12) var(--cu-space-16); border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle); }
     section.funds { padding-block: 0; border-top: 0; }
     section.words { border-top: 0; }
-    h4 { display: flex; align-items: center; height: var(--cu-row-details-height); }
+    h3 { display: flex; align-items: center; height: var(--cu-row-details-height); }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 0 0 0 var(--cu-space-8); text-align: start; white-space: nowrap; }
     th:first-child { padding: 0; }
@@ -55,7 +55,7 @@ const fundRows = (s: Scenario) => s.view.figures.lines.map((l) => ({
     <article [attr.aria-label]="name()">
       <header>
         <div class="titles">
-          <h3 class="cu-text-body-strong">{{ name() }}</h3>
+          <h2 class="cu-text-body-strong">{{ name() }}</h2>
           <p class="cu-text-label muted-on-tint">{{ account() }}</p>
         </div>
         <cu-badge [tone]="s.recipe.mode === 'automated' ? 'info' : 'neutral'" icon="info" [showIcon]="false" [label]="badge()" />
@@ -92,11 +92,11 @@ const fundRows = (s: Scenario) => s.view.figures.lines.map((l) => ({
         </table>
       </section>
       <section>
-        <h4 class="cu-text-body-strong">Tax summary</h4>
+        <h3 class="cu-text-body-strong">Tax summary</h3>
         <app-tax-lines [view]="s.view" />
       </section>
       <section>
-        <h4 class="cu-text-body-strong">Asset mix impact</h4>
+        <h3 class="cu-text-body-strong">Asset mix impact</h3>
         <app-mix [impact]="s.view.impact" [showGap]="true" />
       </section>
       <section class="words"><cu-notice tone="neutral" [showTitle]="false" [body]="s.saved.tradeoff_summary" /></section>
@@ -167,8 +167,6 @@ export class IraScenarioCard {
       store.duplicateRefused() ? 'Three scenarios are saved, the most that can be compared. Duplicate is available with fewer.' : '' }}</p>
 
     @if (scenarios().length) {
-      <!-- Each card's name is an h3, Copper's Scenario card's own level: this is the heading between it and the page's -->
-      <h2 class="sr-only">Saved scenarios</h2>
       <div class="cards"[class.one]="scenarios().length === 1" [class.two]="scenarios().length === 2">
         @for (s of scenarios(); track s.id) {
           @if (s.ira) {
@@ -176,7 +174,7 @@ export class IraScenarioCard {
               (duplicate)="store.duplicateScenario(s.id)" (remove)="store.dialog.set({ kind: 'delete', scenarioId: s.id })"
               (edit)="store.editScenario(s.id)" (reviewOrder)="store.reviewScenario(s.id)" (fundPress)="store.openElsewhere()" />
           } @else {
-            <cu-scenario-card [mode]="s.scenario.recipe.mode" [name]="s.name" [accountName]="s.account" [accountNumber]="s.number"
+            <cu-scenario-card [headingLevel]="2" [mode]="s.scenario.recipe.mode" [name]="s.name" [accountName]="s.account" [accountNumber]="s.number"
               [priority]="s.priority" [funds]="s.funds" [summary]="s.summary" [mix]="s.mix" [narrative]="s.scenario.saved.tradeoff_summary"
               (duplicate)="store.duplicateScenario(s.id)" (remove)="store.dialog.set({ kind: 'delete', scenarioId: s.id })"
               (edit)="store.editScenario(s.id)" (reviewOrder)="store.reviewScenario(s.id)" (fundPress)="store.openElsewhere()">

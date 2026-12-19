@@ -319,6 +319,12 @@ export const CONTRACT: Record<string, ComponentContract> = {
           "exposed Badge's Label.",
       },
       {
+        input: "headingLevel",
+        note:
+          "The name's heading level, 2 to 4, where the card sits in the page's outline; the card's section titles are one " +
+          "level under it. Default: 3.",
+      },
+      {
         slot: "breakdown",
         note:
           "What Breakdown opens (under the estimated total tax), as on the Summary banner: how the tax is estimated, such " +

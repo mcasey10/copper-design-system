@@ -505,6 +505,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   `npm run check:demo-session` checks it, in CI too.
 - Overlay/Dialog takes a third button in code: the slot `actions`, between the main button and the secondary one. A new
   story, Third button. Figma's Dialog is unchanged.
+- Data/Scenario card takes its name's heading level in code: `headingLevel`, 2 to 4, as the Summary card and the Order entry
+  do, its section titles always one level under it. The default is 3, as before. Three new stories, one for each level.
+  Nothing changes in Figma. Vantage's Scenario Analysis sets its cards' names to level 2, right under the page's title, so
+  the heading for screen readers over them is gone.
 - `npm run check:live-example`, in CI after `check:site`: on the built site, a sale in progress and the density chosen in
   Demo settings stay in the Live example when the page switches between Patina and Reference. It fails if the page's theme
   script is gone, or opens the app again.

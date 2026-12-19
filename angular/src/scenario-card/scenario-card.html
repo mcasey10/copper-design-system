@@ -1,7 +1,31 @@
+<!-- A section's title, one heading level under the name's. -->
+<ng-template #sectionTitle let-words>
+  @switch (headingLevel()) {
+    @case (2) {
+      <h3 class="cu-scenario-card__title cu-text-body-strong">{{ words }}</h3>
+    }
+    @case (4) {
+      <h5 class="cu-scenario-card__title cu-text-body-strong">{{ words }}</h5>
+    }
+    @default {
+      <h4 class="cu-scenario-card__title cu-text-body-strong">{{ words }}</h4>
+    }
+  }
+</ng-template>
 <article class="cu-scenario-card" [attr.aria-labelledby]="headingId">
   <header class="cu-scenario-card__header">
     <div class="cu-scenario-card__titles">
-      <h3 class="cu-scenario-card__name cu-text-body-strong" [id]="headingId">{{ name() }}</h3>
+      @switch (headingLevel()) {
+        @case (2) {
+          <h2 class="cu-scenario-card__name cu-text-body-strong" [id]="headingId">{{ name() }}</h2>
+        }
+        @case (4) {
+          <h4 class="cu-scenario-card__name cu-text-body-strong" [id]="headingId">{{ name() }}</h4>
+        }
+        @default {
+          <h3 class="cu-scenario-card__name cu-text-body-strong" [id]="headingId">{{ name() }}</h3>
+        }
+      }
       <p class="cu-scenario-card__account cu-text-label" [attr.title]="account()">
         <span class="cu-scenario-card__account-name">{{ accountName() }}</span>
         @if (accountNumber()) {
@@ -40,7 +64,7 @@
   </div>
 
   <div class="cu-scenario-card__section">
-    <h4 class="cu-scenario-card__title cu-text-body-strong">{{ titles.summary }}</h4>
+    <ng-container [ngTemplateOutlet]="sectionTitle" [ngTemplateOutletContext]="{ $implicit: titles.summary }" />
     <dl class="cu-scenario-card__summary">
       @for (line of lines(); track line.key) {
         <div [class]="line.lineClass">
@@ -57,7 +81,7 @@
   </div>
 
   <div class="cu-scenario-card__section cu-scenario-card__section--mix">
-    <h4 class="cu-scenario-card__title cu-text-body-strong">{{ titles.mix }}</h4>
+    <ng-container [ngTemplateOutlet]="sectionTitle" [ngTemplateOutletContext]="{ $implicit: titles.mix }" />
     <div class="cu-scenario-card__bars">
       <cu-allocation-stacked-bar kind="current" [showLegend]="true" [stocks]="mix().current.Stocks" [bonds]="mix().current.Bonds" [reserves]="mix().current.Reserves" />
       <cu-allocation-stacked-bar kind="target" [stocks]="mix().target.Stocks" [bonds]="mix().target.Bonds" [reserves]="mix().target.Reserves" />

@@ -1,5 +1,6 @@
 // Data/Scenario card: one scenario of a sale, from definitions/components.ts, definitions/contract.ts and
-// definitions/scenario.ts. An article named by its heading, the scenario's name, stacked top to bottom:
+// definitions/scenario.ts. An article named by its heading, the scenario's name (h3 by default; headingLevel 2 or 4 where
+// the card sits elsewhere in the page's outline, its section titles always one level under it), stacked top to bottom:
 //   • the heading: the name over the account (its name and masked number), and beside them, centered on the two lines, a
 //     Badge (automated: "System recommendation · <priority>", info; manual: "Custom", neutral; no icon) and a Kebab menu
 //     ("More options for <name>": Duplicate, Delete), which the card reports as duplicate and remove;
@@ -19,6 +20,7 @@
 // Figures are right-aligned in tabular figures and never truncated; each carries its sign. Read-only: nothing on the card
 // changes the scenario. It fills the width it's given, down to size/448, its Figma width (given less, it keeps that and
 // overflows its container); the rows' heights follow the Density mode (scenario-card.css).
+import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, input, output, ViewEncapsulation } from "@angular/core";
 import type { VariantValue } from "../../../definitions/components";
 import type { MixClass } from "../../../definitions/sample";
@@ -45,7 +47,7 @@ const NO_SUMMARY: ScenarioSummary = {
 
 @Component({
   selector: "cu-scenario-card",
-  imports: [AllocationStackedBar, Badge, Button, ExpandableDetail, KebabMenu, Link, Notice],
+  imports: [AllocationStackedBar, Badge, Button, ExpandableDetail, KebabMenu, Link, NgTemplateOutlet, Notice],
   templateUrl: "./scenario-card.html",
   styleUrl: "./scenario-card.css",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,6 +58,8 @@ export class ScenarioCard {
   readonly mode = input<VariantValue<"Data/Scenario card", "Mode">>("automated");
   /** Name (text property): the scenario's name, the card's heading. */
   readonly name = input<string>("Scenario 1");
+  /** The name's heading level: 2, 3 or 4. The card's section titles are one level under it. */
+  readonly headingLevel = input<2 | 3 | 4>(3);
   /**
    * Account name (text property): the name of the account the scenario sells from, under the scenario's name. With too
    * little room it truncates, and the masked number after it stays whole.

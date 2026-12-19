@@ -2881,6 +2881,12 @@
             "note": "Tax-first | Balance-first: a choice, which applies only when Mode is automated: the optimization priority, in the badge (System recommendation · Tax-first). A manual scenario's badge says Custom whatever it is. In Figma the exposed Badge's Label."
           },
           {
+            "name": "headingLevel",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The name's heading level, 2 to 4, where the card sits in the page's outline; the card's section titles are one level under it. Default: 3."
+          },
+          {
             "name": "funds",
             "figmaProperty": null,
             "kind": "code-only",
