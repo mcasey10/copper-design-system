@@ -2,9 +2,12 @@
 // group, the four whose Figma library pages carry annotations. Each is an article page (@mcasey10/foundry/format/
 // article.ts) whose first section holds the live block: the component's story, framed from the built Storybook, beside
 // the notes the Figma library's annotation shows (definitions/docs.ts's `annotations`, read when the site builds), as a
-// numbered list; side by side at wide widths, one above the other under 900px. The two components wider than the
-// story's column (Fund row, Summary banner) take the full width at every width, their notes below. The article format
-// has no frame block, so the page writes a placeholder paragraph and puts the live block in its place (exactly once, or the build stops).
+// numbered list. The two components wider than the story's column (Fund row, Summary banner) take the full width, and
+// their notes are the next section, beside Key settings. On every page Do and don't sits beside Accessibility, and
+// Wording beside Who designed it; everything side by side stacks in a window narrower than Foundry's STACK_WIDTH. The
+// Fund row's eight files come after, full width: each box opens its file's excerpt, and a closed line opens all eight.
+// The article format has no frame block, so the page writes a placeholder paragraph and puts the live block in its place
+// (exactly once, or the build stops), and the notes in theirs.
 // The framed story follows the page's color theme through Storybook's globals (the story's address names the theme);
 // without JavaScript it shows the default theme, Patina. In the menu, the four are the third group, Up close
 // (foundry.config.json's site.nav, its item ids the pages' folder names); Start here and How Copper is built link to them too.
@@ -14,12 +17,14 @@ import {
   ACCOUNT_GROUP_URL, BUILT_URL, COPPER_SITE_URL, FUND_ROW_URL, REPOSITORY_URL, SCENARIO_CARD_URL, STORYBOOK_URL, SUMMARY_BANNER_URL,
 } from "../../definitions/addresses";
 import { COMPONENT_DOCS, storybookDocsId } from "../../definitions/docs";
-import type { ArticlePage, ArticleSection } from "@mcasey10/foundry/format/article";
+import { STACK_WIDTH, type ArticlePage, type ArticleSection } from "@mcasey10/foundry/format/article";
 import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
-import { articleCss, articleHtml } from "@mcasey10/foundry/site/render/article";
+import { ARTICLE_SCRIPT, articleCss, articleHtml } from "@mcasey10/foundry/site/render/article";
 import { cssRules } from "@mcasey10/foundry/site/render/css";
+import { EXCERPT_CSS } from "@mcasey10/foundry/site/render/excerpt";
 import { local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
+import { FUND_ROW_EXCERPTS, excerptBlock, excerptProblems } from "./excerpts";
 import { fundRowFilesFigure } from "./figures";
 
 /** One deep dive: the component, its page, the story that shows the Figma library's example, and who designed it. */
@@ -39,13 +44,13 @@ interface DeepDive {
   height: number;
   /**
    * A component wider than the story's column beside the notes (the Fund row, the Summary banner): its story takes the
-   * full width at every width, its notes below, so the notes describe what's in view.
+   * full width at every width, and its notes are the next section, beside Key settings. Set by hand; nothing measures it.
    */
   wide?: boolean;
   /** Who designed it, in plain words. */
   credit: string;
-  /** Sections after the notes' own, before the credit. */
-  more?: () => ArticleSection[];
+  /** Its files: a section after the credit, full width, whose boxes open excerpts read from the repository (`root`). */
+  files?: (root: string) => ArticleSection;
 }
 
 const DEEP_DIVES: DeepDive[] = [
@@ -61,27 +66,22 @@ const DEEP_DIVES: DeepDive[] = [
       "else. I rebuilt it by hand in Figma after Claude Code's versions kept adding variants. Its basic fields followed a " +
       "public investor portal's trade screen; the gains, tax and impact fields, and the row's read-only and editable " +
       "forms, are mine. Claude Code built Copper's version from a written specification, and I set how its labels and " +
-      "values line up. The notes beside the story are Claude Code's drafts, which I accepted, except the first, which is " +
+      "values line up. The notes under the story are Claude Code's drafts, which I accepted, except the first, which is " +
       "in my words.",
-    more: () => [
-      {
-        id: "files",
-        heading: "Its eight files",
-        blocks: [
-          {
-            kind: "paragraph",
-            text:
-              "The Fund row passes through eight files, from its definition to its entry in the files for AI tools. How " +
-              "Copper is built shows each one, with an excerpt read from the file.",
-          },
-          fundRowFilesFigure(
-            "The Fund row's eight files, numbered in the order How Copper is built follows them. Each box goes to its file's excerpt there.",
-            (id) => `${BUILT_URL}#${id}`,
-          ),
-          { kind: "links", links: [{ label: "The Fund row through its files", url: `${BUILT_URL}#fund-row`, note: "Each file, with an excerpt read from it when the site is built." }] },
-        ],
-      },
-    ],
+    files: (root) => ({
+      id: "files",
+      heading: "Its eight files",
+      blocks: [
+        {
+          kind: "paragraph",
+          text:
+            "The Fund row passes through eight files, from its definition to its entry in the files for AI tools. Each box " +
+            "opens an excerpt read from its file when the site is built; the line under the figure opens all eight.",
+        },
+        fundRowFilesFigure("The Fund row's eight files, numbered in the order How Copper is built follows them. Each box opens its file's excerpt."),
+        { kind: "closed", label: "The Fund row through its files", blocks: FUND_ROW_EXCERPTS.map((e, i) => excerptBlock(e(root), i + 1)) },
+      ],
+    }),
   },
   {
     name: "Data/Summary banner",
@@ -94,7 +94,7 @@ const DEEP_DIVES: DeepDive[] = [
       "The Summary banner began as a mockup Claude made in an earlier project, with suggestions about which figures to " +
       "show. I redesigned it, including how each part lays out its values, and the links that open pop-ups. For Copper's " +
       "version, Claude Code drafted the component from my earlier project work, and I reviewed the draft. The notes " +
-      "beside the story are Claude Code's drafts, which I accepted.",
+      "under the story are Claude Code's drafts, which I accepted.",
   },
   {
     name: "Data/Scenario card",
@@ -125,8 +125,9 @@ const DEEP_DIVES: DeepDive[] = [
   },
 ];
 
-/** The placeholder paragraph the live block replaces. */
+/** The placeholder paragraphs the live block replaces, and the notes on a wide component's page. */
 const LIVE = "@@live-story@@";
+const NOTES = "@@notes@@";
 
 /** A theme's mode name (Storybook's global) for each value of the page's color attribute. */
 function themeNames(ctx: SiteContext): Record<string, string> {
@@ -134,28 +135,34 @@ function themeNames(ctx: SiteContext): Record<string, string> {
   return Object.fromEntries(Object.entries(modes).map(([mode, m]) => [m.attribute.value, mode]));
 }
 
-/** The live block: the framed story and its caption, beside the numbered notes. */
+/** The numbered notes, as the Figma library's annotation shows them. */
+function notesList(d: DeepDive): string {
+  const a = COMPONENT_DOCS[d.name].annotations!;
+  const note = (n: { note: string }) => `<li>${esc(n.note)}</li>`;
+  return a.sideMarkers?.length
+    ? `<p class="deep-dive__label">Along the top</p><ol>${a.markers.map(note).join("")}</ol>` +
+        `<p class="deep-dive__label">Down the side</p><ol start="${a.markers.length + 1}">${a.sideMarkers.map(note).join("")}</ol>`
+    : `<ol>${a.markers.map(note).join("")}</ol>`;
+}
+
+/** The live block: the framed story and its caption, beside the numbered notes unless the component is wide. */
 function liveBlock(d: DeepDive, base: string, defaultMode: string): string {
   const a = COMPONENT_DOCS[d.name].annotations!;
   const src = `${local(STORYBOOK_URL, base)}iframe.html?id=${d.story.id}&viewMode=story`;
-  const note = (n: { note: string }) => `<li>${esc(n.note)}</li>`;
-  const notes = a.sideMarkers?.length
-    ? `<p class="deep-dive__label">Along the top</p><ol>${a.markers.map(note).join("")}</ol>` +
-      `<p class="deep-dive__label">Down the side</p><ol start="${a.markers.length + 1}">${a.sideMarkers.map(note).join("")}</ol>`
-    : `<ol>${a.markers.map(note).join("")}</ol>`;
+  const notes = `
+  <section class="deep-dive__notes" aria-labelledby="notes-title">
+    <h3 id="notes-title">The notes</h3>
+    ${notesList(d)}
+  </section>`;
   return `<div class="deep-dive${d.wide ? " deep-dive--wide" : ""}">
   <figure class="deep-dive__story">
     <div class="deep-dive__frame"><iframe src="${esc(src)}" title="${esc(`${d.title}, ${d.story.name}: the story from Copper's Storybook`)}" height="${d.height}"></iframe></div>
     <figcaption>From Copper's Storybook: the story ${esc(d.story.name)}, which shows what the Figma library's example shows (${esc(a.example)}). It follows this page's color theme; without JavaScript it shows ${esc(defaultMode)}.</figcaption>
-  </figure>
-  <section class="deep-dive__notes" aria-labelledby="notes-title">
-    <h3 id="notes-title">The notes</h3>
-    ${notes}
-  </section>
+  </figure>${d.wide ? "" : notes}
 </div>`;
 }
 
-function article(d: DeepDive): ArticlePage {
+function article(d: DeepDive, root: string): ArticlePage {
   const doc = COMPONENT_DOCS[d.name];
   const a = doc.annotations!;
   return {
@@ -175,12 +182,13 @@ function article(d: DeepDive): ArticlePage {
           { kind: "paragraph", text: LIVE },
         ],
       },
-      { id: "settings", heading: "Key settings", blocks: [{ kind: "list", items: a.settings.map((s) => `${s.property}: ${s.note}`) }] },
+      ...(d.wide ? [{ id: "notes", heading: "The notes", blocks: [{ kind: "paragraph" as const, text: NOTES }] }] : []),
+      { id: "settings", heading: "Key settings", beside: d.wide, blocks: [{ kind: "list", items: a.settings.map((s) => `${s.property}: ${s.note}`) }] },
       { id: "do-and-dont", heading: "Do and don't", blocks: [{ kind: "list", items: [`Do: ${a.pair.do.note}`, `Don't: ${a.pair.dont.note}`] }] },
-      { id: "accessibility", heading: "Accessibility", blocks: [{ kind: "list", items: a.accessibility }] },
+      { id: "accessibility", heading: "Accessibility", beside: true, blocks: [{ kind: "list", items: a.accessibility }] },
       { id: "wording", heading: "Wording", blocks: [{ kind: "list", items: a.wording }] },
-      ...(d.more?.() ?? []),
-      { id: "credit", heading: "Who designed it", blocks: [{ kind: "paragraph", text: d.credit }] },
+      { id: "credit", heading: "Who designed it", beside: true, blocks: [{ kind: "paragraph", text: d.credit }] },
+      ...(d.files ? [d.files(root)] : []),
       {
         id: "more",
         heading: "More",
@@ -220,13 +228,14 @@ const DEEP_DIVE_CSS = `
 .deep-dive__story { margin: 0; min-width: 0; }
 .deep-dive__frame { border: 1px solid role(border); border-radius: role(radiusMd); background: role(panel); overflow: hidden; }
 .deep-dive__frame iframe { display: block; width: 100%; border: 0; }
-.deep-dive__story figcaption { margin-top: 8px; font-size: 13px; color: role(textMuted); max-width: 72ch; }
+.deep-dive__story figcaption { margin-top: 8px; font-size: 13px; color: role(textMuted); }
 .deep-dive__notes h3 { margin: 0 0 8px; font-size: 16px; line-height: 24px; }
 .deep-dive__notes ol { margin: 0 0 12px; padding-left: 24px; }
 .deep-dive__notes li { margin: 0 0 8px; }
 .deep-dive__label { margin: 0 0 4px; font-size: 13px; color: role(textMuted); }
+.article-sections .deep-dive__notes > :last-child { margin-bottom: 0; }
 .deep-dive--wide { grid-template-columns: minmax(0, 1fr); }
-@media (max-width: 899px) { .deep-dive { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: ${STACK_WIDTH - 1}px) { .deep-dive { grid-template-columns: minmax(0, 1fr); } }
 `;
 
 function deepDivePage(d: DeepDive, ctx: SiteContext): string {
@@ -235,20 +244,25 @@ function deepDivePage(d: DeepDive, ctx: SiteContext): string {
   const defaultMode = Object.values(names)[0];
   const doc = COMPONENT_DOCS[d.name];
   if (!doc?.annotations) throw new Error(`deep dives: ${d.name} has no annotations in definitions/docs.ts`);
-  const page = article(d);
-  const main = articleHtml(page, { base });
-  const placeholder = `<p>${LIVE}</p>`;
-  if (main.split(placeholder).length !== 2) throw new Error(`deep dives: ${d.title}: the live block's placeholder isn't there exactly once`);
+  const page = article(d, ctx.root);
+  let main = articleHtml(page, { base });
+  const put = (placeholder: string, html: string) => {
+    const parts = main.split(`<p>${placeholder}</p>`);
+    if (parts.length !== 2) throw new Error(`deep dives: ${d.title}: the placeholder ${placeholder} isn't there exactly once`);
+    main = parts.join(html);
+  };
+  put(LIVE, liveBlock(d, base, defaultMode));
+  if (d.wide) put(NOTES, `<div class="deep-dive__notes">${notesList(d)}</div>`);
   return renderPage({
     title: `${d.title}, up close: Copper`,
     description: `${d.title}, up close: ${doc.description}`,
     base,
     current: menuId(d),
-    main: main.replace(placeholder, liveBlock(d, base, defaultMode)),
-    // articleCss adds the kinds and the linked boxes only where a figure uses them (the Fund row's files), so the other
-    // pages are as they were.
-    css: cssRules(articleCss(page), DEEP_DIVE_CSS),
-    script: followTheme(names, defaultMode),
+    main,
+    // articleCss adds the kinds, the linked boxes and the closed line only where a page uses them (the Fund row's files).
+    css: cssRules(articleCss(page), ...(d.files ? [EXCERPT_CSS] : []), DEEP_DIVE_CSS),
+    // A box of the Fund row's drawing opens its excerpt in a pop-up (without JavaScript, it goes to the excerpt).
+    script: (d.files ? ARTICLE_SCRIPT : "") + followTheme(names, defaultMode),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });
@@ -262,6 +276,7 @@ export const deepDivePages: PageModule[] = DEEP_DIVES.map((d) => ({
   id: menuId(d),
   out: `${d.url.slice(COPPER_SITE_URL.length)}index.html`,
   build: (ctx: SiteContext) => deepDivePage(d, ctx),
+  ...(d.files ? { excerpts: { what: `${d.title}, up close: its files' excerpts (each selector matches once)`, problems: (ctx: SiteContext) => excerptProblems(ctx.root) } } : {}),
 }));
 
 /** The four pages' links, for Start here and How Copper is built: each with its component's one-sentence description. */

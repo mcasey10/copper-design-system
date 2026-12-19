@@ -176,9 +176,9 @@ function startHere(page: ArticlePage, base: string): string {
 /** The panels sit inside the article: its list rules give way to the table's and Set up's own. A "setup needed"
  * label has a tinted fill, so its words are in the full text color. */
 const PANEL_CSS = `
-.article .places { margin: 0; padding: 0; max-width: none; }
+.article .places { margin: 0; padding: 0; }
 .article .place { margin: 0; }
-.article .setups { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: none; }
+.article .setups { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .article .setups li { margin: 0; }
 .how--setup { color: role(text); }
 `;

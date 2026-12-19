@@ -114,15 +114,6 @@ export function figureOutsideArticle(figure: FigureBlock, base: string): { html:
   return { html: html.slice(start, end), css: articleCss(page) };
 }
 
-/**
- * The figures read best at their drawn size or a little larger, never stretched to a wide window. A linked drawing's
- * map (the drawing and the links laid over its boxes) takes the same width, so each link stays over its box.
- */
-export const FIGURE_SIZE_CSS = `
-.article-figure__frame svg { max-width: 920px; margin: 0 auto; }
-.article-figure__map { max-width: 920px; margin: 0 auto; }
-`;
-
 // 1. The two builds, side by side in the layout of Sterling's: building Copper on the left (the specifications, then
 // the three things that follow them and are checked against them), building with Copper on the right (what the user
 // brings, the AI tool, the screen, the review), and the review's gaps going back to Copper's backlog and on to the next
@@ -300,7 +291,7 @@ export const CI_RUNS = "on every pull request, every push to main or ci, and on 
 // 3. The Fund row's eight files, numbered in the page's order: four on the first row, four on the second. Each is
 // outlined by its kind: Copper's specifications (blue), what Design or Engineering writes (green), and the file
 // Foundry's own command writes (grey, dashed: npm run export:ai writes ai/). Each box is a link to its file's excerpt
-// on How Copper is built (the excerpt's id, `excerpt`): on that page it opens the excerpt in a pop-up.
+// (the excerpt's id, `excerpt`), which it opens in a pop-up, on How Copper is built and on the Fund row's own page.
 
 /** The eight files, in the page's order: what each holds, its folder and its file, its kind, and its excerpt's id. */
 export const FUND_ROW_FILES: { what: string; folder: string; file: string; kind: "spec" | "written" | "command"; excerpt: string }[] = [
@@ -352,10 +343,10 @@ export const FUND_ROW_FILES_ALT =
   FUND_ROW_FILES.map((f, i) => `${i + 1}: ${f.what}, ${f.folder}${f.file}.`).join(" ");
 
 /**
- * The Fund row's files as a figure whose eight boxes are links, each to its file's excerpt: `at` gives the excerpt's
- * address from its id ("#id" on How Copper is built, How Copper is built's address and "#id" elsewhere).
+ * The Fund row's files as a figure whose eight boxes are links, each to its file's excerpt on the same page (excerpts.ts's
+ * excerptBlock gives the excerpts their ids).
  */
-export const fundRowFilesFigure = (caption: string, at: (excerpt: string) => string): FigureBlock => ({
+export const fundRowFilesFigure = (caption: string): FigureBlock => ({
   kind: "figure",
   svg: fundRowFilesDrawing(),
   caption,
@@ -363,7 +354,7 @@ export const fundRowFilesFigure = (caption: string, at: (excerpt: string) => str
   links: FUND_ROW_FILES.map((f, i) => ({
     box: fileBox(i),
     heading: fileTitle(i),
-    target: at(f.excerpt),
+    target: `#${f.excerpt}`,
     label: `${i + 1}, ${f.what}: ${f.folder}${f.file}`,
   })),
 });

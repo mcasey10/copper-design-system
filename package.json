@@ -42,6 +42,6 @@
     "demo:kit": "foundry demo:kit"
   },
   "devDependencies": {
-    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.13"
+    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.14"
   }
 }

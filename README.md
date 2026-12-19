@@ -94,7 +94,7 @@ The website, from the repository's root once `angular/` is installed (it takes I
 into the site), with Chrome for `check:site`:
 
 ```bash
-npm run check:excerpts     # each excerpt How Copper is built quotes still matches its file once
+npm run check:excerpts     # each excerpt How Copper is built and the Fund row's page quote still matches its file once
 npm run site               # writes site/: the pages, the token reference, Storybook, ai/ and llms.txt
 npm run check:site         # every page in both themes, as loaded and without JavaScript, at phone width, and its links
 npm run check:counts       # How Copper is built's figure counts the same components as this README

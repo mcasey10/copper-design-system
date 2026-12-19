@@ -185,6 +185,7 @@
     ],
     "pages": "content/site/pages.ts",
     "tokenSite": "content/site/tokens.ts",
+    "fillColumn": true,
     "storybook": { "target": "angular", "path": "storybook/", "scan": true },
     "buildDiagrams": {
       "target": "angular",

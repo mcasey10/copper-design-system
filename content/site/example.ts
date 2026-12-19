@@ -7,6 +7,7 @@
 
 import { BUILT_URL, EXAMPLE_PAGE_URL, COPPER_SITE_URL, STORYBOOK_URL } from "../../definitions/addresses";
 import { esc, renderFramePage } from "@mcasey10/foundry/site/shell.mjs";
+import { FRAME_THEME_JS } from "@mcasey10/foundry/site/render/frame";
 import { local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 
@@ -14,29 +15,8 @@ import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 const APP_STORY_ID = "examples-vantage-app--vantage";
 const SCREENS_STORY_ID = "examples-vantage-screens--entry";
 
-/**
- * The app follows the page's theme switch. Foundry's FRAME_THEME_JS opens the story again in the other theme, which starts
- * the app again; here, once the app is drawn, the page sends the story what Storybook's own Theme toolbar sends
- * ("updateGlobals", on the channel of the frame, which is on the same site), so the app changes in place. Before that, the
- * theme goes in the story's address.
- */
-const followTheme = (src: string, modes: string[]) => `
-(() => {
-  const frame = document.querySelector(".frame-main iframe");
-  const modes = ${JSON.stringify(modes)};
-  let shown = modes[0];
-  const follow = () => {
-    const mode = modes.find((m) => m.toLowerCase() === document.documentElement.dataset.theme) ?? modes[0];
-    if (mode === shown) return;
-    shown = mode;
-    const channel = frame.contentDocument?.querySelector("app-root") && frame.contentWindow.__STORYBOOK_ADDONS_CHANNEL__;
-    if (channel) channel.emit("updateGlobals", { globals: { theme: mode } });
-    else frame.src = ${JSON.stringify(src)} + "&globals=theme:" + mode;
-  };
-  document.addEventListener("themechange", follow);
-  follow();
-})();
-`;
+/** The app's own element, in the story once it is drawn: from then on, the page's theme switch changes the app in place. */
+const APP_DRAWN = "app-root";
 
 function examplePage(ctx: SiteContext): string {
   const base = "../";
@@ -55,7 +35,7 @@ function examplePage(ctx: SiteContext): string {
       link(`${STORYBOOK_URL}?path=/story/${SCREENS_STORY_ID}`, "Every screen in Storybook") +
       link(COPPER_SITE_URL, "Back to Copper"),
     frame: { src, title: "Vantage, the whole app" },
-    script: followTheme(src, ctx.modes),
+    script: FRAME_THEME_JS(src, ctx.modes, { inPlace: APP_DRAWN }),
     version: ctx.version,
   });
 }

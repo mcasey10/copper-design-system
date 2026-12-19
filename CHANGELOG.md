@@ -503,6 +503,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- On Foundry 0.1.0-pre.14, the website's text fills its column, as its tables and drawings do, and the drawings scale with it
+  (Copper's own 920px limit is gone). On the four pages up close, short sections sit side by side in a window 900px wide or
+  more; the Fund row's and the Summary banner's notes are a section under the story; and the Fund row's eight files open
+  their excerpts on the page itself, in a pop-up or all together under one line. The Live example's theme switch is
+  Foundry's script now, which changes the app in place as Copper's did.
 - Data/Fund row's sell amount, focused: the focus ring sits inside the field's edge, in both densities. Outside it, the ring
   covered the bottom of the Sell amount label, and in Compact it reached into the row below. A new story, Sell amount,
   focused, checks both. An Amount input anywhere else is as it was, and nothing changes in Figma.

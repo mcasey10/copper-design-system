@@ -1,8 +1,10 @@
 // The Fund row in each file it passes through, read from the real files by selector when the site builds
 // (@mcasey10/foundry/site/excerpts.ts): each selector must match exactly once, so a renamed key, line or symbol fails
-// the build and `npm run check:excerpts`, never silently. How Copper is built shows them in this order.
+// the build and `npm run check:excerpts`, never silently. How Copper is built and the Fund row's own page (deep-dives.ts)
+// show them in this order.
 
 import { fail, findOne, readText, runExcerpts, shortJson, someLines, tsEntry } from "@mcasey10/foundry/site/excerpts";
+import { FUND_ROW_FILES } from "./figures";
 
 export const FUND_ROW = "Data/Fund row";
 
@@ -135,6 +137,12 @@ export const aiExcerpt = (root: string): FileExcerpt => {
 
 /** Every excerpt, in the page's order. */
 export const FUND_ROW_EXCERPTS = [definitionExcerpt, contractExcerpt, docsExcerpt, pluginExcerpt, angularExcerpt, cssExcerpt, storiesExcerpt, aiExcerpt];
+
+/**
+ * An excerpt block, as the article format takes it, with the id its box in the Fund row's drawing opens (the file's
+ * place in FUND_ROW_FILES, numbered from 1).
+ */
+export const excerptBlock = (e: FileExcerpt, file: number) => ({ kind: "excerpt" as const, source: e.source, label: e.label, text: e.text, id: FUND_ROW_FILES[file - 1].excerpt });
 
 /** What check:excerpts reports: the message of each excerpt whose selector no longer matches once. */
 export const excerptProblems = (root: string) => runExcerpts(FUND_ROW_EXCERPTS.map((e) => () => e(root)));

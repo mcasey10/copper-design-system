@@ -13,7 +13,7 @@ import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { PROMPT_CSS, SETUP_CSS, setupHtml } from "@mcasey10/foundry/site/render/setup";
 import { inlineText, local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
-import { FIGURE_SIZE_CSS, aiLayerFigure, figureOutsideArticle } from "./figures";
+import { aiLayerFigure, figureOutsideArticle } from "./figures";
 
 interface LlmsTxt {
   intro: string;
@@ -71,16 +71,15 @@ ${setupHtml(mcpServer(ctx.version), 2, base)}
     base,
     current: "ai-tools",
     main,
-    css: cssRules(SETUP_CSS, PROMPT_CSS, AI_PAGE_CSS, figure.css, FIGURE_SIZE_CSS),
+    css: cssRules(SETUP_CSS, PROMPT_CSS, AI_PAGE_CSS, figure.css),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
   });
 }
 
-/** The page's own rules: one content column, the two routes, and the list of files with a line under each. */
+/** The page's own rules: the two routes, and the list of files with a line under each. */
 const AI_PAGE_CSS = `
-.column p { max-width: 72ch; }
-.routes { padding-left: 20px; display: grid; gap: 8px; margin: 0 0 16px; max-width: 72ch; }
+.routes { padding-left: 20px; display: grid; gap: 8px; margin: 0 0 16px; }
 .panel h3 { font-size: 14px; margin: 16px 0 8px; }
 .files { list-style: none; padding-left: 0; margin: 0 0 12px; }
 .files li { margin: 0 0 8px; }

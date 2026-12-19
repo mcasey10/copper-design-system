@@ -23,10 +23,10 @@ import { EXCERPT_CSS } from "@mcasey10/foundry/site/render/excerpt";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 import { COUNT_COLUMNS, copperCounts, countPairs, type CopperCounts } from "./counts";
 import { DEEP_DIVE_LINKS } from "./deep-dives";
-import { CI_RUNS, FIGURE_SIZE_CSS, FUND_ROW_FILES, buildTwoLinked, figureKey, figureOutline, fundRowFilesFigure, sideBySideFigure } from "./figures";
+import { CI_RUNS, buildTwoLinked, figureKey, figureOutline, fundRowFilesFigure, sideBySideFigure } from "./figures";
 import {
-  FUND_ROW, aiExcerpt, angularExcerpt, contractExcerpt, cssExcerpt, definitionExcerpt, docsExcerpt, excerptProblems, pluginExcerpt,
-  storiesExcerpt, type FileExcerpt,
+  FUND_ROW, aiExcerpt, angularExcerpt, contractExcerpt, cssExcerpt, definitionExcerpt, docsExcerpt, excerptBlock as ex, excerptProblems, pluginExcerpt,
+  storiesExcerpt,
 } from "./excerpts";
 
 /** An arrowhead every arrow in a drawing shares (its id is the drawing's own). */
@@ -114,12 +114,6 @@ function atAGlance(c: CopperCounts): string[] {
     `${c.contrastPairsPerTheme} text and background pairs, each checked for contrast in each theme.`,
   ];
 }
-
-/**
- * An excerpt block, as the article format takes it, with the id its box in the Fund row's drawing opens (the file's
- * place in FUND_ROW_FILES, numbered from 1).
- */
-const ex = (e: FileExcerpt, file: number) => ({ kind: "excerpt" as const, source: e.source, label: e.label, text: e.text, id: FUND_ROW_FILES[file - 1].excerpt });
 
 function article(ctx: SiteContext): ArticlePage {
   const c = copperCounts(ctx.root);
@@ -256,7 +250,7 @@ function article(ctx: SiteContext): ArticlePage {
               "order. Every excerpt is read from the real file when this page is built, and the build fails if one no " +
               "longer matches.",
           },
-          fundRowFilesFigure("The Fund row's eight files, numbered in the order below. Each box opens its file's excerpt.", (id) => `#${id}`),
+          fundRowFilesFigure("The Fund row's eight files, numbered in the order below. Each box opens its file's excerpt."),
           { kind: "paragraph", text: `1. Its definition: ${modes} modes and ${fundRow.properties.length} properties, as Figma names them.` },
           ex(definitionExcerpt(root), 1),
           {
@@ -337,7 +331,7 @@ function howItsBuiltPage(ctx: SiteContext): string {
     base,
     current: "built",
     main: articleHtml(page, { base }),
-    css: cssRules(articleCss(page), EXCERPT_CSS, FIGURE_SIZE_CSS),
+    css: cssRules(articleCss(page), EXCERPT_CSS),
     // A box of the Fund row's drawing opens its excerpt in a pop-up (without JavaScript, it goes to the excerpt).
     script: ARTICLE_SCRIPT,
     version: ctx.version,

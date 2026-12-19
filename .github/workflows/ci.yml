@@ -114,7 +114,7 @@ jobs:
         run: npm run package
       # The website (site/, not committed): the pages, the token reference, Storybook, ai/ and llms.txt; then every page
       # in both themes, as loaded and without JavaScript, at phone width, with its links.
-      - name: Website, check:excerpts (each excerpt How Copper is built quotes still matches its file once)
+      - name: Website, check:excerpts (each excerpt How Copper is built and the Fund row's page quote still matches its file once)
         run: npm run check:excerpts
       - name: Website
         run: npm run site
