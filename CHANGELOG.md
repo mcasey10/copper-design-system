@@ -495,6 +495,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Data/Fund row's sell amount, focused: the focus ring sits inside the field's edge, in both densities. Outside it, the ring
+  covered the bottom of the Sell amount label, and in Compact it reached into the row below. A new story, Sell amount,
+  focused, checks both. An Amount input anywhere else is as it was, and nothing changes in Figma.
 - Data/Fund row's fund name truncates in an application's plain table too (laid out automatically), so a long name
   never widens the Fund column; the Column widths story checks the fund list in such a table.
 

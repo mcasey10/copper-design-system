@@ -3,6 +3,7 @@
    the width (size/200, size/120) doesn't change with density. The value is right-aligned in Body-numeric, whose
    tabular figures line digits up. */
 :host {
+  --cu-amount-input-ring-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
   display: inline-flex;
 }
 
@@ -38,15 +39,16 @@
   height: var(--cu-field-height-sm);
 }
 
-/* Focus: the 1px ink border stays, and the 2px focus/ring sits outside the box (3px away). :focus-within on the
-   field, so a story can force it through the host's first child (data-state="focus"). */
+/* Focus: the 1px ink border stays, and the 2px focus/ring sits outside the box (3px away); a component with no room
+   around the field (Fund row) puts it inside, with --cu-amount-input-ring-offset. :focus-within on the field, so a story
+   can force it through the host's first child (data-state="focus"). */
 .cu-amount-input__input:focus {
   outline: none;
 }
 
 .cu-amount-input:focus-within .cu-amount-input__input {
   outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
-  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+  outline-offset: var(--cu-amount-input-ring-offset);
 }
 
 .cu-amount-input__helper {

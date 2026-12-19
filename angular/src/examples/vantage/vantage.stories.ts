@@ -156,34 +156,40 @@ export const WaitAndSaveClosed: Story = {
 };
 
 /**
- * The whole focus ring of a fund's sell amount shows in Compact, where it reaches into the row below. A positioned row is
- * drawn over a ring that crosses into it, so nothing the ring reaches may be one.
+ * The whole focus ring of a fund's sell amount shows, in both densities: it is clear of the Sell amount label over it, and
+ * ends inside its own row, so no row drawn after it can cover it.
  */
-export const FocusRingInCompact: Story = {
-  name: "Focus ring in Compact",
+export const FocusRing: Story = {
+  name: "Focus ring of a sell amount",
   tags: ["play-fn"],
   beforeEach: asFirstVisit,
   render: () => ({
     moduleMetadata: { imports: [VantageExample] },
-    template: `<div class="cu-density-compact"><vantage-example></vantage-example></div>`,
+    template: `<div data-density><vantage-example></vantage-example></div>`,
   }),
   play: async (play) => {
-    const { canvas } = play;
+    const { canvas, canvasElement } = play;
+    const density = canvasElement.querySelector("[data-density]") as HTMLElement;
     await recommend(play, "25000");
     await choose(play, "Manual");
-    for (const fund of ["SGF01", "SBF02"]) {
-      const amount = await canvas.findByRole("textbox", { name: `Sell amount, ${fund}` });
-      amount.focus();
-      amount.scrollIntoView({ block: "center" });
-      const box = amount.getBoundingClientRect();
-      const style = getComputedStyle(amount);
-      const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
-      const under = document.elementFromPoint(box.left + box.width / 2, box.bottom + reach - 0.5) as HTMLElement;
-      await expect(under.closest("tr")).not.toBe(amount.closest("tr"));
-      const over: string[] = [];
-      for (let e = under; !e.contains(amount); e = e.parentElement as HTMLElement) if (getComputedStyle(e).position !== "static") over.push(`${fund}: ${e.tagName}`);
-      await expect(over).toEqual([]);
+    const overlaps: string[] = [];
+    for (const [name, className, height] of [["Default", "", 64], ["Compact", "cu-density-compact", 48]] as const) {
+      density.className = className;
+      for (const fund of ["SGF01", "SBF02"]) {
+        const amount = await canvas.findByRole("textbox", { name: `Sell amount, ${fund}` });
+        amount.focus();
+        const row = amount.closest("tr") as HTMLElement;
+        const label = within(row).getByText("Sell amount", { selector: ".cu-text-eyebrow" });
+        const [box, text, line] = [amount, label, row].map((e) => e.getBoundingClientRect());
+        await expect(line.height).toBe(height);
+        const style = getComputedStyle(amount);
+        await expect([style.outlineStyle, style.outlineWidth]).toEqual(["solid", "2px"]);
+        const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+        if (text.bottom - (box.top - reach) > 0.5) overlaps.push(`${name}, ${fund}: over the label`);
+        if (box.bottom + reach - line.bottom > 0.5) overlaps.push(`${name}, ${fund}: into the row below`);
+      }
     }
+    await expect(overlaps).toEqual([]);
   },
 };
 

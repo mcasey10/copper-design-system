@@ -30,8 +30,8 @@ function overTarget(p: Portfolio, h: FundHolding): boolean {
     .nothing { padding: var(--cu-space-16) var(--cu-row-details-padding-x); }
 
     /* What Copper's fund row has no place for lies over it, placed from the whole fund's top left corner. Never from the
-       details row: a positioned row is drawn over the one above it, and would cut the sell amount's focus ring, which
-       reaches into it in Compact. The row's height and its columns' widths are the ones Copper gives it. A column starts
+       details row: a positioned row is drawn over the one above it, and would cut whatever of that row reaches into it.
+       The row's height and its columns' widths are the ones Copper gives it. A column starts
        after the row's side padding and the columns before it, in steps of 8: the sell amount 47, the method 79, the
        impact 141. Only the beacons take the pointer. */
     .fund { position: relative; }

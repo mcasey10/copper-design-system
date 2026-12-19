@@ -112,6 +112,13 @@
   padding: var(--cu-row-padding-top) var(--cu-space-4) 0;
 }
 
+/* The label's line and the field fill the stack, with nothing between them, and at Compact the row ends 2px below the
+   field: the field's focus ring sits inside its edge, as in every tightly packed place, so it covers neither the label nor
+   the row below. */
+.cu-fund-row__sell-amount cu-amount-input {
+  --cu-amount-input-ring-offset: calc(var(--cu-stroke-2) * -1);
+}
+
 .cu-fund-row__sell-all {
   width: var(--cu-fund-row-sell-all);
   min-width: var(--cu-fund-row-sell-all);

@@ -411,6 +411,44 @@ export const SellAmountLabel: Story = {
 };
 
 /**
+ * The sell amount's focus ring is clear of the label over the input, and stays in its row, at both densities: the label's
+ * line and the input fill the cell's stack, so the ring sits inside the input's edge. It is still 2px of focus/ring.
+ */
+export const SellAmountFocus: Story = {
+  name: "Sell amount, focused",
+  tags: ["play-fn"],
+  render: () => ({
+    template: ["", "cu-density-compact"]
+      .map(
+        (density) =>
+          `<div class="${density}"><table class="cu-story-table">` +
+          `<tbody cu-fund-row mode="active" symbol="${density ? "CMP" : "DEF"}01" sellAmount="$10,000.00">${details("Focused.")}</tbody>` +
+          `</table></div>`
+      )
+      .join(""),
+  }),
+  play: async ({ canvas }) => {
+    const overlaps: string[] = [];
+    for (const [symbol, density] of [["DEF01", "Default"], ["CMP01", "Compact"]] as const) {
+      const field = canvas.getByRole("textbox", { name: `Sell amount, ${symbol}` });
+      field.focus();
+      const style = getComputedStyle(field);
+      await expect([style.outlineStyle, style.outlineWidth]).toEqual(["solid", "2px"]);
+      const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      const row = field.closest("tr") as HTMLElement;
+      const label = row.querySelector(".cu-fund-row__sell-amount .cu-text-eyebrow") as HTMLElement;
+      await expect(label.textContent?.trim()).toBe("Sell amount");
+      const [box, text, line] = [field, label, row].map((e) => e.getBoundingClientRect());
+      const over = text.bottom - (box.top - reach);
+      const below = box.bottom + reach - line.bottom;
+      if (over > 0.5) overlaps.push(`${density}: the ring reaches ${over}px into the label's line`);
+      if (below > 0.5) overlaps.push(`${density}: the ring reaches ${below}px into the row below`);
+    }
+    await expect(overlaps).toEqual([]);
+  },
+};
+
+/**
  * Every cell's stack starts row/padding-top below the row's top (12 Default, 2 Compact), with its label pinned to the
  * top, so the labels share one line: the fund name and every eyebrow label start at the same height.
  */
