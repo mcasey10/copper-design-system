@@ -79,6 +79,13 @@ claude --strict-mcp-config --mcp-config .mcp.json --setting-sources "project,loc
 4. In the session, run `/mcp` and confirm `copper` is the only server, connected, with 8 tools.
 5. Paste the request, the whole of `request.md`.
 
+## The session's record
+
+`npm run demo:extract -- <transcript.jsonl> --banned <file>` writes `docs/demo/session.json` from the session's
+transcript: the request's opening, each call to the MCP server with its answer shortened, the session's short notes, and
+what its other steps were for. The transcript itself is never committed, and the list of banned terms is kept outside the
+repository. `npm run check:demo-session` checks the record, and the website's Watch it build page replays it.
+
 ## How the session is kept to the kit
 
 - **MCP servers.** `--strict-mcp-config` loads only the server in the kit's `.mcp.json`. The settings also deny the

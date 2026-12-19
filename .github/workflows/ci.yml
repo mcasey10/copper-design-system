@@ -73,6 +73,8 @@ jobs:
       - run: npm run mcp:build
       - run: npm run mcp:typecheck
       - run: npm run mcp:test
+      # The record the website's Watch it build replays: no local path or address, and the shape the page expects.
+      - run: npm run check:demo-session
       - name: Plugin, npm ci
         working-directory: plugin
         run: npm ci --no-audit --no-fund

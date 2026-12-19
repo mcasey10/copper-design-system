@@ -103,6 +103,7 @@
     "textCaption": "typography/Caption",
     "raised": "color/surface/raised", "hover": "color/surface/hover",
     "hairline": "size/stroke/1",
+    "textDisabled": "color/text/disabled", "surfaceDisabled": "color/surface/raised",
     "kind1": "color/text/link", "kind2": "color/status/warning-solid", "kind3": "color/text/muted",
     "kind4": "color/status/success-solid", "kind5": "color/text/primary"
   },
@@ -169,6 +170,7 @@
         "label": "Build with AI",
         "items": [
           { "id": "ai-tools", "label": "Set up", "path": "ai-tools/" },
+          { "id": "demo", "label": "Watch it build", "path": "demo/" },
           { "id": "example", "label": "Live example", "path": "example/" }
         ]
       },
@@ -195,7 +197,7 @@
     "copy": [{ "from": "ai", "to": "ai" }],
     "llmsTxt": "llms.txt",
     "check": {
-      "pages": ["", "tokens/", "install/", "ai-tools/", "example/", "how-its-built/",
+      "pages": ["", "tokens/", "install/", "ai-tools/", "demo/", "example/", "how-its-built/",
                 "deep-dives/fund-row/", "deep-dives/summary-banner/", "deep-dives/scenario-card/", "deep-dives/account-group/"],
       "phoneWidth": 375
     },
@@ -215,7 +217,7 @@
     "website": "COPPER_SITE_URL",
     "repository": "REPOSITORY_URL",
     "raw": "RAW_URL",
-    "pages": ["STORYBOOK_URL", "TOKENS_URL", "INSTALL_URL", "AI_PAGE_URL", "EXAMPLE_PAGE_URL", "AI_FILES_URL", "LLMS_TXT_URL", "BUILT_URL",
+    "pages": ["STORYBOOK_URL", "TOKENS_URL", "INSTALL_URL", "AI_PAGE_URL", "DEMO_PAGE_URL", "EXAMPLE_PAGE_URL", "AI_FILES_URL", "LLMS_TXT_URL", "BUILT_URL",
               "FUND_ROW_URL", "SUMMARY_BANNER_URL", "SCENARIO_CARD_URL", "ACCOUNT_GROUP_URL"]
   },
   "ai": {
@@ -242,7 +244,8 @@
                  "out": "demo/kit", "localSettings": "demo/kit.local.json", "localExample": "demo/kit.local.example.json",
                  "tarballPlaceholder": "COPPER_ANGULAR_TARBALL", "readme": "demo/README.md" },
     "replay": { "record": "docs/demo/session.json", "prompt": "angular/src/examples/vantage/request.md",
-                "label": "As the copper MCP server answered in Vantage's first build" }
+                "label": "As the copper MCP server answered in Vantage's first build",
+                "about": "The session in which an AI tool built Vantage's screens: the opening of the request, each call to Copper's MCP server with its answer shortened, and the session's own notes. Written from the session's transcript by npm run demo:extract; checked by npm run check:demo-session. All data in it is fictional." }
   },
   "commands": { "build-storybook": "npm run build-storybook", "export:ai": "npm run export:ai", "mcp:build": "npm run mcp:build", "site": "npm run site",
                 "tokens:css": "npm run tokens:css", "package": "npm run package", "build-plugin": "npm run build" },

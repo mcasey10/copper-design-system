@@ -13,7 +13,7 @@ import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 
 /** Examples › Vantage › App › The whole app, and the first of its screens' stories. check:site fails if either is gone. */
 const APP_STORY_ID = "examples-vantage-app--vantage";
-const SCREENS_STORY_ID = "examples-vantage-screens--entry";
+export const SCREENS_STORY_ID ="examples-vantage-screens--entry";
 
 /** The app's own element, in the story once it is drawn: from then on, the page's theme switch changes the app in place. */
 const APP_DRAWN = "app-root";

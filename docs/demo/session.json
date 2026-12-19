@@ -1,0 +1,1921 @@
+{
+  "about": "The session in which an AI tool built Vantage's screens: the opening of the request, each call to Copper's MCP server with its answer shortened, and the session's own notes. Written from the session's transcript by npm run demo:extract; checked by npm run check:demo-session. All data in it is fictional.",
+  "answersLabel": "As the copper MCP server answered in Vantage's first build",
+  "session": {
+    "date": "2026-12-18",
+    "tool": "Claude Code 2.1.352",
+    "model": "Opus 5.5",
+    "mode": "auto",
+    "durationSeconds": 1462
+  },
+  "request": {
+    "opening": "Build Vantage, our tool for selling from an investment account, in this app, with the Copper design system. Build all of\nit: every screen, dialog and state below.\n\nWhat the screens are for\nAn investor needs to raise cash and has to decide what to sell. Most are retired or close to it, hold several stock and\nbond funds in three accounts, and treat the tax and the balance of their portfolio as two decisions. Vantage makes them\none. The investor says how much to raise; the tool recommends which funds to sell, keeping the tax low while moving the\nportfolio toward its target mix. The investor can take the recommendation, change it by hand down to single lots, compare\nup to three versions side by side, then review and submit the order.",
+    "full": "angular/src/examples/vantage/request.md"
+  },
+  "report": "Vantage is built: every screen, dialog and state in `request.md` is in the app, and `npm run build` passes. I checked it in a local headless Chrome at 1440 wide, and the figures I compared match the request. For example:\n- **First sale:** $64.85 net tax and $1,518.07 saved.",
+  "events": [
+    {
+      "at": 1,
+      "kind": "note",
+      "text": "I'll start by looking over the project and the Copper server."
+    },
+    {
+      "at": 2,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "List project files and configuration"
+    },
+    {
+      "at": 3,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read the Copper package README"
+    },
+    {
+      "at": 4,
+      "kind": "tool",
+      "tool": "ToolSearch",
+      "what": "Loaded the Copper tools"
+    },
+    {
+      "at": 5,
+      "kind": "mcp",
+      "tool": "list_components",
+      "arguments": {},
+      "answer": "{\n  \"count\": 36,\n  \"categories\": [\"Controls\", \"Data\", \"Feedback\", \"Input\", \"Navigation\", \"Overlay\"],\n  \"components\": [\n    {\n      \"name\": \"Controls/Button\",\n      \"angular\": \"Button\",\n      \"description\": \"Starts an action, in primary, secondary or link style.\",\n      …\n    },\n    {\n      \"name\": \"Controls/Checkbox\",\n      \"angular\": \"Checkbox\",\n      \"description\": \"A box the user checks to turn one option on or off, with an optional label.\",\n      …\n    },\n    {\n      \"name\": \"Controls/Link\",\n      \"angular\": \"Link\",\n      \"description\": \"Underlined text that goes to a page or does something, in a sentence or a small label line.\",\n      …\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 9623,
+      "ok": true
+    },
+    {
+      "at": 5,
+      "kind": "mcp",
+      "tool": "list_guidelines",
+      "arguments": {},
+      "answer": "{\n  \"sections\": [\n    {\n      \"name\": \"Color and meaning\",\n      \"summary\": \"Color never carries a meaning alone, and designs use the semantic Color variables.\"\n    },\n    {\n      \"name\": \"Figures\",\n      \"summary\": \"How a figure shows: a dash until it's known, its sign, right-aligned and never shortened.\"\n    },\n    {\n      \"name\": \"Words\",\n      \"summary\": \"How labels, account numbers and actions are written.\"\n    },\n    …\n  ],\n  \"patterns\": [\n    {\n      \"name\": \"Fund list\",\n      \"summary\": \"An account's funds as a table: one Fund table header over a Fund row per fund, each in the mode the sale puts it in.\"\n    },\n    {\n      \"name\": \"Order review table\",\n      \"summary\": \"An order's funds before it's placed: the column headings, a row per fund sold, and the total.\"\n    },\n    {\n      \"name\": \"App shell\",\n      \"summary\": \"The top of every screen: the App header, the Section tabs under it, then the screen's Page title.\"\n    }\n  ],\n  …\n}",
+      "answerChars": 1181,
+      "ok": true
+    },
+    {
+      "at": 6,
+      "kind": "mcp",
+      "tool": "get_guideline",
+      "arguments": {
+        "section": "Color and meaning"
+      },
+      "answer": "{\n  \"name\": \"Color and meaning\",\n  \"summary\": \"Color never carries a meaning alone, and designs use the semantic Color variables.\",\n  \"rules\": [\n    {\n      \"term\": \"Never color alone\",\n      \"text\": \"Never rely on color alone: a gain, a loss, a status or a direction also carries a sign, an icon or a label.\"\n    },\n    {\n      \"term\": \"Semantic colors\",\n      \"text\": \"Use the semantic Color variables in designs, never the primitives.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 634,
+      "ok": true
+    },
+    {
+      "at": 6,
+      "kind": "mcp",
+      "tool": "get_guideline",
+      "arguments": {
+        "section": "Figures"
+      },
+      "answer": "{\n  \"name\": \"Figures\",\n  \"summary\": \"How a figure shows: a dash until it's known, its sign, right-aligned and never shortened.\",\n  \"rules\": [\n    {\n      \"term\": \"Not yet known\",\n      \"text\": \"A figure not yet known shows a dash (—), never $0.00; per-fund tax in an IRA shows N/A.\"\n    },\n    {\n      \"term\": \"Signs\",\n      \"text\": \"Every gain, loss, impact and gap carries its sign (+ or −) as well as its color.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 584,
+      "ok": true
+    },
+    {
+      "at": 6,
+      "kind": "mcp",
+      "tool": "get_guideline",
+      "arguments": {
+        "section": "Words"
+      },
+      "answer": "{\n  \"name\": \"Words\",\n  \"summary\": \"How labels, account numbers and actions are written.\",\n  \"rules\": [\n    {\n      \"term\": \"Sentence case\",\n      \"text\": \"Labels in sentence case; the Eyebrow and Badge styles set the capitals.\"\n    },\n    {\n      \"term\": \"Account numbers\",\n      \"text\": \"An account number is masked to its last four digits after an ellipsis: ...4782.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 524,
+      "ok": true
+    },
+    {
+      "at": 7,
+      "kind": "mcp",
+      "tool": "get_guideline",
+      "arguments": {
+        "section": "When room runs out"
+      },
+      "answer": "{\n  \"name\": \"When room runs out\",\n  \"summary\": \"What gives way in a narrow space: names shorten, figures and column widths don't.\",\n  \"rules\": [\n    {\n      \"term\": \"Names shorten\",\n      \"text\": \"Names shorten with an ellipsis (a fund name, a scenario name, an account name); figures and masked numbers never do.\"\n    },\n    {\n      \"term\": \"Rows keep their widths\",\n      \"text\": \"Rows keep their column widths; a narrower container scrolls.\"\n    }\n  ],\n  …\n}",
+      "answerChars": 502,
+      "ok": true
+    },
+    {
+      "at": 7,
+      "kind": "mcp",
+      "tool": "get_pattern",
+      "arguments": {
+        "name": "Fund list"
+      },
+      "answer": "{\n  \"name\": \"Fund list\",\n  \"summary\": \"An account's funds as a table: one Fund table header over a Fund row per fund, each in the mode the sale puts it in.\",\n  \"useWhen\": \"The user reviews or builds a sale fund by fund\",\n  \"steps\": [\n    {\n      \"number\": 1,\n      \"label\": \"Header\",\n      \"note\": \"One Fund table header, above the first row; its bottom line is the first row's top edge.\"\n    },\n    {\n      \"number\": 2,\n      \"label\": \"Automated\",\n      \"note\": \"A fund in the system's sale: every figure read-only, its method sentence in the details row.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 1015,
+      "ok": true
+    },
+    {
+      "at": 7,
+      "kind": "mcp",
+      "tool": "get_pattern",
+      "arguments": {
+        "name": "Order review table"
+      },
+      "answer": "{\n  \"name\": \"Order review table\",\n  \"summary\": \"An order's funds before it's placed: the column headings, a row per fund sold, and the total.\",\n  \"useWhen\": \"The user checks an order before placing it, or reads it back once placed (without the est. tax column)\",\n  \"steps\": [\n    {\n      \"number\": 1,\n      \"label\": \"Headings\",\n      \"note\": \"One header row: Fund, Method, Amount, Gain/loss and Est. tax.\"\n    },\n    {\n      \"number\": 2,\n      \"label\": \"Funds\",\n      \"note\": \"One row per fund sold; each gain or loss carries its sign and term as well as its color.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 877,
+      "ok": true
+    },
+    {
+      "at": 8,
+      "kind": "mcp",
+      "tool": "get_pattern",
+      "arguments": {
+        "name": "App shell"
+      },
+      "answer": "{\n  \"name\": \"App shell\",\n  \"summary\": \"The top of every screen: the App header, the Section tabs under it, then the screen's Page title.\",\n  \"useWhen\": \"Laying out a new screen of the application\",\n  \"steps\": [\n    {\n      \"number\": 1,\n      \"label\": \"App header\",\n      \"note\": \"Once, at the top: the mark and name, the global features, and the top row of navigation.\"\n    },\n    {\n      \"number\": 2,\n      \"label\": \"Section tabs\",\n      \"note\": \"The sections of the area the screen is in, one selected; each goes to its section.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 883,
+      "ok": true
+    },
+    {
+      "at": 8,
+      "kind": "mcp",
+      "tool": "get_tokens",
+      "arguments": {},
+      "answer": "{\n  \"collections\": [\n    {\n      \"name\": \"primitives\",\n      \"tokens\": 73,\n      \"description\": \"The raw color values, grouped by hue. Hidden in Figma: designs use the semantic Color tokens, never these.\"\n    },\n    {\n      \"name\": \"color\",\n      \"tokens\": 57,\n      \"description\": \"Semantic colors in two themes. $value is the Patina theme; both themes are in $extensions.\",\n      …\n    },\n    {\n      \"name\": \"spacing\",\n      \"tokens\": 17,\n      \"description\": \"Spacing (gaps and padding) and corner radius.\"\n    },\n    {\n      \"name\": \"size\",\n      \"tokens\": 29,\n      \"description\": \"Fixed sizes, stroke widths and shadow offsets.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 1351,
+      "ok": true
+    },
+    {
+      "at": 10,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read Copper's public type definitions"
+    },
+    {
+      "at": 11,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "FundRow"
+      },
+      "answer": "{\n  \"name\": \"Data/Fund row\",\n  \"description\": \"One fund the user holds, as a table row: the recommended sale in Automated mode, or the controls to choose one in Manual mode.\",\n  \"useWhen\": \"The user reviews or builds a sale fund by fund, in the fund list of an account.\",\n  \"angular\": {\n    \"component\": \"FundRow\",\n    \"import\": \"import { FundRow } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 8633,
+      "ok": true
+    },
+    {
+      "at": 11,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "SummaryBanner"
+      },
+      "answer": "{\n  \"name\": \"Data/Summary banner\",\n  \"description\": \"The sale's totals in one band above the fund list: the sale total, the tax assumptions, the estimated gains and tax, and the impact on the portfolio's mix.\",\n  \"useWhen\": \"A sale has an amount: once, above the fund list, from the moment an amount is entered.\",\n  \"angular\": {\n    \"component\": \"SummaryBanner\",\n    \"import\": \"import { SummaryBanner } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 8066,
+      "ok": true
+    },
+    {
+      "at": 11,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "ScenarioCard"
+      },
+      "answer": "{\n  \"name\": \"Data/Scenario card\",\n  \"description\": \"One scenario of a sale as a card: its funds, its tax, its impact on the asset mix, and its actions.\",\n  \"useWhen\": \"A screen compares sale scenarios side by side, or shows one scenario's full detail before its order is reviewed.\",\n  \"angular\": {\n    \"component\": \"ScenarioCard\",\n    \"import\": \"import { ScenarioCard } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 8031,
+      "ok": true
+    },
+    {
+      "at": 12,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "AccountGroup"
+      },
+      "answer": "{\n  \"name\": \"Data/Account group\",\n  \"description\": \"One account in a list of accounts: a band to select it and open its funds, over the funds.\",\n  \"useWhen\": \"A screen lists the user's accounts to choose the one to act on (Show chevron off), or shows them read-only with previews of each one's funds (Show chevron on).\",\n  \"angular\": {\n    \"component\": \"AccountGroup\",\n    \"import\": \"import { AccountGroup } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 6943,
+      "ok": true
+    },
+    {
+      "at": 12,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "DetailsRow"
+      },
+      "answer": "{\n  \"name\": \"Data/Details row\",\n  \"description\": \"The line under a fund row that explains it and opens the fund's lot details.\",\n  \"useWhen\": \"A fund row needs one line of explanation, a flag, or lot details the user can open.\",\n  \"angular\": {\n    \"component\": \"DetailsRow\",\n    \"import\": \"import { DetailsRow } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 4290,
+      "ok": true
+    },
+    {
+      "at": 12,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "PageTitle"
+      },
+      "answer": "{\n  \"name\": \"Navigation/Page title\",\n  \"description\": \"A screen's title row: the title and, where the screen has a mode, the mode toggle with its tip's beacon.\",\n  \"useWhen\": \"Every screen's title, with the toggle on the screens where the user chooses how the sale is made.\",\n  \"angular\": {\n    \"component\": \"PageTitle\",\n    \"import\": \"import { PageTitle } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 2795,
+      "ok": true
+    },
+    {
+      "at": 13,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "AppHeader"
+      },
+      "answer": "{\n  \"name\": \"Navigation/App header\",\n  \"description\": \"The application's header: its mark and name, its global features, and the top row of navigation.\",\n  \"useWhen\": \"The top of every screen of an application.\",\n  \"angular\": {\n    \"component\": \"AppHeader\",\n    \"import\": \"import { AppHeader } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 4074,
+      "ok": true
+    },
+    {
+      "at": 13,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "SectionTabs"
+      },
+      "answer": "{\n  \"name\": \"Navigation/Section tabs\",\n  \"description\": \"The second row of navigation: a bar of tabs, each going to a section, one of them selected.\",\n  \"useWhen\": \"The sections of the area the page is in, under the App header.\",\n  \"angular\": {\n    \"component\": \"SectionTabs\",\n    \"import\": \"import { SectionTabs } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 3477,
+      "ok": true
+    },
+    {
+      "at": 14,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "CoachMark"
+      },
+      "answer": "{\n  \"name\": \"Feedback/Coach mark\",\n  \"description\": \"A beacon beside a control that opens a short tip about it.\",\n  \"useWhen\": \"A control needs a word of explanation the first time someone meets it, such as the automated and manual modes.\",\n  \"angular\": {\n    \"component\": \"CoachMark\",\n    \"import\": \"import { CoachMark } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 3939,
+      "ok": true
+    },
+    {
+      "at": 14,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "Dialog"
+      },
+      "answer": "{\n  \"name\": \"Overlay/Dialog\",\n  \"description\": \"A panel over the page that asks for the user's attention or a decision before they go on.\",\n  \"useWhen\": \"The user must decide or enter something before going on: a setting changed in a few fields, a confirmation.\",\n  \"angular\": {\n    \"component\": \"Dialog\",\n    \"import\": \"import { Dialog } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 5134,
+      "ok": true
+    },
+    {
+      "at": 15,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "Button"
+      },
+      "answer": "{\n  \"name\": \"Controls/Button\",\n  \"description\": \"Starts an action, in primary, secondary or link style.\",\n  \"useWhen\": \"The user starts an action. One primary per area; secondary for the others; link for a quiet action in a row or a control.\",\n  \"angular\": {\n    \"component\": \"Button\",\n    \"import\": \"import { Button } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 3676,
+      "ok": true
+    },
+    {
+      "at": 16,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "SegmentedControl"
+      },
+      "answer": "{\n  \"name\": \"Controls/Segmented control\",\n  \"description\": \"Two options side by side in a pill, of which exactly one is selected, such as Automated and Manual.\",\n  \"useWhen\": \"The user switches between two modes or settings that apply at once, such as Automated and Manual, or Tax-first and Balance-first.\",\n  \"angular\": {\n    \"component\": \"SegmentedControl\",\n    \"import\": \"import { SegmentedControl } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 4368,
+      "ok": true
+    },
+    {
+      "at": 16,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "Link"
+      },
+      "answer": "{\n  \"name\": \"Controls/Link\",\n  \"description\": \"Underlined text that goes to a page or does something, in a sentence or a small label line.\",\n  \"useWhen\": \"Words in a sentence or a label line go somewhere or open something, such as the banner's Change and Target allocation.\",\n  \"angular\": {\n    \"component\": \"Link\",\n    \"import\": \"import { Link } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 3157,
+      "ok": true
+    },
+    {
+      "at": 16,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "Radio"
+      },
+      "answer": "{\n  \"name\": \"Controls/Radio\",\n  \"description\": \"One option of a group, of which the user selects exactly one.\",\n  \"useWhen\": \"The user picks exactly one of a few options that are all worth seeing at once, such as an account or a cost basis method.\",\n  \"angular\": {\n    \"component\": \"Radio\",\n    \"import\": \"import { Radio } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 3818,
+      "ok": true
+    },
+    {
+      "at": 17,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "AmountInput"
+      },
+      "answer": "{\n  \"name\": \"Input/Amount input\",\n  \"description\": \"A field for typing an amount in dollars, shares or percent, right-aligned in tabular figures.\",\n  \"useWhen\": \"The user types a dollar amount, a number of shares or a percentage, such as an amount to sell or a target mix: md on a page, sm in a table row. Name a percent field by what it's a percentage of, such as Stocks.\",\n  \"angular\": {\n    \"component\": \"AmountInput\",\n    \"import\": \"import { AmountInput } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 5912,
+      "ok": true
+    },
+    {
+      "at": 17,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "Badge"
+      },
+      "answer": "{\n  \"name\": \"Data/Badge\",\n  \"description\": \"A short uppercase label on a solid fill that flags a condition or a status of a row or a value.\",\n  \"useWhen\": \"A row or a value needs a short flag the user should notice, such as a holding period, a required amount, or an order's status.\",\n  \"angular\": {\n    \"component\": \"Badge\",\n    \"import\": \"import { Badge } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 3286,
+      "ok": true
+    },
+    {
+      "at": 17,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "Figure"
+      },
+      "answer": "{\n  \"name\": \"Data/Figure\",\n  \"description\": \"A figure whose color follows its direction: a gain or loss by its sign, an impact against the target.\",\n  \"useWhen\": \"A figure inside a component is colored by what it means: a gain or loss, or an impact on the mix.\",\n  \"angular\": {\n    \"component\": \"Figure\",\n    \"import\": \"import { Figure } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 3111,
+      "ok": true
+    },
+    {
+      "at": 18,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "LotDetailHeader"
+      },
+      "answer": "{\n  \"name\": \"Data/Lot detail header\",\n  \"description\": \"The column headings of a lot table.\",\n  \"useWhen\": \"A Lot details table names its columns (the table places it).\",\n  \"angular\": {\n    \"component\": \"LotDetailHeader\",\n    \"import\": \"import { LotDetailHeader } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 1456,
+      "ok": true
+    },
+    {
+      "at": 18,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "LotDetailRow"
+      },
+      "answer": "{\n  \"name\": \"Data/Lot detail row\",\n  \"description\": \"One tax lot of a fund: its shares, cost, estimated gain or loss and proceeds, with the shares to sell from it.\",\n  \"useWhen\": \"The user reviews a fund's lots, or picks how many shares to sell from each under the specific-lot method.\",\n  \"angular\": {\n    \"component\": \"LotDetailRow\",\n    \"import\": \"import { LotDetailRow } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 6974,
+      "ok": true
+    },
+    {
+      "at": 18,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "LotDetailsTable"
+      },
+      "answer": "{\n  \"name\": \"Data/Lot details table\",\n  \"description\": \"One holding period's tax lots of a fund, as a table under its heading.\",\n  \"useWhen\": \"A fund's lots are shown inside its Details row: one table for the long-term lots, one for the short-term.\",\n  \"angular\": {\n    \"component\": \"LotDetailsTable\",\n    \"import\": \"import { LotDetailsTable } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 2111,
+      "ok": true
+    },
+    {
+      "at": 19,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "LotDetailTotals"
+      },
+      "answer": "{\n  \"name\": \"Data/Lot detail totals\",\n  \"description\": \"The totals of the shares chosen to sell from a fund's lots: shares, cost, estimated gain or loss and proceeds.\",\n  \"useWhen\": \"A fund's lot details end: after its lot tables, in the Details row's lot details, whether the lots are editable or read-only.\",\n  \"angular\": {\n    \"component\": \"LotDetailTotals\",\n    \"import\": \"import { LotDetailTotals } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 4111,
+      "ok": true
+    },
+    {
+      "at": 19,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "FundTableHeader"
+      },
+      "answer": "{\n  \"name\": \"Data/Fund table header\",\n  \"description\": \"The column headings of a fund list, over its Fund rows.\",\n  \"useWhen\": \"A fund list starts: once, above its first Fund row.\",\n  \"angular\": {\n    \"component\": \"FundTableHeader\",\n    \"import\": \"import { FundTableHeader } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 1804,
+      "ok": true
+    },
+    {
+      "at": 19,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "ExpandableDetail"
+      },
+      "answer": "{\n  \"name\": \"Data/Expandable detail\",\n  \"description\": \"A label with a chevron that opens a short detail below it, such as a figure's breakdown.\",\n  \"useWhen\": \"A figure or a line needs a short explanation the user asks for, such as the Summary banner's Breakdown and Why?.\",\n  \"angular\": {\n    \"component\": \"ExpandableDetail\",\n    \"import\": \"import { ExpandableDetail } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 3728,
+      "ok": true
+    },
+    {
+      "at": 20,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "AllocationStackedBar"
+      },
+      "answer": "{\n  \"name\": \"Data/Allocation stacked bar\",\n  \"description\": \"A portfolio's mix of stocks, bonds and reserves as one bar: the current mix, the target or the mix after a sale.\",\n  \"useWhen\": \"A screen compares mixes, such as a scenario's current, target and after-sale bars, or a summary's before and after.\",\n  \"angular\": {\n    \"component\": \"AllocationStackedBar\",\n    \"import\": \"import { AllocationStackedBar } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 4895,
+      "ok": true
+    },
+    {
+      "at": 20,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "ProcessingTimeline"
+      },
+      "answer": "{\n  \"name\": \"Data/Processing timeline\",\n  \"description\": \"What happens to an order after it's placed: four steps side by side, the ones done marked with a check.\",\n  \"useWhen\": \"An order has been placed and the screen tells the user what happens next, and which steps are done.\",\n  \"angular\": {\n    \"component\": \"ProcessingTimeline\",\n    \"import\": \"import { ProcessingTimeline } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 2834,
+      "ok": true
+    },
+    {
+      "at": 21,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "SummaryCard"
+      },
+      "answer": "{\n  \"name\": \"Data/Summary card\",\n  \"description\": \"A card with a header band over its content, for the summaries of an order's screens.\",\n  \"useWhen\": \"A screen shows a summary in parts, each under its own heading: an order's summary, its tax, what happens next.\",\n  \"angular\": {\n    \"component\": \"SummaryCard\",\n    \"import\": \"import { SummaryCard } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 4253,
+      "ok": true
+    },
+    {
+      "at": 21,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "OrderFundRow"
+      },
+      "answer": "{\n  \"name\": \"Data/Order fund row\",\n  \"description\": \"One row of an order's fund table: the column headings, one fund sold, or the total.\",\n  \"useWhen\": \"A screen lists the funds of an order: Review order (with a total row), Order submitted (no est. tax), each transaction history entry.\",\n  \"angular\": {\n    \"component\": \"OrderFundRow\",\n    \"import\": \"import { OrderFundRow } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 4432,
+      "ok": true
+    },
+    {
+      "at": 21,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "OrderEntry"
+      },
+      "answer": "{\n  \"name\": \"Data/Order entry\",\n  \"description\": \"One order in the transaction history: its date, order number and status, its funds, its totals and settlement.\",\n  \"useWhen\": \"A screen lists the orders placed, each with its funds and totals: the transaction history.\",\n  \"angular\": {\n    \"component\": \"OrderEntry\",\n    \"import\": \"import { OrderEntry } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 4528,
+      "ok": true
+    },
+    {
+      "at": 21,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "Notice"
+      },
+      "answer": "{\n  \"name\": \"Feedback/Notice\",\n  \"description\": \"A message about the page or the task, with an icon by tone and an optional action.\",\n  \"useWhen\": \"The page or the task has a condition the user should know about, such as a recommendation made without a target allocation, advice that applies to everything on the page, or a confirmation that the task worked.\",\n  \"angular\": {\n    \"component\": \"Notice\",\n    \"import\": \"import { Notice } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 3756,
+      "ok": true
+    },
+    {
+      "at": 22,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "Popover"
+      },
+      "answer": "{\n  \"name\": \"Overlay/Popover\",\n  \"description\": \"The surface that pops up from a control, with an edge and the popover shadow.\",\n  \"useWhen\": \"A control opens something short beside it: a coach mark's tip, an expandable detail, a kebab menu.\",\n  \"angular\": {\n    \"component\": \"Popover\",\n    \"import\": \"import { Popover } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 2048,
+      "ok": true
+    },
+    {
+      "at": 22,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "KebabMenu"
+      },
+      "answer": "{\n  \"name\": \"Controls/Kebab menu\",\n  \"description\": \"A three-dot button that opens a short menu of actions for the thing it sits on.\",\n  \"useWhen\": \"A card or a row has a few secondary actions that would crowd it, such as a scenario's Duplicate and Delete.\",\n  \"angular\": {\n    \"component\": \"KebabMenu\",\n    \"import\": \"import { KebabMenu } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 3840,
+      "ok": true
+    },
+    {
+      "at": 22,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "TopItem"
+      },
+      "answer": "{\n  \"name\": \"Navigation/Top item\",\n  \"description\": \"One item of the header's top row: a link, or a button that opens a menu of links.\",\n  \"useWhen\": \"The App header's top row: a few areas of the application, each a short menu of its pages or a link; a plain link: Show chevron off.\",\n  \"angular\": {\n    \"component\": \"TopItem\",\n    \"import\": \"import { TopItem } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 4399,
+      "ok": true
+    },
+    {
+      "at": 23,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "Checkbox"
+      },
+      "answer": "{\n  \"name\": \"Controls/Checkbox\",\n  \"description\": \"A box the user checks to turn one option on or off, with an optional label.\",\n  \"useWhen\": \"The user turns one option on or off, such as selling all shares of a fund, or picks any number of items from a list.\",\n  \"angular\": {\n    \"component\": \"Checkbox\",\n    \"import\": \"import { Checkbox } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 3415,
+      "ok": true
+    },
+    {
+      "at": 23,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "TextField"
+      },
+      "answer": "{\n  \"name\": \"Input/Text field\",\n  \"description\": \"A labeled field for typing a short value, with helper text and an error state.\",\n  \"useWhen\": \"The user types a short value, such as a name or an order number.\",\n  \"angular\": {\n    \"component\": \"TextField\",\n    \"import\": \"import { TextField } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 4831,
+      "ok": true
+    },
+    {
+      "at": 23,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "SectionTab"
+      },
+      "answer": "{\n  \"name\": \"Navigation/Section tab\",\n  \"description\": \"One tab of the Section tabs: a link to a section, marked when selected.\",\n  \"useWhen\": \"Inside the Section tabs.\",\n  \"angular\": {\n    \"component\": \"SectionTab\",\n    \"import\": \"import { SectionTab } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 2759,
+      "ok": true
+    },
+    {
+      "at": 24,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "HeaderLink"
+      },
+      "answer": "{\n  \"name\": \"Navigation/Header link\",\n  \"description\": \"One of the header's global features: a thin-line icon over its label, going to a page.\",\n  \"useWhen\": \"The App header's global features, each going to its page.\",\n  \"angular\": {\n    \"component\": \"HeaderLink\",\n    \"import\": \"import { HeaderLink } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 2962,
+      "ok": true
+    },
+    {
+      "at": 25,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Outline the package bundle and read engine types"
+    },
+    {
+      "at": 26,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read the engine index"
+    },
+    {
+      "at": 26,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read engine modules"
+    },
+    {
+      "at": 27,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read remaining engine modules"
+    },
+    {
+      "at": 29,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read index.ts"
+    },
+    {
+      "at": 29,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read format.ts"
+    },
+    {
+      "at": 30,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read manual.ts"
+    },
+    {
+      "at": 30,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read order.ts"
+    },
+    {
+      "at": 30,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read plain-summary.ts"
+    },
+    {
+      "at": 31,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read portfolio.ts"
+    },
+    {
+      "at": 31,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read scenario-builder.ts"
+    },
+    {
+      "at": 32,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read target.ts"
+    },
+    {
+      "at": 32,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read tax-brackets-2026.ts"
+    },
+    {
+      "at": 33,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read tax-breakdown-display.ts"
+    },
+    {
+      "at": 35,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Summarize the sample data"
+    },
+    {
+      "at": 38,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 01-entry-amount.png"
+    },
+    {
+      "at": 39,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 01-entry-tip-navigation.png"
+    },
+    {
+      "at": 39,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated.png"
+    },
+    {
+      "at": 40,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated-breakdown.png"
+    },
+    {
+      "at": 40,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated-traditional-ira.png"
+    },
+    {
+      "at": 41,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated-traditional-ira-breakdown.png"
+    },
+    {
+      "at": 41,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated-roth-ira-why.png"
+    },
+    {
+      "at": 41,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated-over-balance.png"
+    },
+    {
+      "at": 42,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated-tip-tax.png"
+    },
+    {
+      "at": 42,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated-tip-ytd.png"
+    },
+    {
+      "at": 43,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated-tip-scenarios.png"
+    },
+    {
+      "at": 43,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated-tip-priority.png"
+    },
+    {
+      "at": 44,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 01-entry-tip-modes.png"
+    },
+    {
+      "at": 44,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 03-tax-bracket.png"
+    },
+    {
+      "at": 44,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 03-tax-bracket-status.png"
+    },
+    {
+      "at": 45,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 03-tax-bracket-range.png"
+    },
+    {
+      "at": 45,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 03-tax-bracket-again.png"
+    },
+    {
+      "at": 46,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 04-target-allocation.png"
+    },
+    {
+      "at": 46,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 04-target-allocation-not-100.png"
+    },
+    {
+      "at": 46,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 04-target-allocation-changed.png"
+    },
+    {
+      "at": 49,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual.png"
+    },
+    {
+      "at": 49,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-from-automated.png"
+    },
+    {
+      "at": 50,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-fund-chosen.png"
+    },
+    {
+      "at": 50,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-specid-no-lots.png"
+    },
+    {
+      "at": 51,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-reset.png"
+    },
+    {
+      "at": 51,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-switch.png"
+    },
+    {
+      "at": 52,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-tip-tax.png"
+    },
+    {
+      "at": 52,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-tip-cost-basis.png"
+    },
+    {
+      "at": 53,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-tip-impact.png"
+    },
+    {
+      "at": 53,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-tip-loss.png"
+    },
+    {
+      "at": 53,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-tip-lot-details.png"
+    },
+    {
+      "at": 54,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 06-cost-basis-method.png"
+    },
+    {
+      "at": 54,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 07-lot-detail.png"
+    },
+    {
+      "at": 55,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 07-lot-detail-average-cost.png"
+    },
+    {
+      "at": 55,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 07-lot-detail-specid-shares.png"
+    },
+    {
+      "at": 56,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 07-lot-detail-other-accounts.png"
+    },
+    {
+      "at": 56,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 07-lot-detail-tip-waiting.png"
+    },
+    {
+      "at": 56,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios.png"
+    },
+    {
+      "at": 57,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-accounts.png"
+    },
+    {
+      "at": 57,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-two.png"
+    },
+    {
+      "at": 58,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-none.png"
+    },
+    {
+      "at": 58,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-edit.png"
+    },
+    {
+      "at": 59,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-delete.png"
+    },
+    {
+      "at": 59,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-menu.png"
+    },
+    {
+      "at": 59,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 09-review-order.png"
+    },
+    {
+      "at": 60,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 09-review-order-traditional-ira.png"
+    },
+    {
+      "at": 60,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 09-review-order-roth-ira.png"
+    },
+    {
+      "at": 61,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 10-order-submitted.png"
+    },
+    {
+      "at": 61,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 10-order-submitted-traditional-ira.png"
+    },
+    {
+      "at": 62,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 10-order-submitted-breakdown.png"
+    },
+    {
+      "at": 62,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 11-history-two.png"
+    },
+    {
+      "at": 62,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 11-history-traditional-ira.png"
+    },
+    {
+      "at": 63,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 11-history-none.png"
+    },
+    {
+      "at": 63,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 12-demo-settings.png"
+    },
+    {
+      "at": 64,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 12-demo-settings-reset.png"
+    },
+    {
+      "at": 64,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 12-demo-settings-tips-cleared.png"
+    },
+    {
+      "at": 75,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Print Copper type definitions without compiler metadata"
+    },
+    {
+      "at": 76,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read Copper pop-up behavior source"
+    },
+    {
+      "at": 83,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Extract readable component sources to a scratch folder"
+    },
+    {
+      "at": 90,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Extract and read several component sources"
+    },
+    {
+      "at": 91,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read fund list component sources"
+    },
+    {
+      "at": 92,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read scenario and order component sources"
+    },
+    {
+      "at": 93,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read navigation component sources"
+    },
+    {
+      "at": 95,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read exported types and token stylesheet"
+    },
+    {
+      "at": 97,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read fund row and details row sources"
+    },
+    {
+      "at": 98,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read lot and account group sources"
+    },
+    {
+      "at": 98,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read scenario card and order sources"
+    },
+    {
+      "at": 100,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read remaining component sources and constants"
+    },
+    {
+      "at": 214,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read request.md"
+    },
+    {
+      "at": 215,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "List project and config"
+    },
+    {
+      "at": 216,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Re-read engine core"
+    },
+    {
+      "at": 216,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Re-read engine order, target and builders"
+    },
+    {
+      "at": 217,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Re-read summaries, portfolio and brackets"
+    },
+    {
+      "at": 219,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Engine index, first part"
+    },
+    {
+      "at": 220,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Engine index, second part"
+    },
+    {
+      "at": 221,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Engine manual, target, samples, format"
+    },
+    {
+      "at": 221,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Engine order and breakdown"
+    },
+    {
+      "at": 222,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Engine scenario builder and types"
+    },
+    {
+      "at": 248,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated.png"
+    },
+    {
+      "at": 248,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 01-entry.png"
+    },
+    {
+      "at": 249,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 07-lot-detail-specid.png"
+    },
+    {
+      "at": 249,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-roth-ira.png"
+    },
+    {
+      "at": 250,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 09-review-order-traditional-ira.png"
+    },
+    {
+      "at": 250,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 09-review-order-breakdown.png"
+    },
+    {
+      "at": 251,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 10-order-submitted.png"
+    },
+    {
+      "at": 251,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-breakdown.png"
+    },
+    {
+      "at": 252,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 11-history-traditional-ira.png"
+    },
+    {
+      "at": 252,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 07-lot-detail-average-cost.png"
+    },
+    {
+      "at": 260,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read menu, coach mark, dialog sources"
+    },
+    {
+      "at": 261,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read banner, header, tabs sources"
+    },
+    {
+      "at": 262,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read small component sources"
+    },
+    {
+      "at": 350,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read nav items and text field sources"
+    },
+    {
+      "at": 350,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 12-demo-settings-reset.png"
+    },
+    {
+      "at": 350,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-specid-no-lots.png"
+    },
+    {
+      "at": 350,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-two.png"
+    },
+    {
+      "at": 351,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 06-cost-basis-method-chosen.png"
+    },
+    {
+      "at": 351,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 03-tax-bracket-again.png"
+    },
+    {
+      "at": 352,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 04-target-allocation-not-100.png"
+    },
+    {
+      "at": 352,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-tip-cost-basis.png"
+    },
+    {
+      "at": 353,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-accounts.png"
+    },
+    {
+      "at": 353,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 11-history-two.png"
+    },
+    {
+      "at": 409,
+      "kind": "tool",
+      "tool": "ToolSearch",
+      "what": "Loaded the Copper tools"
+    },
+    {
+      "at": 411,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "List MCP data files and tokens"
+    },
+    {
+      "at": 412,
+      "kind": "mcp",
+      "tool": "get_pattern",
+      "arguments": {
+        "name": "Fund list"
+      },
+      "answer": "{\n  \"name\": \"Fund list\",\n  \"summary\": \"An account's funds as a table: one Fund table header over a Fund row per fund, each in the mode the sale puts it in.\",\n  \"useWhen\": \"The user reviews or builds a sale fund by fund\",\n  \"steps\": [\n    {\n      \"number\": 1,\n      \"label\": \"Header\",\n      \"note\": \"One Fund table header, above the first row; its bottom line is the first row's top edge.\"\n    },\n    {\n      \"number\": 2,\n      \"label\": \"Automated\",\n      \"note\": \"A fund in the system's sale: every figure read-only, its method sentence in the details row.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 1015,
+      "ok": true
+    },
+    {
+      "at": 412,
+      "kind": "mcp",
+      "tool": "get_pattern",
+      "arguments": {
+        "name": "Order review table"
+      },
+      "answer": "{\n  \"name\": \"Order review table\",\n  \"summary\": \"An order's funds before it's placed: the column headings, a row per fund sold, and the total.\",\n  \"useWhen\": \"The user checks an order before placing it, or reads it back once placed (without the est. tax column)\",\n  \"steps\": [\n    {\n      \"number\": 1,\n      \"label\": \"Headings\",\n      \"note\": \"One header row: Fund, Method, Amount, Gain/loss and Est. tax.\"\n    },\n    {\n      \"number\": 2,\n      \"label\": \"Funds\",\n      \"note\": \"One row per fund sold; each gain or loss carries its sign and term as well as its color.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 877,
+      "ok": true
+    },
+    {
+      "at": 413,
+      "kind": "mcp",
+      "tool": "get_guideline",
+      "arguments": {
+        "section": "Figures"
+      },
+      "answer": "{\n  \"name\": \"Figures\",\n  \"summary\": \"How a figure shows: a dash until it's known, its sign, right-aligned and never shortened.\",\n  \"rules\": [\n    {\n      \"term\": \"Not yet known\",\n      \"text\": \"A figure not yet known shows a dash (—), never $0.00; per-fund tax in an IRA shows N/A.\"\n    },\n    {\n      \"term\": \"Signs\",\n      \"text\": \"Every gain, loss, impact and gap carries its sign (+ or −) as well as its color.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 584,
+      "ok": true
+    },
+    {
+      "at": 413,
+      "kind": "mcp",
+      "tool": "get_guideline",
+      "arguments": {
+        "section": "Words"
+      },
+      "answer": "{\n  \"name\": \"Words\",\n  \"summary\": \"How labels, account numbers and actions are written.\",\n  \"rules\": [\n    {\n      \"term\": \"Sentence case\",\n      \"text\": \"Labels in sentence case; the Eyebrow and Badge styles set the capitals.\"\n    },\n    {\n      \"term\": \"Account numbers\",\n      \"text\": \"An account number is masked to its last four digits after an ellipsis: ...4782.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 524,
+      "ok": true
+    },
+    {
+      "at": 413,
+      "kind": "mcp",
+      "tool": "get_pattern",
+      "arguments": {
+        "name": "App shell"
+      },
+      "answer": "{\n  \"name\": \"App shell\",\n  \"summary\": \"The top of every screen: the App header, the Section tabs under it, then the screen's Page title.\",\n  \"useWhen\": \"Laying out a new screen of the application\",\n  \"steps\": [\n    {\n      \"number\": 1,\n      \"label\": \"App header\",\n      \"note\": \"Once, at the top: the mark and name, the global features, and the top row of navigation.\"\n    },\n    {\n      \"number\": 2,\n      \"label\": \"Section tabs\",\n      \"note\": \"The sections of the area the screen is in, one selected; each goes to its section.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 883,
+      "ok": true
+    },
+    {
+      "at": 414,
+      "kind": "mcp",
+      "tool": "get_guideline",
+      "arguments": {
+        "section": "Color and meaning"
+      },
+      "answer": "{\n  \"name\": \"Color and meaning\",\n  \"summary\": \"Color never carries a meaning alone, and designs use the semantic Color variables.\",\n  \"rules\": [\n    {\n      \"term\": \"Never color alone\",\n      \"text\": \"Never rely on color alone: a gain, a loss, a status or a direction also carries a sign, an icon or a label.\"\n    },\n    {\n      \"term\": \"Semantic colors\",\n      \"text\": \"Use the semantic Color variables in designs, never the primitives.\"\n    },\n    …\n  ],\n  …\n}",
+      "answerChars": 634,
+      "ok": true
+    },
+    {
+      "at": 414,
+      "kind": "mcp",
+      "tool": "get_guideline",
+      "arguments": {
+        "section": "When room runs out"
+      },
+      "answer": "{\n  \"name\": \"When room runs out\",\n  \"summary\": \"What gives way in a narrow space: names shorten, figures and column widths don't.\",\n  \"rules\": [\n    {\n      \"term\": \"Names shorten\",\n      \"text\": \"Names shorten with an ellipsis (a fund name, a scenario name, an account name); figures and masked numbers never do.\"\n    },\n    {\n      \"term\": \"Rows keep their widths\",\n      \"text\": \"Rows keep their column widths; a narrower container scrolls.\"\n    }\n  ],\n  …\n}",
+      "answerChars": 502,
+      "ok": true
+    },
+    {
+      "at": 414,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "SummaryBanner"
+      },
+      "answer": "{\n  \"name\": \"Data/Summary banner\",\n  \"description\": \"The sale's totals in one band above the fund list: the sale total, the tax assumptions, the estimated gains and tax, and the impact on the portfolio's mix.\",\n  \"useWhen\": \"A sale has an amount: once, above the fund list, from the moment an amount is entered.\",\n  \"angular\": {\n    \"component\": \"SummaryBanner\",\n    \"import\": \"import { SummaryBanner } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 8066,
+      "ok": true
+    },
+    {
+      "at": 449,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Inspect data and app starting files"
+    },
+    {
+      "at": 455,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 03-tax-bracket.png"
+    },
+    {
+      "at": 455,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 07-lot-detail-other-accounts.png"
+    },
+    {
+      "at": 456,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 02-automated-over-balance.png"
+    },
+    {
+      "at": 456,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 10-order-submitted-roth-ira.png"
+    },
+    {
+      "at": 457,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-fund-chosen.png"
+    },
+    {
+      "at": 457,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-tip-loss.png"
+    },
+    {
+      "at": 498,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Add Copper stylesheets and write wording helpers"
+    },
+    {
+      "at": 633,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Write sale helpers and app store"
+    },
+    {
+      "at": 667,
+      "kind": "tool",
+      "tool": "Write",
+      "what": "Wrote sale.ts"
+    },
+    {
+      "at": 722,
+      "kind": "tool",
+      "tool": "Write",
+      "what": "Wrote store.ts"
+    },
+    {
+      "at": 723,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Confirm files in place"
+    },
+    {
+      "at": 784,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Check text styles and exports"
+    },
+    {
+      "at": 785,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "DetailsRow"
+      },
+      "answer": "{\n  \"name\": \"Data/Details row\",\n  \"description\": \"The line under a fund row that explains it and opens the fund's lot details.\",\n  \"useWhen\": \"A fund row needs one line of explanation, a flag, or lot details the user can open.\",\n  \"angular\": {\n    \"component\": \"DetailsRow\",\n    \"import\": \"import { DetailsRow } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 4290,
+      "ok": true
+    },
+    {
+      "at": 785,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "Dialog"
+      },
+      "answer": "{\n  \"name\": \"Overlay/Dialog\",\n  \"description\": \"A panel over the page that asks for the user's attention or a decision before they go on.\",\n  \"useWhen\": \"The user must decide or enter something before going on: a setting changed in a few fields, a confirmation.\",\n  \"angular\": {\n    \"component\": \"Dialog\",\n    \"import\": \"import { Dialog } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 5134,
+      "ok": true
+    },
+    {
+      "at": 785,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "LotDetailRow"
+      },
+      "answer": "{\n  \"name\": \"Data/Lot detail row\",\n  \"description\": \"One tax lot of a fund: its shares, cost, estimated gain or loss and proceeds, with the shares to sell from it.\",\n  \"useWhen\": \"The user reviews a fund's lots, or picks how many shares to sell from each under the specific-lot method.\",\n  \"angular\": {\n    \"component\": \"LotDetailRow\",\n    \"import\": \"import { LotDetailRow } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 6974,
+      "ok": true
+    },
+    {
+      "at": 785,
+      "kind": "mcp",
+      "tool": "get_component",
+      "arguments": {
+        "name": "FundRow"
+      },
+      "answer": "{\n  \"name\": \"Data/Fund row\",\n  \"description\": \"One fund the user holds, as a table row: the recommended sale in Automated mode, or the controls to choose one in Manual mode.\",\n  \"useWhen\": \"The user reviews or builds a sale fund by fund, in the fund list of an account.\",\n  \"angular\": {\n    \"component\": \"FundRow\",\n    \"import\": \"import { FundRow } from \\\"copper-angular\\\";\",\n    …\n  },\n  …\n}",
+      "answerChars": 8633,
+      "ok": true
+    },
+    {
+      "at": 789,
+      "kind": "note",
+      "text": "State and engine wiring are written. Next come the shared pieces: tips, breakdown, tax lines, asset mix and the order table. After those, the screens."
+    },
+    {
+      "at": 793,
+      "kind": "tool",
+      "tool": "Write",
+      "what": "Wrote styles.css"
+    },
+    {
+      "at": 800,
+      "kind": "tool",
+      "tool": "Write",
+      "what": "Wrote tip.ts"
+    },
+    {
+      "at": 832,
+      "kind": "tool",
+      "tool": "Write",
+      "what": "Wrote parts.ts"
+    },
+    {
+      "at": 855,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Tidy parts and write lot detail component"
+    },
+    {
+      "at": 927,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Write accounts and sell screens"
+    },
+    {
+      "at": 933,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-one.png"
+    },
+    {
+      "at": 933,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-none.png"
+    },
+    {
+      "at": 934,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 11-history-none.png"
+    },
+    {
+      "at": 934,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 08-scenarios-delete.png"
+    },
+    {
+      "at": 934,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 05-manual-switch.png"
+    },
+    {
+      "at": 963,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Check badge and header types; sort chosen funds"
+    },
+    {
+      "at": 1032,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Write scenario and order screens"
+    },
+    {
+      "at": 1094,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Write dialogs and app shell, then build"
+    },
+    {
+      "at": 1170,
+      "kind": "note",
+      "text": "All the screens are written now. The first build found one problem in two places: the `breakdown` slot name clashes with an input of the same name on my own component. I'm fixing that next."
+    },
+    {
+      "at": 1171,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Fix slot projection and rebuild"
+    },
+    {
+      "at": 1172,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read request.md"
+    },
+    {
+      "at": 1178,
+      "kind": "note",
+      "text": "The build passes. Next I'm opening the app in a local headless Chrome to check the screens and figures."
+    },
+    {
+      "at": 1179,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Serve the app locally"
+    },
+    {
+      "at": 1197,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Write a browser driver and take first screenshots"
+    },
+    {
+      "at": 1216,
+      "kind": "note",
+      "text": "The engine's figures match the expected ones for the first sale: $1,322.31, −$1,052.12, $317.35 and $64.85. Now the screenshots."
+    },
+    {
+      "at": 1217,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read entry.png"
+    },
+    {
+      "at": 1217,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read auto.png"
+    },
+    {
+      "at": 1218,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read auto-breakdown.png"
+    },
+    {
+      "at": 1218,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read manual.png"
+    },
+    {
+      "at": 1236,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Run four browser checks side by side"
+    },
+    {
+      "at": 1237,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Show the other checks and the accounts code"
+    },
+    {
+      "at": 1253,
+      "kind": "note",
+      "text": "Most figures match the request. Two things look wrong: the four-step timeline shows two steps done instead of one, and the over-balance amount didn't seem to register. I'm looking at the pictures."
+    },
+    {
+      "at": 1254,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read over.png"
+    },
+    {
+      "at": 1254,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read trad-why.png"
+    },
+    {
+      "at": 1255,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read specid.png"
+    },
+    {
+      "at": 1255,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read scen.png"
+    },
+    {
+      "at": 1255,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read review.png"
+    },
+    {
+      "at": 1256,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read submitted.png"
+    },
+    {
+      "at": 1256,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read history.png"
+    },
+    {
+      "at": 1257,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Check the timeline component and the sell screen"
+    },
+    {
+      "at": 1270,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Fix timeline and driver, inspect header and row styles"
+    },
+    {
+      "at": 1271,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read m-empty.png"
+    },
+    {
+      "at": 1271,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read d-method.png"
+    },
+    {
+      "at": 1272,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read d-tax1.png"
+    },
+    {
+      "at": 1272,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read d-target-bad.png"
+    },
+    {
+      "at": 1272,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read d-demo-reset.png"
+    },
+    {
+      "at": 1273,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read auto-ref.png"
+    },
+    {
+      "at": 1273,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read scen-menu.png"
+    },
+    {
+      "at": 1284,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Show the details row and fix two styles"
+    },
+    {
+      "at": 1321,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Run five behavior checks side by side"
+    },
+    {
+      "at": 1322,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Show the other check results"
+    },
+    {
+      "at": 1352,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Make the driver sturdier and rerun two checks"
+    },
+    {
+      "at": 1352,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read fund-over.png"
+    },
+    {
+      "at": 1353,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read lot-over.png"
+    },
+    {
+      "at": 1353,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read avg.png"
+    },
+    {
+      "at": 1354,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read others.png"
+    },
+    {
+      "at": 1354,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read ref-compact.png"
+    },
+    {
+      "at": 1354,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read switch.png"
+    },
+    {
+      "at": 1355,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read sub-trad.png"
+    },
+    {
+      "at": 1355,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read 07-lot-detail-average-cost.png"
+    },
+    {
+      "at": 1380,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Fix tip focus, balance style and empty count"
+    },
+    {
+      "at": 1380,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read over.png"
+    },
+    {
+      "at": 1381,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read ira-scen.png"
+    },
+    {
+      "at": 1381,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read two.png"
+    },
+    {
+      "at": 1381,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read one.png"
+    },
+    {
+      "at": 1382,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read none.png"
+    },
+    {
+      "at": 1382,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read menu.png"
+    },
+    {
+      "at": 1383,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read trad-method.png"
+    },
+    {
+      "at": 1383,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read tip.png"
+    },
+    {
+      "at": 1384,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read hist-two.png"
+    },
+    {
+      "at": 1384,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read delete.png"
+    },
+    {
+      "at": 1407,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Run final checks and the build together"
+    },
+    {
+      "at": 1425,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Read the announcement code"
+    },
+    {
+      "at": 1425,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read avg2.png"
+    },
+    {
+      "at": 1426,
+      "kind": "tool",
+      "tool": "Read",
+      "what": "Read hist-none.png"
+    },
+    {
+      "at": 1435,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Add the scenario announcement, check it and build"
+    },
+    {
+      "at": 1447,
+      "kind": "note",
+      "text": "The 32% rate gives $86.46, as expected, and the final build passes. I'm stopping my server and deleting my scratch folder."
+    },
+    {
+      "at": 1447,
+      "kind": "tool",
+      "tool": "ToolSearch",
+      "what": "Loaded the Copper tools"
+    },
+    {
+      "at": 1449,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "List scratch files and the Copper imports"
+    },
+    {
+      "at": 1450,
+      "kind": "tool",
+      "tool": "TaskStop",
+      "what": "TaskStop"
+    },
+    {
+      "at": 1451,
+      "kind": "tool",
+      "tool": "Bash",
+      "what": "Delete my scratch folder and list what remains"
+    }
+  ]
+}

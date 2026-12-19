@@ -12,7 +12,7 @@
 // (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { COMPONENTS } from "../../definitions/components";
-import { AI_PAGE_URL, EXAMPLE_PAGE_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, REPOSITORY_URL, STERLING_SITE_URL, STORYBOOK_URL } from "../../definitions/addresses";
+import { AI_PAGE_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL,FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, REPOSITORY_URL, STERLING_SITE_URL, STORYBOOK_URL } from "../../definitions/addresses";
 import { storybookDocsId } from "../../definitions/docs";
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
@@ -232,6 +232,7 @@ function article(ctx: SiteContext): ArticlePage {
           {
             kind: "links",
             links: [
+              { label: "Watch it build", url: DEMO_PAGE_URL, note: "The session that built Vantage, step by step, and what the review changed." },
               { label: "The live example", url: EXAMPLE_PAGE_URL, note: "Vantage, the whole app, running from Copper's Storybook." },
               { label: "Copper and AI tools", url: AI_PAGE_URL, note: "Set up the copper MCP server, and see the files AI tools read." },
               { label: "Install copper-angular", url: INSTALL_URL, note: "The package in an Angular application." },

@@ -7,8 +7,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  AI_PAGE_URL, BUILT_URL, EXAMPLE_PAGE_URL, FIGMA_LIBRARY_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, LLMS_TXT_URL, REPOSITORY_URL, STORYBOOK_URL,
-  TOKENS_URL,
+  AI_PAGE_URL, BUILT_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL, FIGMA_LIBRARY_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, LLMS_TXT_URL, REPOSITORY_URL,
+  STORYBOOK_URL, TOKENS_URL,
 } from "../../definitions/addresses";
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import type { Audience, Place } from "@mcasey10/foundry/format/audiences";
@@ -67,6 +67,7 @@ const AUDIENCES: Audience<How>[] = [
     why: "You want to know how it's made, and to see four components up close, each running live beside the notes on why it is the way it is.",
     places: [
       place("The live example", EXAMPLE_PAGE_URL, "Vantage, a working example built with Copper: a tool for selling from a fictional investment account.", "Browser"),
+      place("Watch it build", DEMO_PAGE_URL, "How an AI tool built Vantage's screens, step by step, and what the review of its draft changed.", "Browser"),
       place("How Copper is built", BUILT_URL, "The build that makes Copper, a product team building a screen with it, and one component followed through its files.", "Browser"),
       place("Foundry's site", FOUNDRY_SITE_URL, "The method Copper is built with, and how a team keeps a design system with it. Not published yet.", "Browser"),
       place("The repository", REPOSITORY_URL, "Every source file, the checks, and the changelog.", "Clone"),
@@ -105,6 +106,7 @@ const AUDIENCES: Audience<How>[] = [
     places: [
       place("Copper and AI tools", AI_PAGE_URL, "Set up the copper MCP server for your project, try a first prompt, and see the files AI tools read.", "Register once"),
       place("llms.txt", LLMS_TXT_URL, "The plain-text entry point, for a tool that reads by URL.", "Read by URL", true),
+      place("Watch it build", DEMO_PAGE_URL, "The session that built Vantage: the request, every call to the copper MCP server with its answer, and the draft.", "Browser"),
       place("The live example", EXAMPLE_PAGE_URL, "Vantage, whose screens an AI tool built with the copper-angular package and the copper MCP server.", "Browser"),
     ],
   },

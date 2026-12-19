@@ -39,7 +39,9 @@
     "test:engine": "tsx --test \"angular/test/vantage-engine/*.test.ts\"",
     "export:vantage-data": "tsx scripts/export-vantage-data.ts",
     "check:vantage-data": "tsx scripts/export-vantage-data.ts --check",
-    "demo:kit": "foundry demo:kit"
+    "demo:kit": "foundry demo:kit",
+    "demo:extract": "foundry demo:extract",
+    "check:demo-session": "foundry check:demo-session"
   },
   "devDependencies": {
     "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.14"

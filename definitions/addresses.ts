@@ -19,6 +19,8 @@ export const TOKENS_URL = `${COPPER_SITE_URL}tokens/`;
 export const INSTALL_URL = `${COPPER_SITE_URL}install/`;
 /** Copper and AI tools: the files for AI tools and the MCP server. */
 export const AI_PAGE_URL = `${COPPER_SITE_URL}ai-tools/`;
+/** Watch it build: the session in which an AI tool built Vantage's screens, step by step, and what its review changed. */
+export const DEMO_PAGE_URL = `${COPPER_SITE_URL}demo/`;
 /** The live example: Vantage, the whole app, filling the window (Storybook's story without its wrapper). */
 export const EXAMPLE_PAGE_URL = `${COPPER_SITE_URL}example/`;
 /** The files for AI tools (the repository's ai/ folder, published with the site). */
@@ -45,6 +47,12 @@ export const MCP_SERVER_DOWNLOAD_URL = `${RELEASES_URL}/latest/download/copper-m
 export const packageUrl = (version: string) => `${RELEASES_URL}/download/v${version}/copper-angular-${version}.tgz`;
 
 // In the repository.
+/** A file on main, by its path from the root. */
+export const repositoryFileUrl = (path: string) => `${REPOSITORY_URL}/blob/main/${path}`;
+/** One commit. */
+export const commitUrl = (sha: string) => `${REPOSITORY_URL}/commit/${sha}`;
+/** Every commit that changed a file or folder on main. */
+export const historyUrl = (path: string) => `${REPOSITORY_URL}/commits/main/${path}`;
 /** The MCP server's setup: its README. */
 export const MCP_SETUP_URL = `${REPOSITORY_URL}/blob/main/mcp/README.md#set-up`;
 /**

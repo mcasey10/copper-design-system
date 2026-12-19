@@ -86,5 +86,8 @@ fails without the change, and keep its tests' numbers (`npm run test:engine`; `a
 `src/` because the kit takes the engine folder whole). `data/vantage-2026-04.json`
 and its copy in `angular/src/examples/vantage/data/`, which the screens import, are written from `definitions/sample.ts`
 (`npm run export:vantage-data`; `check:vantage-data` fails if either is out of date): never edit them. `npm run check:examples`: an example imports only `copper-angular`, Angular and its own files, and never
-uses a component's own class names. The design pictures are private and never in this repository; `demo/kit.local.json`
+uses a component's own class names. The website's Watch it build (`content/site/demo.ts`) replays `docs/demo/session.json`,
+which `npm run demo:extract -- <transcript.jsonl> --banned <file>` writes from the session's transcript and
+`npm run check:demo-session` checks: never edit it, and never commit a transcript. A review commit that changes Vantage for a
+finding gets a row in that page's `CHANGES`. The design pictures are private and never in this repository; `demo/kit.local.json`
 (gitignored) names their folder.

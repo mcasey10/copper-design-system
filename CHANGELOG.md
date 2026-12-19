@@ -498,6 +498,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
   its accounts, funds and figures are fictional and no order is placed. The page's theme switch changes the app in place: the
   sale in progress, and a density chosen in Demo settings, stay. Start here links to it, and so does the product
   screen's box in How Copper is built's Build 2, which is done now.
+- The website's Watch it build (`demo/`, under Build with AI): the session in which an AI tool built Vantage, replayed step by
+  step from `docs/demo/session.json`: the request, every call to the copper MCP server with its answer shortened, the draft
+  as delivered, and what the review changed, a commit each, with whose each finding was. Start here and How Copper is built
+  link to it. `npm run demo:extract` writes the record from the session's transcript, which isn't in the repository, and
+  `npm run check:demo-session` checks it, in CI too.
 - Overlay/Dialog takes a third button in code: the slot `actions`, between the main button and the secondary one. A new
   story, Third button. Figma's Dialog is unchanged.
 

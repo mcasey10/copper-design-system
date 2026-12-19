@@ -20,7 +20,7 @@ in step with `definitions/components.ts`. In Figma, a component's documentation 
 Design mode's properties panel.
 [docs/themes.md](docs/themes.md) describes each theme. The files for AI tools are in `ai/`, generated from the
 same definitions by `npm run export:ai`, and `copper`, the MCP server built from them, is in `mcp/`
-([mcp/README.md](mcp/README.md)). The website (Start here, Install, the token reference, Storybook, How Copper is built, Set up for AI tools, and the Live example) is built
+([mcp/README.md](mcp/README.md)). The website (Start here, Install, the token reference, Storybook, How Copper is built, Set up for AI tools, Watch it build, the Live example, and four components up close) is built
 by `npm run site` from `content/site/` and `definitions/setup.ts`; nothing is published yet.
 
 Vantage, an example product whose screens an AI tool built from Copper, runs on the website's Live example page, and in
@@ -28,7 +28,8 @@ Storybook under Examples › Vantage: the whole app, and each screen and dialog 
 `angular/src/examples/vantage/`, on the product's own tax engine (`engine/` there): the
 AI's draft in one commit, as delivered, then what its review changed, a commit each. The request the AI was given is
 [beside it](angular/src/examples/vantage/request.md), its sample data is in `data/`, and the rest of the kit is described
-in [demo/README.md](demo/README.md).
+in [demo/README.md](demo/README.md). The website's Watch it build page replays the session that built the draft, from its
+record, `docs/demo/session.json`, and lists what the review changed and whose each finding was.
 
 ## Run the checks
 
@@ -53,6 +54,7 @@ npm run check:readme       # this README's component counts match definitions/co
 npm run check:plugin       # the plugin's manifest agrees with foundry.config.json
 npm run check:urls         # every address is written once, in definitions/addresses.ts
 npm run check:ai           # ai/, the files for AI tools, match the sources
+npm run check:demo-session # docs/demo/session.json, the replay's record, names nothing on the computer it ran on
 npm run mcp:build          # writes mcp/dist/server.js, the MCP server
 npm run mcp:typecheck      # the server against Copper's profile and files
 npm run mcp:test           # the server's tests, then Copper's fixture
