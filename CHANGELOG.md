@@ -505,6 +505,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   `npm run check:demo-session` checks it, in CI too.
 - Overlay/Dialog takes a third button in code: the slot `actions`, between the main button and the secondary one. A new
   story, Third button. Figma's Dialog is unchanged.
+- CI runs `check:a11y` in four parts side by side, each on its own part of the stories (`scripts/a11y-parts.mjs`), then
+  fails unless the parts together ran every story once, in every theme and density. It took about 20 minutes of one job.
 
 ### Changed
 

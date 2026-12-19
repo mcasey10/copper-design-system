@@ -6,6 +6,10 @@
 # Angular 22 needs: Node 22.22.3 or later, or 24.15 or later). The Angular steps (angular/) type-check the components
 # and their templates, compare them with their definitions, build Storybook and run the Chrome checks with the runner's own Chrome, as
 # Foundry's Tinplate workflow does.
+# The jobs run side by side. check is everything but check:a11y, which takes longer than all the rest: storybook builds
+# Storybook once, the a11y jobs each run check:a11y on their own part of its stories (scripts/a11y-parts.mjs deals them
+# out), and a11y-whole fails unless the parts together ran every story once, in every theme and density. For more parts,
+# add to the matrix.
 name: CI
 on:
   push:
@@ -24,10 +28,12 @@ jobs:
     env:
       CHROME_PATH: /usr/bin/google-chrome
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Foundry's pin)
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Foundry's pin)
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - &node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.22.2
           cache: npm
@@ -35,17 +41,21 @@ jobs:
             package-lock.json
             plugin/package-lock.json
             angular/package-lock.json
-      - name: Node and npm
+      - &node-version
+        name: Node and npm
         run: node --version && npm --version && test "$(node --version)" = v24.22.2
-      - name: Read access to Foundry
+      - &foundry-access
+        name: Read access to Foundry
         env:
           FOUNDRY_READ_TOKEN: ${{ secrets.FOUNDRY_READ_TOKEN }}
         run: |
           base="https://x-access-token:${FOUNDRY_READ_TOKEN}@github.com/"
           git config --global url."$base".insteadOf "https://github.com/"
           git config --global --add url."$base".insteadOf "ssh://git@github.com/"
-      - run: npm ci --no-audit --no-fund
-      - name: Remove the credential
+      - &install
+        run: npm ci --no-audit --no-fund
+      - &foundry-access-removed
+        name: Remove the credential
         if: always()
         run: rm -f "$HOME/.gitconfig"
       # The Foundry commit npm installed: the lockfile's resolved address and npm ls's must agree.
@@ -84,7 +94,8 @@ jobs:
       - name: Plugin, build
         working-directory: plugin
         run: npm run build
-      - name: Angular, npm ci
+      - &angular-install
+        name: Angular, npm ci
         working-directory: angular
         run: npm ci --no-audit --no-fund
       - name: Angular, typecheck (ngc, strict templates)
@@ -96,12 +107,10 @@ jobs:
       - name: Angular, check:css
         working-directory: angular
         run: npm run check:css
-      - name: Angular, build Storybook
+      - &storybook-build
+        name: Angular, build Storybook
         working-directory: angular
         run: npm run build-storybook
-      - name: Angular, check:a11y (axe on every story, in both themes and both densities)
-        working-directory: angular
-        run: npm run check:a11y
       - name: Angular, check:interactions
         working-directory: angular
         run: npm run check:interactions
@@ -133,3 +142,75 @@ jobs:
           name: copper-tokens
           path: dist/
           retention-days: 7
+
+  storybook:
+    name: Storybook, for check:a11y
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *node
+      - *node-version
+      - *foundry-access
+      - *install
+      - *foundry-access-removed
+      - *angular-install
+      - *storybook-build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storybook
+          path: angular/storybook-static/
+          if-no-files-found: error
+          retention-days: 1
+
+  # axe on every story, in both themes and both densities: each job one part of the stories.
+  a11y:
+    name: check:a11y, part ${{ matrix.part }} of ${{ strategy.job-total }}
+    needs: storybook
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - *checkout
+      - *node
+      - *node-version
+      - *foundry-access
+      - *install
+      - *foundry-access-removed
+      - &storybook-download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: storybook
+          path: angular/storybook-static/
+      - run: npm run check:a11y:part -- ${{ matrix.part }}/${{ strategy.job-total }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a11y-part-${{ matrix.part }}
+          path: dist/a11y/
+          retention-days: 7
+
+  # Lists each part's stories, and fails unless every story ran exactly once in every theme and density. It needs no packages.
+  a11y-whole:
+    name: check:a11y, every story once
+    needs: a11y
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.2
+      - *node-version
+      - *storybook-download
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: a11y-part-*
+          path: dist/a11y/
+          merge-multiple: true
+      - run: npm run check:a11y:compare

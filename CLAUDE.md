@@ -65,7 +65,8 @@ properties and text classes only; heights, side paddings and gaps come from the 
 with `npx foundry angular:stub "<Figma name>"`, then add it to `src/coded.ts` and `src/index.ts`. A story shows a
 density with the class on an element in its template, never with its own `density` global (the density loop sets
 that). Run in `angular/`, each must exit 0: `npm run typecheck`, `check:parity`, `check:css`, `build-storybook`,
-then `check:a11y` (both themes × both densities), `check:interactions` and `check:docs`.
+then `check:a11y` (both themes × both densities), `check:interactions` and `check:docs`. CI runs `check:a11y` in parallel
+parts (`scripts/a11y-parts.mjs`), dealt out from the built Storybook, so a new story needs nothing there.
 In a play function, wait (`waitFor`) for the focus to return after a pop-up closes, and for a kebab menu's first item to
 have it before acting on the menu: the menu focuses it a frame after it opens.
 
