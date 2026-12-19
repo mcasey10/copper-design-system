@@ -187,6 +187,40 @@ export const WaitAndSave: Story = {
 };
 
 /**
+ * A fund's Wait & save badge doesn't wait for its lots to be opened: it shows on the closed row as soon as the sale takes
+ * shares from a lot worth waiting for, with the amount the lot's notice gives once they are open. Automated has none.
+ */
+export const WaitAndSaveClosed: Story = {
+  name: "Wait and save, lots closed",
+  tags: ["play-fn"],
+  beforeEach: asFirstVisit,
+  play: async (play) => {
+    const { canvas, userEvent } = play;
+    const badge = () => canvas.queryByText(/^Wait & save \$/)?.textContent?.trim() ?? null;
+    const amountIn = (words: string | null) => words?.match(/\$[\d,.]+\d/)?.[0] ?? null;
+    await recommend(play, "60000");
+    await expect(badge()).toBeNull();
+    await choose(play, "Manual");
+    const amount = await canvas.findByRole("textbox", { name: "Sell amount, SGF01" });
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "15000");
+    await waitFor(() => expect(badge()).toBeNull());
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "30000");
+    const lots = canvas.getAllByRole("button", { name: /^Lot details/ })[0];
+    await expect(lots).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(badge()).not.toBeNull());
+    const closed = amountIn(badge());
+    await userEvent.click(lots);
+    const notice = await canvas.findByText(/^Your estimated tax goes down/);
+    await expect([closed, amountIn(badge())]).toEqual([amountIn(notice.textContent), amountIn(notice.textContent)]);
+    await userEvent.click(lots);
+    await waitFor(() => expect(canvas.queryByText(/^Your estimated tax goes down/)).toBeNull());
+    await expect(amountIn(badge())).toBe(closed);
+  },
+};
+
+/**
  * The whole focus ring of a fund's sell amount shows in Compact, where it reaches into the row below. A positioned row is
  * drawn over a ring that crosses into it, so nothing the ring reaches may be one.
  */

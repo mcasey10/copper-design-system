@@ -232,7 +232,7 @@ export class Accounts {
         error: !over ? null : specId
           ? 'Enter no more shares than each lot has.'
           : `You hold ${money(holding.current_balance)} of this fund. Enter that or less.`,
-        saving: open ? this.saving(account, holding, result) : null,
+        saving: active ? this.saving(account, holding, result) : null,
         tips: {
           method: first('method', active),
           impact: first('impact', active && overTarget(this.store.portfolio(), holding)),
@@ -268,7 +268,7 @@ export class Accounts {
     };
   }
 
-  /** The "Wait & save" badge's words, on the fund opened to its lots, when the sale takes shares from one worth waiting for. */
+  /** The "Wait & save" badge's words, when a fund sold by hand sells shares from a lot worth waiting for, its lots open or not. */
   private saving(account: Account, holding: FundHolding, result: FundSaleResult | undefined): string | null {
     const saving = result ? savingByWaiting(result, holding, account.account_type, this.store.rates()).total : 0;
     return saving > 0 ? `Wait & save ${money(saving)}` : null;

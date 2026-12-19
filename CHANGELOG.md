@@ -489,7 +489,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   taxable gain is its figure alone; a fund's sentence leaves out the whole sale's tax; the Sell & Rebalance tab and menu
   item lead back from "Not in this example" without losing the sale; Switch to Automated mode? has its three answers in
   one row; Wait & save shows only when the sale takes shares from a lot worth waiting for, with what waiting saves on those
-  shares (`savingByWaiting` in the engine); and the sell amount's focus ring is whole in Compact.
+  shares (`savingByWaiting` in the engine), and the fund's badge shows with its lots closed too; and the sell amount's focus ring is whole in Compact.
 - Overlay/Dialog takes a third button in code: the slot `actions`, between the main button and the secondary one. A new
   story, Third button. Figma's Dialog is unchanged.
 
