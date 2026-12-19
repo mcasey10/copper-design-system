@@ -232,7 +232,7 @@ function article(ctx: SiteContext): ArticlePage {
               "Vantage, Copper's sample product, was built this way. Copper supplied the components and the guidance. The " +
               "design, the sample data and the tax engine came from an earlier app of mine; Claude Code drafted the " +
               "request from my product documents, and I reviewed it. Claude Code did the building. My review changed the " +
-              "draft, each change a commit of its own, and one of them changed Copper too.",
+              "draft, each change a commit of its own, and some of them changed Copper too.",
           },
           buildTwoLinked(drawn.buildTwo, EXAMPLE_PAGE_URL, "The product screen: Vantage, the live example"),
           {
