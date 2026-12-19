@@ -77,7 +77,8 @@ delivered (one import path changed for the move); every later change is a commit
 saying what the review found. `request.md` is the request that tool was given, word for word: never edit it.
 Storybook › Examples › Vantage has three files of stories, which share `angular/src/stories/vantage.ts` (it mounts the app,
 through `mount.ts` beside it, the toolbar's Theme and Density setting the app's own two choices). `vantage.stories.ts` (App) is the whole app, which the
-website's Live example frames by its story id, then the review's tests, a story with a play function for each change in
+website's Live example frames by its story id (`npm run check:live-example`, on the built site, uses that app, so a change
+to Entry, Demo settings or Manual can need a change there), then the review's tests, a story with a play function for each change in
 behavior. `screens.stories.ts` and `dialogs.stories.ts` hold every screen, dialog and state, for `check:a11y`: each opens
 directly on it (`opensOn`: steps on the app's own store before it is first drawn, never a wait) and names what must be on it.
 Give a new screen, dialog or state a story there, its name written in the story itself: Storybook reads names and tags

@@ -131,6 +131,8 @@ jobs:
         run: npm run site
       - name: Website, check:site
         run: npm run check:site
+      - name: Website, check:live-example (a sale in progress and the density stay when the page switches its theme)
+        run: npm run check:live-example
       - name: Website, check:counts (every pair on How Copper is built's counts figure, and the README's components)
         run: npm run check:counts
       # Nothing tracked changed: every committed file, generated or not, is as the steps above leave it.

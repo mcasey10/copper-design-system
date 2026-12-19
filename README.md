@@ -94,12 +94,13 @@ npm run package            # writes angular/package/copper-angular-<version>.tgz
 ```
 
 The website, from the repository's root once `angular/` is installed (it takes Inter from there and builds Storybook
-into the site), with Chrome for `check:site`:
+into the site), with Chrome for `check:site` and `check:live-example`:
 
 ```bash
 npm run check:excerpts     # each excerpt How Copper is built and the Fund row's page quote still matches its file once
 npm run site               # writes site/: the pages, the token reference, Storybook, ai/ and llms.txt
 npm run check:site         # every page in both themes, as loaded and without JavaScript, at phone width, and its links
+npm run check:live-example # a sale in progress and the density stay when the Live example's page switches its theme
 npm run check:counts       # How Copper is built's figure counts the same components as this README
 ```
 
