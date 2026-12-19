@@ -74,8 +74,13 @@ An AI tool built Vantage's screens from what Copper publishes, in a kit outside 
 its name and things are the product's, never Copper's. `app/` and `styles.css` are that tool's code, committed as
 delivered (one import path changed for the move); every later change is a commit of its own, "Vantage, after review: …",
 saying what the review found. `request.md` is the request that tool was given, word for word: never edit it.
-`vantage.stories.ts` (Storybook › Examples › Vantage) mounts the app, the toolbar's Theme and Density setting the app's own
-two choices, and holds the review's tests, a story with a play function for each change in behavior. `engine/` is the product's own tax engine, brought in from an
+Storybook › Examples › Vantage has three files of stories, which share `angular/src/stories/vantage.ts` (it mounts the app,
+through `mount.ts` beside it, the toolbar's Theme and Density setting the app's own two choices). `vantage.stories.ts` (App) is the whole app, which the
+website's Live example frames by its story id, then the review's tests, a story with a play function for each change in
+behavior. `screens.stories.ts` and `dialogs.stories.ts` hold every screen, dialog and state, for `check:a11y`: each opens
+directly on it (`opensOn`: steps on the app's own store before it is first drawn, never a wait) and names what must be on it.
+Give a new screen, dialog or state a story there, its name written in the story itself: Storybook reads names and tags
+from the source. `engine/` is the product's own tax engine, brought in from an
 earlier project under fictional names: never change a calculation unless the maintainer decides it, then with a test that
 fails without the change, and keep its tests' numbers (`npm run test:engine`; `angular/test/vantage-engine/`, outside
 `src/` because the kit takes the engine folder whole). `data/vantage-2026-04.json`

@@ -46,7 +46,7 @@ const preview: Preview = {
     ...modes.parameters,
     options: {
       storySort: {
-        order: ["Introduction", "Foundations", ["Color", "Spacing and size", "Density", "Typography"], "Components", ["Controls", "Input", "Data"]],
+        order: ["Introduction", "Foundations", ["Color", "Spacing and size", "Density", "Typography"], "Components", ["Controls", "Input", "Data"], "Examples", ["Vantage", ["App", "Screens", "Dialogs"]]],
       },
     },
   },
