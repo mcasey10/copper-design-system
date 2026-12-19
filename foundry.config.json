@@ -6,7 +6,7 @@
     "id": "copper",
     "tagline": "A design system for investment account screens, in two color themes",
     "versionFrom": "package.json",
-    "sampleProduct": { "name": "Vantage", "status": "coming" }
+    "sampleProduct": { "name": "Vantage", "status": "done" }
   },
   "tokens": {
     "file": "tokens/tokens.json",
@@ -168,7 +168,8 @@
         "id": "build-with-ai",
         "label": "Build with AI",
         "items": [
-          { "id": "ai-tools", "label": "Set up", "path": "ai-tools/" }
+          { "id": "ai-tools", "label": "Set up", "path": "ai-tools/" },
+          { "id": "example", "label": "Live example", "path": "example/" }
         ]
       },
       {
@@ -193,7 +194,7 @@
     "copy": [{ "from": "ai", "to": "ai" }],
     "llmsTxt": "llms.txt",
     "check": {
-      "pages": ["", "tokens/", "install/", "ai-tools/", "how-its-built/",
+      "pages": ["", "tokens/", "install/", "ai-tools/", "example/", "how-its-built/",
                 "deep-dives/fund-row/", "deep-dives/summary-banner/", "deep-dives/scenario-card/", "deep-dives/account-group/"],
       "phoneWidth": 375
     },
@@ -213,7 +214,7 @@
     "website": "COPPER_SITE_URL",
     "repository": "REPOSITORY_URL",
     "raw": "RAW_URL",
-    "pages": ["STORYBOOK_URL", "TOKENS_URL", "INSTALL_URL", "AI_PAGE_URL", "AI_FILES_URL", "LLMS_TXT_URL", "BUILT_URL",
+    "pages": ["STORYBOOK_URL", "TOKENS_URL", "INSTALL_URL", "AI_PAGE_URL", "EXAMPLE_PAGE_URL", "AI_FILES_URL", "LLMS_TXT_URL", "BUILT_URL",
               "FUND_ROW_URL", "SUMMARY_BANNER_URL", "SCENARIO_CARD_URL", "ACCOUNT_GROUP_URL"]
   },
   "ai": {

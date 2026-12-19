@@ -20,11 +20,12 @@ in step with `definitions/components.ts`. In Figma, a component's documentation 
 Design mode's properties panel.
 [docs/themes.md](docs/themes.md) describes each theme. The files for AI tools are in `ai/`, generated from the
 same definitions by `npm run export:ai`, and `copper`, the MCP server built from them, is in `mcp/`
-([mcp/README.md](mcp/README.md)). The website (Start here, Install, the token reference, Storybook, How Copper is built, and Set up for AI tools) is built
+([mcp/README.md](mcp/README.md)). The website (Start here, Install, the token reference, Storybook, How Copper is built, Set up for AI tools, and the Live example) is built
 by `npm run site` from `content/site/` and `definitions/setup.ts`; nothing is published yet.
 
-Vantage, an example product whose screens an AI tool built from Copper, is in progress too. It is in
-`angular/src/examples/vantage/` (in Storybook, Examples › Vantage), on the product's own tax engine (`engine/` there): the
+Vantage, an example product whose screens an AI tool built from Copper, runs on the website's Live example page, and in
+Storybook under Examples › Vantage: the whole app, and each screen and dialog in a story of its own. It is in
+`angular/src/examples/vantage/`, on the product's own tax engine (`engine/` there): the
 AI's draft in one commit, as delivered, then what its review changed, a commit each. The request the AI was given is
 [beside it](angular/src/examples/vantage/request.md), its sample data is in `data/`, and the rest of the kit is described
 in [demo/README.md](demo/README.md).

@@ -5,15 +5,16 @@
 import type { PageList } from "@mcasey10/foundry/site/types";
 import aiTools from "./ai-tools";
 import { deepDivePages } from "./deep-dives";
+import example from "./example";
 import home from "./home";
 import howItsBuilt from "./how-its-built";
 import install from "./install";
 
 const list: PageList = {
-  pages: [home, install, aiTools, howItsBuilt, ...deepDivePages],
+  pages: [home, install, aiTools, example, howItsBuilt, ...deepDivePages],
   done:
     "Wrote site/index.html (Start here), site/install/ (Install copper-angular), site/ai-tools/ (Copper and AI tools), " +
-    "site/how-its-built/ (How Copper is built) and site/deep-dives/ (four components up close).",
+    "site/example/ (the live example), site/how-its-built/ (How Copper is built) and site/deep-dives/ (four components up close).",
   footer: {
     repository: "Source on GitHub",
     notes: [

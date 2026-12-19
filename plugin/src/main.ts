@@ -113,7 +113,7 @@ const LIBRARY_PAGES: LibraryPage[] = [
 ];
 
 runPlugin({
-  // The JSON import widens sampleProduct.status's "coming" to a string; check:config checks the file itself.
+  // The JSON import widens sampleProduct.status's "done" to a string; check:config checks the file itself.
   designSystem: designSystem as PluginSetup["designSystem"],
   tokenModel: tokenModel as unknown as PluginSetup["tokenModel"],
   // The JSON import widens componentPages.layout's "annotated" to a string; check:config checks the file itself.

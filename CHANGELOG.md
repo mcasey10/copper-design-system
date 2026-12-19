@@ -490,6 +490,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
   item lead back from "Not in this example" without losing the sale; Switch to Automated mode? has its three answers in
   one row; Wait & save shows only when the sale takes shares from a lot worth waiting for, with what waiting saves on those
   shares (`savingByWaiting` in the engine), and the fund's badge shows with its lots closed too; and the sell amount's focus ring is whole in Compact.
+- A story for each of Vantage's screens, dialogs and states (Storybook › Examples › Vantage: App, Screens, Dialogs), 50 of
+  them, each opening directly on it, so `check:a11y` reads every one in both themes and both densities. They found one
+  fault, fixed: Scenario Analysis's cards had no heading between theirs and the page's. The stories keep what the app keeps
+  in a storage of their own, never in the browser.
+- The website's Live example (`example/`, under Build with AI): Vantage, the whole app from Storybook, under a bar that says
+  its accounts, funds and figures are fictional and no order is placed. The page's theme switch changes the app in place: the
+  sale in progress, and a density chosen in Demo settings, stay. Start here links to it, and so does the product
+  screen's box in How Copper is built's Build 2, which is done now.
 - Overlay/Dialog takes a third button in code: the slot `actions`, between the main button and the secondary one. A new
   story, Third button. Figma's Dialog is unchanged.
 

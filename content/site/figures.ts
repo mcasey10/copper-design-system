@@ -200,9 +200,28 @@ export const sideBySideFigure = () => ({
   caption:
     "One build makes Copper. In the other, a product team builds a screen with it, and what the review finds goes back into Copper. In a " +
     "team, the people building with Copper refine the AI's draft and report gaps; the design system's owners decide " +
-    "what goes into the next version. Vantage, Copper's sample product, is still to come.",
+    "what goes into the next version. Vantage, Copper's sample product, was built this way.",
   alt: SIDE_BY_SIDE_ALT,
 });
+
+/**
+ * Build 2 in detail, Foundry's drawing, with its last box a link to the sample product (`target`). Foundry's drawing
+ * gives its boxes no ids, so this gives them to that one: its title, and the outline drawn just before it. Stops if the
+ * drawing has changed so that either isn't there exactly once.
+ */
+export function buildTwoLinked(figure: ArticleBlock, target: string, label: string): FigureBlock {
+  if (figure.kind !== "figure" || !figure.svg) throw new Error("buildTwoLinked: Build 2 isn't a drawing");
+  const title = ">The product screen, accepted by its product owner</text>";
+  const parts = figure.svg.split(title);
+  if (parts.length !== 2) throw new Error("buildTwoLinked: the product screen's title isn't in Build 2's drawing exactly once");
+  const words = parts[0].lastIndexOf("<text ");
+  const box = parts[0].lastIndexOf("<rect ", words);
+  if (!/^<rect class="kind\d-outline" [^>]*\/>$/.test(parts[0].slice(box, words))) throw new Error("buildTwoLinked: the product screen's outline isn't just before its title");
+  const svg =
+    `${parts[0].slice(0, box)}<rect id="product-screen" ${parts[0].slice(box + "<rect ".length, words)}` +
+    `<text id="product-screen-title" ${parts[0].slice(words + "<text ".length)}${title}${parts[1]}`;
+  return { ...figure, svg, links: [{ box: "product-screen", heading: "product-screen-title", target, label }] };
+}
 
 // 1c. The Set up page's figure: how Copper's AI layer is built and used, in the order of Sterling's ("How the AI layer
 // is built and used"), drawn top to bottom, 760 wide like Copper's other figures (Sterling's is 1325). Copper's sources; npm run export:ai

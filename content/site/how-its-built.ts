@@ -3,7 +3,8 @@
 // screen with it (figures.ts; on this page only);
 // 2, Build 1 in detail, followed by the counts that pair across the two sides, drawn when the site builds with Copper's
 // counts (counts.ts); and 3, Build 2 in detail. Build 1 and Build 2 are Foundry's (site/build-diagrams.ts), drawn from
-// foundry.config.json (site.buildDiagrams), with every name they show checked against the repository. Then the Fund
+// foundry.config.json (site.buildDiagrams), with every name they show checked against the repository; Build 2's last
+// box, the product screen, is a link to the live example. Then the Fund
 // row's eight files as a numbered drawing whose boxes open their excerpts (figures.ts), and the Fund row in each of
 // them, as excerpts read from the real files (excerpts.ts), which check:excerpts checks. Then links to the four
 // components up close (deep-dives.ts). The method itself is Foundry's, on Foundry's site. The drawings mark their kinds
@@ -11,7 +12,7 @@
 // (@mcasey10/foundry/site/types.ts), listed in pages.ts.
 
 import { COMPONENTS } from "../../definitions/components";
-import { AI_PAGE_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, REPOSITORY_URL, STERLING_SITE_URL, STORYBOOK_URL } from "../../definitions/addresses";
+import { AI_PAGE_URL, EXAMPLE_PAGE_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, REPOSITORY_URL, STERLING_SITE_URL, STORYBOOK_URL } from "../../definitions/addresses";
 import { storybookDocsId } from "../../definitions/docs";
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import { esc, renderPage } from "@mcasey10/foundry/site/shell.mjs";
@@ -22,7 +23,7 @@ import { EXCERPT_CSS } from "@mcasey10/foundry/site/render/excerpt";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 import { COUNT_COLUMNS, copperCounts, countPairs, type CopperCounts } from "./counts";
 import { DEEP_DIVE_LINKS } from "./deep-dives";
-import { CI_RUNS, FIGURE_SIZE_CSS, FUND_ROW_FILES, figureKey, figureOutline, fundRowFilesFigure, sideBySideFigure } from "./figures";
+import { CI_RUNS, FIGURE_SIZE_CSS, FUND_ROW_FILES, buildTwoLinked, figureKey, figureOutline, fundRowFilesFigure, sideBySideFigure } from "./figures";
 import {
   FUND_ROW, aiExcerpt, angularExcerpt, contractExcerpt, cssExcerpt, definitionExcerpt, docsExcerpt, excerptProblems, pluginExcerpt,
   storiesExcerpt, type FileExcerpt,
@@ -223,13 +224,21 @@ function article(ctx: SiteContext): ArticlePage {
               "Build 2 uses what Copper releases, with what the product's people bring: the request, the design and " +
               "the sample data. An AI tool, or a developer, builds the screen with them. The review sorts what it " +
               "finds: fixes are rework on the screen, and gaps go to the product's backlog or to Copper's. The " +
-              "product owner accepts the screen. Vantage, Copper's sample product, is to be built this way; it is " +
-              "still to come.",
+              "product owner accepts the screen.",
           },
-          drawn.buildTwo,
+          {
+            kind: "paragraph",
+            text:
+              "Vantage, Copper's sample product, was built this way. Copper supplied the components and the guidance. The " +
+              "design, the sample data and the tax engine came from an earlier app of mine; Claude Code drafted the " +
+              "request from my product documents, and I reviewed it. Claude Code did the building. My review changed the " +
+              "draft, each change a commit of its own, and one of them changed Copper too.",
+          },
+          buildTwoLinked(drawn.buildTwo, EXAMPLE_PAGE_URL, "The product screen: Vantage, the live example"),
           {
             kind: "links",
             links: [
+              { label: "The live example", url: EXAMPLE_PAGE_URL, note: "Vantage, the whole app, running from Copper's Storybook." },
               { label: "Copper and AI tools", url: AI_PAGE_URL, note: "Set up the copper MCP server, and see the files AI tools read." },
               { label: "Install copper-angular", url: INSTALL_URL, note: "The package in an Angular application." },
             ],

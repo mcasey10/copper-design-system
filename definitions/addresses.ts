@@ -19,6 +19,8 @@ export const TOKENS_URL = `${COPPER_SITE_URL}tokens/`;
 export const INSTALL_URL = `${COPPER_SITE_URL}install/`;
 /** Copper and AI tools: the files for AI tools and the MCP server. */
 export const AI_PAGE_URL = `${COPPER_SITE_URL}ai-tools/`;
+/** The live example: Vantage, the whole app, filling the window (Storybook's story without its wrapper). */
+export const EXAMPLE_PAGE_URL = `${COPPER_SITE_URL}example/`;
 /** The files for AI tools (the repository's ai/ folder, published with the site). */
 export const AI_FILES_URL = `${COPPER_SITE_URL}ai/`;
 /** llms.txt, at the site's root. */
