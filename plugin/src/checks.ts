@@ -145,7 +145,8 @@
 //      filling and wrapping) and the Close frame (shown by Show close: a size/24 round button, no fill, the close glyph in
 //      text/primary); Content a slot with the set's one Content property, its placeholder "Text" filling the slot's width
 //      and wrapping, no wider than the slot; the footer horizontal and left-aligned: Primary,
-//      an exposed primary sm Button labeled Apply, then Secondary, an exposed secondary sm Button labeled Cancel, shown by
+//      an exposed primary sm Button labeled Apply, then Third, an exposed secondary sm Button labeled Discard, shown by
+//      Show third button, then Secondary, an exposed secondary sm Button labeled Cancel, shown by
 //      Show secondary button; the warning bar a status/warning-accent line on the left edge, absolute, as tall as the
 //      dialog and stretching with it. Its text styles (row 2: the title Title, the placeholder Body) and sizes (row 4:
 //      the width; space/24 inside, space/16 between its parts; the header's gap space/8; the sign's frame space/6 above
@@ -2310,6 +2311,7 @@ const DIALOG_PX: Record<string, number> = { sm: 520, md: 560, lg: 800 };
 /** The Buttons' words, kinds and booleans. Written here. */
 const DIALOG_BUTTONS: [string, string, string, string | null][] = [
   ["Primary", "primary", "Apply", null],
+  ["Third", "secondary", "Discard", "Show third button"],
   ["Secondary", "secondary", "Cancel", "Show secondary button"],
 ];
 
@@ -2387,7 +2389,7 @@ async function dialogProblems(set: ComponentNode | ComponentSetNode): Promise<st
 
     const footer = layerAt(variant, ["Footer"]) as FrameNode | null;
     if (!footer || footer.layoutMode !== "HORIZONTAL" || footer.primaryAxisAlignItems !== "MIN") problems.push(`${at}: the footer isn't a horizontal frame, its buttons on the left`);
-    if ((footer?.children.map((n) => n.name).join(",") ?? "") !== "Primary,Secondary") problems.push(`${at}: the footer doesn't hold Primary, then Secondary (the main action first)`);
+    if ((footer?.children.map((n) => n.name).join(",") ?? "") !== "Primary,Third,Secondary") problems.push(`${at}: the footer doesn't hold Primary, Third, then Secondary (the main action first)`);
     for (const [name, kind, label, shownBy] of DIALOG_BUTTONS) {
       const nested = await nestedAt(variant, ["Footer", name], "Controls/Button", at, problems);
       if (!nested) continue;

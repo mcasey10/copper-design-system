@@ -358,11 +358,18 @@ const DEFINITIONS = {
   // title and a stripe down the left edge, for a dialog before something that can't easily be undone; the main button
   // stays the ordinary primary, its words naming the action. Title (wraps, never shortened), a close button (Show close),
   // the content (a slot), then the main action and, after it, the secondary one (Show secondary button), both sm Buttons,
-  // on the left. No lines, no edge, no shadow: in code the scrim behind it sets it apart; Figma draws the panel only. Its
-  // Buttons follow the Density mode; its spacing doesn't.
+  // on the left. A third answer, when the question has one, goes between them (Show third button, off by default: in
+  // code the slot actions). No lines, no edge, no shadow: in code the scrim behind it sets it apart; Figma draws the
+  // panel only. Its Buttons follow the Density mode; its spacing doesn't.
   "Overlay/Dialog": {
     variants: { Size: ["sm", "md", "lg"], Tone: ["default", "warning"] },
-    properties: [text("Title", "Dialog title"), bool("Show close", true), bool("Show secondary button", true), slot("Content")],
+    properties: [
+      text("Title", "Dialog title"),
+      bool("Show close", true),
+      bool("Show secondary button", true),
+      bool("Show third button", false),
+      slot("Content"),
+    ],
   },
   // A single component. A screen's title row: the title (the page's one heading, Display) at the left and, on the screens
   // that choose a mode, the mode toggle at the right (a Segmented control, md) with its Coach mark's beacon after it. Show

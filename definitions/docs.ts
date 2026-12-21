@@ -1037,8 +1037,9 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     details:
       "Size (sm 520 / md 560 / lg 800) × Tone (default / warning). Title is a component property; it wraps, never " +
       "shortened. Show close shows the close button (an ×, the 24px round area under the pointer and on focus); Show " +
-      "secondary button shows the second Button. Content is a slot: each use places its own. The main action comes " +
-      "first, then the secondary one, both sm Buttons on the left; their words are set on the dialog. Warning adds the " +
+      "secondary button shows the second Button; Show third button (off by default) shows a third, between them, for a " +
+      "question with three answers. Content is a slot: each use places its own. The main action comes first, then " +
+      "the secondary one, all sm Buttons on the left; their words are set on the dialog. Warning adds the " +
       "warning sign before the title and a stripe down the left edge; its main button stays primary and names the " +
       "action. Space/24 inside, space/16 under the title and space/24 above the buttons; no lines, no edge, no shadow. " +
       "Its Buttons follow the Density mode. Figma draws the panel only; in code it opens modally over the scrim, " +
@@ -1058,9 +1059,13 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
         Title: "It wraps, never shortened.",
         "Show close": "Shows the close button (an ×, the 24px round area under the pointer and on focus).",
         "Show secondary button": "Shows the second Button.",
+        "Show third button": "Off by default: shows a third Button (secondary) between the main one and the second, for a question with three answers.",
         Content: "Each use places its own.",
       },
-      parts: ["The main action comes first, then the secondary one, both sm Buttons on the left; their words are set on the dialog.", "Figma draws the panel only."],
+      parts: [
+        "The main action comes first, then a third if shown, then the secondary one, all sm Buttons on the left; their words are set on the dialog.",
+        "Figma draws the panel only.",
+      ],
       layout: ["Space/24 inside, space/16 under the title and space/24 above the buttons; no lines, no edge, no shadow.", "Its Buttons follow the Density mode."],
     },
     code: ["It opens modally over the scrim, Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main button; Cancel in the warning tone) and goes back to where it was."],

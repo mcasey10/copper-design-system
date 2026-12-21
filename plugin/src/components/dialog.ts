@@ -1,5 +1,6 @@
 // Overlay/Dialog: Size (sm / md / lg) × Tone (default / warning), 6 variants, from definitions/components.ts. Properties:
-// Title (text), Show close and Show secondary button (boolean, both on), Content (a slot).
+// Title (text), Show close and Show secondary button (boolean, both on), Show third button (boolean, off), Content (a
+// slot).
 // A panel that asks for the user's attention or a decision: its width bound to size/520, size/560 or size/800 by Size, as
 // tall as its content, surface/raised, radius/md, clipping its content to its corners, no stroke and no effect (in code
 // the scrim behind it sets it apart; Figma draws the panel only). space/24 inside on every side and space/16 between its
@@ -16,9 +17,11 @@
 //     which every variant's slot references; ensureContent
 //     makes the slots once the set exists, as the Lot details table's, and a rebuild restyles them in build().
 //   • "Footer": horizontal, centering its items, space/8 apart and space/8 above (none at the sides or below), on the
-//     left: "Primary", a Controls/Button (primary, sm), then "Secondary" (secondary, sm), shown by Show secondary button.
-//     Both exposed, so their Labels ("Apply", "Cancel") are set on the dialog; their heights and side paddings follow the
-//     Density mode through the Button.
+//     left: "Primary", a Controls/Button (primary, sm), then "Third" (secondary, sm), shown by Show third button (off by
+//     default: in code the slot actions, which the application fills or doesn't), then "Secondary" (secondary, sm), shown
+//     by Show secondary button. All three exposed, so their Labels ("Apply", "Discard", "Cancel") are set on the dialog;
+//     their heights and side paddings follow the Density mode through the Button. Third comes in between Primary and
+//     Secondary, which keep their layers (found by name), so instances keep their overrides on them.
 //   • "Accent" (warning only): a bar down the left edge, an absolutely positioned layer (it never moves the content) whose
 //     left stroke is stroke/accent (4) wide in status/warning-accent, as Notice's warning bar; the dialog's corners cut it.
 //     Decorative: the sign and the words say it's a warning.
@@ -42,13 +45,14 @@ const SLOT = "Content";
 export const DIALOG_WIDTHS: Record<string, string> = { sm: "size/520", md: "size/560", lg: "size/800" };
 
 /** The Buttons' default words, set on the exposed instances. The same defaults as angular/src/dialog/dialog.ts. */
-export const DIALOG_LABELS = { primary: "Apply", secondary: "Cancel" } as const;
+export const DIALOG_LABELS = { primary: "Apply", third: "Discard", secondary: "Cancel" } as const;
 
 /** Where each text property and boolean is referenced, as layer paths (layers.ts). */
 export const DIALOG_PATHS = {
   Title: ["Header", "Title"],
   "Show close": ["Header", "Close"],
   "Show secondary button": ["Footer", "Secondary"],
+  "Show third button": ["Footer", "Third"],
 } as const;
 
 /** The sets the dialog nests. */
@@ -195,16 +199,20 @@ export function dialogSpec(kit: Kit, deps: DialogDeps): ComponentSetSpec {
       parts.push(close);
       prune(header, parts);
 
-      // The footer: the main action, then the secondary one, on the left, space/8 below the content's space/16.
+      // The footer: the main action, then the third (shown by Show third button), then the secondary one, on the left,
+      // space/8 below the content's space/16.
       const footer = ensureFrame(comp, "Footer", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/8"), padding: zero, radius: none, fillWidth: true }, 2);
       setNum(footer, "paddingTop", space(kit, "space/8"));
       const primary = await ensureInstance(footer, "Primary", variantOf(deps.button, { Kind: "primary", Size: "sm", State: "default" }), 0);
       setProps(primary, { Label: DIALOG_LABELS.primary });
       if (!primary.isExposedInstance) primary.isExposedInstance = true;
-      const secondary = await ensureInstance(footer, "Secondary", variantOf(deps.button, { Kind: "secondary", Size: "sm", State: "default" }), 1);
+      const third = await ensureInstance(footer, "Third", variantOf(deps.button, { Kind: "secondary", Size: "sm", State: "default" }), 1);
+      setProps(third, { Label: DIALOG_LABELS.third });
+      if (!third.isExposedInstance) third.isExposedInstance = true;
+      const secondary = await ensureInstance(footer, "Secondary", variantOf(deps.button, { Kind: "secondary", Size: "sm", State: "default" }), 2);
       setProps(secondary, { Label: DIALOG_LABELS.secondary });
       if (!secondary.isExposedInstance) secondary.isExposedInstance = true;
-      prune(footer, [primary, secondary]);
+      prune(footer, [primary, third, secondary]);
 
       // The slot is made by ensureContent; a rebuild restyles it here.
       const slot = slotOf(comp);
@@ -214,8 +222,8 @@ export function dialogSpec(kit: Kit, deps: DialogDeps): ComponentSetSpec {
     },
 
     wire(set: ComponentSetNode, variants: ComponentNode[]) {
-      // Title, Show close and Show secondary button, in the definition's order: Content is the slot, which ensureContent
-      // makes (a slot's property comes with it).
+      // Title, Show close, Show secondary button and Show third button, in the definition's order: Content is the slot,
+      // which ensureContent makes (a slot's property comes with it).
       const keys = new Map<string, string>();
       for (const { name, type } of componentDef(NAME).properties) if (type !== "SLOT") keys.set(name, defineProp(set, name));
       for (const comp of variants) {

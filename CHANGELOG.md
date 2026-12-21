@@ -503,8 +503,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   as delivered, and what the review changed, a commit each, with whose each finding was. Start here and How Copper is built
   link to it. `npm run demo:extract` writes the record from the session's transcript, which isn't in the repository, and
   `npm run check:demo-session` checks it, in CI too.
-- Overlay/Dialog takes a third button in code: the slot `actions`, between the main button and the secondary one. A new
-  story, Third button. Figma's Dialog is unchanged.
+- Overlay/Dialog takes a third button: in code the slot `actions`, between the main button and the secondary one, with a
+  new story, Third button; in Figma an exposed secondary Button, Third (labeled Discard), in the same place, shown by a new
+  boolean, Show third button, off by default, so every dialog drawn before keeps its two buttons. The Components page
+  shows an sm dialog with its third button beside the two it showed.
 - Data/Scenario card takes its name's heading level in code: `headingLevel`, 2 to 4, as the Summary card and the Order entry
   do, its section titles always one level under it. The default is 3, as before. Three new stories, one for each level.
   Nothing changes in Figma. Vantage's Scenario Analysis sets its cards' names to level 2, right under the page's title, so

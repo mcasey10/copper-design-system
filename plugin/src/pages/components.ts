@@ -55,7 +55,8 @@
 // sample order. The Dialog, which nests Buttons, is built once the Controls section's Button exists, after the Popover
 // in the Overlay section; its Content slots are made once its set exists, before its previews, which show an sm dialog
 // in each tone side by side: the default one as the set draws it, and a warning one whose words name its action (the
-// slot's text fills the slot's width and wraps, so a longer sentence stays inside the panel). The
+// slot's text fills the slot's width and wraps, so a longer sentence stays inside the panel), then a default one with its
+// third button shown. The
 // Processing timeline and then the Summary card follow the Scenario card at the end of the Data section; the timeline's
 // previews stack each Progress, and the card's stack the order's summary (with its account), the tax summary (success,
 // with its message) and what happens next, a wider card whose slot holds a timeline. The card's Content slots are made
@@ -339,10 +340,12 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Expanded: "false", State: "focus" },
   ],
   "Overlay/Popover": [{}, { [PREVIEW]: "with accent" }],
-  // Side by side: the sm dialog in each tone. The set shows every size.
+  // Side by side: the sm dialog in each tone, then with its third button (Show third button: a boolean, so browsing
+  // variants doesn't show it). The set shows every size.
   "Overlay/Dialog": [
     { Size: "sm", Tone: "default" },
     { Size: "sm", Tone: "warning" },
+    { Size: "sm", Tone: "default", [PREVIEW]: "three buttons" },
   ],
   // Stacked: the title with the mode toggle and its beacon, then without (the order screens and the history).
   "Navigation/Page title": [{}, { [PREVIEW]: "without mode toggle" }],
@@ -694,7 +697,8 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Data/Lot detail totals": (p) => TOTALS_PREVIEW[p.Direction],
   "Feedback/Notice": noticeValues,
   "Overlay/Popover": (p) => (p[PREVIEW] === "with accent" ? { "Show accent": true } : undefined),
-  "Overlay/Dialog": (p) => (p.Tone === "warning" ? { Title: WARNING_DIALOG.title } : undefined),
+  "Overlay/Dialog": (p): Record<string, string | boolean> | undefined =>
+    p.Tone === "warning" ? { Title: WARNING_DIALOG.title } : p[PREVIEW] === "three buttons" ? { "Show third button": true } : undefined,
   "Data/Summary card": cardValues,
   "Data/Order entry": entryValues,
   "Data/Account group": accountValues,
