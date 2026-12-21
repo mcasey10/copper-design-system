@@ -6,6 +6,7 @@
     "id": "copper",
     "tagline": "A design system for investment account screens, in two color themes",
     "versionFrom": "package.json",
+    "versionedParts": ["angular", "plugin", "mcp"],
     "sampleProduct": { "name": "Vantage", "status": "done" }
   },
   "tokens": {
@@ -236,7 +237,9 @@
     "codeBlock": "angular"
   },
   "release": {
-    "placeholder": "Unreleased",
+    "changelog": "CHANGELOG.md",
+    "placeholder": "RELEASE-DATE",
+    "placeholderFiles": ["CHANGELOG.md", "ai/", "site/llms.txt", "mcp/dist/server.js"],
     "assets": { "package": "copper-angular-{version}.tgz", "mcp": "copper-mcp.js" },
     "demoKit": { "prepare": [{ "folder": ".", "script": "package" }, { "folder": ".", "script": "mcp:build" }, { "folder": ".", "script": "check:vantage-data" }],
                  "template": "demo/template", "package": "angular/package", "data": "data/vantage-2026-04.json",

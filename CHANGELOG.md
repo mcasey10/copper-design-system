@@ -3,7 +3,7 @@
 Every release of Copper. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - Unreleased
+## [0.1.0] - RELEASE-DATE
 
 ### Added
 
@@ -516,6 +516,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   fails unless the parts together ran every story once, in every theme and density. It took about 20 minutes of one job.
 - `npm run typecheck` (`foundry typecheck`): the content modules against Foundry's formats, in CI too. The Up close pages
   read the themes' names from the config through its own types, without a cast the check rejected.
+- The release config: this heading holds the release-date placeholder until the date is set, and so do `ai/`, llms.txt
+  and the MCP server, which copy it; `npm run check:release-date` fails while any of them does, and CI runs it on a
+  release tag, or on a run started by hand with its `release_date` option, to check the release commit before its tag.
+  `check:tokens` also checks that `angular/`, `plugin/` and `mcp/` have the version `package.json` has.
 
 ### Changed
 

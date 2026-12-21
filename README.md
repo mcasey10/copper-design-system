@@ -107,6 +107,11 @@ npm run check:counts       # How Copper is built's figure counts the same compon
 
 `npm run site:serve` serves the built site on your computer, to look at it.
 
+Until a version's release date is set, its heading in `CHANGELOG.md` holds `RELEASE-DATE`, and so do `ai/`,
+`site/llms.txt` and `mcp/dist/server.js`, which copy it. `npm run check:release-date` fails while any of them does:
+before a release, the date goes in last and it must pass. CI runs it on a release tag, and on a run started by hand
+with its `release_date` option, which checks the release commit before its tag is pushed.
+
 CI also checks that the installed Foundry is the tagged commit, and that the checks leave the committed files
 unchanged. `check:terms` and `check:paths` run on the maintainer's computer only: they read lists kept outside
 the repository.

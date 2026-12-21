@@ -1,4 +1,4 @@
-# Copper's checks on every push to main and ci, every pull request, and on demand.
+# Copper's checks on every push to main and ci, every pull request, every release tag (v*), and on demand.
 # Foundry is private: npm reads it with FOUNDRY_READ_TOKEN (read-only Contents on mcasey10/foundry) through a git
 # URL rewrite, removed again right after the install. check:terms and check:paths run only on the maintainer's
 # computer: their lists never leave it.
@@ -14,8 +14,14 @@ name: CI
 on:
   push:
     branches: [main, ci]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_date:
+        description: "Also run check:release-date: on the release commit, before its tag is pushed"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -72,6 +78,8 @@ jobs:
       - run: npm run tokens:css
       - run: npm run tokens:dtcg
       - run: npm run contrast
+      # Every published token has a description, and the versions agree: package.json's, tokens.json's, and those of
+      # the parts released with it (angular/, plugin/, mcp/).
       - run: npm run check:tokens
       - run: npm run check:sample-data
       # Vantage, the example product: its sample data matches definitions/sample.ts, and its tax engine passes its tests.
@@ -137,6 +145,13 @@ jobs:
         run: npm run check:live-example
       - name: Website, check:counts (every pair on How Copper is built's counts figure, and the README's components)
         run: npm run check:counts
+      # The release date is set. Until it is, the changelog's heading for the version and what is copied from it (ai/,
+      # llms.txt, the MCP server) hold RELEASE-DATE, and check:release-date fails, as it should: so it runs on a
+      # release tag, and on a run started by hand with its release_date option, to check the release commit before its
+      # tag is pushed.
+      - name: Release date set (on a release tag, or when asked for)
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_date
+        run: npm run check:release-date
       # Nothing tracked changed: every committed file, generated or not, is as the steps above leave it.
       - name: Committed files unchanged
         run: git diff --exit-code

@@ -19,12 +19,12 @@ import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 
-/** The version's line, from the changelog: released with its date, or not yet (its heading says "Unreleased"). */
+/** The version's line, from the changelog: released with its date, or not yet (its heading holds the release placeholder). */
 function status(ctx: SiteContext): string {
   const changelog = readFileSync(resolve(ctx.root, "CHANGELOG.md"), "utf8");
   const heading = new RegExp(`^## \\[${ctx.version.replace(/\./g, "\\.")}\\] - (.+)$`, "m").exec(changelog);
   if (!heading) throw new Error(`home: CHANGELOG.md has no heading for ${ctx.version}`);
-  const placeholder = ctx.config.release?.placeholder ?? "Unreleased";
+  const placeholder = ctx.config.release?.placeholder ?? "RELEASE-DATE";
   return heading[1].trim() === placeholder
     ? `Version ${ctx.version} isn't released yet. Until it is, nothing is published: the package, the MCP server and the ` +
         "Figma library are built from the repository."
