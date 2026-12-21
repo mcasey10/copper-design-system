@@ -42,14 +42,7 @@ const preview: Preview = {
   decorators: [withThemeAndDensity],
   globalTypes: modes.globalTypes,
   initialGlobals: modes.initialGlobals,
-  parameters: {
-    ...modes.parameters,
-    options: {
-      storySort: {
-        order: ["Introduction", "Foundations", ["Color", "Spacing and size", "Density", "Typography"], "Components", ["Controls", "Input", "Data"], "Examples", ["Vantage", ["App", "Screens", "Dialogs"]]],
-      },
-    },
-  },
+  parameters: modes.parameters,
 };
 
 export default preview;

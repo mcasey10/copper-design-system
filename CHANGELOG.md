@@ -34,7 +34,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   (`docs.ts`).
 - `angular/`: Button (`cu-button`) and Text field (`cu-text-field`) in Angular 22, standalone components with
   signal inputs, their heights, side paddings and gaps from the Density collection; the coded table and the public
-  API file; Storybook 10.6 for Angular with the Theme and Density toolbar, and each component's stories: Default,
+  API file; Storybook 11 for Angular with the Theme and Density toolbar, and each component's stories: Default,
   the kinds or states, "All variants" with hover, pressed and focus forced, and play functions for pressing,
   typing, the label and helper, the error, disabled and the Compact density. The token CSS comes from
   `foundry tokens:css`. `foundry.config.json` gains the Angular target, with the density loop for `check:a11y` and

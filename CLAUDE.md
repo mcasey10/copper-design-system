@@ -55,7 +55,7 @@ build's notification must end "library checks: pass".
 ## Angular (`angular/`)
 Copper's components in Angular 22: standalone components with signal inputs (`input()`, `model()`,
 `output()`), OnPush, emulated encapsulation, one folder per component (`button/button.ts`, `.html`, `.css`,
-`.stories.ts`), and Storybook 10.6 for Angular. A component whose contract names a `host` is that native element
+`.stories.ts`), and Storybook 11 for Angular. A component whose contract names a `host` is that native element
 (`tbody[cu-fund-row]`, `tr[cu-details-row]`, `table[cu-lot-details-table]`), and its stories render it inside a table. Node 24.22.2 in `angular/`. Each component follows its
 definition and contract under Foundry's Angular mapping: variant inputs typed `VariantValue<"Name", "Axis">`, no
 `state` input (hover, pressed and focus are CSS; disabled is `disabled` with `booleanAttribute`), events as
