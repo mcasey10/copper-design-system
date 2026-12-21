@@ -528,6 +528,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The website's menu ends its Copper group with GitHub, the repository.
 - Start here's labels follow Sterling's: the Figma library is "Duplicate", from Figma Community, where it goes when Copper
   is released, and the MCP server "Download and register once".
+- Start here's link-preview picture (`docs/images/preview.png`, 1200 × 630, copied into the site beside the page), composed
+  like the Figma library's cover: its words, and a Scenario card from the site's own Storybook with the cover's three
+  callouts. Start here names it in its Open Graph tags, with a text alternative. It holds no version, since link previews
+  are cached.
 - The website's publishing, `.github/workflows/pages.yml`: the site built in CI, `check:paths` on it and its Storybook,
   and the release date checked; it is published to GitHub Pages only from a release tag. On pull requests and pushes to
   main the site is built and scanned, and nothing is published.

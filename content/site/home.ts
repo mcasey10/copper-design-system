@@ -7,8 +7,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  AI_PAGE_URL, BUILT_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL, FIGMA_LIBRARY_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, LLMS_TXT_URL, REPOSITORY_URL,
-  STORYBOOK_URL, TOKENS_URL,
+  AI_PAGE_URL, BUILT_URL, COPPER_SITE_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL, FIGMA_LIBRARY_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, LLMS_TXT_URL,
+  REPOSITORY_URL, STORYBOOK_URL, TOKENS_URL,
 } from "../../definitions/addresses";
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import type { Audience, Place } from "@mcasey10/foundry/format/audiences";
@@ -186,6 +186,27 @@ const PANEL_CSS = `
 .how--setup { color: role(text); }
 `;
 
+/** The link-preview picture's file in the repository, and where the site copies it: beside Start here. */
+const PREVIEW_FILE = "docs/images/preview.png";
+const PREVIEW_PATH = "preview.png";
+
+/**
+ * Start here's link-preview picture, as link previews need it (absolute addresses), and what it shows: 1200 × 630,
+ * composed like the Figma library's cover (its words, its callouts), drawn from the built site in Patina, with the site's
+ * own Scenario card. It holds no version: link previews are cached, and the picture isn't made again at each release.
+ */
+const HOME_PREVIEW = {
+  url: COPPER_SITE_URL,
+  image: `${COPPER_SITE_URL}${PREVIEW_PATH}`,
+  imageWidth: 1200,
+  imageHeight: 630,
+  imageAlt:
+    "Copper, a design system for investment account screens, in two color themes: tokens, themes, components. Beside it " +
+    "a Scenario card, the system recommendation for a sale from a taxable account, with three numbered callouts: 1, Fund " +
+    "detail rows, symbol over name, figures aligned right; 2, Tax summary, signed line items, with the total in bold; 3, " +
+    "Asset mix bar graphs, current, target and after-sale mixes. The accounts, funds and figures are fictional.",
+};
+
 function homePage(ctx: SiteContext): string {
   const base = "";
   const page = article(ctx);
@@ -198,8 +219,9 @@ function homePage(ctx: SiteContext): string {
     css: cssRules(articleCss(page), AUDIENCE_CSS.hidden, AUDIENCE_CSS.table, PANEL_CSS, AUDIENCE_CSS.narrow),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
+    og: HOME_PREVIEW,
   });
 }
 
-const page: PageModule = { id: "home", out: "index.html", build: homePage };
+const page: PageModule = { id: "home", out: "index.html", build: homePage, copies: () => [[PREVIEW_FILE, PREVIEW_PATH]] };
 export default page;
