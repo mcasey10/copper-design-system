@@ -164,7 +164,8 @@
           { "id": "install", "label": "Install", "path": "install/" },
           { "id": "tokens", "label": "Tokens", "path": "tokens/" },
           { "id": "storybook", "label": "Storybook", "path": "storybook/" },
-          { "id": "built", "label": "How Copper is built", "path": "how-its-built/" }
+          { "id": "built", "label": "How Copper is built", "path": "how-its-built/" },
+          { "id": "github", "label": "GitHub", "external": "repository" }
         ]
       },
       {

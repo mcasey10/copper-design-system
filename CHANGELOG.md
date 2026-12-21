@@ -525,6 +525,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Documentation links point to each component's Docs page in the published Storybook (`docsTarget: "storybook"` in
   foundry.config.json, `DOCS_TARGET` in `definitions/docs.ts`), where they pointed to its entry in the Figma file. The
   Figma library takes them at its next build.
+- The website's menu ends its Copper group with GitHub, the repository.
 
 ### Changed
 
