@@ -522,6 +522,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   `check:tokens` also checks that `angular/`, `plugin/` and `mcp/` have the version `package.json` has.
 - CI uses its token for Foundry only while the secret is set: once Foundry is public and the secret is deleted, the step
   leaves git as it is. The README says how npm reaches a public Foundry.
+- Documentation links point to each component's Docs page in the published Storybook (`docsTarget: "storybook"` in
+  foundry.config.json, `DOCS_TARGET` in `definitions/docs.ts`), where they pointed to its entry in the Figma file. The
+  Figma library takes them at its next build.
 
 ### Changed
 

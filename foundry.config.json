@@ -124,7 +124,8 @@
         "a11y": { "disabledRules": ["region", "landmark-one-main", "page-has-heading-one"], "report": "angular/a11y-report.json" },
         "interactionsTag": "play-fn",
         "docs": "definitions/docs.ts",
-        "docsTarget": "figma",
+        "docsTarget": "storybook",
+        "docsUrl": "STORYBOOK_URL",
         "docsTitle": "Components/"
       },
       "css": { "scan": "angular/src", "tokens": "angular/src/tokens.css", "skip": ["angular/src/fonts.css"] },
