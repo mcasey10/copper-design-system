@@ -520,6 +520,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   and the MCP server, which copy it; `npm run check:release-date` fails while any of them does, and CI runs it on a
   release tag, or on a run started by hand with its `release_date` option, to check the release commit before its tag.
   `check:tokens` also checks that `angular/`, `plugin/` and `mcp/` have the version `package.json` has.
+- CI uses its token for Foundry only while the secret is set: once Foundry is public and the secret is deleted, the step
+  leaves git as it is. The README says how npm reaches a public Foundry.
 
 ### Changed
 
