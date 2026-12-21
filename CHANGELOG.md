@@ -528,6 +528,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   more; the Fund row's and the Summary banner's notes are a section under the story; and the Fund row's eight files open
   their excerpts on the page itself, in a pop-up or all together under one line. The Live example's theme switch is
   Foundry's script now, which changes the app in place as Copper's did.
+- On Foundry's 0.1.0 code, its `main` at 01c413a (before its tag): How Copper is built's Build 1 says that at release the
+  other builds go out from the tag, where it said from what's on main. Nothing else Copper builds changes.
 - Data/Fund row's sell amount, focused: the focus ring sits inside the field's edge, in both densities. Outside it, the ring
   covered the bottom of the Sell amount label, and in Compact it reached into the row below. A new story, Sell amount,
   focused, checks both. An Amount input anywhere else is as it was, and nothing changes in Figma.

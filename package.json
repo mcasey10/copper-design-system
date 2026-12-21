@@ -49,6 +49,6 @@
     "check:demo-session": "foundry check:demo-session"
   },
   "devDependencies": {
-    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.14"
+    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#01c413ae9ca207cfc2936c41495d33f3d56e604c"
   }
 }
