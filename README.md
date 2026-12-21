@@ -112,8 +112,8 @@ Until a version's release date is set, its heading in `CHANGELOG.md` holds `RELE
 before a release, the date goes in last and it must pass. CI runs it on a release tag, and on a run started by hand
 with its `release_date` option, which checks the release commit before its tag is pushed.
 
-CI also checks that the installed Foundry is the tagged commit, and that the checks leave the committed files
-unchanged. `check:terms` and `check:paths` run on the maintainer's computer only: they read lists kept outside
+CI also checks that the Foundry npm installed is the commit the lockfile names, and that the checks leave the
+committed files unchanged. `check:terms` and `check:paths` run on the maintainer's computer only: they read lists kept outside
 the repository.
 
 In CSS, Patina is on `:root`. To choose a theme, set `data-theme="patina"` or `data-theme="reference"`
