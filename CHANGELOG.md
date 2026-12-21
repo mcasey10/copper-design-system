@@ -528,6 +528,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The website's menu ends its Copper group with GitHub, the repository.
 - Start here's labels follow Sterling's: the Figma library is "Duplicate", from Figma Community, where it goes when Copper
   is released, and the MCP server "Download and register once".
+- The website's publishing, `.github/workflows/pages.yml`: the site built in CI, `check:paths` on it and its Storybook,
+  and the release date checked; it is published to GitHub Pages only from a release tag. On pull requests and pushes to
+  main the site is built and scanned, and nothing is published.
 
 ### Changed
 

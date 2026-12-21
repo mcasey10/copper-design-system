@@ -111,7 +111,11 @@ before a release, the date goes in last and it must pass. CI runs it on a releas
 with its `release_date` option, which checks the release commit before its tag is pushed.
 
 CI also checks that the Foundry npm installed is the commit the lockfile names, and that the checks leave the
-committed files unchanged. `check:terms` and `check:paths` run on the maintainer's computer only: they read lists kept outside
+committed files unchanged.
+
+The website is published by `.github/workflows/pages.yml`, which builds it in CI, never on a person's computer, runs
+`check:paths` on it, its Storybook too, and publishes it to GitHub Pages only from a release tag. On pull requests and
+pushes to main it builds and scans the site, and publishes nothing. `check:terms` and `check:paths` run on the maintainer's computer only: they read lists kept outside
 the repository.
 
 In CSS, Patina is on `:root`. To choose a theme, set `data-theme="patina"` or `data-theme="reference"`
