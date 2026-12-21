@@ -209,6 +209,8 @@ export function dialogSpec(kit: Kit, deps: DialogDeps): ComponentSetSpec {
       const third = await ensureInstance(footer, "Third", variantOf(deps.button, { Kind: "secondary", Size: "sm", State: "default" }), 1);
       setProps(third, { Label: DIALOG_LABELS.third });
       if (!third.isExposedInstance) third.isExposedInstance = true;
+      // Hidden in the main: Show third button is off by default, as every layer shown by a boolean that's off.
+      if (third.visible) third.visible = false;
       const secondary = await ensureInstance(footer, "Secondary", variantOf(deps.button, { Kind: "secondary", Size: "sm", State: "default" }), 2);
       setProps(secondary, { Label: DIALOG_LABELS.secondary });
       if (!secondary.isExposedInstance) secondary.isExposedInstance = true;
