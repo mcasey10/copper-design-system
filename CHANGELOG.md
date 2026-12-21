@@ -526,6 +526,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   foundry.config.json, `DOCS_TARGET` in `definitions/docs.ts`), where they pointed to its entry in the Figma file. The
   Figma library takes them at its next build.
 - The website's menu ends its Copper group with GitHub, the repository.
+- Start here's labels follow Sterling's: the Figma library is "Duplicate", from Figma Community, where it goes when Copper
+  is released, and the MCP server "Download and register once".
 
 ### Changed
 

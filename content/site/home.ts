@@ -31,20 +31,21 @@ function status(ctx: SiteContext): string {
     : `Version ${ctx.version}, released ${heading[1].trim()}.`;
 }
 
-/** How a reader gets something: the label beside each place, explained in the key under the table. */
-type How = "Browser" | "Read by URL" | "Install" | "Register once" | "Clone";
+/** How a reader gets something: the label beside each place, explained in the key under the table (Sterling's labels). */
+type How = "Browser" | "Duplicate" | "Read by URL" | "Install" | "Download and register once" | "Clone";
 
 /** What each "how" means, in a line: the key under the table, in this order. */
 const HOW: Record<How, string> = {
   Browser: "Open it in a web browser.",
+  Duplicate: "Open the Community page and choose Open in Figma. You need a Figma account.",
   "Read by URL": "Give your AI tool the address.",
   Install: "Install the package into an Angular application: see Install copper-angular.",
-  "Register once": "Register one file with your AI tool, once: see Set up the MCP server.",
+  "Download and register once": "Download one file and register it with your AI tool: see Set up the MCP server.",
   Clone: "Clone the repository: its README says how to build each part.",
 };
 
 /** The hows that need nothing set up first; the rest need some setup, once. */
-const NO_SETUP: readonly How[] = ["Browser", "Read by URL"];
+const NO_SETUP: readonly How[] = ["Browser", "Duplicate", "Read by URL"];
 
 /** A place with a single link. */
 const place = (label: string, url: string, note: string, how: How, or?: boolean): Place<How> => ({
@@ -86,7 +87,7 @@ const AUDIENCES: Audience<How>[] = [
     places: [
       components("Every component running in the browser, with its Docs page: what it is for, when to use it and when not, and every variant, in both themes."),
       tokens("Every color in both themes, every space, size and text style, and the contrast of every text and background pair."),
-      place("The Figma library", FIGMA_LIBRARY_URL, "Built in Figma by Copper's plugin, from the same definitions. Not on Figma Community yet: the plugin is in the repository.", "Clone"),
+      place("The Figma library", FIGMA_LIBRARY_URL, "Built in Figma by Copper's plugin, from the same definitions.", "Duplicate"),
     ],
   },
   {
@@ -104,7 +105,7 @@ const AUDIENCES: Audience<How>[] = [
     role: "AI-assisted developer",
     why: "You use an AI coding tool.",
     places: [
-      place("Copper and AI tools", AI_PAGE_URL, "Set up the copper MCP server for your project, try a first prompt, and see the files AI tools read.", "Register once"),
+      place("Copper and AI tools", AI_PAGE_URL, "Set up the copper MCP server for your project, try a first prompt, and see the files AI tools read.", "Download and register once"),
       place("llms.txt", LLMS_TXT_URL, "The plain-text entry point, for a tool that reads by URL.", "Read by URL", true),
       place("Watch it build", DEMO_PAGE_URL, "The session that built Vantage: the request, every call to the copper MCP server with its answer, and the draft.", "Browser"),
       place("The live example", EXAMPLE_PAGE_URL, "Vantage, whose screens an AI tool built with the copper-angular package and the copper MCP server.", "Browser"),
