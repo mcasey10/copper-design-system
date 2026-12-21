@@ -354,7 +354,9 @@ export const PriorityIsAChoice: Story = {
   name: "Priority is a choice",
   tags: ["play-fn"],
   args: { mode: "manual", priority: "Balance-first" },
-  play: async ({ argTypes, canvasElement }) => {
+  play: async ({ canvasElement }) => {
+    // The argTypes this file gives Storybook (a play function's context no longer carries them).
+    const argTypes = meta.argTypes as Record<"priority" | "mode", { control?: unknown; options?: readonly unknown[]; if?: unknown }>;
     const type = (t: { control?: unknown }) => (typeof t.control === "string" ? t.control : (t.control as { type?: string } | undefined)?.type);
     await expect(type(argTypes.priority)).toBe("select");
     await expect(type(argTypes.priority)).toBe(type(argTypes.mode));
