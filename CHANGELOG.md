@@ -514,6 +514,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   script is gone, or opens the app again.
 - CI runs `check:a11y` in four parts side by side, each on its own part of the stories (`scripts/a11y-parts.mjs`), then
   fails unless the parts together ran every story once, in every theme and density. It took about 20 minutes of one job.
+- `npm run typecheck` (`foundry typecheck`): the content modules against Foundry's formats, in CI too. The Up close pages
+  read the themes' names from the config through its own types, without a cast the check rejected.
 
 ### Changed
 

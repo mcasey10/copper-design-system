@@ -131,8 +131,8 @@ const NOTES = "@@notes@@";
 
 /** A theme's mode name (Storybook's global) for each value of the page's color attribute. */
 function themeNames(ctx: SiteContext): Record<string, string> {
-  const modes = (ctx.config.css as { groups: { color: { modes: Record<string, { attribute: { value: string } }> } } }).groups.color.modes;
-  return Object.fromEntries(Object.entries(modes).map(([mode, m]) => [m.attribute.value, mode]));
+  const modes = ctx.config.css.groups.color?.modes ?? {};
+  return Object.fromEntries(Object.entries(modes).flatMap(([mode, m]): [string, string][] => (m.attribute ? [[m.attribute.value, mode]] : [])));
 }
 
 /** The numbered notes, as the Figma library's annotation shows them. */

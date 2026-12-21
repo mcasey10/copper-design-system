@@ -44,6 +44,7 @@ fixes it: sign git in to GitHub, or add an SSH key to your GitHub account.
 ```bash
 npm ci
 npm run check:config       # foundry.config.json is valid
+npm run typecheck          # the content modules (content/) against Foundry's formats
 npm run tokens:css         # writes dist/tokens.css
 npm run tokens:dtcg        # writes dist/tokens.dtcg.json
 npm run contrast           # every contrast pair, in both themes

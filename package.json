@@ -10,6 +10,7 @@
   },
   "scripts": {
     "check:config": "foundry check:config",
+    "typecheck": "foundry typecheck",
     "tokens:css": "foundry tokens:css",
     "tokens:dtcg": "foundry tokens:dtcg",
     "contrast": "foundry contrast",

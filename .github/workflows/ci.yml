@@ -67,6 +67,8 @@ jobs:
           echo "installed: $installed"
           test "$locked" = "$installed"
       - run: npx foundry check:config
+      # Foundry's typecheck: the content modules (content/) against Foundry's formats.
+      - run: npm run typecheck
       - run: npm run tokens:css
       - run: npm run tokens:dtcg
       - run: npm run contrast
