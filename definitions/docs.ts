@@ -22,10 +22,14 @@ import type { ComponentDoc, DocTarget, ResolvedDoc } from "@mcasey10/foundry/for
 import { dollars, FUNDS, PRICE_AS_OF } from "./sample";
 
 /**
- * Where documentation links point. "figma": each component's own entry under Guidelines › Component usage in the
- * Figma file, until Copper's Storybook is published; then "storybook".
+ * Where documentation links point (a component's documentation link in the Figma library):
+ *   • "figma"      its own entry under Guidelines › Component usage, in the same file;
+ *   • "storybook"  its Docs page in the published Storybook (STORYBOOK_URL in definitions/addresses.ts), the same guidance
+ *                  beside the coded component.
+ * foundry.config.json's docsTarget says the same, and check:docs fails if they disagree. After a change, the plugin is
+ * built and Build library run again.
  */
-export const DOCS_TARGET: "figma" | "storybook" = "figma";
+export const DOCS_TARGET: "figma" | "storybook" = "storybook";
 
 // The related links' targets: the Guidelines sections and the Patterns (definitions/guidelines.ts).
 const COLOR: DocTarget = { page: "Guidelines", section: "Color and meaning" };
@@ -1189,13 +1193,26 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   },
 };
 
-/** A component's default documentation target: while DOCS_TARGET is "figma", its own Component usage entry. */
-const defaultTarget = (name: string): DocTarget => ({ page: "Guidelines", component: name });
+/**
+ * A component's default documentation target, by DOCS_TARGET: its Docs page in the Storybook at `storybook`, or its own
+ * Component usage entry.
+ */
+const defaultTarget = (name: string, storybook?: string): DocTarget =>
+  DOCS_TARGET === "storybook" && storybook
+    ? { url: `${storybook}?path=/docs/${storybookDocsId(name)}`, label: `Storybook › ${name.slice(name.lastIndexOf("/") + 1)}` }
+    : { page: "Guidelines", component: name };
 
-/** A component's documentation with its link target resolved, or undefined if it has none. */
-export function docFor(name: string): ResolvedDoc | undefined {
+/**
+ * A component's documentation with its link target resolved, or undefined if it has none. The link follows DOCS_TARGET:
+ * with "storybook", the component's Docs page in the Storybook published at `storybook`, which the Figma plugin, the one
+ * reader of the link, passes (STORYBOOK_URL). This file imports no address: Storybook's stories read it too, and a module
+ * that its main bundle and its introduction page both import is kept apart from that page's bundle, which then keeps a
+ * name made from the build folder's path. Without `storybook` (the stories, the AI export and check:docs, which read the
+ * words only), the link is the component's own Component usage entry.
+ */
+export function docFor(name: string, storybook?: string): ResolvedDoc | undefined {
   const entry = COMPONENT_DOCS[name];
-  return entry && { ...entry, docs: entry.docs ?? defaultTarget(name) };
+  return entry && { ...entry, docs: entry.docs ?? defaultTarget(name, storybook) };
 }
 
 /**

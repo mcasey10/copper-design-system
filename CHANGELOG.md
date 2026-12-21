@@ -3,7 +3,7 @@
 Every release of Copper. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - Unreleased
+## [0.1.0] - RELEASE-DATE
 
 ### Added
 
@@ -514,6 +514,27 @@ and versions follow [Semantic Versioning](https://semver.org/).
   script is gone, or opens the app again.
 - CI runs `check:a11y` in four parts side by side, each on its own part of the stories (`scripts/a11y-parts.mjs`), then
   fails unless the parts together ran every story once, in every theme and density. It took about 20 minutes of one job.
+- `npm run typecheck` (`foundry typecheck`): the content modules against Foundry's formats, in CI too. The Up close pages
+  read the themes' names from the config through its own types, without a cast the check rejected.
+- The release config: this heading holds the release-date placeholder until the date is set, and so do `ai/`, llms.txt
+  and the MCP server, which copy it; `npm run check:release-date` fails while any of them does, and CI runs it on a
+  release tag, or on a run started by hand with its `release_date` option, to check the release commit before its tag.
+  `check:tokens` also checks that `angular/`, `plugin/` and `mcp/` have the version `package.json` has.
+- CI uses its token for Foundry only while the secret is set: once Foundry is public and the secret is deleted, the step
+  leaves git as it is. The README says how npm reaches a public Foundry.
+- Documentation links point to each component's Docs page in the published Storybook (`docsTarget: "storybook"` in
+  foundry.config.json, `DOCS_TARGET` in `definitions/docs.ts`), where they pointed to its entry in the Figma file. The
+  Figma library takes them at its next build.
+- The website's menu ends its Copper group with GitHub, the repository.
+- Start here's labels follow Sterling's: the Figma library is "Duplicate", from Figma Community, where it goes when Copper
+  is released, and the MCP server "Download and register once".
+- Start here's link-preview picture (`docs/images/preview.png`, 1200 × 630, copied into the site beside the page), composed
+  like the Figma library's cover: its words, and a Scenario card from the site's own Storybook with the cover's three
+  callouts. Start here names it in its Open Graph tags, with a text alternative. It holds no version, since link previews
+  are cached.
+- The website's publishing, `.github/workflows/pages.yml`: the site built in CI, `check:paths` on it and its Storybook,
+  and the release date checked; it is published to GitHub Pages only from a release tag. On pull requests and pushes to
+  main the site is built and scanned, and nothing is published.
 
 ### Changed
 
@@ -522,6 +543,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   more; the Fund row's and the Summary banner's notes are a section under the story; and the Fund row's eight files open
   their excerpts on the page itself, in a pop-up or all together under one line. The Live example's theme switch is
   Foundry's script now, which changes the app in place as Copper's did.
+- On Foundry's 0.1.0 code, its `main` at 01c413a (before its tag): How Copper is built's Build 1 says that at release the
+  other builds go out from the tag, where it said from what's on main. Nothing else Copper builds changes.
 - Data/Fund row's sell amount, focused: the focus ring sits inside the field's edge, in both densities. Outside it, the ring
   covered the bottom of the Sell amount label, and in Compact it reached into the row below. A new story, Sell amount,
   focused, checks both. An Amount input anywhere else is as it was, and nothing changes in Figma.

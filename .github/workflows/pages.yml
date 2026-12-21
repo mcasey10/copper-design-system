@@ -1,0 +1,84 @@
+# Copper's website on GitHub Pages. It is built here, in CI, never on a person's computer (a Storybook built on one can
+# hold its folder's path), its built Storybook is scanned, and it is published only from a release tag (v*). On pull
+# requests, pushes to main and on demand it is built and scanned, and nothing is published.
+# check:paths reads the repository and the built site, its Storybook too (site.storybook.scan): a local path or a home
+# folder in any of them fails it. check:terms runs on the maintainer's computer only: its lists never leave it.
+# Publishing needs Pages set to build from GitHub Actions, and the github-pages environment to allow tags v*. Neither is
+# set before launch, and nothing here changes a setting; a private repository publishes nothing.
+name: Pages
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: Website, built and scanned
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Foundry's pin)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.2
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            angular/package-lock.json
+      - name: Node and npm
+        run: node --version && npm --version && test "$(node --version)" = v24.22.2
+      # As in CI: the token only while Foundry is private.
+      - name: Read access to Foundry
+        env:
+          FOUNDRY_READ_TOKEN: ${{ secrets.FOUNDRY_READ_TOKEN }}
+        run: |
+          if [ -z "$FOUNDRY_READ_TOKEN" ]; then
+            echo "No FOUNDRY_READ_TOKEN: npm reads Foundry without a credential."
+            exit 0
+          fi
+          base="https://x-access-token:${FOUNDRY_READ_TOKEN}@github.com/"
+          git config --global url."$base".insteadOf "https://github.com/"
+          git config --global --add url."$base".insteadOf "ssh://git@github.com/"
+      - run: npm ci --no-audit --no-fund
+      - name: Remove the credential
+        if: always()
+        run: rm -f "$HOME/.gitconfig"
+      # The website takes Inter and Storybook from angular/.
+      - name: Angular, npm ci
+        working-directory: angular
+        run: npm ci --no-audit --no-fund
+      - name: Website
+        run: npm run site
+      - name: Website, check:paths (the repository and the built site, its Storybook too)
+        run: npm run check:paths
+      - name: Release date set (on a release tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: npm run check:release-date
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/
+
+  deploy:
+    name: Publish to GitHub Pages
+    if: startsWith(github.ref, 'refs/tags/v') && !github.event.repository.private
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

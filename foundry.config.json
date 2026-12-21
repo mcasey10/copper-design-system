@@ -6,6 +6,7 @@
     "id": "copper",
     "tagline": "A design system for investment account screens, in two color themes",
     "versionFrom": "package.json",
+    "versionedParts": ["angular", "plugin", "mcp"],
     "sampleProduct": { "name": "Vantage", "status": "done" }
   },
   "tokens": {
@@ -123,7 +124,8 @@
         "a11y": { "disabledRules": ["region", "landmark-one-main", "page-has-heading-one"], "report": "angular/a11y-report.json" },
         "interactionsTag": "play-fn",
         "docs": "definitions/docs.ts",
-        "docsTarget": "figma",
+        "docsTarget": "storybook",
+        "docsUrl": "STORYBOOK_URL",
         "docsTitle": "Components/"
       },
       "css": { "scan": "angular/src", "tokens": "angular/src/tokens.css", "skip": ["angular/src/fonts.css"] },
@@ -162,7 +164,8 @@
           { "id": "install", "label": "Install", "path": "install/" },
           { "id": "tokens", "label": "Tokens", "path": "tokens/" },
           { "id": "storybook", "label": "Storybook", "path": "storybook/" },
-          { "id": "built", "label": "How Copper is built", "path": "how-its-built/" }
+          { "id": "built", "label": "How Copper is built", "path": "how-its-built/" },
+          { "id": "github", "label": "GitHub", "external": "repository" }
         ]
       },
       {
@@ -236,7 +239,9 @@
     "codeBlock": "angular"
   },
   "release": {
-    "placeholder": "Unreleased",
+    "changelog": "CHANGELOG.md",
+    "placeholder": "RELEASE-DATE",
+    "placeholderFiles": ["CHANGELOG.md", "ai/", "site/llms.txt", "mcp/dist/server.js"],
     "assets": { "package": "copper-angular-{version}.tgz", "mcp": "copper-mcp.js" },
     "demoKit": { "prepare": [{ "folder": ".", "script": "package" }, { "folder": ".", "script": "mcp:build" }, { "folder": ".", "script": "check:vantage-data" }],
                  "template": "demo/template", "package": "angular/package", "data": "data/vantage-2026-04.json",

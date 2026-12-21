@@ -36,14 +36,13 @@ record, `docs/demo/session.json`, and lists what the review changed and whose ea
 This is the full check set, in the order CI runs it on every push, except that CI runs `check:a11y` in four parts beside
 the rest, then checks that together they ran every story once. Every check must pass.
 
-You need Node 24.22.2, the version CI uses (the root checks alone also run on Node 22.18 or later), and read access
-to Foundry's repository on GitHub. `npm ci` fetches Foundry with git: over HTTPS with git's saved GitHub sign-in, or
-else over SSH with your key. If neither can read it, `npm ci` stops with "Permission denied (publickey)". Either one
-fixes it: sign git in to GitHub, or add an SSH key to your GitHub account.
+You need Node 24.22.2, the version CI uses (the root checks alone also run on Node 22.18 or later), and git: `npm ci`
+fetches Foundry from its public repository on GitHub with git, over HTTPS, with no sign-in.
 
 ```bash
 npm ci
 npm run check:config       # foundry.config.json is valid
+npm run typecheck          # the content modules (content/) against Foundry's formats
 npm run tokens:css         # writes dist/tokens.css
 npm run tokens:dtcg        # writes dist/tokens.dtcg.json
 npm run contrast           # every contrast pair, in both themes
@@ -106,8 +105,17 @@ npm run check:counts       # How Copper is built's figure counts the same compon
 
 `npm run site:serve` serves the built site on your computer, to look at it.
 
-CI also checks that the installed Foundry is the tagged commit, and that the checks leave the committed files
-unchanged. `check:terms` and `check:paths` run on the maintainer's computer only: they read lists kept outside
+Until a version's release date is set, its heading in `CHANGELOG.md` holds `RELEASE-DATE`, and so do `ai/`,
+`site/llms.txt` and `mcp/dist/server.js`, which copy it. `npm run check:release-date` fails while any of them does:
+before a release, the date goes in last and it must pass. CI runs it on a release tag, and on a run started by hand
+with its `release_date` option, which checks the release commit before its tag is pushed.
+
+CI also checks that the Foundry npm installed is the commit the lockfile names, and that the checks leave the
+committed files unchanged.
+
+The website is published by `.github/workflows/pages.yml`, which builds it in CI, never on a person's computer, runs
+`check:paths` on it, its Storybook too, and publishes it to GitHub Pages only from a release tag. On pull requests and
+pushes to main it builds and scans the site, and publishes nothing. `check:terms` and `check:paths` run on the maintainer's computer only: they read lists kept outside
 the repository.
 
 In CSS, Patina is on `:root`. To choose a theme, set `data-theme="patina"` or `data-theme="reference"`

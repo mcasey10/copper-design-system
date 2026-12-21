@@ -7,8 +7,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  AI_PAGE_URL, BUILT_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL, FIGMA_LIBRARY_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, LLMS_TXT_URL, REPOSITORY_URL,
-  STORYBOOK_URL, TOKENS_URL,
+  AI_PAGE_URL, BUILT_URL, COPPER_SITE_URL, DEMO_PAGE_URL, EXAMPLE_PAGE_URL, FIGMA_LIBRARY_URL, FOUNDRY_SITE_URL, FUND_ROW_URL, INSTALL_URL, LLMS_TXT_URL,
+  REPOSITORY_URL, STORYBOOK_URL, TOKENS_URL,
 } from "../../definitions/addresses";
 import type { ArticlePage } from "@mcasey10/foundry/format/article";
 import type { Audience, Place } from "@mcasey10/foundry/format/audiences";
@@ -19,32 +19,33 @@ import { cssRules } from "@mcasey10/foundry/site/render/css";
 import { local } from "@mcasey10/foundry/site/render/text";
 import type { PageModule, SiteContext } from "@mcasey10/foundry/site/types";
 
-/** The version's line, from the changelog: released with its date, or not yet (its heading says "Unreleased"). */
+/** The version's line, from the changelog: released with its date, or not yet (its heading holds the release placeholder). */
 function status(ctx: SiteContext): string {
   const changelog = readFileSync(resolve(ctx.root, "CHANGELOG.md"), "utf8");
   const heading = new RegExp(`^## \\[${ctx.version.replace(/\./g, "\\.")}\\] - (.+)$`, "m").exec(changelog);
   if (!heading) throw new Error(`home: CHANGELOG.md has no heading for ${ctx.version}`);
-  const placeholder = ctx.config.release?.placeholder ?? "Unreleased";
+  const placeholder = ctx.config.release?.placeholder ?? "RELEASE-DATE";
   return heading[1].trim() === placeholder
     ? `Version ${ctx.version} isn't released yet. Until it is, nothing is published: the package, the MCP server and the ` +
         "Figma library are built from the repository."
     : `Version ${ctx.version}, released ${heading[1].trim()}.`;
 }
 
-/** How a reader gets something: the label beside each place, explained in the key under the table. */
-type How = "Browser" | "Read by URL" | "Install" | "Register once" | "Clone";
+/** How a reader gets something: the label beside each place, explained in the key under the table (Sterling's labels). */
+type How = "Browser" | "Duplicate" | "Read by URL" | "Install" | "Download and register once" | "Clone";
 
 /** What each "how" means, in a line: the key under the table, in this order. */
 const HOW: Record<How, string> = {
   Browser: "Open it in a web browser.",
+  Duplicate: "Open the Community page and choose Open in Figma. You need a Figma account.",
   "Read by URL": "Give your AI tool the address.",
   Install: "Install the package into an Angular application: see Install copper-angular.",
-  "Register once": "Register one file with your AI tool, once: see Set up the MCP server.",
+  "Download and register once": "Download one file and register it with your AI tool: see Set up the MCP server.",
   Clone: "Clone the repository: its README says how to build each part.",
 };
 
 /** The hows that need nothing set up first; the rest need some setup, once. */
-const NO_SETUP: readonly How[] = ["Browser", "Read by URL"];
+const NO_SETUP: readonly How[] = ["Browser", "Duplicate", "Read by URL"];
 
 /** A place with a single link. */
 const place = (label: string, url: string, note: string, how: How, or?: boolean): Place<How> => ({
@@ -86,7 +87,7 @@ const AUDIENCES: Audience<How>[] = [
     places: [
       components("Every component running in the browser, with its Docs page: what it is for, when to use it and when not, and every variant, in both themes."),
       tokens("Every color in both themes, every space, size and text style, and the contrast of every text and background pair."),
-      place("The Figma library", FIGMA_LIBRARY_URL, "Built in Figma by Copper's plugin, from the same definitions. Not on Figma Community yet: the plugin is in the repository.", "Clone"),
+      place("The Figma library", FIGMA_LIBRARY_URL, "Built in Figma by Copper's plugin, from the same definitions.", "Duplicate"),
     ],
   },
   {
@@ -104,7 +105,7 @@ const AUDIENCES: Audience<How>[] = [
     role: "AI-assisted developer",
     why: "You use an AI coding tool.",
     places: [
-      place("Copper and AI tools", AI_PAGE_URL, "Set up the copper MCP server for your project, try a first prompt, and see the files AI tools read.", "Register once"),
+      place("Copper and AI tools", AI_PAGE_URL, "Set up the copper MCP server for your project, try a first prompt, and see the files AI tools read.", "Download and register once"),
       place("llms.txt", LLMS_TXT_URL, "The plain-text entry point, for a tool that reads by URL.", "Read by URL", true),
       place("Watch it build", DEMO_PAGE_URL, "The session that built Vantage: the request, every call to the copper MCP server with its answer, and the draft.", "Browser"),
       place("The live example", EXAMPLE_PAGE_URL, "Vantage, whose screens an AI tool built with the copper-angular package and the copper MCP server.", "Browser"),
@@ -185,6 +186,27 @@ const PANEL_CSS = `
 .how--setup { color: role(text); }
 `;
 
+/** The link-preview picture's file in the repository, and where the site copies it: beside Start here. */
+const PREVIEW_FILE = "docs/images/preview.png";
+const PREVIEW_PATH = "preview.png";
+
+/**
+ * Start here's link-preview picture, as link previews need it (absolute addresses), and what it shows: 1200 × 630,
+ * composed like the Figma library's cover (its words, its callouts), drawn from the built site in Patina, with the site's
+ * own Scenario card. It holds no version: link previews are cached, and the picture isn't made again at each release.
+ */
+const HOME_PREVIEW = {
+  url: COPPER_SITE_URL,
+  image: `${COPPER_SITE_URL}${PREVIEW_PATH}`,
+  imageWidth: 1200,
+  imageHeight: 630,
+  imageAlt:
+    "Copper, a design system for investment account screens, in two color themes: tokens, themes, components. Beside it " +
+    "a Scenario card, the system recommendation for a sale from a taxable account, with three numbered callouts: 1, Fund " +
+    "detail rows, symbol over name, figures aligned right; 2, Tax summary, signed line items, with the total in bold; 3, " +
+    "Asset mix bar graphs, current, target and after-sale mixes. The accounts, funds and figures are fictional.",
+};
+
 function homePage(ctx: SiteContext): string {
   const base = "";
   const page = article(ctx);
@@ -197,8 +219,9 @@ function homePage(ctx: SiteContext): string {
     css: cssRules(articleCss(page), AUDIENCE_CSS.hidden, AUDIENCE_CSS.table, PANEL_CSS, AUDIENCE_CSS.narrow),
     version: ctx.version,
     repositoryUrl: REPOSITORY_URL,
+    og: HOME_PREVIEW,
   });
 }
 
-const page: PageModule = { id: "home", out: "index.html", build: homePage };
+const page: PageModule = { id: "home", out: "index.html", build: homePage, copies: () => [[PREVIEW_FILE, PREVIEW_PATH]] };
 export default page;

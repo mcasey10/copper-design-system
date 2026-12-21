@@ -30,6 +30,7 @@ import { version } from "../../package.json";
 import content, { COVER_CALLOUTS } from "../../content/figma";
 import { COMPONENTS, componentDef, propertyDef, variantCount } from "../../definitions/components";
 import { COMPONENT_DOCS, docFor } from "../../definitions/docs";
+import { STORYBOOK_URL } from "../../definitions/addresses";
 import { GUIDELINES } from "../../definitions/guidelines";
 import { buildComponents, type Library } from "./pages/components";
 import { buildFoundations } from "./pages/foundations";
@@ -94,7 +95,7 @@ const LIBRARY_PAGES: LibraryPage[] = [
   },
   { page: "Foundations", build: (kit, page) => buildFoundations(kit, page, lib) },
   // The rules that hold across every component; each component's own guidance is in its section on its category page
-  // (figma.guidance "sections"), where its documentation link points until Copper's Storybook is published.
+  // (figma.guidance "sections"), and its documentation link points to its Docs page in Storybook.
   { page: "Guidelines", build: (kit, page) => buildGuidelines(kit, page, content.guidelines, { icons: new Map(), sections: (s) => guidelineSections(kit, s) }) },
   { page: "Patterns", build: (kit, page) => buildPatterns(kit, page, lib) },
   { page: "Read me", build: (kit, page) => buildReadme(kit, page, content.readme) },
@@ -129,7 +130,8 @@ runPlugin({
     components: COMPONENT_DOCS,
     // Copper has no icons: nothing reads this entry.
     icon: { description: () => "", details: "", use: "", dont: "", related: [], docs: { url: "" } },
-    docFor,
+    // Each component's documentation link: its Docs page in the published Storybook (DOCS_TARGET, definitions/docs.ts).
+    docFor: (name) => docFor(name, STORYBOOK_URL),
     describe,
   },
   icons: { glyphs: {}, svgFor: (body) => body },

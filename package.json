@@ -10,11 +10,13 @@
   },
   "scripts": {
     "check:config": "foundry check:config",
+    "typecheck": "foundry typecheck",
     "tokens:css": "foundry tokens:css",
     "tokens:dtcg": "foundry tokens:dtcg",
     "contrast": "foundry contrast",
     "contrast:failures": "foundry contrast:failures",
     "check:tokens": "foundry check:tokens",
+    "check:release-date": "foundry check:release-date",
     "check:plugin": "foundry check:plugin",
     "check:terms": "foundry check:terms",
     "check:paths": "foundry check:paths",
@@ -47,6 +49,6 @@
     "check:demo-session": "foundry check:demo-session"
   },
   "devDependencies": {
-    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#v0.1.0-pre.14"
+    "@mcasey10/foundry": "git+https://github.com/mcasey10/foundry.git#01c413ae9ca207cfc2936c41495d33f3d56e604c"
   }
 }

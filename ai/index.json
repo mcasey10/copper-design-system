@@ -3,7 +3,7 @@
   "description": "A design system for investment account screens, in two color themes: design tokens, a Figma library, the same components in Angular, and files and an MCP server for AI tools, from one set of definitions.",
   "summary": "Copper is a design system for investment account screens, in two color themes: design tokens, a Figma library, the same components in Angular (the copper-angular package), and files and an MCP server for AI tools, from one set of definitions.",
   "version": "0.1.0",
-  "released": "Unreleased",
+  "released": "RELEASE-DATE",
   "links": {
     "website": "https://mcasey10.github.io/copper-design-system/",
     "export": "https://mcasey10.github.io/copper-design-system/ai/",
