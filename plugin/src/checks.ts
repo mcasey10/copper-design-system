@@ -145,8 +145,9 @@
 //      filling and wrapping) and the Close frame (shown by Show close: a size/24 round button, no fill, the close glyph in
 //      text/primary); Content a slot with the set's one Content property, its placeholder "Text" filling the slot's width
 //      and wrapping, no wider than the slot; the footer horizontal and left-aligned: Primary,
-//      an exposed primary sm Button labeled Apply, then Secondary, an exposed secondary sm Button labeled Cancel, shown by
-//      Show secondary button; the warning bar a status/warning-accent line on the left edge, absolute, as tall as the
+//      an exposed primary sm Button labeled Apply, then Third, an exposed secondary sm Button labeled Discard, shown by
+//      Show third button (hidden in the main: off by default), then Secondary, an exposed secondary sm Button labeled
+//      Cancel, shown by Show secondary button; the warning bar a status/warning-accent line on the left edge, absolute, as tall as the
 //      dialog and stretching with it. Its text styles (row 2: the title Title, the placeholder Body) and sizes (row 4:
 //      the width; space/24 inside, space/16 between its parts; the header's gap space/8; the sign's frame space/6 above
 //      and below its size/16 glyph; the close frame space/2 above and below its size/24 button and size/16 glyph; the
@@ -2307,10 +2308,11 @@ async function scenarioCardProblems(set: ComponentNode | ComponentSetNode): Prom
 /** Each Size's width token and value. Written here. */
 const DIALOG_WIDTH: Record<string, string> = { sm: "size/520", md: "size/560", lg: "size/800" };
 const DIALOG_PX: Record<string, number> = { sm: 520, md: 560, lg: 800 };
-/** The Buttons' words, kinds and booleans. Written here. */
-const DIALOG_BUTTONS: [string, string, string, string | null][] = [
-  ["Primary", "primary", "Apply", null],
-  ["Secondary", "secondary", "Cancel", "Show secondary button"],
+/** The Buttons' words, kinds, booleans and whether each shows in the main (its boolean's default). Written here. */
+const DIALOG_BUTTONS: [string, string, string, string | null, boolean][] = [
+  ["Primary", "primary", "Apply", null, true],
+  ["Third", "secondary", "Discard", "Show third button", false],
+  ["Secondary", "secondary", "Cancel", "Show secondary button", true],
 ];
 
 /** Whether a node draws a stroke: a visible paint on a side with a width. */
@@ -2387,8 +2389,8 @@ async function dialogProblems(set: ComponentNode | ComponentSetNode): Promise<st
 
     const footer = layerAt(variant, ["Footer"]) as FrameNode | null;
     if (!footer || footer.layoutMode !== "HORIZONTAL" || footer.primaryAxisAlignItems !== "MIN") problems.push(`${at}: the footer isn't a horizontal frame, its buttons on the left`);
-    if ((footer?.children.map((n) => n.name).join(",") ?? "") !== "Primary,Secondary") problems.push(`${at}: the footer doesn't hold Primary, then Secondary (the main action first)`);
-    for (const [name, kind, label, shownBy] of DIALOG_BUTTONS) {
+    if ((footer?.children.map((n) => n.name).join(",") ?? "") !== "Primary,Third,Secondary") problems.push(`${at}: the footer doesn't hold Primary, Third, then Secondary (the main action first)`);
+    for (const [name, kind, label, shownBy, inMain] of DIALOG_BUTTONS) {
       const nested = await nestedAt(variant, ["Footer", name], "Controls/Button", at, problems);
       if (!nested) continue;
       if (!nested.instance.isExposedInstance) problems.push(`${at}: "${name}" isn't exposed (its words couldn't be set on the dialog)`);
@@ -2397,6 +2399,7 @@ async function dialogProblems(set: ComponentNode | ComponentSetNode): Promise<st
       }
       const ref = nested.instance.componentPropertyReferences?.visible?.split("#")[0];
       if (shownBy ? ref !== shownBy : ref !== undefined) problems.push(`${at}: "${name}" ${shownBy ? `isn't shown by ${shownBy}` : "is hidden by a property; the main action always shows"}`);
+      if (nested.instance.visible !== inMain) problems.push(`${at}: "${name}" is ${nested.instance.visible ? "shown" : "hidden"} in the main, not ${inMain ? "shown" : "hidden"}${shownBy ? ` (${shownBy} is ${inMain ? "on" : "off"} by default)` : ""}`);
     }
 
     const bar = variant.findChild((n) => n.type === "FRAME" && n.name === "Accent") as FrameNode | null;

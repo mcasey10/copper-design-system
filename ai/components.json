@@ -3914,7 +3914,7 @@
       "id": "overlay-dialog",
       "name": "Overlay/Dialog",
       "description": "A panel over the page that asks for the user's attention or a decision before they go on.",
-      "details": "Size (sm 520 / md 560 / lg 800) × Tone (default / warning). Title is a component property; it wraps, never shortened. Show close shows the close button (an ×, the 24px round area under the pointer and on focus); Show secondary button shows the second Button. Content is a slot: each use places its own. The main action comes first, then the secondary one, both sm Buttons on the left; their words are set on the dialog. Warning adds the warning sign before the title and a stripe down the left edge; its main button stays primary and names the action. Space/24 inside, space/16 under the title and space/24 above the buttons; no lines, no edge, no shadow. Its Buttons follow the Density mode. Figma draws the panel only; in code it opens modally over the scrim, Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main button; Cancel in the warning tone) and goes back to where it was.",
+      "details": "Size (sm 520 / md 560 / lg 800) × Tone (default / warning). Title is a component property; it wraps, never shortened. Show close shows the close button (an ×, the 24px round area under the pointer and on focus); Show secondary button shows the second Button; Show third button (off by default) shows a third, between them, for a question with three answers. Content is a slot: each use places its own. The main action comes first, then the secondary one, all sm Buttons on the left; their words are set on the dialog. Warning adds the warning sign before the title and a stripe down the left edge; its main button stays primary and names the action. Space/24 inside, space/16 under the title and space/24 above the buttons; no lines, no edge, no shadow. Its Buttons follow the Density mode. Figma draws the panel only; in code it opens modally over the scrim, Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main button; Cancel in the warning tone) and goes back to where it was.",
       "useWhen": "The user must decide or enter something before going on: a setting changed in a few fields, a confirmation.",
       "dontUseWhen": "The content is short and belongs beside its control (use a Popover), or it informs without asking anything (use a Notice), or the action can be undone easily (just do it).",
       "related": [
@@ -3967,6 +3967,11 @@
             "name": "Show secondary button",
             "type": "boolean",
             "default": true
+          },
+          {
+            "name": "Show third button",
+            "type": "boolean",
+            "default": false
           },
           {
             "name": "Content",
@@ -4062,11 +4067,16 @@
             "name": "actions",
             "select": "[actions]",
             "figmaProperty": null,
-            "note": "A third way to answer, when the question has one: a cu-button (secondary, sm), in the row between the main button and the secondary one, such as Discard and switch between Save as scenario and Cancel. The application decides what it does, and closes the dialog."
+            "note": "A third way to answer, when the question has one: a cu-button (secondary, sm), in the row between the main button and the secondary one, such as Discard and switch between Save as scenario and Cancel. The application decides what it does, and closes the dialog. In Figma the exposed Third Button, shown by Show third button."
           }
         ],
         "states": [],
-        "figmaOnly": []
+        "figmaOnly": [
+          {
+            "property": "Show third button",
+            "reason": "In code the application places a secondary Button in the dialog's actions slot, or doesn't."
+          }
+        ]
       },
       "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-overlay-dialog--docs"
     },
