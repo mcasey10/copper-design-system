@@ -69,8 +69,8 @@ const content: AiContent = {
     storybookDocsId,
   },
 
-  // Where the export is published: the ai/ folder of the site, beside Storybook. The Figma library isn't published
-  // yet, so `figma.file` points at the plugin that builds it.
+  // Where the export is published: the ai/ folder of the site, beside Storybook. The Figma library is its
+  // Figma Community page.
   urls: { export: AI_FILES_URL, figmaFile: FIGMA_LIBRARY_URL, raw: RAW_URL },
 
   componentsDescription:

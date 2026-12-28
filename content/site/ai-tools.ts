@@ -32,7 +32,7 @@ function aiToolsPage(ctx: SiteContext): string {
     )
     .join("\n  ");
   // The figure, written by Foundry's article renderer (this page isn't an article), with the CSS its kinds need.
-  const figure = figureOutsideArticle(aiLayerFigure(ctx.version), base);
+  const figure = figureOutsideArticle(aiLayerFigure(), base);
   const main = `<div class="column">
 <h1>Copper and AI tools</h1>
 <p class="lead">An AI tool builds better screens with Copper when it can look things up: which components exist, what each

@@ -3,7 +3,7 @@
 Every release of Copper. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - RELEASE-DATE
+## [0.1.0] - 2026-12-28
 
 ### Added
 
@@ -452,7 +452,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   (`fonts.css` and its files), its README (`angular/package-readme.md`) and the MIT license. Its peer dependencies
   are `@angular/core` and `@angular/common` ^22.2.5. CI runs it after the Angular checks.
 - Storybook opens with an introduction (`angular/src/introduction.mdx`): what Copper is, what Storybook holds, the
-  toolbar, and where else to go, with the addresses as plain text until they are published.
+  toolbar, and where else to go, with links to them.
 - The website, built by `npm run site` into `site/` (not committed) in Foundry's page shell, in both themes: Home
   (what Copper is, its components counted from the definitions, and where to go by reader), Install
   (`install/`), AI tools (`ai-tools/`: the MCP server's setup with a first prompt, the files for AI tools, and what a
@@ -460,7 +460,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
   are in `content/site/`; the setup instructions in `definitions/setup.ts`, from the package's and the MCP server's
   READMEs. A strip above every page links Foundry's and Sterling's sites, with Copper marked. `npm run check:site`
   checks every page in both themes, as loaded and without JavaScript, at phone width, with its links; CI runs both.
-  Nothing is published yet.
 - How Copper is built (`how-its-built/`), an article page: Copper's sources and what is built from them, with counts
   read from the token file, the definitions, the coded table and `ai/` when the site builds; the build that makes
   Copper and a product team building a screen with it, with Foundry underneath; and the Fund row in each file it passes through, eight excerpts read from the real files by
@@ -528,8 +527,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   foundry.config.json, `DOCS_TARGET` in `definitions/docs.ts`), where they pointed to its entry in the Figma file. The
   Figma library takes them at its next build.
 - The website's menu ends its Copper group with GitHub, the repository.
-- Start here's labels follow Sterling's: the Figma library is "Duplicate", from Figma Community, where it goes when Copper
-  is released, and the MCP server "Download and register once".
+- Start here's labels follow Sterling's: the Figma library is "Duplicate", from Figma Community, and the MCP server
+  "Download and register once".
 - Start here's link-preview picture (`docs/images/preview.png`, 1200 × 630, copied into the site beside the page), composed
   like the Figma library's cover: its words, and a Scenario card from the site's own Storybook with the cover's three
   callouts. Start here names it in its Open Graph tags, with a text alternative. It holds no version, since link previews

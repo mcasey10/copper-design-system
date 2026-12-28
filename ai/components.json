@@ -24,7 +24,7 @@
       ],
       "figma": {
         "name": "Controls/Button",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 30,
         "variantProperties": [
           {
@@ -176,7 +176,7 @@
       ],
       "figma": {
         "name": "Controls/Checkbox",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 8,
         "variantProperties": [
           {
@@ -300,7 +300,7 @@
       ],
       "figma": {
         "name": "Controls/Link",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 6,
         "variantProperties": [
           {
@@ -405,7 +405,7 @@
       ],
       "figma": {
         "name": "Controls/Radio",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 8,
         "variantProperties": [
           {
@@ -541,7 +541,7 @@
       ],
       "figma": {
         "name": "Controls/Segmented control",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 12,
         "variantProperties": [
           {
@@ -688,7 +688,7 @@
       ],
       "figma": {
         "name": "Controls/Kebab menu",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 6,
         "variantProperties": [
           {
@@ -796,7 +796,7 @@
       ],
       "figma": {
         "name": "Input/Text field",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 20,
         "variantProperties": [
           {
@@ -998,7 +998,7 @@
       ],
       "figma": {
         "name": "Input/Amount input",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 30,
         "variantProperties": [
           {
@@ -1200,7 +1200,7 @@
       ],
       "figma": {
         "name": "Data/Badge",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 16,
         "variantProperties": [
           {
@@ -1308,7 +1308,7 @@
       ],
       "figma": {
         "name": "Data/Figure",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 15,
         "variantProperties": [
           {
@@ -1399,7 +1399,7 @@
       ],
       "figma": {
         "name": "Data/Lot detail header",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 1,
         "variantProperties": [],
         "componentProperties": []
@@ -1443,7 +1443,7 @@
       ],
       "figma": {
         "name": "Data/Lot detail row",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 4,
         "variantProperties": [
           {
@@ -1652,7 +1652,7 @@
       ],
       "figma": {
         "name": "Data/Lot details table",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 2,
         "variantProperties": [
           {
@@ -1724,7 +1724,7 @@
       ],
       "figma": {
         "name": "Data/Lot detail totals",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 3,
         "variantProperties": [
           {
@@ -1849,7 +1849,7 @@
       ],
       "figma": {
         "name": "Data/Details row",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 8,
         "variantProperties": [
           {
@@ -2011,7 +2011,7 @@
       ],
       "figma": {
         "name": "Data/Fund table header",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 1,
         "variantProperties": [],
         "componentProperties": []
@@ -2061,7 +2061,7 @@
       ],
       "figma": {
         "name": "Data/Fund row",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 3,
         "variantProperties": [
           {
@@ -2296,7 +2296,7 @@
       ],
       "figma": {
         "name": "Data/Summary banner",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 3,
         "variantProperties": [
           {
@@ -2539,7 +2539,7 @@
       ],
       "figma": {
         "name": "Data/Expandable detail",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 6,
         "variantProperties": [
           {
@@ -2648,7 +2648,7 @@
       ],
       "figma": {
         "name": "Data/Allocation stacked bar",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 6,
         "variantProperties": [
           {
@@ -2807,7 +2807,7 @@
       ],
       "figma": {
         "name": "Data/Scenario card",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 2,
         "variantProperties": [
           {
@@ -2969,7 +2969,7 @@
       ],
       "figma": {
         "name": "Data/Processing timeline",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 4,
         "variantProperties": [
           {
@@ -3040,7 +3040,7 @@
       ],
       "figma": {
         "name": "Data/Summary card",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 2,
         "variantProperties": [
           {
@@ -3172,7 +3172,7 @@
       ],
       "figma": {
         "name": "Data/Order fund row",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 3,
         "variantProperties": [
           {
@@ -3314,7 +3314,7 @@
       ],
       "figma": {
         "name": "Data/Order entry",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 1,
         "variantProperties": [],
         "componentProperties": [
@@ -3457,7 +3457,7 @@
       ],
       "figma": {
         "name": "Data/Account group",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 24,
         "variantProperties": [
           {
@@ -3663,7 +3663,7 @@
       ],
       "figma": {
         "name": "Feedback/Notice",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 3,
         "variantProperties": [
           {
@@ -3771,7 +3771,7 @@
       ],
       "figma": {
         "name": "Feedback/Coach mark",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 6,
         "variantProperties": [
           {
@@ -3868,7 +3868,7 @@
       ],
       "figma": {
         "name": "Overlay/Popover",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 1,
         "variantProperties": [],
         "componentProperties": [
@@ -3933,7 +3933,7 @@
       ],
       "figma": {
         "name": "Overlay/Dialog",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 6,
         "variantProperties": [
           {
@@ -4097,7 +4097,7 @@
       ],
       "figma": {
         "name": "Navigation/Page title",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 1,
         "variantProperties": [],
         "componentProperties": [
@@ -4178,7 +4178,7 @@
       ],
       "figma": {
         "name": "Navigation/Header link",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 18,
         "variantProperties": [
           {
@@ -4292,7 +4292,7 @@
       ],
       "figma": {
         "name": "Navigation/Top item",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 12,
         "variantProperties": [
           {
@@ -4427,7 +4427,7 @@
       ],
       "figma": {
         "name": "Navigation/App header",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 1,
         "variantProperties": [],
         "componentProperties": [
@@ -4559,7 +4559,7 @@
       ],
       "figma": {
         "name": "Navigation/Section tab",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 6,
         "variantProperties": [
           {
@@ -4659,7 +4659,7 @@
       ],
       "figma": {
         "name": "Navigation/Section tabs",
-        "file": "https://github.com/mcasey10/copper-design-system/tree/main/plugin",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
         "variants": 1,
         "variantProperties": [],
         "componentProperties": [

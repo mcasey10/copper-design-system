@@ -9,15 +9,14 @@ tested with.
 
 ## Install
 
-Not on a package registry: each GitHub Release attaches it as one file, `copper-angular-<version>.tgz`. Nothing is
-published yet. Download the file into the application's folder, then install it from there:
+Not on a package registry: each GitHub Release attaches it as one file, `copper-angular-<version>.tgz`.
+Download the file into the application's folder, then install it from there:
 
 ```bash
 npm install ./copper-angular-<version>.tgz
 ```
 
-Every step, with how to check each one: https://mcasey10.github.io/copper-design-system/install/ (not published
-yet).
+Every step, with how to check each one: https://mcasey10.github.io/copper-design-system/install/
 
 ## The stylesheets
 

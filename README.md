@@ -10,7 +10,7 @@ define is checked for contrast in both themes.
 
 ## Status
 
-In progress. Today Copper holds its design tokens: primitives, the semantic colors in both themes,
+Version 0.1.0 is Copper's first release. It holds the design tokens: primitives, the semantic colors in both themes,
 spacing, sizes, the Default and Compact densities, text styles and the contrast rules. It has
 36 components: Controls (6), Input (2), Data (18), Feedback (2), Overlay (2) and Navigation (6).
 They are coded in Angular (`angular/`), with their Storybook, packed as the copper-angular package (its README is
@@ -21,7 +21,8 @@ Design mode's properties panel.
 [docs/themes.md](docs/themes.md) describes each theme. The files for AI tools are in `ai/`, generated from the
 same definitions by `npm run export:ai`, and `copper`, the MCP server built from them, is in `mcp/`
 ([mcp/README.md](mcp/README.md)). The website (Start here, Install, the token reference, Storybook, How Copper is built, Set up for AI tools, Watch it build, the Live example, and four components up close) is built
-by `npm run site` from `content/site/` and `definitions/setup.ts`; nothing is published yet.
+by `npm run site` from `content/site/` and `definitions/setup.ts`, and published at
+https://mcasey10.github.io/copper-design-system/.
 
 Vantage, an example product whose screens an AI tool built from Copper, runs on the website's Live example page, and in
 Storybook under Examples › Vantage: the whole app, and each screen and dialog in a story of its own. It is in

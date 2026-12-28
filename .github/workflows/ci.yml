@@ -1,4 +1,4 @@
-# Copper's checks on every push to main and ci, every pull request, every release tag (v*), and on demand.
+# Copper's checks on every push to main, every pull request, every release tag (v*), and on demand.
 # While Foundry is private, npm reads it with FOUNDRY_READ_TOKEN (read-only Contents on mcasey10/foundry) through a git
 # URL rewrite, removed again right after the install. Once Foundry is public the secret is deleted: with it empty, the
 # step leaves git as it is, and npm reads Foundry's public repository without a credential. check:terms and check:paths run only on the maintainer's
@@ -14,7 +14,7 @@
 name: CI
 on:
   push:
-    branches: [main, ci]
+    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:

@@ -1,7 +1,6 @@
 // Every public address Copper names, written once. Code imports them from here, and `npm run check:urls` fails if
 // a source file writes one itself or a document links a page this module doesn't name (foundry.config.json's
-// `addresses`). These are the addresses each place will have once Copper is published: nothing is deployed yet, so
-// none of them answers today. If one changes, it changes here.
+// `addresses`). If one changes, it changes here.
 
 /** Copper's website: its home page. */
 export const COPPER_SITE_URL = "https://mcasey10.github.io/copper-design-system/";
@@ -55,11 +54,8 @@ export const commitUrl = (sha: string) => `${REPOSITORY_URL}/commit/${sha}`;
 export const historyUrl = (path: string) => `${REPOSITORY_URL}/commits/main/${path}`;
 /** The MCP server's setup: its README. */
 export const MCP_SETUP_URL = `${REPOSITORY_URL}/blob/main/mcp/README.md#set-up`;
-/**
- * Where the Figma library comes from until it is published: the plugin that builds it, in the repository. Once the
- * library is on Figma Community, this becomes its Community page.
- */
-export const FIGMA_LIBRARY_URL = `${REPOSITORY_URL}/tree/main/plugin`;
+/** The Figma library: its Figma Community page. */
+export const FIGMA_LIBRARY_URL = "https://www.figma.com/community/file/1719379957484027763";
 
 // The other sites of the family, for the strip that links them.
 /** Foundry's website, the hub: what Foundry is and how a design system is built and kept with it. */

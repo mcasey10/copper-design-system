@@ -70,7 +70,7 @@ const AUDIENCES: Audience<How>[] = [
       place("The live example", EXAMPLE_PAGE_URL, "Vantage, a working example built with Copper: a tool for selling from a fictional investment account.", "Browser"),
       place("Watch it build", DEMO_PAGE_URL, "How an AI tool built Vantage's screens, step by step, and what the review of its draft changed.", "Browser"),
       place("How Copper is built", BUILT_URL, "The build that makes Copper, a product team building a screen with it, and one component followed through its files.", "Browser"),
-      place("Foundry's site", FOUNDRY_SITE_URL, "The method Copper is built with, and how a team keeps a design system with it. Not published yet.", "Browser"),
+      place("Foundry's site", FOUNDRY_SITE_URL, "The method Copper is built with, and how a team keeps a design system with it.", "Browser"),
       place("The repository", REPOSITORY_URL, "Every source file, the checks, and the changelog.", "Clone"),
       place(
         "Four components, up close",

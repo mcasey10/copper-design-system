@@ -218,14 +218,10 @@ export function buildTwoLinked(figure: ArticleBlock, target: string, label: stri
 // is built and used"), drawn top to bottom, 760 wide like Copper's other figures (Sterling's is 1325). Copper's sources; npm run export:ai
 // writes the files for AI tools (ai/); npm run site puts them on the website with llms.txt (read by URL), and
 // npm run mcp:build bundles them into the copper MCP server (tool calls); npm run package makes copper-angular, which
-// your code imports; your AI tool writes your code. Until the first Release, the server is mcp/dist/server.js and the
-// package the file npm run package writes; the website isn't deployed yet (the caption says so). Copper's parts are
-// outlined in Copper's blue, yours in orange, as on Start here's figure; every command is a label on its arrow.
+// your code imports; your AI tool writes your code. Each GitHub Release attaches the server and the package. Copper's parts
+// are outlined in Copper's blue, yours in orange, as on Start here's figure; every command is a label on its arrow.
 
-/** Where npm run package writes the package, for one version (foundry.config.json's targets.angular.package.out). */
-export const packageFile = (version: string) => `angular/package/copper-angular-${version}.tgz`;
-
-export function aiLayerDrawing(version: string): string {
+export function aiLayerDrawing(): string {
   const id = "cu-ai-arrow";
   const label = (x: number, y: number, s: string, anchor: "start" | "end" = "start") => text(x, y, s, { cls: "muted", size: 12, anchor });
   return [
@@ -236,13 +232,13 @@ export function aiLayerDrawing(version: string): string {
     arrow(id, 600, 58, 600, 126),
     label(608, 98, "npm run package"),
     sideBox(0, 130, 400, 76, "The files for AI tools, ai/", ["index.json, components.json,", "tokens.dtcg.json, guidelines.json"], "copper"),
-    sideBox(440, 130, 320, 76, "copper-angular", ["Angular components; for now, the file", packageFile(version)], "copper"),
+    sideBox(440, 130, 320, 76, "copper-angular", ["Angular components, attached to", "each GitHub Release"], "copper"),
     arrow(id, 80, 206, 80, 266),
     label(88, 242, "npm run site"),
     arrow(id, 285, 206, 285, 266),
     label(293, 242, "npm run mcp:build"),
     sideBox(0, 270, 160, 76, "The website", ["llms.txt and ai/"], "copper"),
-    sideBox(170, 270, 230, 76, "The copper MCP server", ["copper-mcp.js once released;", "for now, mcp/dist/server.js"], "copper"),
+    sideBox(170, 270, 230, 76, "The copper MCP server", ["copper-mcp.js, attached to", "each GitHub Release"], "copper"),
     arrow(id, 80, 346, 80, 406),
     label(88, 382, "read by URL"),
     arrow(id, 285, 346, 285, 406),
@@ -258,35 +254,34 @@ export function aiLayerDrawing(version: string): string {
   ].join("");
 }
 
-export const aiLayerAlt = (version: string): string =>
+export const AI_LAYER_ALT =
   "How Copper's AI layer is built and used, top to bottom. Copper's parts are outlined in blue, yours in orange. At the " +
   "top, Copper's sources: tokens/tokens.json and definitions/. An arrow labeled npm run export:ai leads to the files " +
   "for AI tools, ai/: index.json, components.json, tokens.dtcg.json and guidelines.json. An arrow labeled npm run " +
-  `package leads to copper-angular, the Angular components; for now, the file ${packageFile(version)}. From ai/, an ` +
+  "package leads to copper-angular, the Angular components, attached to each GitHub Release. From ai/, an " +
   "arrow labeled npm run site leads to the website, with llms.txt and ai/, and an arrow labeled npm run mcp:build to " +
-  "the copper MCP server: copper-mcp.js once released, for now mcp/dist/server.js. The website reaches your AI tool, " +
+  "the copper MCP server: copper-mcp.js, attached to each GitHub Release. The website reaches your AI tool, " +
   "read by URL; the MCP server reaches it through tool calls. Your AI tool writes your code, and copper-angular is " +
   "imported by your code. A key: blue, Copper; orange, yours.";
 
-/** The Set up page's figure, with its caption: what is true until the first Release. */
-export const aiLayerFigure = (version: string): FigureBlock => ({
+/** The Set up page's figure, with its caption. */
+export const aiLayerFigure = (): FigureBlock => ({
   kind: "figure",
-  svg: aiLayerDrawing(version),
-  alt: aiLayerAlt(version),
+  svg: aiLayerDrawing(),
+  alt: AI_LAYER_ALT,
   caption:
-    "How the AI layer is built and used. Nothing is published yet: until the first Release, the website isn't " +
-    "deployed (npm run site builds it into the site folder), the MCP server is mcp/dist/server.js, and the package is " +
-    "the file npm run package writes.",
+    "How the AI layer is built and used. The website serves the files for AI tools; each GitHub Release attaches the " +
+    "MCP server and the package.",
 });
 
 // 2. When CI runs, for How Copper is built's text. Build 1 and Build 2 in detail are drawn by Foundry from
 // foundry.config.json (site.buildDiagrams), its CI band in words from .github/workflows/ci.yml's triggers.
 
 /**
- * When CI runs, as .github/workflows/ci.yml's triggers say: on pull_request, on push to the main and ci branches only,
- * and on workflow_dispatch (on demand). How Copper is built's text says it, from this.
+ * When CI runs, as .github/workflows/ci.yml's triggers say: on pull_request, on push to the main branch only and
+ * of release tags (v*), and on workflow_dispatch (on demand). How Copper is built's text says it, from this.
  */
-export const CI_RUNS = "on every pull request, every push to main or ci, and on demand";
+export const CI_RUNS = "on every pull request, every push to main, every release tag, and on demand";
 
 // 3. The Fund row's eight files, numbered in the page's order: four on the first row, four on the second. Each is
 // outlined by its kind: Copper's specifications (blue), what Design or Engineering writes (green), and the file

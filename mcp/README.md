@@ -17,8 +17,7 @@ The server's instructions say the same to every AI tool that connects.
 ## Set up
 
 It works with any MCP client: Claude Code, Claude Desktop, editors with MCP support, and others. It's one file,
-`copper-mcp.js`, that runs on your machine and makes no network requests. Nothing is published yet: until the first
-Release, build the file from this repository (see the last section) and use `mcp/dist/server.js` in its place.
+`copper-mcp.js`, that runs on your machine and makes no network requests.
 
 ### Where
 
