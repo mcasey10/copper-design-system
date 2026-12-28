@@ -32,7 +32,7 @@ function aiToolsPage(ctx: SiteContext): string {
     )
     .join("\n  ");
   // The figure, written by Foundry's article renderer (this page isn't an article), with the CSS its kinds need.
-  const figure = figureOutsideArticle(aiLayerFigure(ctx.version), base);
+  const figure = figureOutsideArticle(aiLayerFigure(), base);
   const main = `<div class="column">
 <h1>Copper and AI tools</h1>
 <p class="lead">An AI tool builds better screens with Copper when it can look things up: which components exist, what each
@@ -52,7 +52,7 @@ ${setupHtml(mcpServer(ctx.version), 2, base)}
 <section class="panel" id="files" aria-labelledby="files-title">
   <h2 id="files-title">The files</h2>
   <p>Foundry's <code>export:ai</code> writes the files for AI tools from Copper's definitions and token file, and
-  <code>check:ai</code> checks them against both on every push; the same files are in the repository's <code>ai/</code>
+  <code>check:ai</code> checks them against both in CI; the same files are in the repository's <code>ai/</code>
   folder. Below is everything llms.txt links, grouped as it
   groups them.</p>
   ${files}

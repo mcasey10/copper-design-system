@@ -307,12 +307,12 @@ function article(ctx: SiteContext): ArticlePage {
             kind: "paragraph",
             text:
               "How Foundry turns a token file and a set of definitions into a library, components and checks, how a team " +
-              "keeps a design system with it, and why, are on Foundry's site. It isn't published yet.",
+              "keeps a design system with it, and why, are on Foundry's site.",
           },
           {
             kind: "links",
             links: [
-              { label: "Foundry's site", url: FOUNDRY_SITE_URL, note: "The method Copper and Sterling are built with. Not published yet." },
+              { label: "Foundry's site", url: FOUNDRY_SITE_URL, note: "The method Copper and Sterling are built with." },
               { label: "Sterling's site", url: STERLING_SITE_URL, note: "The other design system built with Foundry, in React." },
               { label: "Copper's repository", url: REPOSITORY_URL, note: "Every file this page quotes." },
             ],

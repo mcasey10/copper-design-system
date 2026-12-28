@@ -33,9 +33,6 @@ export const installPackage = (version: string): SetupBlock => {
   return {
     id: "install-copper-angular",
     title: "Install copper-angular",
-    intro:
-      "Nothing is published yet: until the first Release, make the file from Copper's repository with `npm run package`, " +
-      `which writes \`angular/package/${tarball(version)}\`, and use it in step 1.`,
     where: `${ANY_TERMINAL} Open it in your Angular application's folder, the one with \`angular.json\`.`,
     need: [
       NODE,
@@ -120,8 +117,7 @@ export const mcpServer = (version: string): SetupBlock => ({
   title: "Set up the MCP server",
   intro:
     "It works with any MCP client: Claude Code, Claude Desktop, editors with MCP support, and others. It's one file, " +
-    "`copper-mcp.js`, that runs on your machine and makes no network requests. Nothing is published yet: until the " +
-    "first Release, build the file from Copper's repository with `npm run mcp:build` and use `mcp/dist/server.js` in its place.",
+    "`copper-mcp.js`, that runs on your machine and makes no network requests.",
   where: `${ANY_TERMINAL} For step 3, the folder of the project that will use Copper.`,
   need: [
     {
