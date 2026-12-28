@@ -524,8 +524,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - CI uses its token for Foundry only while the secret is set: once Foundry is public and the secret is deleted, the step
   leaves git as it is. The README says how npm reaches a public Foundry.
 - Documentation links point to each component's Docs page in the published Storybook (`docsTarget: "storybook"` in
-  foundry.config.json, `DOCS_TARGET` in `definitions/docs.ts`), where they pointed to its entry in the Figma file. The
-  Figma library takes them at its next build.
+  foundry.config.json, `DOCS_TARGET` in `definitions/docs.ts`), where they pointed to its entry in the Figma file.
 - The website's menu ends its Copper group with GitHub, the repository.
 - Start here's labels follow Sterling's: the Figma library is "Duplicate", from Figma Community, and the MCP server
   "Download and register once".

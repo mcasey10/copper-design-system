@@ -52,7 +52,7 @@ ${setupHtml(mcpServer(ctx.version), 2, base)}
 <section class="panel" id="files" aria-labelledby="files-title">
   <h2 id="files-title">The files</h2>
   <p>Foundry's <code>export:ai</code> writes the files for AI tools from Copper's definitions and token file, and
-  <code>check:ai</code> checks them against both on every push; the same files are in the repository's <code>ai/</code>
+  <code>check:ai</code> checks them against both in CI; the same files are in the repository's <code>ai/</code>
   folder. Below is everything llms.txt links, grouped as it
   groups them.</p>
   ${files}

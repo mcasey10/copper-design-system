@@ -34,7 +34,7 @@ record, `docs/demo/session.json`, and lists what the review changed and whose ea
 
 ## Run the checks
 
-This is the full check set, in the order CI runs it on every push, except that CI runs `check:a11y` in four parts beside
+This is the full check set, in the order CI runs it, except that CI runs `check:a11y` in four parts beside
 the rest, then checks that together they ran every story once. Every check must pass.
 
 You need Node 24.22.2, the version CI uses (the root checks alone also run on Node 22.18 or later), and git: `npm ci`
