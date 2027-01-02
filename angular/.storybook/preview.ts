@@ -19,6 +19,19 @@ const withThemeAndDensity: Decorator = (story, context) => {
 };
 
 /**
+ * A story of whole screens (`parameters: { wholeScreen: true }`) takes all of a phone's screen, behind the notch and the
+ * home bar too, and its components keep clear of them (env(safe-area-inset-…), which is 0 without viewport-fit=cover). An
+ * application says so in its page's own viewport tag. Every other story keeps the page as Storybook writes it.
+ */
+const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+const asWritten = viewport?.content ?? "";
+const withWholeScreen: Decorator = (story, { parameters }) => {
+  const content = parameters["wholeScreen"] ? `${asWritten}, viewport-fit=cover` : asWritten;
+  if (viewport && viewport.content !== content) viewport.content = content;
+  return story();
+};
+
+/**
  * Every story waits for Inter before it renders, so no story draws or measures text in a fallback font (Linux has no
  * system Inter, and its fallback is wider). A browser loads a web font only once text needs it, so the loader loads
  * each Inter face fonts.css declares (one per style the text styles use), waits for document.fonts.ready, and fails the
@@ -61,7 +74,7 @@ new MutationObserver((changes) => {
 
 const preview: Preview = {
   loaders: [waitForInter],
-  decorators: [withThemeAndDensity],
+  decorators: [withThemeAndDensity, withWholeScreen],
   globalTypes: modes.globalTypes,
   initialGlobals: modes.initialGlobals,
   parameters: modes.parameters,

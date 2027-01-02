@@ -3,13 +3,15 @@
 // library's placeholders, or the sample accounts' and funds' (definitions/words.ts, definitions/sample.ts). The stories
 // tagged "narrow" are opened on phone-sized pages too (npm run check:narrow).
 import { argsToTemplate, moduleMetadata, type Meta, type StoryObj } from "@storybook/angular";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 import { angularArgTypes, angularDefaultArgs, angularVariantGrid, docsText, variantsTemplate } from "@mcasey10/foundry/targets/angular/stories";
 import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { FUNDS } from "../../../definitions/sample";
 import { accountFunds, accountGroups, HEADER_IDENTITY } from "../../../definitions/words";
+import { expectFocus, tap } from "../stories/after-a-tap";
+import { PortfolioScreens } from "../stories/portfolio-screens";
 import { doubleText, expectNothingCut } from "../stories/text-size";
 import { ScreenHeader } from "./screen-header";
 
@@ -21,7 +23,7 @@ const meta: Meta<ScreenHeader> = {
   title: "Components/Navigation/Screen header",
   component: ScreenHeader,
   tags: ["autodocs"],
-  decorators: [moduleMetadata({ imports: [ScreenHeader] })],
+  decorators: [moduleMetadata({ imports: [PortfolioScreens, ScreenHeader] })],
   parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
   argTypes: angularArgTypes(def, CONTRACT[NAME]),
   args: { ...angularDefaultArgs(def, CONTRACT[NAME]), productName: HEADER_IDENTITY.productName, backLabel: "Back", back: fn(), messages: fn() },
@@ -72,6 +74,66 @@ export const Parts: Story = {
       ["Detail, the title alone", `kind="detail" [showSubtitle]="false"`],
     ]),
   }),
+};
+
+/** Whole screens, not for the Docs page: they take the whole window. */
+const SCREENS = {
+  parameters: { layout: "fullscreen", controls: { disable: true }, wholeScreen: true },
+  render: () => ({ template: "<cu-story-portfolio-screens></cu-story-portfolio-screens>" }),
+} satisfies Story;
+
+/**
+ * Two screens made of the components for a narrow screen: the portfolio with its accounts, and the account a card opens.
+ * Back returns to the list where it was. The header and the navigation stay while the page scrolls between them.
+ */
+export const FromPortfolioToAnAccount: Story = { ...SCREENS, name: "From Portfolio to an account", tags: ["narrow", "!autodocs"] };
+
+/** The same, by tap and then by keyboard: where focus goes, when its ring shows, and where the list is after Back. */
+export const ThereAndBack: Story = {
+  ...SCREENS,
+  name: "From Portfolio to an account and back",
+  tags: ["narrow", "play-fn", "!autodocs"],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const [, , last] = accountGroups();
+    const bar = (part: "top" | "bottom") => [...canvasElement.querySelectorAll(`.cu-story-app__${part}`)].find((e) => e.checkVisibility())!.getBoundingClientRect();
+    const main = () => canvas.getByRole("main");
+    const card = canvas.getByRole("button", { name: new RegExp(`^${last.accountName}`) });
+    // At the end of the page nothing is under the navigation, and the header is still at the top.
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await expect(Math.round(bar("top").top)).toBe(0);
+    await expect(Math.round(bar("bottom").bottom)).toBe(window.innerHeight);
+    await expect(card.getBoundingClientRect().bottom).toBeLessThanOrEqual(bar("bottom").top);
+    const place = window.scrollY;
+
+    await tap(userEvent, card);
+    await expectFocus(main(), false, "on the account's screen, after a tap");
+    await expect(canvas.getByRole("heading", { level: 1 })).toHaveTextContent(last.accountName);
+    await expect(window.scrollY, "the account starts at its top").toBe(0);
+    await expect(canvas.getByRole("link", { current: "page" })).toHaveTextContent("Portfolio");
+    await tap(userEvent, canvas.getByRole("button", { name: "Back to Portfolio" }));
+    await expectFocus(card, false, "back on the card, after a tap");
+    await expect(window.scrollY, "the list is where it was").toBe(place);
+
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(main()).toHaveFocus());
+    await userEvent.tab({ shift: true });
+    await expect(canvas.getByRole("button", { name: "Back to Portfolio" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expectFocus(card, true, "back on the card, after a key");
+    await expect(window.scrollY, "the list is where it was, after a key").toBe(place);
+    const ring = card.getBoundingClientRect();
+    await expect(ring.top, "the card isn't under the header").toBeGreaterThanOrEqual(bar("top").bottom);
+    await expect(ring.bottom, "the card isn't under the navigation").toBeLessThanOrEqual(bar("bottom").top);
+
+    // A place that leads nowhere here leaves the page where it is; Portfolio, from an account, goes to the list.
+    await tap(userEvent, canvas.getByRole("link", { name: "Transact" }));
+    await expect([window.scrollY, location.hash]).toEqual([place, ""]);
+    await tap(userEvent, card);
+    await expectFocus(main(), false, "on the account again");
+    await tap(userEvent, canvas.getByRole("link", { name: "Portfolio" }));
+    await waitFor(() => expect(canvas.getByRole("heading", { level: 1 })).toHaveTextContent("Portfolio"));
+    await expectFocus(main(), false, "on the list's screen");
+  },
 };
 
 /** A long name takes the lines it needs, on both kinds, and the bar grows. Back and Messages stay their size. */

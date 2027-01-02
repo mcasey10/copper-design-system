@@ -12,7 +12,7 @@ import {
   accountBalance, accountMix, accountValues, balanceFirstCosts, bannerValues, dollars, fundBalance, FUNDS, fundShares, historyValues, lotRow, lotsByTerm, lotTotals, mixWords,
   orderValues, picksOf, priorityValues, saleFigures, SALES, SAMPLE_AS_OF, SETTLEMENT, shares3, TAX_RATES, TAX_YEAR,
 } from "./sample";
-import type { AssetClass, FundKey } from "./sample";
+import type { Account, AssetClass, FundKey } from "./sample";
 import type { VariantValue } from "./components";
 import type { HeaderIconName } from "./glyphs";
 
@@ -81,9 +81,9 @@ export function saleSettings(priority: string = CHOICES.priority.options[0]): re
 const CLASS_WORDS: Record<AssetClass, string> = { "US equity": "US equity", "International equity": "Intl. equity", Bonds: "Bonds", Reserves: "Reserves" };
 
 /** The taxable account's funds, the largest first: each one's name, symbol and class, balance and shares. */
-export function accountFunds(): readonly ValueWords[] {
+export function accountFunds(account: Account = "taxable"): readonly ValueWords[] {
   return (Object.keys(FUNDS) as FundKey[])
-    .filter((key) => FUNDS[key].account === "taxable")
+    .filter((key) => FUNDS[key].account === account)
     .sort((a, b) => fundBalance(b) - fundBalance(a))
     .map((key) => ({
       label: FUNDS[key].name,
