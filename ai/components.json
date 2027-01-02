@@ -4343,9 +4343,9 @@
       "id": "overlay-dialog",
       "name": "Overlay/Dialog",
       "description": "A panel over the page that asks for the user's attention or a decision before they go on.",
-      "details": "Size (sm 520 / md 560 / lg 800) × Tone (default / warning). Title is a component property; it wraps, never shortened. Show close shows the close button (an ×, the 24px round area under the pointer and on focus); Show secondary button shows the second Button; Show third button (off by default) shows a third, between them, for a question with three answers. Content is a slot: each use places its own. The main action comes first, then the secondary one, all sm Buttons on the left; their words are set on the dialog. Warning adds the warning sign before the title and a stripe down the left edge; its main button stays primary and names the action. Space/24 inside, space/16 under the title and space/24 above the buttons; no lines, no edge, no shadow. Its Buttons follow the Density mode. Figma draws the panel only; in code it opens modally over the scrim, Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main button; Cancel in the warning tone) and goes back to where it was.",
-      "useWhen": "The user must decide or enter something before going on: a setting changed in a few fields, a confirmation.",
-      "dontUseWhen": "The content is short and belongs beside its control (use a Popover), or it informs without asking anything (use a Notice), or the action can be undone easily (just do it).",
+      "details": "Placement (center / bottom) × Size (sm 520 / md 560 / lg 800) × Tone (default / warning). Placement (center / bottom): bottom is for a narrow screen, the full width of its bottom edge, with lg Buttons one above the other and a 48 close button; a tap outside closes it too, except in the warning tone. Size is a centered dialog's width: bottom looks the same at every Size. Title is a component property; it wraps, never shortened. Show close shows the close button (an ×, the 24px round area under the pointer and on focus); Show secondary button shows the second Button; Show third button (off by default) shows a third, between them, for a question with three answers. Content is a slot: each use places its own. The main action comes first, then the secondary one, centered all sm Buttons on the left; their words are set on the dialog. Warning adds the warning sign before the title and a stripe down the left edge; its main button stays primary and names the action. Centered: space/24 inside, space/16 under the title and space/24 above the buttons, no lines, its Buttons following the Density mode. At the bottom: space/16 inside, a line above the buttons, the same in both densities. No edge, no shadow. Figma draws the panel only; in code it opens modally over the scrim, Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main button; Cancel in the warning tone) and goes back to where it was.",
+      "useWhen": "The user must decide or enter something before going on: a setting changed in a few fields, a confirmation; on a narrow screen, with Placement bottom, a choice that returns to the same place.",
+      "dontUseWhen": "The content is short and belongs beside its control (use a Popover), or it informs without asking anything (use a Notice), or the action can be undone easily (just do it), or on a narrow screen the content is a step of its own (give it a screen).",
       "related": [
         {
           "type": "guideline",
@@ -4363,8 +4363,15 @@
       "figma": {
         "name": "Overlay/Dialog",
         "file": "https://www.figma.com/community/file/1719379957484027763",
-        "variants": 6,
+        "variants": 12,
         "variantProperties": [
+          {
+            "name": "Placement",
+            "values": [
+              "center",
+              "bottom"
+            ]
+          },
           {
             "name": "Size",
             "values": [
@@ -4415,6 +4422,15 @@
         "import": "import { Dialog } from \"copper-angular\";",
         "source": "angular/src/dialog/dialog.ts",
         "inputs": [
+          {
+            "name": "placement",
+            "figmaProperty": "Placement",
+            "kind": "variant",
+            "values": [
+              "center",
+              "bottom"
+            ]
+          },
           {
             "name": "size",
             "figmaProperty": "Size",
@@ -4478,7 +4494,7 @@
             "kind": "code-only",
             "note": "Whether the dialog is open: true shows it modally over the page, false closes it.",
             "event": "openChange",
-            "eventNote": "The user closed the dialog: Escape, the close button or the secondary button (always false). With open, one two-way pair. Never reported for the main button, which reports primary."
+            "eventNote": "The user closed the dialog: Escape, the close button or the secondary button, or a tap outside one at the bottom (always false). With open, one two-way pair. Never reported for the main button, which reports primary."
           }
         ],
         "outputs": [

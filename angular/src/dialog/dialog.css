@@ -13,7 +13,7 @@
    The footer: the main Button, then any the application adds (the slot actions), then the secondary one, all sm, space/8
    apart, on the left, wrapping when they don't fit. Only they follow the Density mode. Warning: a stroke/accent stripe in status/warning-accent down the left edge, over the padding, so it never moves
    the content. Closed, the dialog shows nothing (the browser hides it); the stories' "All variants" grid shows each
-   panel in place. */
+   panel in place. Placement bottom changes its edge, its spacing and its buttons: see the end of this file. */
 :host {
   display: contents;
 }
@@ -152,4 +152,106 @@
   align-items: center;
   gap: var(--cu-space-8);
   padding-top: var(--cu-space-8);
+}
+
+/* The title shows a ring when a key brought focus to it (the attribute autofocus on the dialog). */
+.cu-dialog__title:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}
+
+/* Placement bottom: the full width of the screen's bottom edge, its top corners rounded, as tall as its content up to the
+   screen's height less space/40, so some of the page behind always shows. Nothing comes from the Density collection. Its
+   parts reach its edges and hold their own spacing; a phone's safe areas are added around them. What scrolls in it never
+   passes the gesture on to the page behind (hold-page.ts). */
+.cu-dialog--bottom {
+  inset: auto 0 0;
+  gap: 0;
+  width: 100%;
+  max-height: calc(100dvh - var(--cu-space-40));
+  margin: 0;
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  overscroll-behavior: contain;
+  border-radius: var(--cu-radius-md) var(--cu-radius-md) 0 0;
+}
+
+.cu-dialog--bottom::backdrop {
+  overscroll-behavior: contain;
+}
+
+/* The stripe is a shadow inside the panel, so it stays when the whole panel scrolls. */
+.cu-dialog--bottom.cu-dialog--warning {
+  box-shadow: inset var(--cu-stroke-accent) 0 0 var(--cu-color-status-warning-accent);
+}
+
+.cu-dialog--bottom.cu-dialog--warning::before {
+  content: none;
+}
+
+/* The header: size/48 tall with a title of one line, which space/8 and space/2 center in it; the close button fills its
+   corner, size/48 each way, its ring inside. */
+.cu-dialog--bottom .cu-dialog__header {
+  min-height: var(--cu-size-48);
+  padding: 0 var(--cu-space-16);
+}
+
+.cu-dialog--bottom .cu-dialog__icon {
+  padding: var(--cu-space-16) 0;
+}
+
+.cu-dialog--bottom .cu-dialog__title {
+  margin: calc(var(--cu-space-8) + var(--cu-space-2)) 0;
+}
+
+.cu-dialog--bottom .cu-dialog__close-frame {
+  margin-right: calc(-1 * var(--cu-space-16));
+  padding: 0;
+}
+
+.cu-dialog--bottom .cu-dialog__close {
+  width: var(--cu-size-48);
+  height: var(--cu-size-48);
+}
+
+.cu-dialog--bottom .cu-dialog__close:focus-visible {
+  outline-offset: calc(-2 * var(--cu-stroke-2));
+}
+
+/* space/8 above the content: room for the first field's focus ring. */
+.cu-dialog--bottom .cu-dialog__content {
+  margin: 0;
+  padding: var(--cu-space-8) var(--cu-space-16) var(--cu-space-16);
+  overscroll-behavior: contain;
+}
+
+/* Content with nothing but words is reached by key where it scrolls: its ring sits inside it, as it touches the edges. */
+.cu-dialog--bottom .cu-dialog__content:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(-1 * var(--cu-stroke-2));
+}
+
+.cu-dialog--bottom .cu-dialog__footer {
+  flex-flow: column nowrap;
+  align-items: stretch;
+  padding: var(--cu-space-12) var(--cu-space-16) calc(var(--cu-space-16) + env(safe-area-inset-bottom));
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-default);
+}
+
+/* The line starts beside the stripe, not over it. */
+.cu-dialog--bottom.cu-dialog--warning .cu-dialog__footer {
+  margin-left: var(--cu-stroke-accent);
+  padding-left: calc(var(--cu-space-16) - var(--cu-stroke-accent));
+}
+
+/* A screen under size/560 tall, such as a phone on its side: the whole panel scrolls, its header and footer with it, so
+   they don't take the room the content needs. */
+@media (height < 560px) {
+  .cu-dialog--bottom {
+    overflow: auto;
+  }
+
+  .cu-dialog--bottom .cu-dialog__content {
+    flex: none;
+    overflow: visible;
+  }
 }

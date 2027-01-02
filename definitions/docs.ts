@@ -1135,40 +1135,62 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Overlay/Dialog": {
     description: "A panel over the page that asks for the user's attention or a decision before they go on.",
     details:
-      "Size (sm 520 / md 560 / lg 800) × Tone (default / warning). Title is a component property; it wraps, never " +
+      "Placement (center / bottom) × Size (sm 520 / md 560 / lg 800) × Tone (default / warning). Placement (center / " +
+      "bottom): bottom is for a narrow screen, the full width of its bottom edge, with lg Buttons one above the other and " +
+      "a 48 close button; a tap outside closes it too, except in the warning tone. Size is a centered dialog's width: " +
+      "bottom looks the same at every Size. Title is a component property; it wraps, never " +
       "shortened. Show close shows the close button (an ×, the 24px round area under the pointer and on focus); Show " +
       "secondary button shows the second Button; Show third button (off by default) shows a third, between them, for a " +
       "question with three answers. Content is a slot: each use places its own. The main action comes first, then " +
-      "the secondary one, all sm Buttons on the left; their words are set on the dialog. Warning adds the " +
+      "the secondary one, centered all sm Buttons on the left; their words are set on the dialog. Warning adds the " +
       "warning sign before the title and a stripe down the left edge; its main button stays primary and names the " +
-      "action. Space/24 inside, space/16 under the title and space/24 above the buttons; no lines, no edge, no shadow. " +
-      "Its Buttons follow the Density mode. Figma draws the panel only; in code it opens modally over the scrim, " +
+      "action. Centered: space/24 inside, space/16 under the title and space/24 above the buttons, no lines, its Buttons " +
+      "following the Density mode. At the bottom: space/16 inside, a line above the buttons, the same in both densities. " +
+      "No edge, no shadow. Figma draws the panel only; in code it opens modally over the scrim, " +
       "Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main " +
       "button; Cancel in the warning tone) and goes back to where it was.",
-    use: "the user must decide or enter something before going on: a setting changed in a few fields, a confirmation.",
+    use:
+      "the user must decide or enter something before going on: a setting changed in a few fields, a confirmation; on a " +
+      "narrow screen, with Placement bottom, a choice that returns to the same place.",
     dont:
       "the content is short and belongs beside its control (use a Popover), or it informs without asking anything (use " +
-      "a Notice), or the action can be undone easily (just do it).",
+      "a Notice), or the action can be undone easily (just do it), or on a narrow screen the content is a step of its " +
+      "own (give it a screen).",
     related: [COLOR, WORDS],
     definition: {
       variantNotes: {
-        Size: { sm: "520 wide.", md: "560 wide.", lg: "800 wide." },
+        Placement: {
+          center: "Over the middle of the page.",
+          bottom: "For a narrow screen: the full width of its bottom edge, with lg Buttons one above the other and a 48 close button. It looks the same at every Size.",
+        },
+        Size: { sm: "520 wide, centered.", md: "560 wide, centered.", lg: "800 wide, centered." },
         Tone: { warning: "Adds the warning sign before the title and a stripe down the left edge; its main button stays primary and names the action." },
       },
       propertyNotes: {
         Title: "It wraps, never shortened.",
-        "Show close": "Shows the close button (an ×, the 24px round area under the pointer and on focus).",
-        "Show secondary button": "Shows the second Button.",
+        "Show close": "Shows the close button (an ×, the 24px round area under the pointer and on focus; 48px at the bottom).",
+        "Show secondary button": "Shows the second Button. At the bottom, a warning always shows it.",
         "Show third button": "Off by default: shows a third Button (secondary) between the main one and the second, for a question with three answers.",
         Content: "Each use places its own.",
       },
       parts: [
-        "The main action comes first, then a third if shown, then the secondary one, all sm Buttons on the left; their words are set on the dialog.",
+        "The main action comes first, then a third if shown, then the secondary one: sm Buttons on the left when centered, lg Buttons one above the other at the bottom. Their words are set on the dialog.",
         "Figma draws the panel only.",
       ],
-      layout: ["Space/24 inside, space/16 under the title and space/24 above the buttons; no lines, no edge, no shadow.", "Its Buttons follow the Density mode."],
+      layout: [
+        "Centered: space/24 inside, space/16 under the title and space/24 above the buttons, no lines. Its Buttons follow the Density mode.",
+        "At the bottom: space/16 inside, a line above the buttons, and as tall as its content, up to the screen's height less space/40. The same in both densities.",
+        "No edge, no shadow.",
+      ],
     },
-    code: ["It opens modally over the scrim, Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main button; Cancel in the warning tone) and goes back to where it was."],
+    code: [
+      "It opens modally over the scrim, Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main button; Cancel in the warning tone) and goes back to where it was.",
+      "At the bottom, a tap on the scrim closes it too, except in the warning tone. Focus starts on the option already chosen, and the page behind doesn't scroll. It slides up, unless the user asked for less motion.",
+      "The autofocus attribute on the dialog starts focus on its title: for content with nothing to fill in, so it is read before it is acted on.",
+      "Only the content scrolls; on a screen under 560 tall, the whole panel does, and focus starts on the title when there is no field, so the panel opens at its start.",
+      "At the bottom it keeps clear of a phone's home bar and notch, on a page that fills the screen (viewport-fit=cover).",
+      "Give a button placed in the actions slot the size of the others: sm when centered, lg at the bottom.",
+    ],
   },
   "Navigation/Page title": {
     description: "A screen's title row: the title and, where the screen has a mode, the mode toggle with its tip's beacon.",

@@ -390,16 +390,20 @@ const DEFINITIONS = {
     variants: {},
     properties: [bool("Show accent", false), slot("Content")],
   },
-  // 3 × 2 = 6 variants. A modal panel that asks for the user's attention or a decision: Size is its width (sm 520, md
-  // 560, lg 800), sm first, as most dialogs are short confirmations. Tone default, or warning: the warning sign before the
+  // 2 × 3 × 2 = 12 variants. A modal panel that asks for the user's attention or a decision. Placement is where it sits:
+  // center (the default), over the middle of the page; or bottom, on a narrow screen: the full width of its bottom edge,
+  // its top corners rounded, its Buttons lg, one above the other after a line, and its close button's target 48. Size is
+  // a centered dialog's width (sm 520, md 560, lg 800), sm first, as most dialogs are short confirmations; bottom looks
+  // the same at every Size. Tone default, or warning: the warning sign before the
   // title and a stripe down the left edge, for a dialog before something that can't easily be undone; the main button
   // stays the ordinary primary, its words naming the action. Title (wraps, never shortened), a close button (Show close),
   // the content (a slot), then the main action and, after it, the secondary one (Show secondary button), both sm Buttons,
   // on the left. A third answer, when the question has one, goes between them (Show third button, off by default: in
-  // code the slot actions). No lines, no edge, no shadow: in code the scrim behind it sets it apart; Figma draws the
-  // panel only. Its Buttons follow the Density mode; its spacing doesn't.
+  // code the slot actions). Centered, no lines; no edge, no shadow: in code the scrim behind it sets it apart; Figma draws
+  // the panel only. A centered dialog's Buttons follow the Density mode; its spacing doesn't, nor does anything at the
+  // bottom.
   "Overlay/Dialog": {
-    variants: { Size: ["sm", "md", "lg"], Tone: ["default", "warning"] },
+    variants: { Placement: ["center", "bottom"], Size: ["sm", "md", "lg"], Tone: ["default", "warning"] },
     properties: [
       text("Title", "Dialog title"),
       bool("Show close", true),

@@ -15,6 +15,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { CHOICES, priorityChoices } from "../../../definitions/words";
+import { FIGURES } from "../stories/choices";
 import { doubleText, expectNothingCut } from "../stories/text-size";
 import { Radio } from "./radio";
 
@@ -139,14 +140,6 @@ export const Compact: Story = {
     await expect([...size("Default"), ...size("Compact"), ...dots]).toEqual([16, 16, 16, 16, 8, 8]);
   },
 };
-
-/** What a choice changes, for a Radio's content: each figure's words and its value, its direction in words and in color. */
-const FIGURES = `@for (f of c.figures; track f.label) {
-  <span class="cu-story-figure">
-    <span class="cu-story-figure__label cu-text-body">{{ f.label }}</span>
-    <span class="cu-story-figure__value cu-story-figure__value--{{ f.direction }} cu-text-body-strong-numeric">{{ f.value }}</span>
-  </span>
-}`;
 
 /** The optimization priority as two cards, the parent checking the one the user selects. */
 const priorities = () => ({

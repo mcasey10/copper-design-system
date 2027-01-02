@@ -160,7 +160,11 @@
 //      slot's gap space/12; the footer's gap and top padding space/8; the bar's left stroke stroke/accent). Every Dialog
 //      instance on any page: surface/raised, its width bound to its Size's token and that wide, no stroke or effect it
 //      draws, the warning bar exactly in the warning tone, every text in its slot wrapping and no wider than the slot. At
-//      least one instance of each tone.
+//      least one instance of each tone in each Placement. At the bottom the same rules, but: size/320 wide at every Size;
+//      radius/md on the top corners only; no padding or gap of its own; the title in "Words", filling the header and at
+//      least size/48 tall; the close button size/48; the slot's own padding (space/16, space/8 on top); the footer
+//      vertical under a stroke/1 border/default line, its Buttons lg and filling it; in the warning tone no property hides
+//      Secondary.
 //  24. Processing timeline: in the set, every variant holds Step 1 to Step 4 in order, horizontal, with no fill; each step
 //      fills its share of the width and holds Marker then Words; each Marker holds Before, Mark, After, the lines filling
 //      the rest, a stroke/1 border/default rule on their bottom except the first step's Before and the last step's After
@@ -483,7 +487,7 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
     ...(p.Kind === "change" ? { Action: "Body-strong" } : {}),
   }),
   "Data/Disclosure": () => ({ "Row › Words › Title": "Heading", "Row › Words › Summary": "Body" }),
-  "Overlay/Dialog": () => ({ "Header › Title": "Title", "Content › Text": "Body" }),
+  "Overlay/Dialog": (p): Record<string, string> => ({ [p.Placement === "bottom" ? "Header › Words › Title" : "Header › Title"]: "Title", "Content › Text": "Body" }),
   "Data/Processing timeline": (p) => {
     const styles: Record<string, string> = {};
     for (let n = 1; n <= 4; n++) {
@@ -1022,20 +1026,48 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     ];
   }
   if (setName === "Overlay/Dialog") {
-    const at =(path: string) => layerAt(variant, path.split(" › "));
+    const at = (path: string) => layerAt(variant, path.split(" › "));
     const width = DIALOG_WIDTH[p.Size];
     const sides = (node: SceneNode | null, token: string): Binding[] =>
       ["paddingTop", "paddingBottom", "paddingLeft", "paddingRight"].map((f) => [node, f, ...sp(token)] as Binding);
     const warning: Binding[] =
       p.Tone === "warning"
         ? [
-            [at("Header › Icon"), "paddingTop", ...sp("space/6")],
-            [at("Header › Icon"), "paddingBottom", ...sp("space/6")],
+            [at("Header › Icon"), "paddingTop", ...sp(p.Placement === "bottom" ? "space/16" : "space/6")],
+            [at("Header › Icon"), "paddingBottom", ...sp(p.Placement === "bottom" ? "space/16" : "space/6")],
             [at("Header › Icon › Glyph"), "width", ...s("size/16")],
             [at("Header › Icon › Glyph"), "height", ...s("size/16")],
             [at("Accent"), "strokeLeftWeight", ...s("stroke/accent")],
           ]
         : [];
+    if (p.Placement === "bottom") {
+      return [
+        [variant, "width", ...s("size/320")],
+        ...sides(variant, "space/0"),
+        [variant, "itemSpacing", ...sp("space/0")],
+        [at("Header"), "itemSpacing", ...sp("space/8")],
+        [at("Header"), "paddingLeft", ...sp("space/16")],
+        [at("Header › Words"), "minHeight", ...s("size/48")],
+        [at("Header › Words"), "paddingTop", ...sp("space/8")],
+        [at("Header › Words"), "paddingBottom", ...sp("space/8")],
+        [at("Header › Close › Button"), "width", ...s("size/48")],
+        [at("Header › Close › Button"), "height", ...s("size/48")],
+        [at("Header › Close › Button › Icon"), "width", ...s("size/16")],
+        [at("Header › Close › Button › Icon"), "height", ...s("size/16")],
+        [at("Content"), "itemSpacing", ...sp("space/12")],
+        [at("Content"), "paddingTop", ...sp("space/8")],
+        [at("Content"), "paddingBottom", ...sp("space/16")],
+        [at("Content"), "paddingLeft", ...sp("space/16")],
+        [at("Content"), "paddingRight", ...sp("space/16")],
+        [at("Footer"), "itemSpacing", ...sp("space/8")],
+        [at("Footer"), "paddingTop", ...sp("space/12")],
+        [at("Footer"), "paddingBottom", ...sp("space/16")],
+        [at("Footer"), "paddingLeft", ...sp("space/16")],
+        [at("Footer"), "paddingRight", ...sp("space/16")],
+        [at("Footer"), "strokeTopWeight", ...s("stroke/1")],
+        ...warning,
+      ];
+    }
     return [
       [variant, "width", ...(width ? s(width) : s("size/560"))],
       ...sides(variant, "space/24"),
@@ -2431,9 +2463,12 @@ async function scenarioCardProblems(set: ComponentNode | ComponentSetNode): Prom
 
 // ---------------------------------------------------------------- 23. Dialog
 
-/** Each Size's width token and value. Written here. */
+/** Each Size's width token and value, centered; at the bottom every Size's are size/320. Written here. */
 const DIALOG_WIDTH: Record<string, string> = { sm: "size/520", md: "size/560", lg: "size/800" };
 const DIALOG_PX: Record<string, number> = { sm: 520, md: 560, lg: 800 };
+/** A dialog's width token and value, or nothing for a Placement or a Size there is no rule for. */
+const dialogWidth = (p: Record<string, string>): [string, number] | undefined =>
+  !DIALOG_WIDTH[p.Size] ? undefined : p.Placement === "bottom" ? ["size/320", 320] : p.Placement === "center" ? [DIALOG_WIDTH[p.Size], DIALOG_PX[p.Size]] : undefined;
 /** The Buttons' words, kinds, booleans and whether each shows in the main (its boolean's default). Written here. */
 const DIALOG_BUTTONS: [string, string, string, string | null, boolean][] = [
   ["Primary", "primary", "Apply", null, true],
@@ -2458,25 +2493,29 @@ async function dialogProblems(set: ComponentNode | ComponentSetNode): Promise<st
     const p = propsOf(variant);
     const at = `${set.name} / ${variant.name}`;
     const warning = p.Tone === "warning";
-    if (!DIALOG_WIDTH[p.Size] || (p.Tone !== "default" && !warning)) {
-      problems.push(`${at}: no rule for Size ${p.Size} and Tone ${p.Tone}`);
+    const bottom = p.Placement === "bottom";
+    const width = dialogWidth(p);
+    if (!width || (p.Tone !== "default" && !warning)) {
+      problems.push(`${at}: no rule for Placement ${p.Placement}, Size ${p.Size} and Tone ${p.Tone}`);
       continue;
     }
     const parts = variant.children.map((n) => n.name).join(",");
     const want = warning ? "Header,Content,Footer,Accent" : "Header,Content,Footer";
     if (parts !== want) problems.push(`${at}: its parts are ${parts || "none"}, not ${want}`);
-    if (boundId(variant, "width") !== size(k, DIALOG_WIDTH[p.Size]).id || Math.abs(variant.width - DIALOG_PX[p.Size]) > 0.05) {
-      problems.push(`${at}: it isn't ${DIALOG_PX[p.Size]} wide, bound to ${DIALOG_WIDTH[p.Size]}`);
+    if (boundId(variant, "width") !== size(k, width[0]).id || Math.abs(variant.width - width[1]) > 0.05) {
+      problems.push(`${at}: it isn't ${width[1]} wide, bound to ${width[0]}`);
     }
     if (paintVar(variant.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
-    if (RADII.some((f) => boundId(variant, f) !== space(k, "radius/md").id)) problems.push(`${at}: its corners aren't radius/md`);
+    if (RADII.some((f) => boundId(variant, f) !== space(k, bottom && f.startsWith("bottom") ? "radius/none" : "radius/md").id)) {
+      problems.push(`${at}: its ${bottom ? "top corners aren't radius/md, or its bottom ones radius/none" : "corners aren't radius/md"}`);
+    }
     if (!variant.clipsContent) problems.push(`${at}: it doesn't clip its content (the warning bar would pass its corners)`);
     if (variant.strokes.length) problems.push(`${at}: it has a stroke; a dialog has no edge`);
     if (variant.effects.length) problems.push(`${at}: it has an effect; a dialog has no shadow`);
 
     const header = layerAt(variant, ["Header"]) as FrameNode | null;
     const items = header?.children.map((n) => n.name).join(",") ?? "";
-    const wantItems = warning ? "Icon,Title,Close" : "Title,Close";
+    const wantItems = `${warning ? "Icon," : ""}${bottom ? "Words" : "Title"},Close`;
     if (!header || header.layoutMode !== "HORIZONTAL" || header.counterAxisAlignItems !== "MIN") problems.push(`${at}: the header isn't a horizontal frame aligned to the top`);
     if (items !== wantItems) problems.push(`${at}: the header holds ${items || "nothing"}, not ${wantItems}`);
     if (warning) {
@@ -2484,7 +2523,9 @@ async function dialogProblems(set: ComponentNode | ComponentSetNode): Promise<st
       if (!drawsGlyph(glyph, "warning")) problems.push(`${at}: the header's sign isn't the warning glyph`);
       if (glyphInk(glyph) !== color(k, "status/warning-icon").id) problems.push(`${at}: the warning sign isn't status/warning-icon`);
     }
-    const title = layerAt(variant, ["Header", "Title"]);
+    const title = layerAt(variant, bottom ? ["Header", "Words", "Title"] : ["Header", "Title"]);
+    const titleWords = bottom ? (layerAt(variant, ["Header", "Words"]) as FrameNode | null) : null;
+    if (bottom && (titleWords?.layoutSizingHorizontal !== "FILL" || titleWords.primaryAxisAlignItems !== "CENTER")) problems.push(`${at}: the title's frame doesn't fill the header and center it`);
     if (!title || title.type !== "TEXT") problems.push(`${at}: no Title text in the header`);
     else {
       if (title.componentPropertyReferences?.characters?.split("#")[0] !== "Title") problems.push(`${at}: the title isn't referenced by Title`);
@@ -2514,17 +2555,26 @@ async function dialogProblems(set: ComponentNode | ComponentSetNode): Promise<st
     }
 
     const footer = layerAt(variant, ["Footer"]) as FrameNode | null;
-    if (!footer || footer.layoutMode !== "HORIZONTAL" || footer.primaryAxisAlignItems !== "MIN") problems.push(`${at}: the footer isn't a horizontal frame, its buttons on the left`);
+    if (bottom) {
+      if (!footer || footer.layoutMode !== "VERTICAL") problems.push(`${at}: the footer isn't a vertical frame, its buttons one above the other`);
+      if (!footer || paintVar(footer.strokes) !== color(k, "border/default").id || !footer.strokesIncludedInLayout || footer.strokeLeftWeight + footer.strokeRightWeight + footer.strokeBottomWeight !== 0) {
+        problems.push(`${at}: no border/default line on the top of the footer only, taking its width in the layout`);
+      }
+    } else if (!footer || footer.layoutMode !== "HORIZONTAL" || footer.primaryAxisAlignItems !== "MIN") problems.push(`${at}: the footer isn't a horizontal frame, its buttons on the left`);
     if ((footer?.children.map((n) => n.name).join(",") ?? "") !== "Primary,Third,Secondary") problems.push(`${at}: the footer doesn't hold Primary, Third, then Secondary (the main action first)`);
-    for (const [name, kind, label, shownBy, inMain] of DIALOG_BUTTONS) {
+    const buttonSize = bottom ? "lg" : "sm";
+    for (const [name, kind, label, property, inMain] of DIALOG_BUTTONS) {
+      // At the bottom a warning always shows its secondary button: no property hides it.
+      const shownBy = bottom && warning && name === "Secondary" ? null : property;
       const nested = await nestedAt(variant, ["Footer", name], "Controls/Button", at, problems);
       if (!nested) continue;
       if (!nested.instance.isExposedInstance) problems.push(`${at}: "${name}" isn't exposed (its words couldn't be set on the dialog)`);
-      if (nested.props.Kind !== kind || nested.props.Size !== "sm" || nested.props.State !== "default" || textProp(nested.instance, "Label") !== label) {
-        problems.push(`${at}: "${name}" isn't a ${kind} sm Button labeled ${label}`);
+      if (nested.props.Kind !== kind || nested.props.Size !== buttonSize || nested.props.State !== "default" || textProp(nested.instance, "Label") !== label) {
+        problems.push(`${at}: "${name}" isn't a ${kind} ${buttonSize} Button labeled ${label}`);
       }
+      if (bottom && nested.instance.layoutSizingHorizontal !== "FILL") problems.push(`${at}: "${name}" doesn't fill the footer`);
       const ref = nested.instance.componentPropertyReferences?.visible?.split("#")[0];
-      if (shownBy ? ref !== shownBy : ref !== undefined) problems.push(`${at}: "${name}" ${shownBy ? `isn't shown by ${shownBy}` : "is hidden by a property; the main action always shows"}`);
+      if (shownBy ? ref !== shownBy : ref !== undefined) problems.push(`${at}: "${name}" ${shownBy ? `isn't shown by ${shownBy}` : "is hidden by a property; this button always shows"}`);
       if (nested.instance.visible !== inMain) problems.push(`${at}: "${name}" is ${nested.instance.visible ? "shown" : "hidden"} in the main, not ${inMain ? "shown" : "hidden"}${shownBy ? ` (${shownBy} is ${inMain ? "on" : "off"} by default)` : ""}`);
     }
 
@@ -2547,14 +2597,14 @@ function dialogInstanceProblems(): string[] {
   const tones = new Set<string>();
   for (const { where, instance, props } of PLACED["Overlay/Dialog"]) {
     const at = `Overlay/Dialog: ${where}`;
-    const token = DIALOG_WIDTH[props.Size];
-    if (!token) {
-      problems.push(`${at}: no rule for Size ${props.Size}`);
+    const width = dialogWidth(props);
+    if (!width) {
+      problems.push(`${at}: no rule for Placement ${props.Placement} and Size ${props.Size}`);
       continue;
     }
-    tones.add(props.Tone);
+    tones.add(`${props.Placement} ${props.Tone}`);
     if (paintVar(instance.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
-    if (boundId(instance, "width") !== size(k, token).id || Math.abs(instance.width - DIALOG_PX[props.Size]) > 0.05) problems.push(`${at}: it isn't ${DIALOG_PX[props.Size]} wide, bound to ${token}`);
+    if (boundId(instance, "width") !== size(k, width[0]).id || Math.abs(instance.width - width[1]) > 0.05) problems.push(`${at}: it isn't ${width[1]} wide, bound to ${width[0]}`);
     if (drawsStroke(instance)) problems.push(`${at}: it draws an edge`);
     if (drawsEffect(instance)) problems.push(`${at}: it draws a shadow`);
     const bar = instance.findChild((n) => n.type === "FRAME" && n.name === "Accent");
@@ -2569,7 +2619,7 @@ function dialogInstanceProblems(): string[] {
       }
     }
   }
-  for (const tone of ["default", "warning"]) if (!tones.has(tone)) problems.push(`Overlay/Dialog: no ${tone} instance on any page to read`);
+  for (const tone of ["center default", "center warning", "bottom default", "bottom warning"]) if (!tones.has(tone)) problems.push(`Overlay/Dialog: no ${tone} instance on any page to read`);
   return problems;
 }
 

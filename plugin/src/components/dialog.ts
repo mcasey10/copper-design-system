@@ -1,7 +1,8 @@
-// Overlay/Dialog: Size (sm / md / lg) × Tone (default / warning), 6 variants, from definitions/components.ts. Properties:
-// Title (text), Show close and Show secondary button (boolean, both on), Show third button (boolean, off), Content (a
-// slot).
-// A panel that asks for the user's attention or a decision: its width bound to size/520, size/560 or size/800 by Size, as
+// Overlay/Dialog: Placement (center / bottom) × Size (sm / md / lg) × Tone (default / warning), 12 variants, from
+// definitions/components.ts. Properties: Title (text), Show close and Show secondary button (boolean, both on), Show
+// third button (boolean, off), Content (a slot). The six centered variants were the whole set before Placement: each is
+// renamed in place (legacyVariantName), so it keeps its ID and every instance stays linked.
+// Centered, a panel that asks for the user's attention or a decision: its width bound to size/520, size/560 or size/800 by Size, as
 // tall as its content, surface/raised, radius/md, clipping its content to its corners, no stroke and no effect (in code
 // the scrim behind it sets it apart; Figma draws the panel only). space/24 inside on every side and space/16 between its
 // parts; the footer adds space/8 above itself, so the buttons stand space/24 below the content. No lines. From the top:
@@ -25,12 +26,21 @@
 //   • "Accent" (warning only): a bar down the left edge, an absolutely positioned layer (it never moves the content) whose
 //     left stroke is stroke/accent (4) wide in status/warning-accent, as Notice's warning bar; the dialog's corners cut it.
 //     Decorative: the sign and the words say it's a warning.
-// Nothing but the Buttons follows the Density mode. Every fill, stroke, padding, gap, radius and width is bound to a
-// variable, as the angular/ CSS does.
+// At the bottom, for a narrow screen, the same parts at every Size, drawn size/320 wide (in code, the screen's width), only
+// the top corners radius/md, no padding or gap of its own:
+//   • "Header": space/16 at the left. "Icon" and its sign stand in size/48 (space/16 above and below). The title sits in
+//     "Words", at least size/48 tall, space/8 above and below, so a title of one line is centered in it. "Close"'s "Button"
+//     is size/48 each way, in the corner.
+//   • "Content": space/16 at the sides and below, space/8 above.
+//   • "Footer": vertical, space/8 apart, a stroke/1 border/default line on top that takes its width in the layout, space/12
+//     above and space/16 at the sides and below; its Buttons lg, filling the width. In the warning tone Secondary always
+//     shows: no property hides it.
+// Nothing but the centered dialog's Buttons follows the Density mode. Every fill, stroke, padding, gap, radius and width is
+// bound to a variable, as the angular/ CSS does.
 
 import { Kit, color, size, space, setNum, bindStroke, bindRadius, configureFrame, pluginKey } from "@mcasey10/foundry/plugin/core/helpers";
 import {
-  ComponentSetSpec, Props, combos, ensureFrame, ensureInstance, ensureText, prune, defineProp, variantAxes, variantOf, setProps,
+  ComponentSetSpec, Props, combos, ensureFrame, ensureInstance, ensureText, prune, defineProp, variantAxes, variantName, variantOf, setProps,
 } from "@mcasey10/foundry/plugin/core/ensure";
 import { warn } from "@mcasey10/foundry/plugin/core/log";
 import { componentDef, defaultText } from "../../../definitions/components";
@@ -41,19 +51,21 @@ import { referenceAt } from "../layers";
 const NAME = "Overlay/Dialog";
 const SLOT = "Content";
 
-/** Each Size's width token. The same widths as angular/src/dialog/dialog.css. */
+/** Each Size's width token, centered. The same widths as angular/src/dialog/dialog.css. */
 export const DIALOG_WIDTHS: Record<string, string> = { sm: "size/520", md: "size/560", lg: "size/800" };
+/** At the bottom every Size is as wide as a narrow screen. */
+const BOTTOM_WIDTH = "size/320";
 
 /** The Buttons' default words, set on the exposed instances. The same defaults as angular/src/dialog/dialog.ts. */
 export const DIALOG_LABELS = { primary: "Apply", third: "Discard", secondary: "Cancel" } as const;
 
-/** Where each text property and boolean is referenced, as layer paths (layers.ts). */
-export const DIALOG_PATHS = {
-  Title: ["Header", "Title"],
+/** Where each text property and boolean is referenced in a variant, as layer paths (layers.ts). */
+const dialogPaths = (p: Props): Record<string, readonly string[]> => ({
+  Title: p.Placement === "bottom" ? ["Header", "Words", "Title"] : ["Header", "Title"],
   "Show close": ["Header", "Close"],
-  "Show secondary button": ["Footer", "Secondary"],
+  ...(p.Placement === "bottom" && p.Tone === "warning" ? {} : { "Show secondary button": ["Footer", "Secondary"] }),
   "Show third button": ["Footer", "Third"],
-} as const;
+});
 
 /** The sets the dialog nests. */
 export interface DialogDeps {
@@ -99,7 +111,14 @@ function fitAccent(comp: ComponentNode, bar: FrameNode): void {
  * past it; a rebuild sets that on a placeholder made before.
  */
 async function styleSlot(kit: Kit, comp: ComponentNode, slot: FrameNode): Promise<FrameNode> {
-  configureFrame(slot, { gap: space(kit, "space/12"), padding: space(kit, "space/0"), radius: space(kit, "radius/none"), fillWidth: true });
+  const bottom = comp.name.includes("Placement=bottom");
+  configureFrame(slot, {
+    gap: space(kit, "space/12"),
+    padding: bottom ? { x: space(kit, "space/16"), y: space(kit, "space/8") } : space(kit, "space/0"),
+    radius: space(kit, "radius/none"),
+    fillWidth: true,
+  });
+  if (bottom) setNum(slot, "paddingBottom", space(kit, "space/16"));
   if (slot.children.length === 0) await ensureText(kit, slot, "Text", "Dialog content", "Body", "text/primary", 0);
   const text = slot.findChild((n) => n.type === "TEXT" && n.name === "Text") as TextNode | null;
   if (text && text.layoutSizingHorizontal !== "FILL") text.layoutSizingHorizontal = "FILL";
@@ -148,36 +167,44 @@ export function dialogSpec(kit: Kit, deps: DialogDeps): ComponentSetSpec {
     name: NAME,
     description: describe(NAME),
     variants: combos(variantAxes(NAME)),
+    legacyVariantName: ({ Placement, ...rest }: Props) => (Placement === "center" ? variantName(rest) : undefined),
     columnProp: "Tone",
 
     async build(comp: ComponentNode, p: Props) {
       const zero = space(kit, "space/0");
       const none = space(kit, "radius/none");
       const warning = p.Tone === "warning";
+      const bottom = p.Placement === "bottom";
+      const buttonSize = bottom ? "lg" : "sm";
       configureFrame(comp, {
-        gap: space(kit, "space/16"),
-        padding: space(kit, "space/24"),
+        gap: bottom ? zero : space(kit, "space/16"),
+        padding: bottom ? zero : space(kit, "space/24"),
         radius: space(kit, "radius/md"),
-        width: size(kit, DIALOG_WIDTHS[p.Size]),
+        width: size(kit, bottom ? BOTTOM_WIDTH : DIALOG_WIDTHS[p.Size]),
         fill: color(kit, "surface/raised"),
         clip: true,
       });
+      if (bottom) for (const corner of ["bottomLeftRadius", "bottomRightRadius"] as const) setNum(comp, corner, none);
       if (comp.effects.length) comp.effects = [];
 
       // The header: the warning sign (warning only), the title, the close button.
       const header = ensureFrame(comp, "Header", { direction: "HORIZONTAL", align: "MIN", gap: space(kit, "space/8"), padding: zero, radius: none, fillWidth: true }, 0);
+      if (bottom) setNum(header, "paddingLeft", space(kit, "space/16"));
       const parts: SceneNode[] = [];
       if (warning) {
-        const icon = ensureFrame(header, "Icon", { direction: "HORIZONTAL", align: "CENTER", gap: zero, padding: { x: zero, y: space(kit, "space/6") }, radius: none }, 0);
+        const icon = ensureFrame(header, "Icon", { direction: "HORIZONTAL", align: "CENTER", gap: zero, padding: { x: zero, y: space(kit, bottom ? "space/16" : "space/6") }, radius: none }, 0);
         const glyph = ensureGlyph(kit, icon, "Glyph", "warning", "status/warning-icon", 0);
         prune(icon, [glyph]);
         parts.push(icon);
       }
-      const title = await ensureText(kit, header, "Title", defaultText(NAME, "Title"), "Title", "text/primary", parts.length);
+      const words = bottom ? ensureFrame(header, "Words", { justify: "CENTER", gap: zero, padding: { x: zero, y: space(kit, "space/8") }, radius: none, fillWidth: true }, parts.length) : null;
+      if (words) setNum(words, "minHeight", size(kit, "size/48"));
+      const title = await ensureText(kit, words ?? header, "Title", defaultText(NAME, "Title"), "Title", "text/primary", words ? 0 : parts.length);
       if (title.layoutSizingHorizontal !== "FILL") title.layoutSizingHorizontal = "FILL";
       if (title.textAutoResize !== "HEIGHT") title.textAutoResize = "HEIGHT";
-      parts.push(title);
-      const close = ensureFrame(header, "Close", { direction: "HORIZONTAL", align: "CENTER", gap: zero, padding: { x: zero, y: space(kit, "space/2") }, radius: none }, parts.length);
+      if (words) prune(words, [title]);
+      parts.push(words ?? title);
+      const close = ensureFrame(header, "Close", { direction: "HORIZONTAL", align: "CENTER", gap: zero, padding: { x: zero, y: bottom ? zero : space(kit, "space/2") }, radius: none }, parts.length);
       const button = ensureFrame(
         close,
         "Button",
@@ -187,8 +214,8 @@ export function dialogSpec(kit: Kit, deps: DialogDeps): ComponentSetSpec {
           justify: "CENTER",
           gap: zero,
           padding: zero,
-          width: size(kit, "size/24"),
-          height: size(kit, "size/24"),
+          width: size(kit, bottom ? "size/48" : "size/24"),
+          height: size(kit, bottom ? "size/48" : "size/24"),
           radius: space(kit, "radius/pill"),
         },
         0
@@ -199,21 +226,30 @@ export function dialogSpec(kit: Kit, deps: DialogDeps): ComponentSetSpec {
       parts.push(close);
       prune(header, parts);
 
-      // The footer: the main action, then the third (shown by Show third button), then the secondary one, on the left,
-      // space/8 below the content's space/16.
-      const footer = ensureFrame(comp, "Footer", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/8"), padding: zero, radius: none, fillWidth: true }, 2);
-      setNum(footer, "paddingTop", space(kit, "space/8"));
-      const primary = await ensureInstance(footer, "Primary", variantOf(deps.button, { Kind: "primary", Size: "sm", State: "default" }), 0);
+      // The footer: the main action, then the third (shown by Show third button), then the secondary one: centered, on the
+      // left, space/8 below the content's space/16; at the bottom, one above the other under a line.
+      const footer = ensureFrame(
+        comp,
+        "Footer",
+        bottom
+          ? { gap: space(kit, "space/8"), padding: space(kit, "space/16"), radius: none, fillWidth: true, stroke: color(kit, "border/default"), strokeSides: { top: 1 } }
+          : { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/8"), padding: zero, radius: none, fillWidth: true },
+        2
+      );
+      setNum(footer, "paddingTop", space(kit, bottom ? "space/12" : "space/8"));
+      if (bottom && !footer.strokesIncludedInLayout) footer.strokesIncludedInLayout = true;
+      const primary = await ensureInstance(footer, "Primary", variantOf(deps.button, { Kind: "primary", Size: buttonSize, State: "default" }), 0);
       setProps(primary, { Label: DIALOG_LABELS.primary });
       if (!primary.isExposedInstance) primary.isExposedInstance = true;
-      const third = await ensureInstance(footer, "Third", variantOf(deps.button, { Kind: "secondary", Size: "sm", State: "default" }), 1);
+      const third = await ensureInstance(footer, "Third", variantOf(deps.button, { Kind: "secondary", Size: buttonSize, State: "default" }), 1);
       setProps(third, { Label: DIALOG_LABELS.third });
       if (!third.isExposedInstance) third.isExposedInstance = true;
       // Hidden in the main: Show third button is off by default, as every layer shown by a boolean that's off.
       if (third.visible) third.visible = false;
-      const secondary = await ensureInstance(footer, "Secondary", variantOf(deps.button, { Kind: "secondary", Size: "sm", State: "default" }), 2);
+      const secondary = await ensureInstance(footer, "Secondary", variantOf(deps.button, { Kind: "secondary", Size: buttonSize, State: "default" }), 2);
       setProps(secondary, { Label: DIALOG_LABELS.secondary });
       if (!secondary.isExposedInstance) secondary.isExposedInstance = true;
+      if (bottom) for (const each of [primary, third, secondary]) if (each.layoutSizingHorizontal !== "FILL") each.layoutSizingHorizontal = "FILL";
       prune(footer, [primary, third, secondary]);
 
       // The slot is made by ensureContent; a rebuild restyles it here.
@@ -229,7 +265,7 @@ export function dialogSpec(kit: Kit, deps: DialogDeps): ComponentSetSpec {
       const keys = new Map<string, string>();
       for (const { name, type } of componentDef(NAME).properties) if (type !== "SLOT") keys.set(name, defineProp(set, name));
       for (const comp of variants) {
-        for (const [name, path] of Object.entries(DIALOG_PATHS)) {
+        for (const [name, path] of Object.entries(dialogPaths((comp.variantProperties ?? {}) as Props))) {
           referenceAt(comp, path, name.startsWith("Show ") ? "visible" : "characters", keys.get(name)!);
         }
       }

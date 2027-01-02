@@ -9,7 +9,7 @@
 // reference is the order number everywhere.
 
 import {
-  accountBalance, accountValues, balanceFirstCosts, dollars, fundBalance, FUNDS, fundShares, historyValues, lotRow, lotsByTerm, lotTotals,
+  accountBalance, accountValues, balanceFirstCosts, bannerValues, dollars, fundBalance, FUNDS, fundShares, historyValues, lotRow, lotsByTerm, lotTotals,
   orderValues, picksOf, priorityValues, saleFigures, SALES, SAMPLE_AS_OF, SETTLEMENT, shares3, TAX_RATES, TAX_YEAR,
 } from "./sample";
 import type { AssetClass, FundKey } from "./sample";
@@ -172,6 +172,47 @@ export function whyThisSale() {
       text:
         `Federal tax only, at ${rate(TAX_RATES.shortTerm)} short-term and ${rate(TAX_RATES.longTerm)} long-term. This sale only, not your gains ` +
         `earlier this year. Prices as of ${SAMPLE_AS_OF}.`,
+    },
+  };
+}
+
+/** The panels that open at the bottom of a narrow screen: each one's title, and its main button's words. */
+export const PANELS = {
+  priority: { title: "Priority", primary: "Apply" },
+  method: { title: "Cost basis method", primary: "Apply" },
+  summary: { title: "Sale summary", primary: "Review order" },
+} as const;
+
+/** The cost basis methods as choices: each one's name, with its short name, and which shares it sells. */
+export const METHOD_CHOICES = [
+  { name: "Minimum tax (MinTax)", description: "Starts with the lots that add the least tax for each dollar sold." },
+  { name: "Highest in, first out (HIFO)", description: "Sells the shares you paid the most for first." },
+  { name: "First in, first out (FIFO)", description: "Sells your oldest shares first." },
+  { name: "Specific identification (Spec ID)", description: "You choose the lots." },
+  { name: "Average cost (Avg Cost)", description: "Uses one average cost for every share of the fund." },
+] as const;
+
+/**
+ * The sample sale's whole summary, for a narrow screen: each part's lines, with a link's words where one goes with it.
+ * The net tax's link opens its breakdown in place. The figures are the Summary banner's.
+ */
+export function saleSummary() {
+  const v = bannerValues("automated");
+  const bySign = (value = ""): ValueWords["direction"] => (value.startsWith("+") ? "gain" : value.startsWith("\u2212") ? "loss" : "none");
+  return {
+    total: { label: "Sale total", value: v.saleTotal, subValue: v.saleShare },
+    gains: [
+      { label: "Est. short-term gains", value: v.estShortTermGains!, direction: bySign(v.estShortTermGains) },
+      { label: "Est. long-term gains", value: v.estLongTermGains!, direction: bySign(v.estLongTermGains) },
+    ],
+    tax: { label: "Est. net tax", value: v.estTax },
+    breakdown: { show: "Show breakdown", hide: "Hide breakdown", lines: breakdownLines().map((l) => ({ label: l.label, value: l.figure })) },
+    impact: { label: "Impact on your mix", link: "Target allocation", lines: saleReasons()[1].lines },
+    bracket: { label: "Tax bracket", value: v.taxBracket!, link: "Change" },
+    realized: {
+      label: "Realized so far this year",
+      // "ST $1,245.00" on the banner; here the two words stand apart.
+      lines: [v.ytdShortTerm!, v.ytdLongTerm!].map((words) => ({ label: words.split(" ")[0], value: words.split(" ")[1] })),
     },
   };
 }

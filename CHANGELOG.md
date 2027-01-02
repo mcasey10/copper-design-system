@@ -21,6 +21,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   fit the value goes under its label.
 - Disclosure, a new component: a titled part of a page that opens and closes in place, with a line that says what is
   inside while it is closed. And a contrast pair for words in the accent color on a card.
+- Dialog has a Placement property: `center`, the default, is the dialog as it was. `bottom` is for a narrow screen: the
+  panel fills the width of its bottom edge and slides up, its buttons are at the touch size, one under the other, and the
+  page behind it doesn't scroll. A tap outside the panel closes it, except in the warning tone.
 - `npm run check:narrow`, in CI: it opens the stories made for narrow screens on pages the size of a phone, and fails on
   sideways scrolling, an accessibility problem, or a touch target under 44 by 44 pixels.
 - `npm run check:hover`, in CI: it fails on a hover style that would stay on a control after a tap.

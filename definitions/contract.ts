@@ -507,6 +507,10 @@ export const CONTRACT: Record<string, ComponentContract> = {
     // least destructive action). False closes it, and focus goes back to what had it before. In Figma the Buttons are
     // exposed instances; in code the main and secondary Buttons' words are inputs, and the third is a cu-button the
     // application places in the slot actions. The Figma slot Content is the default slot.
+    // Placement bottom only: a tap on the scrim closes it too, except in the warning tone, which always shows the
+    // secondary button; focus starts on the chosen option when the first field is one of a group; and the page behind
+    // doesn't scroll. The autofocus attribute on the dialog itself starts focus on its title, for content with nothing to
+    // fill in that is to be read first.
     notInCode: {
       "Show third button": "In code the application places a secondary Button in the dialog's actions slot, or doesn't.",
     },
@@ -515,8 +519,8 @@ export const CONTRACT: Record<string, ComponentContract> = {
       {
         event: "openChange",
         note:
-          "The user closed the dialog: Escape, the close button or the secondary button (always false). With open, one " +
-          "two-way pair. Never reported for the main button, which reports primary.",
+          "The user closed the dialog: Escape, the close button or the secondary button, or a tap outside one at the bottom " +
+          "(always false). With open, one two-way pair. Never reported for the main button, which reports primary.",
       },
       { input: "primaryLabel", note: "The main button's words, naming the action, such as Apply or Delete scenario. In Figma the exposed Primary Button's Label." },
       { input: "secondaryLabel", note: "The secondary button's words. Default: Cancel. In Figma the exposed Secondary Button's Label." },

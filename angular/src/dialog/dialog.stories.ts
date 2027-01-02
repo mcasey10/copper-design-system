@@ -4,6 +4,11 @@
 // in place, closed and so not modal, at its real width (stories.css). The words are placeholders: a dialog's content
 // is the application's. Escape itself is the browser's, which a test's simulated keys can't press: the tests close the
 // dialog as the browser does on Escape (requestClose(), its cancel and close events) and check what follows.
+//
+// Placement bottom is for a narrow screen: its stories are tagged "narrow" and opened on phone-sized pages too (npm run
+// check:narrow). Each opens its dialog by a simulated tap, so the page shows what a finger leaves: no focus ring. On the
+// Docs page, where no test runs, each shows its Button. Their words are definitions/words.ts's, their figures
+// definitions/sample.ts's.
 import { argsToTemplate, moduleMetadata, type Meta, type StoryObj } from "@storybook/angular";
 import { expect, fn, waitFor } from "storybook/test";
 import {
@@ -16,11 +21,16 @@ import {
 import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
+import { accountFunds, CHOICES, METHOD_CHOICES, PANELS, priorityChoices, saleSettings, saleSummary } from "../../../definitions/words";
 import { Button } from "../button/button";
+import { Radio } from "../radio/radio";
 import { TextField } from "../text-field/text-field";
+import { ValueRow } from "../value-row/value-row";
 import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { expectFocus, tap } from "../stories/after-a-tap";
+import { FIGURES } from "../stories/choices";
 import { withContent } from "../stories/measure";
+import { doubleText, expectNothingCut } from "../stories/text-size";
 import { Dialog } from "./dialog";
 
 const NAME = "Overlay/Dialog";
@@ -42,7 +52,7 @@ const meta: Meta<Dialog> = {
   title: "Components/Overlay/Dialog",
   component: Dialog,
   tags: ["autodocs"],
-  decorators: [moduleMetadata({ imports: [Dialog, Button, TextField] })],
+  decorators: [moduleMetadata({ imports: [Dialog, Button, Radio, TextField, ValueRow] })],
   parameters: { docs: { description: { component: doc ? docsText(def, doc) : "" } } },
   argTypes: angularArgTypes(def, CONTRACT[NAME]),
   args: { ...angularDefaultArgs(def, CONTRACT[NAME]), openChange: fn(), primary: fn() },
@@ -412,7 +422,7 @@ export const LongContent: Story = {
   },
 };
 
-/** "All variants" shows every panel with the stories' content, in place, not modal, at its size's width. */
+/** "All variants" shows every panel with the stories' content, in place, not modal, at its size's width, or a phone's. */
 export const AllVariantsShowTheContent: Story = {
   name: "All variants show the content",
   tags: ["play-fn"],
@@ -420,13 +430,19 @@ export const AllVariantsShowTheContent: Story = {
   render: AllVariants.render,
   play: async ({ canvasElement }) => {
     const dialogs = [...canvasElement.querySelectorAll("dialog")] as HTMLDialogElement[];
-    await expect(dialogs.length).toBe(6);
+    await expect(dialogs.length).toBe(12);
+    // At the bottom every size looks the same: one box for each tone.
+    const atBottom = { default: new Set<string>(), warning: new Set<string>() };
     for (const d of dialogs) {
       await expect(d.open).toBe(false);
       await expect(d).toHaveTextContent(TEXT);
       const size = /cu-dialog--(sm|md|lg)/.exec(d.className)?.[1] as "sm" | "md" | "lg";
-      await expect(d.getBoundingClientRect().width).toBe({ sm: 520, md: 560, lg: 800 }[size]);
+      const bottom = d.classList.contains("cu-dialog--bottom");
+      const box = d.getBoundingClientRect();
+      await expect(box.width).toBe(bottom ? 320 : { sm: 520, md: 560, lg: 800 }[size]);
+      if (bottom) atBottom[d.classList.contains("cu-dialog--warning") ? "warning" : "default"].add(`${box.width} × ${box.height}`);
     }
+    await expect([atBottom.default.size, atBottom.warning.size]).toEqual([1, 1]);
   },
 };
 
@@ -478,5 +494,365 @@ export const Box: Story = {
     const sign = rect(warning.querySelector(".cu-dialog__sign"));
     await expect([sign.width, sign.top - rect(warning.querySelector(".cu-dialog__title")).top]).toEqual([16, 6]);
     await expect(getComputedStyle(canvas.getByTestId("default").querySelector("dialog") as Element, "::before").content).toBe("none");
+  },
+};
+
+// ------------------------------------------------------------ Placement bottom
+
+/** A dialog at the bottom, closed by its main button too, and the Button that opens it. `attributes` are the dialog's. */
+const atTheBottom = (attributes: string, content: string, props: Record<string, unknown> = {}) => ({
+  props: { ...props, isOpen: false },
+  template:
+    `<cu-button kind="secondary" size="lg" label="${OPENER}" (press)="isOpen = true"></cu-button>` +
+    `<cu-dialog placement="bottom" ${attributes} [open]="isOpen" (openChange)="isOpen = $event" (primary)="isOpen = false">${content}</cu-dialog>`,
+});
+
+/** Opens a story's dialog with a tap, and waits until it has slid up. */
+async function openByTap(canvasElement: HTMLElement, user: Parameters<typeof tap>[0], opener: Element = parts(canvasElement).opener): Promise<HTMLDialogElement> {
+  const { dialog } = parts(canvasElement);
+  await tap(user, opener);
+  await waitFor(() => expect(dialog.open).toBe(true));
+  await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
+  return dialog;
+}
+
+/** The sale's two priorities as cards, the one in `choice` selected. */
+const PRIORITIES =
+  `<div role="radiogroup" aria-label="${CHOICES.priority.label}" class="cu-story-choices">` +
+  `@for (c of choices; track c.name) {` +
+  `<cu-radio size="lg" name="priority" [label]="c.name" [description]="c.description" [showDescription]="true" [checked]="choice === c.name ? 'true' : 'false'" (checkedChange)="choice = c.name">${FIGURES}</cu-radio>` +
+  `}</div>`;
+const PRIORITY_DIALOG = `title="${PANELS.priority.title}" primaryLabel="${PANELS.priority.primary}" [showSecondaryButton]="false"`;
+
+/**
+ * A narrow screen, from start to end: Change opens the priorities at the bottom; Apply closes them and the row says the
+ * one chosen; closed any other way, nothing changes. The page is longer than the screen and doesn't scroll behind them.
+ */
+export const ChangeThePriority: Story = {
+  name: "Change the priority",
+  tags: ["narrow"],
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    props: { settings: saleSettings, funds: accountFunds(), choices: priorityChoices(), applied: CHOICES.priority.options[0] as string, choice: CHOICES.priority.options[0] as string, isOpen: false },
+    template:
+      `<div class="cu-story-phone cu-story-tall">` +
+      `<div class="cu-story-card">` +
+      `<cu-value-row kind="change" [label]="settings(applied)[0].label" [value]="settings(applied)[0].value"></cu-value-row>` +
+      `<cu-value-row data-testid="priority" kind="change" [label]="settings(applied)[1].label" [value]="settings(applied)[1].value" (press)="choice = applied; isOpen = true"></cu-value-row>` +
+      `</div>` +
+      `<div class="cu-story-card" role="list" aria-label="Funds">@for (f of funds; track f.label) {` +
+      `<cu-value-row role="listitem" kind="plain" [label]="f.label" [strongLabel]="true" [subLabel]="f.subLabel ?? ''" [showSubLabel]="true" [value]="f.value" [subValue]="f.subValue ?? ''" [showSubValue]="true"></cu-value-row>` +
+      `}</div></div>` +
+      `<cu-dialog placement="bottom" ${PRIORITY_DIALOG} [open]="isOpen" (openChange)="isOpen = $event" (primary)="applied = choice; isOpen = false">${PRIORITIES}</cu-dialog>`,
+  }),
+};
+
+/** The same, by tap: focus goes to the priority already chosen, and back to the row, with no ring on either. */
+export const ChangeThePriorityByTap: Story = {
+  tags: ["narrow", "play-fn"],
+  parameters: { controls: { disable: true } },
+  name: "Change the priority, by tap",
+  render: ChangeThePriority.render,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const row = canvas.getByTestId("priority").querySelector("button") as HTMLButtonElement;
+    const radio = (name: string) => canvas.getByRole("radio", { name });
+    const [first, second] = CHOICES.priority.options;
+    // Closed without Apply: the row still says what it did, and the dialog opens on that again.
+    const dialog = await openByTap(canvasElement, userEvent, row);
+    await expectFocus(radio(first), false, "on the chosen priority, after a tap");
+    await tap(userEvent, radio(second).closest("label")!);
+    let closed = closeEvent(dialog);
+    await tap(userEvent, canvas.getByRole("button", { name: "Close" }));
+    await closed;
+    await expectFocus(row, false, "back on the row, after Close");
+    await expect(row).toHaveTextContent(first);
+    // Applied: the row says it, and the dialog opens on it.
+    await openByTap(canvasElement, userEvent, row);
+    await expectFocus(radio(first), false, "on the chosen priority again");
+    await tap(userEvent, radio(second).closest("label")!);
+    closed = closeEvent(dialog);
+    await tap(userEvent, canvas.getByRole("button", { name: PANELS.priority.primary }));
+    await closed;
+    await expectFocus(row, false, "back on the row, after Apply");
+    await waitFor(() => expect(row).toHaveTextContent(second));
+    await openByTap(canvasElement, userEvent, row);
+    await expect(radio(second)).toBeChecked();
+    await expectFocus(radio(second), false, "on the priority now chosen");
+    await tap(userEvent, canvas.getByRole("button", { name: "Close" }));
+    await expectFocus(row, false, "back on the row, at the end");
+  },
+};
+
+/** Two options, each a card. × leaves without choosing, so there is no second button. */
+export const BottomPriority: Story = {
+  tags: ["narrow", "play-fn"],
+  parameters: { controls: { disable: true } },
+  name: "At the bottom, a priority",
+  render: () => atTheBottom(PRIORITY_DIALOG, PRIORITIES, { choices: priorityChoices(), choice: CHOICES.priority.options[0] }),
+  play: async ({ canvasElement, userEvent }) => void (await openByTap(canvasElement, userEvent)),
+};
+
+/** Five options as cards, and its main button. */
+const methods = () =>
+  atTheBottom(
+    `title="${PANELS.method.title}" primaryLabel="${PANELS.method.primary}" [showSecondaryButton]="false"`,
+    `<div role="radiogroup" aria-label="${PANELS.method.title}" class="cu-story-choices">@for (c of choices; track c.name) {` +
+      `<cu-radio size="lg" name="method" [label]="c.name" [description]="c.description" [showDescription]="true" [checked]="choice === c.name ? 'true' : 'false'" (checkedChange)="choice = c.name"></cu-radio>` +
+      `}</div>`,
+    { choices: METHOD_CHOICES, choice: METHOD_CHOICES[0].name }
+  );
+
+/** Five options, with what each does. */
+export const BottomMethods: Story = {
+  tags: ["narrow", "play-fn"],
+  parameters: { controls: { disable: true } },
+  name: "At the bottom, a cost basis method",
+  render: methods,
+  play: async ({ canvasElement, userEvent }) => void (await openByTap(canvasElement, userEvent)),
+};
+
+/** A sale's figures, made of Value rows: nothing to fill in, so focus starts on the title, and it is read first. */
+const summary = () =>
+  atTheBottom(
+    `autofocus title="${PANELS.summary.title}" primaryLabel="${PANELS.summary.primary}" [showSecondaryButton]="false"`,
+    `<div class="cu-story-summary">` +
+      `<cu-value-row kind="plain" [label]="s.total.label" [value]="s.total.value" [subValue]="s.total.subValue" [showSubValue]="true"></cu-value-row>` +
+      `@for (r of s.gains; track r.label) {<cu-value-row kind="plain" [label]="r.label" [value]="r.value" [direction]="r.direction ?? 'none'"></cu-value-row>}` +
+      `<div class="cu-story-summary__part"><div><cu-value-row kind="plain" [label]="s.tax.label" [value]="s.tax.value"></cu-value-row></div>` +
+      `<div class="cu-story-summary__head"><cu-button kind="link" size="lg" [label]="shown ? s.breakdown.hide : s.breakdown.show" (press)="shown = !shown"></cu-button></div>` +
+      `@if (shown) {<div class="cu-story-summary__lines">@for (r of s.breakdown.lines; track r.label) {<cu-value-row [label]="r.label" [value]="r.value"></cu-value-row>}</div>}</div>` +
+      `<div class="cu-story-summary__part"><div class="cu-story-summary__head"><span class="cu-text-body">{{ s.impact.label }}</span><cu-button kind="link" size="lg" [label]="s.impact.link"></cu-button></div>` +
+      `<div class="cu-story-summary__lines">@for (r of s.impact.lines; track r.label) {<cu-value-row [label]="r.label" [value]="r.value" [direction]="r.direction ?? 'none'"></cu-value-row>}</div></div>` +
+      `<cu-value-row kind="change" [label]="s.bracket.label" [value]="s.bracket.value" [action]="s.bracket.link"></cu-value-row>` +
+      `<div class="cu-story-summary__part"><div class="cu-story-summary__head"><span class="cu-text-body">{{ s.realized.label }}</span></div>` +
+      `<div class="cu-story-summary__lines">@for (r of s.realized.lines; track r.label) {<cu-value-row [label]="r.label" [value]="r.value"></cu-value-row>}</div></div>` +
+      `</div>`,
+    { s: saleSummary(), shown: false }
+  );
+
+/** A sale's whole summary, before its order is reviewed. The breakdown opens in place. */
+export const BottomSummary: Story = {
+  tags: ["narrow", "play-fn"],
+  parameters: { controls: { disable: true } },
+  name: "At the bottom, a sale's summary",
+  render: summary,
+  play: async ({ canvasElement, userEvent }) => void (await openByTap(canvasElement, userEvent)),
+};
+
+/** The warning tone: the sign, the stripe, and its secondary button, which always shows. A tap outside doesn't close it. */
+export const BottomWarning: Story = {
+  tags: ["narrow", "play-fn"],
+  parameters: { controls: { disable: true } },
+  name: "At the bottom, a warning",
+  render: () =>
+    atTheBottom(`tone="warning" title="${WARNING.title}" primaryLabel="${WARNING.primary}" [showSecondaryButton]="false"`, `<p class="cu-text-body cu-story-flush">${WARNING.text}</p>`),
+  play: async ({ canvasElement, userEvent }) => void (await openByTap(canvasElement, userEvent)),
+};
+
+const LONG_TITLE = "A title long enough to wrap onto a second line on a narrow screen";
+
+/** Three answers, a long title, and more words than the screen holds. */
+const long = () =>
+  atTheBottom(
+    `title="${LONG_TITLE}"`,
+    `@for (p of paragraphs; track $index) {<p class="cu-text-body cu-story-flush">{{ p }}</p>}<cu-button actions kind="secondary" size="lg" label="Discard"></cu-button>`,
+    { paragraphs: Array.from({ length: 40 }, () => TEXT) }
+  );
+
+/** The words scroll, the title and the buttons stay; on a screen under 560 tall, the whole panel scrolls. */
+export const BottomLongContent: Story = {
+  tags: ["narrow", "play-fn"],
+  parameters: { controls: { disable: true } },
+  name: "At the bottom, long content",
+  render: long,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const dialog = await openByTap(canvasElement, userEvent);
+    const box = dialog.getBoundingClientRect();
+    await expect(box.height).toBe(window.innerHeight - 40);
+    const content = dialog.querySelector(".cu-dialog__content") as HTMLElement;
+    const short = window.innerHeight < 560;
+    await expect(getComputedStyle(short ? dialog : content).overflowY).toBe("auto");
+    await expect((short ? dialog : content).scrollHeight).toBeGreaterThan((short ? dialog : content).clientHeight);
+    // Only words in it: Tab reaches the words themselves, so a key can scroll them.
+    await waitFor(() => expect(content.getAttribute("tabindex")).toBe(short ? null : "0"));
+    // Where the whole panel scrolls, focus starts on the title, or the panel would open at its end.
+    await expectFocus(short ? dialog.querySelector("h2") : canvas.getByRole("button", { name: "Apply" }), false, "where a long dialog starts");
+    await expect(dialog.scrollTop).toBe(0);
+    const names = ["Apply", "Discard", "Cancel"];
+    const buttons = names.map((name) => canvas.getByRole("button", { name }).getBoundingClientRect());
+    await expect(buttons.map((b) => b.height)).toEqual([48, 48, 48]);
+    await expect([buttons[1].top - buttons[0].bottom, buttons[2].top - buttons[1].bottom]).toEqual([8, 8]);
+    // Taller than a phone on its side, the buttons stay in view while the words scroll.
+    if (!short) await expect(box.bottom - buttons[2].bottom).toBe(16);
+  },
+};
+
+/** The methods with their text at 200%: nothing is cut, and what doesn't fit scrolls. */
+export const BottomLargeText: Story = {
+  tags: ["narrow", "play-fn"],
+  parameters: { controls: { disable: true } },
+  name: "At the bottom, text at 200%",
+  render: methods,
+  play: async ({ canvasElement, userEvent }) => {
+    const dialog = await openByTap(canvasElement, userEvent);
+    doubleText(dialog);
+    for (const part of [".cu-dialog__header", ".cu-dialog__stack", ".cu-dialog__footer"]) await expectNothingCut(dialog.querySelector(part) as HTMLElement);
+    await expect(dialog.scrollWidth).toBe(dialog.clientWidth);
+  },
+};
+
+/** The summary with its text at 200%: a value that no longer fits beside its label goes under it. */
+export const BottomLargeSummary: Story = {
+  tags: ["narrow", "play-fn"],
+  parameters: { controls: { disable: true } },
+  name: "At the bottom, a summary's text at 200%",
+  render: summary,
+  play: async ({ canvasElement, userEvent }) => {
+    const dialog = await openByTap(canvasElement, userEvent);
+    doubleText(dialog);
+    for (const part of [".cu-dialog__header", ".cu-story-summary", ".cu-dialog__footer"]) await expectNothingCut(dialog.querySelector(part) as HTMLElement);
+  },
+};
+
+/**
+ * Its box: the screen's bottom edge from side to side; the header 48 tall, its title space/16 in, its close button 48
+ * square in the corner; a rule over the footer, space/12 over its button and space/16 around it; the top corners rounded.
+ */
+export const BottomBox: Story = {
+  name: "At the bottom, its box",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: () => atTheBottom(`title="${PANELS.priority.title}"`, CONTENT),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const dialog = await openByTap(canvasElement, userEvent);
+    const box = dialog.getBoundingClientRect();
+    const wide = document.documentElement.clientWidth;
+    await expect([box.left, box.width, box.bottom]).toEqual([0, wide, window.innerHeight]);
+    const style = getComputedStyle(dialog);
+    await expect([style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius]).toEqual(["8px", "8px", "0px", "0px"]);
+    const part = (name: string) => dialog.querySelector(name)!.getBoundingClientRect();
+    await expect([part(".cu-dialog__header").height, part(".cu-dialog__title").left - box.left]).toEqual([48, 16]);
+    const close = part(".cu-dialog__close");
+    await expect([close.width, close.height, box.right - close.right, close.top - box.top]).toEqual([48, 48, 0, 0]);
+    const footer = dialog.querySelector(".cu-dialog__footer") as HTMLElement;
+    await expect(getComputedStyle(footer).borderTopWidth).toBe("1px");
+    const [primary, secondary] = ["Apply", "Cancel"].map((name) => canvas.getByRole("button", { name }).getBoundingClientRect());
+    await expect([primary.left - box.left, primary.width, primary.top - footer.getBoundingClientRect().top]).toEqual([16, wide - 32, 13]);
+    await expect([secondary.width, secondary.top - primary.bottom, box.bottom - secondary.bottom]).toEqual([wide - 32, 8, 16]);
+  },
+};
+
+/** Presses a point of the page with a finger: for the scrim, a point over an open dialog, which the dialog itself hears. */
+const tapScrim = (user: Parameters<typeof tap>[0], dialog: HTMLDialogElement) =>
+  (user as { pointer(input: unknown): Promise<unknown> }).pointer({ keys: "[TouchA]", target: dialog, coords: { clientX: 20, clientY: 10 } });
+
+/**
+ * A tap outside closes a dialog at the bottom, and it gives focus back. Not in the warning tone, not when centered, and not
+ * when the press began inside the panel.
+ */
+export const TapOutside: Story = {
+  name: "A tap outside",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    props: { bottomOpen: false, warningOpen: false, centerOpen: false },
+    template:
+      `<div class="cu-story-row">` +
+      ["bottom", "warning", "center"].map((id) => `<cu-button data-testid="open-${id}" kind="secondary" label="Open ${id}" (press)="${id}Open = true"></cu-button>`).join("") +
+      `</div>` +
+      `<cu-dialog data-testid="bottom" placement="bottom" [open]="bottomOpen" (openChange)="bottomOpen = $event">${CONTENT}</cu-dialog>` +
+      `<cu-dialog data-testid="warning" placement="bottom" tone="warning" [open]="warningOpen" (openChange)="warningOpen = $event">${CONTENT}</cu-dialog>` +
+      `<cu-dialog data-testid="center" [open]="centerOpen" (openChange)="centerOpen = $event">${CONTENT}</cu-dialog>`,
+  }),
+  play: async ({ canvas, userEvent }) => {
+    const user = userEvent as unknown as { pointer(input: unknown): Promise<unknown> };
+    for (const id of ["warning", "center", "bottom"]) {
+      const dialog = canvas.getByTestId(id).querySelector("dialog") as HTMLDialogElement;
+      const opener = canvas.getByTestId(`open-${id}`).querySelector("button") as HTMLButtonElement;
+      await tap(userEvent, opener);
+      await waitFor(() => expect(dialog.open).toBe(true));
+      await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
+      if (id === "bottom") {
+        // Pressed on the title, released outside: a selection of its words, not a way out.
+        await user.pointer([
+          { keys: "[MouseLeft>]", target: dialog.querySelector("h2")! },
+          { keys: "[/MouseLeft]", target: dialog, coords: { clientX: 20, clientY: 10 } },
+        ]);
+        await expect(dialog.open).toBe(true);
+      }
+      const closed = closeEvent(dialog);
+      await tapScrim(userEvent, dialog);
+      await expect(dialog.open, `${id} after a tap outside`).toBe(id !== "bottom");
+      if (id !== "bottom") dialog.close();
+      await closed;
+      await expectFocus(opener, false, `back on the Button that opened ${id}`);
+    }
+  },
+};
+
+/**
+ * The page behind stays still: a wheel or a finger over the scrim, or over a panel whose content all shows, does nothing;
+ * over content that scrolls it scrolls that. (The gestures are simulated, so the test reads whether each is stopped.)
+ */
+export const PageBehindStays: Story = {
+  name: "The page behind stays",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    props: { shortOpen: false, longOpen: false },
+    template:
+      `<div class="cu-story-row"><cu-button data-testid="open-short" kind="secondary" label="Short" (press)="shortOpen = true"></cu-button>` +
+      `<cu-button data-testid="open-long" kind="secondary" label="Long" (press)="longOpen = true"></cu-button></div>` +
+      `<cu-dialog data-testid="short" placement="bottom" [open]="shortOpen" (openChange)="shortOpen = $event">${CONTENT}</cu-dialog>` +
+      `<cu-dialog data-testid="long" placement="bottom" [open]="longOpen" (openChange)="longOpen = $event">${CONTENT}<div class="cu-story-dialog-long"></div></cu-dialog>`,
+  }),
+  play: async ({ canvas, userEvent }) => {
+    /** Whether a wheel turned at a point of `target` is stopped. */
+    const stopped = (target: Element, clientX: number, clientY: number) => !target.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, clientX, clientY, bubbles: true, cancelable: true }));
+    for (const id of ["short", "long"]) {
+      const dialog = canvas.getByTestId(id).querySelector("dialog") as HTMLDialogElement;
+      await tap(userEvent, canvas.getByTestId(`open-${id}`).querySelector("button")!);
+      await waitFor(() => expect(dialog.open).toBe(true));
+      await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
+      const words = dialog.querySelector("p")!;
+      const { left, top } = words.getBoundingClientRect();
+      await expect(stopped(dialog, 20, 10), `${id}: over the scrim`).toBe(true);
+      await expect(stopped(words, left + 1, top + 1), `${id}: over its content`).toBe(id === "short");
+      // Closed, it holds nothing.
+      const closed = closeEvent(dialog);
+      dialog.close();
+      await closed;
+      await expect(stopped(words, 20, 10), `${id}: once closed`).toBe(false);
+    }
+  },
+};
+
+/** By keyboard at the bottom: the ring shows on the chosen option, on a summary's title, and back on the Button. */
+export const BottomAfterAKey: Story = {
+  name: "At the bottom, after a key",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    props: { optionsOpen: false, summaryOpen: false },
+    template:
+      `<div class="cu-story-row"><cu-button data-testid="open-options" kind="secondary" label="Options" (press)="optionsOpen = true"></cu-button>` +
+      `<cu-button data-testid="open-summary" kind="secondary" label="Summary" (press)="summaryOpen = true"></cu-button></div>` +
+      `<cu-dialog data-testid="options" placement="bottom" [open]="optionsOpen" (openChange)="optionsOpen = $event">` +
+      `<cu-radio size="lg" name="order" label="First"></cu-radio><cu-radio size="lg" name="order" label="Second" checked="true"></cu-radio></cu-dialog>` +
+      `<cu-dialog data-testid="summary" autofocus placement="bottom" title="${PANELS.summary.title}" [open]="summaryOpen" (openChange)="summaryOpen = $event">${CONTENT}</cu-dialog>`,
+  }),
+  play: async ({ canvas, userEvent }) => {
+    const first = { options: () => canvas.getByRole("radio", { name: "Second" }), summary: () => canvas.getByRole("heading", { name: PANELS.summary.title }) };
+    for (const id of ["options", "summary"] as const) {
+      const dialog = canvas.getByTestId(id).querySelector("dialog") as HTMLDialogElement;
+      const opener = canvas.getByTestId(`open-${id}`).querySelector("button") as HTMLButtonElement;
+      opener.focus();
+      await userEvent.keyboard("{Enter}");
+      await waitFor(() => expect(dialog.open).toBe(true));
+      await expectFocus(first[id](), true, `where ${id} starts, after Enter`);
+      await userEvent.keyboard("{Escape}");
+      closeAsEscape(dialog);
+      await expectFocus(opener, true, `back on the Button that opened ${id}`);
+    }
   },
 };
