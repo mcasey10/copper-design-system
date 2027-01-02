@@ -39,6 +39,30 @@
   height: var(--cu-field-height-sm);
 }
 
+/* lg, the touch size: as wide as its container, size/48 tall at least in both densities (it grows with its text),
+   space/12 at the sides, the value in Title with tabular figures as at the other sizes. */
+:host(.cu-fills) {
+  display: flex;
+}
+
+.cu-amount-input--lg {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.cu-amount-input--lg .cu-amount-input__input {
+  height: auto;
+  min-height: var(--cu-size-48);
+  padding: var(--cu-space-4) var(--cu-space-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.cu-amount-input--lg .cu-amount-input__label,
+.cu-amount-input--lg .cu-amount-input__helper {
+  overflow-wrap: anywhere;
+}
+
 /* Focus: the 1px ink border stays, and the 2px focus/ring sits outside the box (3px away); a component with no room
    around the field (Fund row) puts it inside, with --cu-amount-input-ring-offset. :focus-within on the field, so a story
    can force it through the host's first child (data-state="focus"). */

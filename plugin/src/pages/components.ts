@@ -91,7 +91,7 @@ import { roleVar, roleStyle } from "@mcasey10/foundry/plugin/core/roles";
 import { buttonSpec } from "../components/button";
 import { checkboxSpec } from "../components/checkbox";
 import { linkSpec } from "../components/link";
-import { radioSpec } from "../components/radio";
+import { ensureRadioContent, radioSpec } from "../components/radio";
 import { allocationBarSpec } from "../components/allocationBar";
 import { textFieldSpec } from "../components/textField";
 import { amountInputSpec } from "../components/amountInput";
@@ -128,7 +128,7 @@ import { ensureSectionTabs } from "../components/sectionTabs";
 import { HEADER_FEATURES, SECTION_TABS, TOP_ITEMS } from "../../../definitions/words";
 import { TIPS } from "../../../definitions/tips";
 import { ORDER } from "../../../definitions/sample";
-import { accountGroups, breakdownLines, CHOICES, orderEntries, orderPlaced, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
+import { accountGroups, amountToSell, breakdownLines, CHOICES, orderEntries, orderPlaced, priorityChoices, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
 import { scenarioCard as sampleCard } from "../../../definitions/sample";
 import { space, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import content from "../../../content/figma";
@@ -184,14 +184,16 @@ export const PREVIEW_ROWS: { label: string; modes: Record<string, string> }[] = 
 const PREVIEW = "Preview";
 
 /**
- * The instances in each preview row: Button's kinds at both sizes; Checkbox unchecked and checked, at rest and disabled;
+ * The instances in each preview row: Button's kinds at md and sm, then its pills at the touch size, lg; Checkbox
+ * unchecked and checked, at rest and disabled, then at lg;
  * Text field's default, error and disabled at both sizes; Amount input in dollars at md (default, error, disabled), and at
- * sm in dollars and shares (default), in shares with an error, and in percent (default); Badge with each icon; Figure in each direction at the
+ * sm in dollars and shares (default), in shares with an error, and in percent (default), then at lg, asking how much to
+ * sell; Badge with each icon; Figure in each direction at the
  * medium size, then a large gain and a small impact; the Lot detail header; Lot detail
  * row's gain, loss and hold-period gain, and a read-only gain; Lot details table in both Terms; Lot detail totals in each
  * Direction; Details row collapsed, expanded and disabled; Fund row in each mode; the Fund table header; the Summary
  * banner for each account type with the sample sales, and the taxable one before an amount; Link at both sizes, and
- * hovered; Radio unchecked and checked, at rest and disabled; the Allocation stacked bar's three kinds at md, then the
+ * hovered; Radio checked and unchecked, at rest and disabled, then at lg, as the optimization priority's choices; the Allocation stacked bar's three kinds at md, then the
  * current mix with its legend, and the current mix and the mix after the sale at sm; Notice in each
  * tone, and the warning without its title and without its action. A single component (no variants) has one entry with no
  * properties.
@@ -204,12 +206,16 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Kind: "secondary", Size: "sm", State: "default" },
     { Kind: "link", Size: "md", State: "default" },
     { Kind: "link", Size: "sm", State: "default" },
+    { Kind: "primary", Size: "lg", State: "default" },
+    { Kind: "secondary", Size: "lg", State: "default" },
   ],
   "Controls/Checkbox": [
-    { Checked: "false", State: "default" },
-    { Checked: "true", State: "default" },
-    { Checked: "false", State: "disabled" },
-    { Checked: "true", State: "disabled" },
+    { Size: "md", Checked: "false", State: "default" },
+    { Size: "md", Checked: "true", State: "default" },
+    { Size: "md", Checked: "false", State: "disabled" },
+    { Size: "md", Checked: "true", State: "disabled" },
+    { Size: "lg", Checked: "false", State: "default" },
+    { Size: "lg", Checked: "true", State: "default" },
   ],
   "Controls/Link": [
     { Size: "md", State: "default" },
@@ -217,10 +223,12 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Size: "md", State: "hover" },
   ],
   "Controls/Radio": [
-    { Checked: "true", State: "default" },
-    { Checked: "false", State: "default" },
-    { Checked: "true", State: "disabled" },
-    { Checked: "false", State: "disabled" },
+    { Size: "md", Checked: "true", State: "default" },
+    { Size: "md", Checked: "false", State: "default" },
+    { Size: "md", Checked: "true", State: "disabled" },
+    { Size: "md", Checked: "false", State: "disabled" },
+    { Size: "lg", Checked: "true", State: "default" },
+    { Size: "lg", Checked: "false", State: "default" },
   ],
   "Input/Text field": [
     { Size: "md", State: "default", Content: "value" },
@@ -238,6 +246,7 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Unit: "shares", Size: "sm", State: "default" },
     { Unit: "shares", Size: "sm", State: "error" },
     { Unit: "percent", Size: "sm", State: "default" },
+    { Unit: "dollars", Size: "lg", State: "default" },
   ],
   "Data/Badge": [
     { Tone: "warning", Icon: "warning" },
@@ -251,6 +260,8 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Size: "md", Selected: "second", State: "default" },
     { Size: "sm", Selected: "first", State: "default" },
     { Size: "sm", Selected: "second", State: "default" },
+    { Size: "lg", Selected: "first", State: "default" },
+    { Size: "lg", Selected: "second", State: "default" },
   ],
   // The open menu is added after these, in a frame of its own (openMenu), so it covers nothing.
   "Controls/Kebab menu": [
@@ -680,16 +691,26 @@ function lotValues(p: Props): Record<string, string | boolean> {
  */
 export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string, string | boolean> | undefined> = {
   "Controls/Link": (p) => ({ Label: p.Size === "sm" ? "Target allocation" : "Transaction history" }),
-  "Controls/Radio": (p) => ({ Label: p.Checked === "true" ? "MinTax" : "Spec ID" }),
+  "Controls/Radio": (p): Record<string, string | boolean> => {
+    if (p.Size === "md") return { Label: p.Checked === "true" ? "MinTax" : "Spec ID" };
+    const choice = priorityChoices()[p.Checked === "true" ? 0 : 1];
+    return { Label: choice.name, Description: choice.description, "Show description": true };
+  },
   "Controls/Segmented control": (p) => {
-    const [first, second] = (p.Size === "md" ? CHOICES.modes : CHOICES.priority).options;
+    const [first, second] = (p.Size === "sm" ? CHOICES.priority : CHOICES.modes).options;
     return { "Label 1": first, "Label 2": second };
   },
   "Data/Expandable detail": () => ({ Label: "Breakdown" }),
   "Data/Badge": (p) =>
     p.Tone === "info" ? { Label: STATUS_BADGES.Processing.label } : p.Tone === "success" ? { Label: STATUS_BADGES.Executed.label } : undefined,
   "Data/Allocation stacked bar": (p) => (p[PREVIEW] === "with legend" ? { "Show legend": true } : undefined),
-  "Input/Amount input": (p) => (p.Unit === "shares" ? { Value: "12.500" } : p.Unit === "percent" ? { Value: "55%" } : undefined),
+  "Input/Amount input": (p): Record<string, string> | undefined => {
+    if (p.Size === "lg") {
+      const { label, value, helper } = amountToSell();
+      return { Label: label, Value: value, Helper: helper };
+    }
+    return p.Unit === "shares" ? { Value: "12.500" } : p.Unit === "percent" ? { Value: "55%" } : undefined;
+  },
   "Data/Figure": (p) => ({ Value: FIGURE_PREVIEW[p.Direction] }),
   "Data/Fund row": fundRowValues,
   "Data/Summary banner": bannerPreviewValues,
@@ -1155,7 +1176,7 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const button = await component(kit, scaffold, buttonSpec(kit));
   const checkbox = await component(kit, scaffold, checkboxSpec(kit));
   const link = await component(kit, scaffold, linkSpec(kit));
-  const radio = await component(kit, scaffold, radioSpec(kit));
+  const radio = await component(kit, scaffold, radioSpec(kit), { after: (set) => ensureRadioContent(kit, set) });
   const segmentedControl = await component(kit, scaffold, segmentedControlSpec(kit));
   // The kebab menu in a frame of its own that leaves room on the left for its open variants' menus (each menu's right edge
   // is its button's).

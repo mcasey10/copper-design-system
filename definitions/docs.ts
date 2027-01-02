@@ -45,17 +45,21 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Controls/Button": {
     description: "Starts an action, in primary, secondary or link style.",
     details:
-      "Kind (primary / secondary / link) × Size (md / sm) × State (default / hover / pressed / focus / disabled). Label " +
-      "is a component property. Height and side padding follow the Density mode. The link kind is text only, looks " +
-      "the same at both sizes, and is underlined in every state.",
+      "Kind (primary / secondary / link) × Size (md / sm / lg) × State (default / hover / pressed / focus / disabled). Label " +
+      "is a component property. Height and side padding follow the Density mode at md and sm. lg is the touch size: 48 tall " +
+      "in both densities, filling its container. Its label wraps rather than being cut. The link kind is text only, looks " +
+      "the same at md and sm, and is underlined in every state.",
     use: "the user starts an action. One primary per area; secondary for the others; link for a quiet action in a row or a control.",
     dont:
       "the user goes to another page, or the words sit in a sentence or a small label line (use a Link), or the action " +
       "needs an icon to be understood (Copper has no icons yet).",
     related: [WORDS, FUND_LIST],
     definition: {
-      variantNotes: { Kind: { link: "Text only, looks the same at both sizes, and is underlined in every state." } },
-      layout: ["Height and side padding follow the Density mode."],
+      variantNotes: {
+        Kind: { link: "Text only, looks the same at md and sm, and is underlined in every state. At lg its target is 48 tall." },
+        Size: { lg: "The touch size: 48 tall in both densities, filling its container. Its label wraps rather than being cut." },
+      },
+      layout: ["Height and side padding follow the Density mode at md and sm."],
     },
   },
   "Controls/Link": {
@@ -82,11 +86,14 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Controls/Radio": {
     description: "One option of a group, of which the user selects exactly one.",
     details:
-      "Checked (false / true) × State (default / hover / focus / disabled). Label and Show label are component " +
-      "properties. A 16px circle with a 2px ring; a selected radio has an accent ring with an accent dot, so its center " +
-      "is never mistaken for an empty one. The label is Body-medium. One size in both densities. The group is the " +
-      "parent's: its options sit together under their question, and the parent checks one. Disabled is exempt from " +
-      "contrast, as every disabled control. Without Show label, the label is still the radio's accessible name.",
+      "Size (md / lg) × Checked (false / true) × State (default / hover / focus / disabled). Label, Show label, " +
+      "Description, Show description and Content (a slot) are component properties. A 16px circle with a 2px ring; a " +
+      "selected radio has an accent ring with an accent dot, so its center is never mistaken for an empty one. The label " +
+      "is Body-medium. Size (md / lg): lg is the touch size, a card with a description and content, all of it the target. " +
+      "Its circle is 24px and its label Heading; selected, the card is tinted with a 2px accent border. The description " +
+      "and the content show only at lg. The same in both densities. The group is the parent's: its options sit together " +
+      "under their question, and the parent checks one. Disabled is exempt from contrast, as every disabled control. " +
+      "Without Show label, the label is still the radio's accessible name.",
     use: "the user picks exactly one of a few options that are all worth seeing at once, such as an account or a cost basis method.",
     dont:
       "the user may pick several options or none (use Checkboxes), there are many options (use a list the user can " +
@@ -94,24 +101,36 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     related: [COLOR],
     definition: {
       variantNotes: {
+        Size: {
+          md: "A 16px circle and its label on one line.",
+          lg: "The touch size: a card with a description and content, all of it the target.",
+        },
         Checked: { true: "An accent ring with an accent dot, so its center is never mistaken for an empty one." },
         State: { disabled: "Exempt from contrast, as every disabled control." },
       },
-      parts: ["A 16px circle with a 2px ring.", "The label is Body-medium."],
+      parts: [
+        "A circle with a 2px ring, 16px, or 24px at lg.",
+        "The label is Body-medium, or Heading at lg.",
+        "At lg, the description and the content (a slot), such as what the choice changes. Selected, the card is tinted with a 2px accent border.",
+      ],
       behavior: ["The group is the parent's: its options sit together under their question, and the parent checks one."],
-      layout: ["One size in both densities."],
+      layout: ["The same in both densities: md hugs its label; lg fills its container, 12 from the next card."],
     },
-    code: ["Without Show label, the label is still the radio's accessible name."],
+    code: [
+      "Without Show label, the label is still the radio's accessible name.",
+      "At lg the description and the content describe the radio: a screen reader reads them after its label.",
+    ],
   },
   "Controls/Segmented control": {
     description: "Two options side by side in a pill, of which exactly one is selected, such as Automated and Manual.",
     details:
-      "Size (md / sm) × Selected (first / second) × State (default / hover / focus). Label 1, Label 2 and Show icons are " +
+      "Size (md / sm / lg) × Selected (first / second) × State (default / hover / focus). Label 1, Label 2 and Show icons are " +
       "component properties. md is the mode toggle: 32-tall segments in a 1.5px border, with the automated (a lightning " +
       "bolt) and manual (a pencil) icons, 6 from their labels; sm is a setting's toggle, such as the optimization " +
       "priority: 28-tall segments in a 1px border, no icons (Show icons does nothing there). The selected segment is " +
       "filled with the accent and white text; under the pointer the other segment tints; the focus ring goes round the " +
-      "whole control. Labels are Body-strong and never truncate. The same in both densities. In code a radio group: Tab " +
+      "whole control. Labels are Body-strong and never truncate; at lg they wrap. lg is the touch size of the mode toggle: " +
+      "two equal segments across its container. The same in both densities. In code a radio group: Tab " +
       "enters at the selected segment, the arrow keys move and select; its label names the group.",
     use: "the user switches between two modes or settings that apply at once, such as Automated and Manual, or Tax-first and Balance-first.",
     dont:
@@ -123,9 +142,10 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
         Size: {
           md: "The mode toggle: 32-tall segments in a 1.5px border, with the automated (a lightning bolt) and manual (a pencil) icons, 6 from their labels.",
           sm: "A setting's toggle, such as the optimization priority: 28-tall segments in a 1px border, no icons (Show icons does nothing there).",
+          lg: "The touch size of the mode toggle: two equal segments, 48 tall, across its container, with the same icons and border as md.",
         },
       },
-      parts: ["Labels are Body-strong and never truncate."],
+      parts: ["Labels are Body-strong and never truncate; at lg they wrap."],
       behavior: ["The selected segment is filled with the accent and white text; under the pointer the other segment tints; the focus ring goes round the whole control."],
       layout: ["The same in both densities."],
     },
@@ -160,15 +180,16 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     description: "A box the user checks to turn one option on or off, with an optional label.",
     details:
       "Checked (false / true) × State (default / hover / focus / disabled). Label and Show label are component " +
-      "properties. A checked box is filled and shows a check mark, so it never relies on color alone. One size, a " +
-      "16px box, in both densities: the box takes no height or padding from the Density mode. Without Show label, " +
-      "the label is still the box's accessible name.",
+      "properties. Size (md / lg): lg is the touch size, a 24px box in a target 48 tall. md is a 16px box. A checked box " +
+      "is filled and shows a check mark, so it never relies on color alone. The same in both densities: the box takes no " +
+      "height or padding from the Density mode. Without Show label, the label is still the box's accessible name.",
     use: "the user turns one option on or off, such as selling all shares of a fund, or picks any number of items from a list.",
     dont: "the user must pick exactly one of several options, or the choice starts an action at once (use a button).",
     related: [COLOR, FUND_LIST],
     definition: {
+      variantNotes: { Size: { md: "A 16px box.", lg: "The touch size, a 24px box in a target 48 tall. Its label is Body, and wraps." } },
       behavior: ["A checked box is filled and shows a check mark, so it never relies on color alone."],
-      layout: ["One size, a 16px box, in both densities: the box takes no height or padding from the Density mode."],
+      layout: ["The same in both densities: the box takes no height or padding from the Density mode."],
     },
     code: ["Without Show label, the label is still the box's accessible name."],
   },
@@ -191,28 +212,36 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Input/Amount input": {
     description: "A field for typing an amount in dollars, shares or percent, right-aligned in tabular figures.",
     details:
-      "Unit (dollars / shares / percent) × Size (md / sm) × State (default / focus / error / error-focus / disabled). " +
+      "Unit (dollars / shares / percent) × Size (md / sm / lg) × State (default / focus / error / error-focus / disabled). " +
       "Label, Value, Helper, Show label and Show helper are component properties. The units look the same: what is " +
       "typed is read as written, a decimal point marking the fraction (25000 becomes $25,000.00, 25 becomes 25%), and " +
       "shown with 2 decimals for dollars, 3 for shares, and as a whole percent with % after it (33.5 becomes 34%), " +
       "formatted when the field loses focus. Each change is also reported as it is typed, so a total can follow. A " +
       "negative number isn't formatted: it stays as typed for the application to mark. The value is right-aligned in " +
-      "Body-numeric and never truncated. In an error, the border turns the critical color and the helper text becomes " +
-      "the error message. Height and side padding follow the Density mode; the width doesn't.",
+      "Body-numeric (Title at lg) and never truncated. In an error, the border turns the critical color and the helper " +
+      "text becomes the error message. lg is the touch size: 48 tall in both densities, filling its container, its text " +
+      "at 20 so that a phone's browser doesn't zoom in on it. At md and sm, height and side padding follow the Density " +
+      "mode; the width doesn't.",
     use:
       "the user types a dollar amount, a number of shares or a percentage, such as an amount to sell or a target mix: md " +
-      "on a page, sm in a table row. Name a percent field by what it's a percentage of, such as Stocks.",
+      "on a page, sm in a table row, lg on a narrow screen or wherever people touch. Name a percent field by what it's a " +
+      "percentage of, such as Stocks.",
     dont: "the value isn't an amount (use a text field), or the amount is shown but not edited (show it as text).",
     related: [FIGURES, FUND_LIST],
     definition: {
-      parts: ["The value is right-aligned in Body-numeric and never truncated."],
+      variantNotes: {
+        Size: {
+          lg: "The touch size: 48 tall in both densities, filling its container. The label in Body-strong, the value in Title, at 20 so that a phone's browser doesn't zoom in on it.",
+        },
+      },
+      parts: ["The value is right-aligned in Body-numeric (Title at lg) and never truncated."],
       behavior: [
         "The units look the same: what is typed is read as written, a decimal point marking the fraction (25000 becomes $25,000.00, 25 becomes 25%), and shown with 2 decimals for dollars, 3 for shares, and as a whole percent with % after it (33.5 becomes 34%), formatted when the field loses focus.",
         "Each change is also reported as it is typed, as the field would hold it if left then, so a total can follow the typing.",
         "A negative number isn't formatted: it stays as typed, for the application to mark as an error.",
         "In an error, the border turns the critical color and the helper text becomes the error message.",
       ],
-      layout: ["Height and side padding follow the Density mode; the width doesn't."],
+      layout: ["At md and sm, height and side padding follow the Density mode; the width doesn't. lg is the same in both densities."],
     },
   },
   "Data/Badge": {

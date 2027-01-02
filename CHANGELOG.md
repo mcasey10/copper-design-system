@@ -3,6 +3,22 @@
 Every release of Copper. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- A touch size, `lg`, for five components: Button, Checkbox, Radio, Segmented control and Amount input. Each is at
+  least 48 pixels tall, the same in both densities, and fills the width it is given. Use it on a narrow screen, or
+  wherever people touch. Every default is as it was, so a page that uses these components looks the same.
+- Checkbox and Radio have a Size property: `md`, the default, is the size they had.
+- Radio at `lg` is a card, and a tap anywhere on it chooses the option. It can show a description under its label, and
+  content of its own, such as what the choice changes.
+- Amount input at `lg` shows its amount at 20 pixels, so that a phone's browser doesn't zoom in on the field.
+- A text style, Body-large: 16 pixels, regular, for text read as a paragraph. And contrast pairs for text on a card
+  under the pointer.
+- `npm run check:narrow`, in CI: it opens the stories made for narrow screens on pages the size of a phone, and fails on
+  sideways scrolling, an accessibility problem, or a touch target under 44 by 44 pixels.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

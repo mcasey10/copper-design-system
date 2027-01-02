@@ -132,6 +132,9 @@ jobs:
       - name: Angular, check:docs
         working-directory: angular
         run: npm run check:docs
+      # The stories tagged narrow, on pages the size of a phone: sideways scrolling, axe, and touch targets under 44 × 44.
+      - name: Narrow pages, check:narrow
+        run: npm run check:narrow
       # It reads the components' selectors from the coded table, so it needs angular/'s packages.
       - name: Examples, check:examples (only copper-angular, Angular and their own files)
         run: npm run check:examples

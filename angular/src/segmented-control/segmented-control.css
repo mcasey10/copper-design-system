@@ -58,6 +58,43 @@
   padding: 0 var(--cu-space-12);
 }
 
+/* lg, the touch size of the mode toggle: two equal segments, size/48 tall at least, across its container, in md's border,
+   55 tall in all. A label that doesn't fit beside its icon goes under it, then wraps; both segments grow together. */
+:host(.cu-fills) {
+  display: flex;
+}
+
+.cu-segmented__frame--fills {
+  width: 100%;
+}
+
+.cu-segmented--lg {
+  flex: 1;
+  align-items: stretch;
+  min-width: 0;
+  height: auto;
+  min-height: calc(var(--cu-size-48) + var(--cu-space-2) * 2 + var(--cu-stroke-control) * 2);
+  padding: var(--cu-space-2);
+}
+
+.cu-segmented--lg .cu-segmented__segment {
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 0;
+  min-width: 0;
+  height: auto;
+  min-height: var(--cu-size-48);
+  padding: var(--cu-space-6) var(--cu-space-8);
+  text-align: center;
+  white-space: normal;
+}
+
+.cu-segmented--lg .cu-segmented__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .cu-segmented__segment:not(.cu-segmented__segment--selected):hover {
   background: var(--cu-color-surface-hover);
 }

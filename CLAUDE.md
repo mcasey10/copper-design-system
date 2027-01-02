@@ -67,6 +67,8 @@ density with the class on an element in its template, never with its own `densit
 that). Run in `angular/`, each must exit 0: `npm run typecheck`, `check:parity`, `check:css`, `build-storybook`,
 then `check:a11y` (both themes × both densities), `check:interactions` and `check:docs`. CI runs `check:a11y` in parallel
 parts (`scripts/a11y-parts.mjs`), dealt out from the built Storybook, so a new story needs nothing there.
+Then, at the root, `npm run check:narrow`: the stories tagged `narrow`, on pages the size of a phone. A component whose
+documentation says "lg is the touch size" needs an `lg` control on a story with `tags: ["narrow"]`, or the check fails.
 In a play function, wait (`waitFor`) for the focus to return after a pop-up closes, and for a kebab menu's first item to
 have it before acting on the menu: the menu focuses it a frame after it opens.
 

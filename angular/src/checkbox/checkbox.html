@@ -1,4 +1,4 @@
-<label class="cu-checkbox" [class.cu-checkbox--disabled]="disabled()">
+<label class="cu-checkbox" [class.cu-checkbox--lg]="size() === 'lg'" [class.cu-checkbox--disabled]="disabled()">
   <span class="cu-checkbox__box">
     <input
       class="cu-checkbox__input"
@@ -13,6 +13,6 @@
     }
   </span>
   @if (showLabel()) {
-    <span class="cu-checkbox__label cu-text-label">{{ label() }}</span>
+    <span [class]="labelClass()">{{ label() }}</span>
   }
 </label>

@@ -2,8 +2,8 @@
 // every page is drawn). Each failure is a line in the run report, and the notification says "library checks: N FAILED".
 //   1. Button's link kind uses Body-link and is underlined in every state; the other kinds use Body-strong. (Foundry's
 //      link-text rows check one layer in every variant, so they can't hold a rule that depends on the kind.)
-//   2. Each newer component's text layers use their text styles: Checkbox's label is Label; Amount input's label is
-//      Label, its value Body-numeric (tabular figures), its helper Label, or Label-strong in an error; Badge's label is
+//   2. Each newer component's text layers use their text styles: Checkbox's label is Label (Body at lg); Amount input's label is
+//      Label (Body-strong at lg), its value Body-numeric (tabular figures; Title at lg), its helper Label, or Label-strong in an error; Badge's label is
 //      Badge. Figure: its value in its Size's style (large Heading, medium Body-strong-numeric, small Label-strong).
 //      Details row: the details text Small-italic, the trigger's label Label. Fund row: the fund name Label, the
 //      symbol Body-link (drawn as Link md; its color in row 9), the method Body-strong, eyebrow labels and the shares Eyebrow, the sell amount and the tax
@@ -18,9 +18,11 @@
 //      With nothing raw, both themes and both densities resolve everywhere. A side with no stroke (width 0, such as
 //      the sides of a row's bottom divider) has nothing to bind.
 //   4. Sizes: heights, side paddings and the field's gaps are bound to Density variables, not straight to Size or
-//      Spacing, so both densities resolve: Button's primary and secondary kinds (the link kind hugs its label), and every
-//      Text field and Amount input. A component that is the same in both densities is bound to its Size and Spacing steps and to no
-//      Density variable (Checkbox, Badge, Figure): Checkbox's box is size/16; Badge's padding is space/2 above and below and space/8 at the sides,
+//      Spacing, so both densities resolve: Button's primary and secondary kinds (the link kind hugs its label; lg, the touch
+//      size, is bound to size/48 and no Density variable), and every
+//      Text field and Amount input (its lg, the touch size: size/320 wide, its field size/48 tall at least, space/12 at the
+//      sides). A component that is the same in both densities is bound to its Size and Spacing steps and to no
+//      Density variable (Checkbox, Badge, Figure): Checkbox's box is size/16 (size/24 at lg, in a target size/48); Badge's padding is space/2 above and below and space/8 at the sides,
 //      its gap space/4 and its icon size/16. Details row: its header's minimum height and side padding
 //      (row/details-height, row/details-padding-x). Fund row: its main row's height, side padding, top padding and
 //      bottom padding (row/height, row/padding-x, row/padding-top, row/padding-bottom), each cell's side padding
@@ -66,7 +68,10 @@
 //  12. Link: its Label in Label-link (sm) or Body-link (md), underlined; no Link instance, on any page and nested ones
 //      included, draws a stroke (a link has none). The Summary banner's Change and Target allocation are Link sm
 //      instances (row 10).
-//  13. Radio: its Label in Body-medium; its circle size/16 and, when checked, its dot size/8 (row 4); every Radio
+//  13. Radio: its Label in Body-medium; its circle size/16 and, when checked, its dot size/8 (row 4). At lg its Label in
+//      Heading over its Description in Body; its circle size/24, its dot size/12, in a card size/320 wide with space/16
+//      inside; every lg instance draws its card (surface/raised with a stroke/1 border/strong edge, surface/hover on
+//      hover; checked, surface/selected with a stroke/2 accent/default edge) and has its Content slot. Every Radio
 //      instance on any page draws its 2px ring in its Checked and State's color (unchecked border/strong, checked
 //      accent/default, accent/hover on hover, border/disabled when disabled), and a dot in the ring's color exactly when
 //      checked.
@@ -100,7 +105,8 @@
 //      manual glyphs, sm has none, and the border counts in the layout. Every instance on any page: surface/raised, a
 //      border/strong border on every side, radius/pill; the selected segment accent/default with text/on-solid label and icon, the
 //      other no fill (surface/hover when hovered) with text/primary; the focus ring exactly when focused; md's icons
-//      following Show icons. At least one md and one sm instance with each segment selected.
+//      following Show icons. At least one instance of each size with each segment selected. lg is as md, size/320 wide,
+//      its two segments sharing that width, size/48 tall with space/8 at their sides.
 //  19. Kebab menu: its target, its button size/24 and its icon size/16 (row 4); in the set, the icon is the kebab glyph.
 //      Every instance on any page: the button size/24, its icon text/primary, surface/hover when hovered or open (no
 //      fill otherwise), the focus ring only when focused and closed; closed, no menu; open, a visible Popover instance
@@ -443,9 +449,10 @@ function linkProblems(set: ComponentNode | ComponentSetNode): string[] {
 
 /** The text style each named text layer must use, by component and variant. */
 const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<string, string>> = {
-  "Controls/Checkbox": () => ({ Label: "Label" }),
+  "Controls/Checkbox": (p) => ({ Label: p.Size === "lg" ? "Body" : "Label" }),
   "Controls/Link": (p) => ({ Label: p.Size === "sm" ? "Label-link" : "Body-link" }),
-  "Controls/Radio": () => ({ Label: "Body-medium" }),
+  "Controls/Radio": (p): Record<string, string> =>
+    p.Size === "lg" ? { "Header › Text › Label": "Heading", "Header › Text › Description": "Body" } : { Label: "Body-medium" },
   "Controls/Segmented control": () => ({ "Segment 1 › Label": "Body-strong", "Segment 2 › Label": "Body-strong" }),
   "Data/Expandable detail": () => ({ Label: "Label" }),
   "Overlay/Dialog": () => ({ "Header › Title": "Title", "Content › Text": "Body" }),
@@ -507,7 +514,7 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
       ? { "Row › Track › Stocks › Value": "Caption", "Row › Track › Bonds › Value": "Caption", "Row › Track › Reserves › Value": "Caption" }
       : {}),
   }),
-  "Input/Amount input": (p) => ({ Label: "Label", Value: "Body-numeric", Helper: p.State.indexOf("error") >= 0 ? "Label-strong" : "Label" }),
+  "Input/Amount input": (p) => ({ Label: p.Size === "lg" ? "Body-strong" : "Label", Value: p.Size === "lg" ? "Title" : "Body-numeric", Helper: p.State.indexOf("error") >= 0 ? "Label-strong" : "Label" }),
   "Data/Badge": () => ({ Label: "Badge" }),
   "Data/Details row": () => ({ "Header › Message › Details text": "Small-italic", "Header › Trigger › Label": "Label" }),
   "Data/Lot detail header": () => LOT_CELLS.reduce((all, cell) => ({ ...all, [`${cell} › Label`]: "Label-strong" }), {} as Record<string, string>),
@@ -667,6 +674,16 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   const s = (token: string): [Variable, string] => [size(k, token), `the Size variable ${token}`];
   const sp = (token: string): [Variable, string] => [space(k, token), `the Spacing variable ${token}`];
   if (setName === "Controls/Button") {
+    // lg, the touch size: the same in both densities, at least 48 tall.
+    if (p.Size === "lg") {
+      const side = sp(p.Kind === "link" ? "space/0" : "space/28");
+      return [
+        [variant, "width", ...s("size/320")],
+        [variant, "minHeight", ...s("size/48")],
+        [variant, "paddingLeft", ...side],
+        [variant, "paddingRight", ...side],
+      ];
+    }
     if (p.Kind === "link") return [];
     const padding = md ? "control/padding-x" : "control/padding-x-sm";
     return [
@@ -677,30 +694,33 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   }
   if (setName === "Controls/Checkbox") {
     const box = variant.findChild((n) => n.type === "FRAME" && n.name === "Box");
+    const side = s(p.Size === "lg" ? "size/24" : "size/16");
     return [
-      [box, "width", ...s("size/16")],
-      [box, "height", ...s("size/16")],
+      [box, "width", ...side],
+      [box, "height", ...side],
+      ...(p.Size === "lg" ? ([[variant, "minWidth", ...s("size/48")], [variant, "minHeight", ...s("size/48")]] as Binding[]) : []),
     ];
   }
   // Link hugs its line: no size of its own; nothing in it is bound to a Density variable (checked below).
   if (setName === "Controls/Link") return [];
   if (setName === "Controls/Segmented control") {
-    const each: Binding[] = [];
+    const lg = p.Size === "lg";
+    const each: Binding[] = lg ? [[variant, "width", ...s("size/320")]] : [];
     for (const name of ["Segment 1", "Segment 2"]) {
       const segment = variant.findChild((n) => n.type === "FRAME" && n.name === name) as FrameNode | null;
-      const side = sp(md ? "space/16" : "space/12");
+      const side = sp(md ? "space/16" : lg ? "space/8" : "space/12");
       each.push(
-        [segment, "height", ...s(md ? "size/32" : "size/28")],
+        [segment, "height", ...s(md ? "size/32" : lg ? "size/48" : "size/28")],
         [segment, "paddingLeft", ...side],
         [segment, "paddingRight", ...side],
         [segment, "itemSpacing", ...sp("space/6")]
       );
-      if (md) {
+      if (md || lg) {
         const icon = segment?.findChild((n) => n.type === "FRAME" && n.name === "Icon") ?? null;
         each.push([icon, "width", ...s("size/16")], [icon, "height", ...s("size/16")]);
       }
     }
-    const border = s(md ? "stroke/control" : "stroke/1");
+    const border = s(md || lg ? "stroke/control" : "stroke/1");
     return [
       [variant, "paddingTop", ...sp("space/2")],
       [variant, "paddingBottom", ...sp("space/2")],
@@ -761,12 +781,25 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     ];
   }
   if (setName === "Controls/Radio") {
-    const circle = variant.findChild((n) => n.type === "FRAME" && n.name === "Circle") as FrameNode | null;
+    const lg = p.Size === "lg";
+    const circle = layerAt(variant, lg ? ["Header", "Circle"] : ["Circle"]) as FrameNode | null;
     const dot = (circle?.findChild((n) => n.type === "FRAME" && n.name === "Dot") ?? null) as FrameNode | null;
+    const side = s(lg ? "size/24" : "size/16");
+    const dotSide = s(lg ? "size/12" : "size/8");
+    // lg's card: space/16 inside, and its slot lined up with the text (the circle and its gap).
+    const card: Binding[] = lg
+      ? [
+          [variant, "width", ...s("size/320")],
+          ...(["paddingTop", "paddingBottom", "paddingLeft", "paddingRight"] as const).map((f): Binding => [variant, f, ...sp("space/16")]),
+          [layerAt(variant, ["Header"]), "itemSpacing", ...sp("space/12")],
+          [layerAt(variant, ["Content"]), "paddingLeft", ...s("size/36")],
+        ]
+      : [];
     return [
-      [circle, "width", ...s("size/16")],
-      [circle, "height", ...s("size/16")],
-      ...(p.Checked === "true" ? ([[dot, "width", ...s("size/8")], [dot, "height", ...s("size/8")]] as Binding[]) : []),
+      [circle, "width", ...side],
+      [circle, "height", ...side],
+      ...(p.Checked === "true" ? ([[dot, "width", ...dotSide], [dot, "height", ...dotSide]] as Binding[]) : []),
+      ...card,
     ];
   }
   if (setName === "Data/Allocation stacked bar") {
@@ -1183,6 +1216,16 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     ];
   }
   const field = variant.findChild((n) => n.type === "FRAME" && n.name === "Field");
+  // Amount input's lg, the touch size: the same in both densities, at least 48 tall.
+  if (p.Size === "lg") {
+    return [
+      [variant, "width", ...s("size/320")],
+      [field, "minHeight", ...s("size/48")],
+      [field, "paddingLeft", ...sp("space/12")],
+      [field, "paddingRight", ...sp("space/12")],
+      [variant, "itemSpacing", ...d("field/gap")],
+    ];
+  }
   return [
     [field, "height", ...d(md ? "control/height" : "field/height-sm")],
     [field, "paddingLeft", ...d("field/padding-x")],
@@ -1585,12 +1628,32 @@ const RADIO_RING: Record<string, Record<string, string>> = {
   true: { default: "accent/default", hover: "accent/hover", focus: "accent/default", disabled: "border/disabled" },
 };
 
+/** An lg Radio's card: its fill, its edge and the edge's width, by Checked and State; focus as default (written here, not read from the spec). */
+const RADIO_CARD: Record<string, Record<string, [string, string, string]>> = {
+  false: {
+    default: ["surface/raised", "border/strong", "stroke/1"], hover: ["surface/hover", "border/strong", "stroke/1"],
+    focus: ["surface/raised", "border/strong", "stroke/1"], disabled: ["surface/raised", "border/disabled", "stroke/1"],
+  },
+  true: {
+    default: ["surface/selected", "accent/default", "stroke/2"], hover: ["surface/selected", "accent/default", "stroke/2"],
+    focus: ["surface/selected", "accent/default", "stroke/2"], disabled: ["surface/raised", "border/disabled", "stroke/2"],
+  },
+};
+
 function radioProblems(): string[] {
   const k = theKit();
   const problems: string[] = [];
   for (const { where, instance, props } of PLACED["Controls/Radio"]) {
     const ring = RADIO_RING[props.Checked]?.[props.State];
-    const circle = instance.findChild((n) => n.type === "FRAME" && n.name === "Circle") as FrameNode | null;
+    const circle = layerAt(instance, props.Size === "lg" ? ["Header", "Circle"] : ["Circle"]) as FrameNode | null;
+    if (props.Size === "lg") {
+      const [fill, edge, width] = RADIO_CARD[props.Checked]?.[props.State] ?? [];
+      const wide = !!width && ["strokeTopWeight", "strokeRightWeight", "strokeBottomWeight", "strokeLeftWeight"].every((f) => boundId(instance, f) === size(k, width).id);
+      if (!fill || !edge || paintVar(instance.fills) !== color(k, fill).id || paintVar(instance.strokes) !== color(k, edge).id || !wide) {
+        problems.push(`Controls/Radio: ${where}: its card isn't ${fill} with a ${width} ${edge} edge`);
+      }
+      if (layerAt(instance, ["Content"])?.type !== "SLOT") problems.push(`Controls/Radio: ${where}: its card has no Content slot`);
+    }
     if (!ring || !circle) {
       problems.push(`Controls/Radio: ${where}: no circle to read`);
       continue;
@@ -1889,18 +1952,23 @@ function badgeProblems(): string[] {
 }
 
 /**
- * Row 18, in the set: md's icons are the automated and the manual glyphs, sm has none; the border counts in the layout
- * (an instance takes it from its main, and a check of what instances draw can't read it).
+ * Row 18, in the set: md's and lg's icons are the automated and the manual glyphs, sm has none; lg's two segments share its
+ * width; the border counts in the layout (an instance takes it from its main, and a check of what instances draw can't
+ * read it).
  */
 function segmentedGlyphProblems(set: ComponentNode | ComponentSetNode): string[] {
   const problems: string[] = [];
   for (const variant of variantsOf(set)) {
-    const md = propsOf(variant).Size === "md";
+    const sm = propsOf(variant).Size === "sm";
+    if (propsOf(variant).Size === "lg") {
+      const widths = [1, 2].map((n) => layerAt(variant, [`Segment ${n}`]) as FrameNode | null);
+      if (widths.some((w) => w?.layoutSizingHorizontal !== "FILL")) problems.push(`${set.name} / ${variant.name}: its segments don't share its width`);
+    }
     if (!variant.strokesIncludedInLayout) problems.push(`${set.name} / ${variant.name}: its border doesn't count in the layout (the padding would sit under it)`);
     for (const [i, glyph] of (["automated", "manual"] as const).entries()) {
       const icon = layerAt(variant, [`Segment ${i + 1}`, "Icon"]);
-      if (md && !drawsGlyph(icon, glyph)) problems.push(`${set.name} / ${variant.name}: Segment ${i + 1}'s icon isn't the ${glyph} glyph`);
-      if (!md && icon) problems.push(`${set.name} / ${variant.name}: Segment ${i + 1} has an icon; sm has none`);
+      if (!sm && !drawsGlyph(icon, glyph)) problems.push(`${set.name} / ${variant.name}: Segment ${i + 1}'s icon isn't the ${glyph} glyph`);
+      if (sm && icon) problems.push(`${set.name} / ${variant.name}: Segment ${i + 1} has an icon; sm has none`);
     }
   }
   return problems;
@@ -1913,12 +1981,13 @@ function segmentedProblems(): string[] {
   const seen = new Set<string>();
   for (const { where, instance, props } of PLACED["Controls/Segmented control"]) {
     const at = `Controls/Segmented control: ${where}`;
-    const md = props.Size === "md";
+    const sm = props.Size === "sm";
+    const tall = sm ? "size/28" : props.Size === "lg" ? "size/48" : "size/32";
     seen.add(`${props.Size} ${props.Selected}`);
-    const border = size(k, md ? "stroke/control" : "stroke/1");
+    const border = size(k, sm ? "stroke/1" : "stroke/control");
     if (paintVar(instance.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
     if (paintVar(instance.strokes) !== color(k, "border/strong").id || STROKE_WIDTHS.some((f) => boundId(instance, f) !== border.id)) {
-      problems.push(`${at}: its border isn't ${md ? "stroke/control" : "stroke/1"} border/strong on every side`);
+      problems.push(`${at}: its border isn't ${sm ? "stroke/1" : "stroke/control"} border/strong on every side`);
     }
     if (RADII.some((f) => boundId(instance, f) !== space(k, "radius/pill").id)) problems.push(`${at}: it isn't radius/pill`);
     if (hasRing(instance) !== (props.State === "focus")) problems.push(`${at}: its focus ring doesn't follow its State`);
@@ -1933,16 +2002,16 @@ function segmentedProblems(): string[] {
       const ink = selected ? "text/on-solid" : "text/primary";
       const drawn = Array.isArray(segment.fills) && segment.fills.some((f: Paint) => f.visible !== false);
       if (fill ? paintVar(segment.fills) !== color(k, fill).id : drawn) problems.push(`${at}: Segment ${i + 1} ${fill ? `isn't ${fill}` : "has a fill"}`);
-      if (boundId(segment, "height") !== size(k, md ? "size/32" : "size/28").id) problems.push(`${at}: Segment ${i + 1} isn't ${md ? "size/32" : "size/28"} tall`);
+      if (boundId(segment, "height") !== size(k, tall).id) problems.push(`${at}: Segment ${i + 1} isn't ${tall} tall`);
       const label = segment.findChild((n) => n.type === "TEXT" && n.name === "Label") as TextNode | null;
       if (!label || !label.characters || paintVar(label.fills) !== color(k, ink).id) problems.push(`${at}: Segment ${i + 1}'s label isn't ${ink}`);
       const icon = segment.findChild((n) => n.type === "FRAME" && n.name === "Icon") as FrameNode | null;
-      if (md && (!icon || glyphInk(icon) !== color(k, ink).id)) problems.push(`${at}: Segment ${i + 1}'s icon isn't ${ink}`);
-      if (md && icon && icon.visible !== (boolProp(instance, "Show icons") !== false)) problems.push(`${at}: Segment ${i + 1}'s icon doesn't follow Show icons`);
-      if (!md && icon) problems.push(`${at}: Segment ${i + 1} has an icon; sm has none`);
+      if (!sm && (!icon || glyphInk(icon) !== color(k, ink).id)) problems.push(`${at}: Segment ${i + 1}'s icon isn't ${ink}`);
+      if (!sm && icon && icon.visible !== (boolProp(instance, "Show icons") !== false)) problems.push(`${at}: Segment ${i + 1}'s icon doesn't follow Show icons`);
+      if (sm && icon) problems.push(`${at}: Segment ${i + 1} has an icon; sm has none`);
     }
   }
-  for (const want of ["md first", "md second", "sm first", "sm second"]) if (!seen.has(want)) problems.push(`Controls/Segmented control: no ${want} instance on any page to read`);
+  for (const want of ["md first", "md second", "sm first", "sm second", "lg first", "lg second"]) if (!seen.has(want)) problems.push(`Controls/Segmented control: no ${want} instance on any page to read`);
   return problems;
 }
 

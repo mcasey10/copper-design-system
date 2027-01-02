@@ -1,5 +1,5 @@
-// Input/Amount input: Unit (dollars / shares / percent) × Size (md / sm) × State (default / focus / error / error-focus /
-// disabled), 30 variants, from definitions/components.ts. Properties: Label, Value, Helper (text), Show label and Show
+// Input/Amount input: Unit (dollars / shares / percent) × Size (md / sm / lg) × State (default / focus / error / error-focus /
+// disabled), 45 variants, from definitions/components.ts. Properties: Label, Value, Helper (text), Show label and Show
 // helper (boolean).
 // One field for dollars, shares and percent: the units look the same and differ only in how code formats the value
 // (dollars with 2 decimals, shares with 3, percent a whole number with % after it). Figma keeps one default per text
@@ -8,13 +8,15 @@
 // the field, and the helper text below (Label, text/muted-on-tint), as Text field: the field's
 // height and side padding and the gaps between the three come from the Density collection (control/height or
 // field/height-sm, field/padding-x, field/gap); the width doesn't change with density (size/200, size/120: the in-row
-// 120 × 28). The value is right-aligned in Body-numeric (tabular figures), fills the field and is never truncated: a
-// number is never cut short. Focus keeps the 1px ink border and adds Foundry's focus ring outside the field. An error is
-// a 2px status/critical border, inside, and the helper text becomes the message (Label-strong, status/critical), so it
-// never relies on color alone. Every fill, stroke, padding, gap and radius is bound to a variable, as the angular/ CSS
-// does.
+// 120 × 28). lg, the touch size, is the same in both densities: drawn size/320 wide (it fills its container: an instance is
+// set to fill), its field size/48 tall at least with space/12 at the sides, its label in Body-strong and its value in
+// Title; a label or a helper text too long for one line wraps. The value is right-aligned, in Body-numeric (tabular
+// figures) at md and sm, fills the field and is never truncated: a number is never cut short. Focus keeps the 1px ink
+// border and adds Foundry's focus ring outside the field. An error is a 2px status/critical border, inside, and the
+// helper text becomes the message (Label-strong, status/critical), so it never relies on color alone. Every fill,
+// stroke, padding, gap and radius is bound to a variable, as the angular/ CSS does.
 
-import { Kit, color, density, space, size, configureFrame } from "@mcasey10/foundry/plugin/core/helpers";
+import { Kit, color, density, space, size, configureFrame, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import {
   ComponentSetSpec, Props, combos, ensureFrame, ensureText, prune, reference, ensureFocusRing, defineProp, variantAxes,
 } from "@mcasey10/foundry/plugin/core/ensure";
@@ -57,16 +59,17 @@ export function amountInputSpec(kit: Kit): ComponentSetSpec {
 
     async build(comp: ComponentNode, p: Props) {
       const md = p.Size === "md";
+      const lg = p.Size === "lg";
       const look = LOOKS[p.State];
       const zero = space(kit, "space/0");
       configureFrame(comp, {
         gap: density(kit, "field/gap"),
         padding: zero,
         radius: space(kit, "radius/none"),
-        width: size(kit, md ? "size/200" : "size/120"),
+        width: size(kit, lg ? "size/320" : md ? "size/200" : "size/120"),
       });
 
-      const label = await ensureText(kit, comp, "Label", defaultText(NAME, "Label"), "Label", look.label, 0);
+      const label = await ensureText(kit, comp, "Label", defaultText(NAME, "Label"), lg ? "Body-strong" : "Label", look.label, 0);
 
       const field = ensureFrame(
         comp,
@@ -75,8 +78,8 @@ export function amountInputSpec(kit: Kit): ComponentSetSpec {
           direction: "HORIZONTAL",
           align: "CENTER",
           gap: zero,
-          padding: { x: density(kit, "field/padding-x"), y: zero },
-          height: density(kit, md ? "control/height" : "field/height-sm"),
+          padding: lg ? { x: space(kit, "space/12"), y: space(kit, "space/4") } : { x: density(kit, "field/padding-x"), y: zero },
+          height: lg ? undefined : density(kit, md ? "control/height" : "field/height-sm"),
           fill: color(kit, "surface/raised"),
           stroke: color(kit, look.stroke),
           strokeSides: { top: look.weight, right: look.weight, bottom: look.weight, left: look.weight },
@@ -85,7 +88,8 @@ export function amountInputSpec(kit: Kit): ComponentSetSpec {
         },
         1
       );
-      const value = await ensureText(kit, field, "Value", defaultText(NAME, "Value"), "Body-numeric", look.value, 0);
+      if (lg) setNum(field, "minHeight", size(kit, "size/48"));
+      const value = await ensureText(kit, field, "Value", defaultText(NAME, "Value"), lg ? "Title" : "Body-numeric", look.value, 0);
       // Right-aligned across the field's width, and never truncated.
       if (value.layoutSizingHorizontal !== "FILL") value.layoutSizingHorizontal = "FILL";
       if (value.textAlignHorizontal !== "RIGHT") value.textAlignHorizontal = "RIGHT";
@@ -95,6 +99,8 @@ export function amountInputSpec(kit: Kit): ComponentSetSpec {
       prune(field, ring ? [value, ring] : [value]);
 
       const helper = await ensureText(kit, comp, "Helper", defaultText(NAME, "Helper"), look.helperStyle, look.helper, 2);
+      // At lg the label and the helper text are as wide as the field, so a long one wraps.
+      if (lg) for (const text of [label, helper]) if (text.layoutSizingHorizontal !== "FILL") text.layoutSizingHorizontal = "FILL";
       prune(comp, [label, field, helper]);
     },
 

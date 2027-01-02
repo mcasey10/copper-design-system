@@ -16,6 +16,7 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { GLYPHS } from "../../../definitions/glyphs";
 import { CHOICES } from "../../../definitions/words";
+import { doubleText, expectNothingCut } from "../stories/text-size";
 import { SegmentedControl } from "./segmented-control";
 
 const NAME = "Controls/Segmented control";
@@ -120,3 +121,64 @@ export const Layout: Story = {
     probe.remove();
   },
 };
+
+/** The mode toggle at lg, with its words and attributes. */
+const touch = (attributes = "", label1: string = AUTOMATED, label2: string = MANUAL) =>
+  `<cu-segmented-control size="lg" label="${CHOICES.modes.label}" label1="${label1}" label2="${label2}" ${attributes}></cu-segmented-control>`;
+
+/** Hover and focus forced on the elements that take them, two levels inside the host: a segment, and the radio in it. */
+const FORCED_INSIDE = {
+  hover: '[data-state="hover"] .cu-segmented__segment',
+  focusVisible: '[data-state="focus"] .cu-segmented__input',
+};
+
+/**
+ * lg, the mode toggle's touch size, in a frame as wide as a phone, in its states: at rest, hovered (the unselected
+ * segment), focused, and with the other option selected. Two equal segments, 48 tall, across the frame.
+ */
+export const Touch: Story = {
+  name: "Touch size",
+  tags: ["narrow"],
+  parameters: { pseudo: FORCED_INSIDE, controls: { disable: true } },
+  render: () => ({
+    template: `<div class="cu-story-phone">${touch()}${touch('data-state="hover"')}${touch('data-state="focus"')}${touch('selected="second"')}</div>`,
+  }),
+};
+
+/** Labels too long to sit beside their icons go under them and wrap, and the two segments stay equal. */
+export const TouchLongLabel: Story = {
+  name: "Touch size, long label",
+  tags: ["narrow", "play-fn"],
+  render: () => ({
+    template: `<div class="cu-story-phone">${touch()}${touch("", "Automated, by the system", "Manual, fund by fund and lot by lot")}</div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>(".cu-story-phone")!;
+    await expectNothingCut(frame);
+    await expect(frame.querySelector(".cu-segmented")!.getBoundingClientRect().height).toBe(55);
+    await expectEqualSegments(frame);
+  },
+};
+
+/** Text at twice its size: the labels go under their icons and the control grows; nothing is cut. */
+export const TouchLargeText: Story = {
+  name: "Touch size, text at 200%",
+  tags: ["narrow", "play-fn"],
+  render: () => ({ template: `<div class="cu-story-phone">${touch()}${touch('selected="second"')}</div>` }),
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>(".cu-story-phone")!;
+    doubleText(frame);
+    await expectNothingCut(frame);
+    await expectEqualSegments(frame);
+  },
+};
+
+/** Each control's two segments are as wide and as tall as each other, and 48 tall at least. */
+async function expectEqualSegments(root: HTMLElement): Promise<void> {
+  for (const control of root.querySelectorAll(".cu-segmented")) {
+    const [first, second] = [...control.querySelectorAll(".cu-segmented__segment")].map((s) => s.getBoundingClientRect());
+    await expect(Math.abs(first.width - second.width)).toBeLessThan(0.1);
+    await expect(first.height).toBe(second.height);
+    await expect(first.height).toBeGreaterThanOrEqual(48);
+  }
+}

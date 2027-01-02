@@ -256,7 +256,7 @@ export function fundRowSpec(kit: Kit, deps: FundRowDeps): ComponentSetSpec {
       if (active) {
         const content = contentRow("Sell all shares", 0);
         adopt(cells["Sell all shares"], content, ["Checkbox"]);
-        const box = await ensureInstance(content, "Checkbox", variantOf(deps.checkbox, { Checked: "false", State: "default" }), 0);
+        const box = await ensureInstance(content, "Checkbox", variantOf(deps.checkbox, { Size: "md", Checked: "false", State: "default" }), 0);
         setProps(box, { Label: "Sell all shares" });
         if (!box.isExposedInstance) box.isExposedInstance = true;
         prune(content, [box]);

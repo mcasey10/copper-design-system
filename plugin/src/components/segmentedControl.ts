@@ -1,11 +1,13 @@
-// Controls/Segmented control: Size (md / sm) × Selected (first / second) × State (default / hover / focus), 12 variants,
+// Controls/Segmented control: Size (md / sm / lg) × Selected (first / second) × State (default / hover / focus), 18 variants,
 // from definitions/components.ts. Properties: Label 1, Label 2 (text) and Show icons (boolean).
 // Two options side by side in a pill: a surface/raised frame, radius/pill, with a border/strong border (1.5px at md,
 // bound to stroke/control; 1px at sm, stroke/1) counted in the layout, so the space/2 padding sits inside it, as code's
 // border and padding do (md 1.5 + 2 + 32 + 2 + 1.5 = 39 tall, sm 1 + 2 + 28 + 2 + 1 = 34). In it, two segments, layers
 // "Segment 1" and "Segment 2" (not components): each radius/pill, size/32 (md) or size/28 (sm) tall, space/16 (md) or
 // space/12 (sm) at its sides, holding at md its "Icon" (the automated or the manual glyph) space/6 before its "Label"
-// (Body-strong), at sm the Label alone. The selected segment is accent/default with text/on-solid; the other has no fill
+// (Body-strong), at sm the Label alone. lg, the mode toggle's touch size, has md's border and icons, drawn size/320 wide
+// (it fills its container: an instance is set to fill), its two segments equal, size/48 tall, space/8 at their sides
+// (1.5 + 2 + 48 + 2 + 1.5 = 55 tall). The selected segment is accent/default with text/on-solid; the other has no fill
 // and text/primary, and takes surface/hover in the hover variants (the pointer on the unselected segment). Focus keeps
 // the default look and adds Foundry's focus ring outside the whole control, round (the selected segment holds the
 // keyboard focus). Show icons shows both icons (sm has none, so it does nothing there). Nothing follows the Density
@@ -27,9 +29,10 @@ const NAME = "Controls/Segmented control";
 export const SEGMENT_SIZES: Record<string, { border: number; height: string; padding: string; icons: boolean }> = {
   md: { border: 1.5, height: "size/32", padding: "space/16", icons: true },
   sm: { border: 1, height: "size/28", padding: "space/12", icons: false },
+  lg: { border: 1.5, height: "size/48", padding: "space/8", icons: true },
 };
 
-/** The md segments' icons, in order: the automated mode (a lightning bolt), then the manual mode (a pencil). */
+/** The md and lg segments' icons, in order: the automated mode (a lightning bolt), then the manual mode (a pencil). */
 export const SEGMENT_ICONS: readonly GlyphName[] = ["automated", "manual"];
 
 /** Where each property is referenced, as layer paths (layers.ts). */
@@ -53,6 +56,7 @@ export function segmentedControlSpec(kit: Kit): ComponentSetSpec {
     columnProp: "State",
 
     async build(comp: ComponentNode, p: Props) {
+      const lg = p.Size === "lg";
       const sz = SEGMENT_SIZES[p.Size];
       const pill = space(kit, "radius/pill");
       configureFrame(comp, {
@@ -61,6 +65,7 @@ export function segmentedControlSpec(kit: Kit): ComponentSetSpec {
         gap: space(kit, "space/0"),
         padding: space(kit, "space/2"),
         radius: pill,
+        width: lg ? size(kit, "size/320") : undefined,
         fill: color(kit, "surface/raised"),
         stroke: color(kit, "border/strong"),
         strokeSides: { top: sz.border, right: sz.border, bottom: sz.border, left: sz.border },
@@ -82,6 +87,7 @@ export function segmentedControlSpec(kit: Kit): ComponentSetSpec {
             gap: space(kit, "space/6"),
             padding: { x: space(kit, sz.padding), y: space(kit, "space/0") },
             height: size(kit, sz.height),
+            fillWidth: lg,
             radius: pill,
             fill: look.fill ? color(kit, look.fill) : undefined,
           },

@@ -10,9 +10,9 @@
 import { Kit, color, size, space, setSize, bindRadius, bindFill, pluginKey } from "@mcasey10/foundry/plugin/core/helpers";
 import { GLYPHS, HEADER_ICONS, type GlyphName, type HeaderIconName } from "../../definitions/glyphs";
 
-/** The SVG Figma reads: the path on its `grid` × `grid` square, filled (the fill is replaced by a bound color). */
-const svgOf = (path: string, grid: number) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${grid}" height="${grid}" viewBox="0 0 ${grid} ${grid}"><path fill-rule="evenodd" d="${path}" fill="#000"/></svg>`;
+/** The SVG Figma reads: the path on its `grid` × `grid` square, drawn `side` wide, filled (the fill is replaced by a bound color). */
+const svgOf = (path: string, grid: number, side = grid) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}" viewBox="0 0 ${grid} ${grid}"><path fill-rule="evenodd" d="${path}" fill="#000"/></svg>`;
 
 /** The SVG of a 16-grid glyph, as the frame's plugin data keeps it (the check rows read it). */
 export const glyphSvg = (glyph: GlyphName) => svgOf(GLYPHS[glyph], 16);
@@ -85,6 +85,11 @@ export function ensureGlyph(
   previousNames: readonly string[] = []
 ): FrameNode {
   return ensureShape(kit, parent, name, glyphSvg(glyph), "size/16", ink, index, previousNames);
+}
+
+/** The same glyph drawn half as large again, in a 24px frame bound to size/24: the touch size's check mark. */
+export function ensureLargeGlyph(kit: Kit, parent: FrameNode | ComponentNode, name: string, glyph: GlyphName, ink: string, index: number): FrameNode {
+  return ensureShape(kit, parent, name, svgOf(GLYPHS[glyph], 16, 24), "size/24", ink, index, []);
 }
 
 /** The same for a header icon: a 24px frame bound to size/24, drawing `icon` from its 24 grid. */

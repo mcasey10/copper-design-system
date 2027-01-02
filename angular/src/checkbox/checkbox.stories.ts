@@ -13,6 +13,7 @@ import {
 import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
+import { doubleText, expectNothingCut } from "../stories/text-size";
 import { Checkbox } from "./checkbox";
 
 const NAME = "Controls/Checkbox";
@@ -122,5 +123,61 @@ export const Compact: Story = {
       return [r.width, r.height];
     };
     await expect([...size("Default"), ...size("Compact")]).toEqual([16, 16, 16, 16]);
+  },
+};
+
+/** lg, the touch size, in its states, in a frame as wide as a phone: a 24px box in a target 48px tall. */
+export const Touch: Story = {
+  name: "Touch size",
+  tags: ["narrow"],
+  parameters: { pseudo: FORCED_STATES, controls: { disable: true } },
+  render: () => ({
+    template: `<div class="cu-story-phone">${["false", "true"]
+      .map(
+        (checked) =>
+          `<div class="cu-story-row">${[
+            ["Default", ""],
+            ["Hover", 'data-state="hover"'],
+            ["Focus", 'data-state="focus"'],
+            ["Disabled", "disabled"],
+          ]
+            .map(([label, attributes]) => `<cu-checkbox size="lg" checked="${checked}" label="${label}" ${attributes}></cu-checkbox>`)
+            .join("")}</div>`
+      )
+      .join("")}</div>`,
+  }),
+};
+
+/** A label too long for one line wraps beside the box. A tap anywhere on the target, 48px tall at least, toggles it. */
+export const TouchLongLabel: Story = {
+  name: "Touch size, long label",
+  tags: ["narrow", "play-fn"],
+  render: () => ({
+    template: `<div class="cu-story-phone"><cu-checkbox size="lg" label="Sell all shares"></cu-checkbox><cu-checkbox size="lg" label="Sell all shares of Sample International Fund With A Long Name"></cu-checkbox></div>`,
+  }),
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await expectNothingCut(canvasElement.querySelector<HTMLElement>(".cu-story-phone")!);
+    const box = canvas.getByRole("checkbox", { name: "Sell all shares" });
+    const target = box.closest("label")!;
+    await expect(box.getBoundingClientRect().height).toBe(24);
+    await expect(target.getBoundingClientRect().height).toBe(48);
+    await userEvent.click(target);
+    await expect(box).toBeChecked();
+    await userEvent.click(target);
+    await expect(box).not.toBeChecked();
+  },
+};
+
+/** Text at twice its size: the label wraps and the target grows; nothing is cut. */
+export const TouchLargeText: Story = {
+  name: "Touch size, text at 200%",
+  tags: ["narrow", "play-fn"],
+  render: () => ({
+    template: `<div class="cu-story-phone"><cu-checkbox size="lg" label="Sell all shares"></cu-checkbox><cu-checkbox size="lg" checked="true" label="Sell all shares of Sample Growth Fund"></cu-checkbox></div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>(".cu-story-phone")!;
+    doubleText(frame);
+    await expectNothingCut(frame);
   },
 };

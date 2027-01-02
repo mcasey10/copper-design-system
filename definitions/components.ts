@@ -33,16 +33,18 @@ const BUTTON_STATES = ["default", "hover", "pressed", "focus", "disabled"] as co
 const FIELD_STATES = ["default", "focus", "error", "error-focus", "disabled"] as const;
 
 const DEFINITIONS = {
-  // 3 × 2 × 5 = 30 variants. md (48px) is the page action; sm (36px) the buttons inside a row. The link kind looks
-  // the same at both sizes. No icon property: Copper has no icons yet.
+  // 3 × 3 × 5 = 45 variants. md (48px) is the page action; sm (36px) the buttons inside a row; lg (48px in both
+  // densities) is the touch size: it fills its container, and its label wraps. The link kind looks the same at md and
+  // sm; at lg its target is 48px. No icon property: Copper has no icons yet.
   "Controls/Button": {
-    variants: { Kind: ["primary", "secondary", "link"], Size: ["md", "sm"], State: BUTTON_STATES },
+    variants: { Kind: ["primary", "secondary", "link"], Size: ["md", "sm", "lg"], State: BUTTON_STATES },
     properties: [text("Label", "Button")],
   },
-  // 2 × 4 = 8 variants. One size, a 16px box, in both densities. Checked is a variant property, not a State: it is the
-  // control's value. No pressed state: a press toggles Checked.
+  // 2 × 2 × 4 = 16 variants. md is a 16px box; lg the touch size, a 24px box in a target 48 tall. Both the same in both
+  // densities. Checked is a variant property, not a State: it is the control's value. No pressed state: a press toggles
+  // Checked.
   "Controls/Checkbox": {
-    variants: { Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
+    variants: { Size: ["md", "lg"], Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
     properties: [text("Label", "Label"), bool("Show label", true)],
   },
   // 2 × 3 = 6 variants. Text that goes somewhere or does something, in a sentence or a small label line: sm (12, as in
@@ -53,20 +55,26 @@ const DEFINITIONS = {
     variants: { Size: ["md", "sm"], State: ["default", "hover", "focus"] },
     properties: [text("Label", "Link")],
   },
-  // 2 × 4 = 8 variants. One option of a group, of which exactly one is selected: a 16px circle with a 2px ring and, when
-  // checked, an accent ring with an accent dot. One size in both densities, as Checkbox. Checked is the control's value;
-  // the group (its name and which option is checked) is the parent's.
+  // 2 × 2 × 4 = 16 variants. One option of a group, of which exactly one is selected: a circle with a 2px ring and, when
+  // checked, an accent ring with an accent dot. Size: md is the 16px circle with one line; lg, the touch size, a 24px
+  // circle in a card the whole of which is the target, with a description and content (a slot), such as what the choice
+  // changes, which md doesn't show. Both the same in both densities, as Checkbox. Checked is the control's value; the
+  // group (its name and which option is checked) is the parent's.
   "Controls/Radio": {
-    variants: { Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
-    properties: [text("Label", "Label"), bool("Show label", true)],
+    variants: { Size: ["md", "lg"], Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
+    properties: [
+      text("Label", "Label"), bool("Show label", true), text("Description", "What this option does."), bool("Show description", false),
+      slot("Content"),
+    ],
   },
-  // 2 × 2 × 3 = 12 variants. Two options side by side in a pill, of which exactly one is selected: the mode toggle (md:
+  // 3 × 2 × 3 = 18 variants. Two options side by side in a pill, of which exactly one is selected: the mode toggle (md:
   // 32-tall segments in a 1.5px border, with the automated and manual icons) and the optimization priority toggle (sm:
-  // 28-tall segments in a 1px border, no icons). The segments are layers, not components. Selected is the control's
+  // 28-tall segments in a 1px border, no icons). lg is the touch size of the mode toggle: two equal segments, 48 tall,
+  // across its container. The segments are layers, not components. Selected is the control's
   // value; hover tints the unselected segment, focus rings the whole control (the selected segment holds the keyboard
   // focus). Show icons does nothing at sm, which has no icons. The same in both densities. In code a radio group.
   "Controls/Segmented control": {
-    variants: { Size: ["md", "sm"], Selected: ["first", "second"], State: ["default", "hover", "focus"] },
+    variants: { Size: ["md", "sm", "lg"], Selected: ["first", "second"], State: ["default", "hover", "focus"] },
     properties: [text("Label 1", "Option 1"), text("Label 2", "Option 2"), bool("Show icons", true)],
   },
   // 2 × 3 = 6 variants. A 24px button with three dots that opens a menu: Expanded is the menu's value, as the coach
@@ -90,11 +98,12 @@ const DEFINITIONS = {
       bool("Show helper", true),
     ],
   },
-  // 3 × 2 × 5 = 30 variants. One field for dollars, shares and percent: the units look the same and differ only in how
-  // code formats the value. md (48px) is the page input; sm (28px, 120px wide) the input inside a table row. Value is
-  // one default for every variant, in dollars, as Figma keeps one default per text property; code starts empty.
+  // 3 × 3 × 5 = 45 variants. One field for dollars, shares and percent: the units look the same and differ only in how
+  // code formats the value. md (48px) is the page input; sm (28px, 120px wide) the input inside a table row; lg (48px in
+  // both densities) the touch size: it fills its container, its text at 20px. Value is one default for every variant, in
+  // dollars, as Figma keeps one default per text property; code starts empty.
   "Input/Amount input": {
-    variants: { Unit: ["dollars", "shares", "percent"], Size: ["md", "sm"], State: FIELD_STATES },
+    variants: { Unit: ["dollars", "shares", "percent"], Size: ["md", "sm", "lg"], State: FIELD_STATES },
     properties: [
       text("Label", "Amount"),
       text("Value", "$1,250.00"),

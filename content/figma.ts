@@ -48,6 +48,7 @@ const content = {
           Display: "Account overview",
           Title: "Review your changes",
           Heading: "Holdings",
+          "Body-large": "An explanation reads as a paragraph of its own.",
           Body: "Changes stay in a draft until you submit them.",
           "Body-medium": "Keep the current allocation",
           "Body-strong": "$12,480.00",
@@ -112,7 +113,8 @@ const content = {
     pages: {
       Controls:
         "The controls the user acts with: buttons, checkboxes, links, radios, the segmented control and the kebab menu. " +
-        "Button's height and side padding follow the Density mode; the other controls look the same in both densities.",
+        "Button's height and side padding follow the Density mode, except at lg, the touch size; the other controls look " +
+        "the same in both densities.",
       Input:
         "The fields the user types into: the text field and the amount input. Height, side padding and gaps follow the " +
         "Density mode; the width doesn't.",
