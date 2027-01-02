@@ -9,6 +9,7 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { HEADER_ICONS } from "../../../definitions/glyphs";
 import { HEADER_FEATURES } from "../../../definitions/words";
+import { styleRules } from "../stories/measure";
 import { HeaderLink } from "./header-link";
 
 const NAME = "Navigation/Header link";
@@ -81,9 +82,7 @@ export const Structure: Story = {
     }
     // Under the pointer: the story's forced hover is applied only once this test has finished, so the test reads the rule
     // itself, the one that underlines the label when the host is hovered.
-    const hoverRule = [...document.styleSheets]
-      .flatMap((sheet) => { try { return [...sheet.cssRules]; } catch { return []; } })
-      .find((r): r is CSSStyleRule => r instanceof CSSStyleRule && /\]:hover \.cu-header-link__label/.test(r.selectorText));
+    const hoverRule = styleRules().find((r) => /\]:hover \.cu-header-link__label/.test(r.selectorText));
     await expect(hoverRule?.style.getPropertyValue("text-decoration-line")).toBe("underline");
   },
 };

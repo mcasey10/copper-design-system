@@ -16,8 +16,22 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Amount input at `lg` shows its amount at 20 pixels, so that a phone's browser doesn't zoom in on the field.
 - A text style, Body-large: 16 pixels, regular, for text read as a paragraph. And contrast pairs for text on a card
   under the pointer.
+- Value row, a new component: one label and its value on a line. It can be a line inside a card, a row that is read, a
+  row with Change, or a row that opens another screen. A name shows in full, on as many lines as it needs, with its value
+  level with the first. Where both don't fit, the value goes under its label.
+- Disclosure, a new component: a titled part of a page that opens and closes in place, with a line that says what is
+  inside while it is closed. And a contrast pair for words in the accent color on a card.
+- Dialog has a Placement property: `center`, the default, is the dialog as it was. `bottom` is for a narrow screen: the
+  panel fills the width of its bottom edge and slides up, its buttons are at the touch size, one under the other, and the
+  page behind it doesn't scroll. A tap outside the panel closes it, except in the warning tone.
 - `npm run check:narrow`, in CI: it opens the stories made for narrow screens on pages the size of a phone, and fails on
   sideways scrolling, an accessibility problem, or a touch target under 44 by 44 pixels.
+- `npm run check:hover`, in CI: it fails on a hover style that would stay on a control after a tap.
+
+### Changed
+
+- After a tap on a phone, a control no longer keeps its hover color, and no focus ring appears on what a pop-up, a menu or
+  a dialog gives focus to. With a mouse or a keyboard nothing changes, and a field being typed in keeps its highlight.
 
 ## [0.1.0] - 2026-12-28
 

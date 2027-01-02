@@ -160,7 +160,11 @@
 //      slot's gap space/12; the footer's gap and top padding space/8; the bar's left stroke stroke/accent). Every Dialog
 //      instance on any page: surface/raised, its width bound to its Size's token and that wide, no stroke or effect it
 //      draws, the warning bar exactly in the warning tone, every text in its slot wrapping and no wider than the slot. At
-//      least one instance of each tone.
+//      least one instance of each tone in each Placement. At the bottom the same rules, but: size/320 wide at every Size;
+//      radius/md on the top corners only; no padding or gap of its own; the title in "Words", filling the header and at
+//      least size/48 tall; the close button size/48; the slot's own padding (space/16, space/8 on top); the footer
+//      vertical under a stroke/1 border/default line, its Buttons lg and filling it; in the warning tone no property hides
+//      Secondary.
 //  24. Processing timeline: in the set, every variant holds Step 1 to Step 4 in order, horizontal, with no fill; each step
 //      fills its share of the width and holds Marker then Words; each Marker holds Before, Mark, After, the lines filling
 //      the rest, a stroke/1 border/default rule on their bottom except the first step's Before and the last step's After
@@ -268,6 +272,26 @@
 //      exposed Navigation/Section tabs, Tab 1 selected and the others not; Tab 3 to Tab 8 each shown by its Show tab
 //      boolean and hidden in the main; Rule border/default. Its sizes (row 4: Tabs size/48 tall, space/20 at its sides;
 //      the rule stroke/1).
+//  35. Value row: in the set, each variant holds Texts, then Action (change only) or Chevron (open only; the chevron
+//      glyph, turned a quarter), then the focus ring (change and open, when focused), centered on its height. Texts fills
+//      the rest and holds Name and Value, both starting at its top, so their first lines are level. Name fills the rest and
+//      holds Label (text/muted-on-tint, shown by Show label), Strong label (text/primary, shown by Strong label, hidden in
+//      the main), both referenced by Label, and Sub label (text/muted-on-tint, hidden, shown by Show sub label), all
+//      wrapping. Value, shown by Show value, holds an exposed Figure (medium in a line, large in the rest; no direction) and
+//      Sub value (hidden, shown by Show sub value). No text is shortened. Action text/link, referenced by Action. Every kind
+//      but line has a border/subtle line at its bottom only; surface/hover exactly in change and open under the pointer. Its
+//      text styles (row 2: the label, the second lines Body, the strong label Heading, the action Body-strong) and sizes
+//      (row 4: size/320 wide, space/16 between, in Texts too; every kind but line at least size/48 tall, space/8 above and below and
+//      space/16 at the sides, line none; the chevron size/16), the same in both densities. Every Value row instance on any
+//      page shows one of its two labels. At least one instance of each kind.
+//  36. Disclosure: in the set, each variant holds Row, then Content when Expanded; surface/raised, a border/default edge on
+//      every side, radius/md, clipping. Row holds Words, Chevron, then the focus ring (when focused); surface/hover exactly
+//      under the pointer. Words fills the rest and holds Title (text/primary) and Summary (text/muted-on-tint, shown by Show
+//      summary), each referenced by its property and wrapping. The chevron is the chevron glyph in text/primary, turned over
+//      exactly when Expanded. Content is a slot on the set's one Content property, a border/subtle line along its top only,
+//      with no padding. Its text styles (row 2: the title Heading, the summary Body) and sizes (row 4: size/320 wide; the row
+//      at least size/48 tall, space/8 above and below, space/16 at the sides and between; the chevron size/16), the same in
+//      both densities. At least one closed and one open instance on a page.
 //  15 also: a Top item's menu is a Popover 200 wide (size/200).
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
@@ -326,7 +350,8 @@ const PLACED: Record<string, PlacedInstance[]> = {
   "Controls/Link": [], "Controls/Radio": [], "Data/Allocation stacked bar": [], "Overlay/Popover": [], "Feedback/Coach mark": [],
   "Data/Badge": [], "Controls/Segmented control": [], "Controls/Kebab menu": [], "Data/Expandable detail": [], "Feedback/Notice": [],
   "Overlay/Dialog": [], "Data/Processing timeline": [], "Data/Summary card": [], "Data/Order fund row": [], "Data/Order entry": [],
-  "Data/Account group": [], "Navigation/Top item": [], "Navigation/Section tab": [],
+  "Data/Account group": [], "Navigation/Top item": [], "Navigation/Section tab": [], "Data/Value row": [],
+  "Data/Disclosure": [],
 };
 
 /** True if a node sits inside `cover` (the cover's frame), the frame itself included. */
@@ -337,7 +362,7 @@ function insideCover(node: BaseNode, cover: FrameNode | undefined): boolean {
 }
 
 /**
- * Lists the instances rows 11 to 28 read, on every page, each with its main component read from the instance itself
+ * Lists the instances rows 11 to 35 read, on every page, each with its main component read from the instance itself
  * (getMainComponentAsync, as dynamic-page requires). Nothing is keyed by a node's id: in the build that places rows in an
  * instance's slot, the slot's children and a page search give the same rows different ids (a real Figma probe), so
  * each row reads every main where it walks the node. Instances inside an annotation block's "Don't" frame are a
@@ -455,7 +480,15 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
     p.Size === "lg" ? { "Header › Text › Label": "Heading", "Header › Text › Description": "Body" } : { Label: "Body-medium" },
   "Controls/Segmented control": () => ({ "Segment 1 › Label": "Body-strong", "Segment 2 › Label": "Body-strong" }),
   "Data/Expandable detail": () => ({ Label: "Label" }),
-  "Overlay/Dialog": () => ({ "Header › Title": "Title", "Content › Text": "Body" }),
+  "Data/Value row": (p): Record<string, string> => ({
+    "Texts › Name › Label": "Body",
+    "Texts › Name › Strong label": "Heading",
+    "Texts › Name › Sub label": "Body",
+    "Texts › Value › Sub value": "Body",
+    ...(p.Kind === "change" ? { Action: "Body-strong" } : {}),
+  }),
+  "Data/Disclosure": () => ({ "Row › Words › Title": "Heading", "Row › Words › Summary": "Body" }),
+  "Overlay/Dialog": (p): Record<string, string> => ({ [p.Placement === "bottom" ? "Header › Words › Title" : "Header › Title"]: "Title", "Content › Text": "Body" }),
   "Data/Processing timeline": (p) => {
     const styles: Record<string, string> = {};
     for (let n = 1; n <= 4; n++) {
@@ -964,6 +997,36 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   }
   // Figure hugs its text: it has no size of its own, and nothing in it is bound to a Density variable (checked below).
   if (setName === "Data/Figure") return [];
+  if (setName === "Data/Value row") {
+    const line = p.Kind === "line";
+    const chevron = layerAt(variant, ["Chevron"]);
+    return [
+      [variant, "width", ...s("size/320")],
+      [variant, "itemSpacing", ...sp("space/16")],
+      [variant, "paddingTop", ...sp(line ? "space/0" : "space/8")],
+      [variant, "paddingBottom", ...sp(line ? "space/0" : "space/8")],
+      [variant, "paddingLeft", ...sp(line ? "space/0" : "space/16")],
+      [variant, "paddingRight", ...sp(line ? "space/0" : "space/16")],
+      ...(line ? [] : ([[variant, "minHeight", ...s("size/48")]] as Binding[])),
+      [layerAt(variant, ["Texts"]), "itemSpacing", ...sp("space/16")],
+      ...(p.Kind === "open" ? ([[chevron, "width", ...s("size/16")], [chevron, "height", ...s("size/16")]] as Binding[]) : []),
+    ];
+  }
+  if (setName === "Data/Disclosure") {
+    const row = layerAt(variant, ["Row"]);
+    const chevron = layerAt(variant, ["Row", "Chevron"]);
+    return [
+      [variant, "width", ...s("size/320")],
+      [row, "minHeight", ...s("size/48")],
+      [row, "itemSpacing", ...sp("space/16")],
+      [row, "paddingTop", ...sp("space/8")],
+      [row, "paddingBottom", ...sp("space/8")],
+      [row, "paddingLeft", ...sp("space/16")],
+      [row, "paddingRight", ...sp("space/16")],
+      [chevron, "width", ...s("size/16")],
+      [chevron, "height", ...s("size/16")],
+    ];
+  }
   if (setName === "Overlay/Dialog") {
     const at = (path: string) => layerAt(variant, path.split(" › "));
     const width = DIALOG_WIDTH[p.Size];
@@ -972,13 +1035,41 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     const warning: Binding[] =
       p.Tone === "warning"
         ? [
-            [at("Header › Icon"), "paddingTop", ...sp("space/6")],
-            [at("Header › Icon"), "paddingBottom", ...sp("space/6")],
+            [at("Header › Icon"), "paddingTop", ...sp(p.Placement === "bottom" ? "space/16" : "space/6")],
+            [at("Header › Icon"), "paddingBottom", ...sp(p.Placement === "bottom" ? "space/16" : "space/6")],
             [at("Header › Icon › Glyph"), "width", ...s("size/16")],
             [at("Header › Icon › Glyph"), "height", ...s("size/16")],
             [at("Accent"), "strokeLeftWeight", ...s("stroke/accent")],
           ]
         : [];
+    if (p.Placement === "bottom") {
+      return [
+        [variant, "width", ...s("size/320")],
+        ...sides(variant, "space/0"),
+        [variant, "itemSpacing", ...sp("space/0")],
+        [at("Header"), "itemSpacing", ...sp("space/8")],
+        [at("Header"), "paddingLeft", ...sp("space/16")],
+        [at("Header › Words"), "minHeight", ...s("size/48")],
+        [at("Header › Words"), "paddingTop", ...sp("space/8")],
+        [at("Header › Words"), "paddingBottom", ...sp("space/8")],
+        [at("Header › Close › Button"), "width", ...s("size/48")],
+        [at("Header › Close › Button"), "height", ...s("size/48")],
+        [at("Header › Close › Button › Icon"), "width", ...s("size/16")],
+        [at("Header › Close › Button › Icon"), "height", ...s("size/16")],
+        [at("Content"), "itemSpacing", ...sp("space/12")],
+        [at("Content"), "paddingTop", ...sp("space/8")],
+        [at("Content"), "paddingBottom", ...sp("space/16")],
+        [at("Content"), "paddingLeft", ...sp("space/16")],
+        [at("Content"), "paddingRight", ...sp("space/16")],
+        [at("Footer"), "itemSpacing", ...sp("space/8")],
+        [at("Footer"), "paddingTop", ...sp("space/12")],
+        [at("Footer"), "paddingBottom", ...sp("space/16")],
+        [at("Footer"), "paddingLeft", ...sp("space/16")],
+        [at("Footer"), "paddingRight", ...sp("space/16")],
+        [at("Footer"), "strokeTopWeight", ...s("stroke/1")],
+        ...warning,
+      ];
+    }
     return [
       [variant, "width", ...(width ? s(width) : s("size/560"))],
       ...sides(variant, "space/24"),
@@ -1266,7 +1357,7 @@ const SAME_IN_BOTH_DENSITIES = [
   "Controls/Checkbox", "Controls/Link", "Controls/Radio", "Data/Badge", "Data/Figure", "Data/Summary banner", "Data/Allocation stacked bar",
   "Overlay/Popover", "Controls/Segmented control", "Controls/Kebab menu", "Data/Expandable detail", "Data/Processing timeline",
   "Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab",
-  "Navigation/Section tabs",
+  "Navigation/Section tabs", "Data/Value row", "Data/Disclosure",
 ];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -2374,9 +2465,12 @@ async function scenarioCardProblems(set: ComponentNode | ComponentSetNode): Prom
 
 // ---------------------------------------------------------------- 23. Dialog
 
-/** Each Size's width token and value. Written here. */
+/** Each Size's width token and value, centered; at the bottom every Size's are size/320. Written here. */
 const DIALOG_WIDTH: Record<string, string> = { sm: "size/520", md: "size/560", lg: "size/800" };
 const DIALOG_PX: Record<string, number> = { sm: 520, md: 560, lg: 800 };
+/** A dialog's width token and value, or nothing for a Placement or a Size there is no rule for. */
+const dialogWidth = (p: Record<string, string>): [string, number] | undefined =>
+  !DIALOG_WIDTH[p.Size] ? undefined : p.Placement === "bottom" ? ["size/320", 320] : p.Placement === "center" ? [DIALOG_WIDTH[p.Size], DIALOG_PX[p.Size]] : undefined;
 /** The Buttons' words, kinds, booleans and whether each shows in the main (its boolean's default). Written here. */
 const DIALOG_BUTTONS: [string, string, string, string | null, boolean][] = [
   ["Primary", "primary", "Apply", null, true],
@@ -2401,25 +2495,29 @@ async function dialogProblems(set: ComponentNode | ComponentSetNode): Promise<st
     const p = propsOf(variant);
     const at = `${set.name} / ${variant.name}`;
     const warning = p.Tone === "warning";
-    if (!DIALOG_WIDTH[p.Size] || (p.Tone !== "default" && !warning)) {
-      problems.push(`${at}: no rule for Size ${p.Size} and Tone ${p.Tone}`);
+    const bottom = p.Placement === "bottom";
+    const width = dialogWidth(p);
+    if (!width || (p.Tone !== "default" && !warning)) {
+      problems.push(`${at}: no rule for Placement ${p.Placement}, Size ${p.Size} and Tone ${p.Tone}`);
       continue;
     }
     const parts = variant.children.map((n) => n.name).join(",");
     const want = warning ? "Header,Content,Footer,Accent" : "Header,Content,Footer";
     if (parts !== want) problems.push(`${at}: its parts are ${parts || "none"}, not ${want}`);
-    if (boundId(variant, "width") !== size(k, DIALOG_WIDTH[p.Size]).id || Math.abs(variant.width - DIALOG_PX[p.Size]) > 0.05) {
-      problems.push(`${at}: it isn't ${DIALOG_PX[p.Size]} wide, bound to ${DIALOG_WIDTH[p.Size]}`);
+    if (boundId(variant, "width") !== size(k, width[0]).id || Math.abs(variant.width - width[1]) > 0.05) {
+      problems.push(`${at}: it isn't ${width[1]} wide, bound to ${width[0]}`);
     }
     if (paintVar(variant.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
-    if (RADII.some((f) => boundId(variant, f) !== space(k, "radius/md").id)) problems.push(`${at}: its corners aren't radius/md`);
+    if (RADII.some((f) => boundId(variant, f) !== space(k, bottom && f.startsWith("bottom") ? "radius/none" : "radius/md").id)) {
+      problems.push(`${at}: its ${bottom ? "top corners aren't radius/md, or its bottom ones radius/none" : "corners aren't radius/md"}`);
+    }
     if (!variant.clipsContent) problems.push(`${at}: it doesn't clip its content (the warning bar would pass its corners)`);
     if (variant.strokes.length) problems.push(`${at}: it has a stroke; a dialog has no edge`);
     if (variant.effects.length) problems.push(`${at}: it has an effect; a dialog has no shadow`);
 
     const header = layerAt(variant, ["Header"]) as FrameNode | null;
     const items = header?.children.map((n) => n.name).join(",") ?? "";
-    const wantItems = warning ? "Icon,Title,Close" : "Title,Close";
+    const wantItems = `${warning ? "Icon," : ""}${bottom ? "Words" : "Title"},Close`;
     if (!header || header.layoutMode !== "HORIZONTAL" || header.counterAxisAlignItems !== "MIN") problems.push(`${at}: the header isn't a horizontal frame aligned to the top`);
     if (items !== wantItems) problems.push(`${at}: the header holds ${items || "nothing"}, not ${wantItems}`);
     if (warning) {
@@ -2427,7 +2525,9 @@ async function dialogProblems(set: ComponentNode | ComponentSetNode): Promise<st
       if (!drawsGlyph(glyph, "warning")) problems.push(`${at}: the header's sign isn't the warning glyph`);
       if (glyphInk(glyph) !== color(k, "status/warning-icon").id) problems.push(`${at}: the warning sign isn't status/warning-icon`);
     }
-    const title = layerAt(variant, ["Header", "Title"]);
+    const title = layerAt(variant, bottom ? ["Header", "Words", "Title"] : ["Header", "Title"]);
+    const titleWords = bottom ? (layerAt(variant, ["Header", "Words"]) as FrameNode | null) : null;
+    if (bottom && (titleWords?.layoutSizingHorizontal !== "FILL" || titleWords.primaryAxisAlignItems !== "CENTER")) problems.push(`${at}: the title's frame doesn't fill the header and center it`);
     if (!title || title.type !== "TEXT") problems.push(`${at}: no Title text in the header`);
     else {
       if (title.componentPropertyReferences?.characters?.split("#")[0] !== "Title") problems.push(`${at}: the title isn't referenced by Title`);
@@ -2457,17 +2557,26 @@ async function dialogProblems(set: ComponentNode | ComponentSetNode): Promise<st
     }
 
     const footer = layerAt(variant, ["Footer"]) as FrameNode | null;
-    if (!footer || footer.layoutMode !== "HORIZONTAL" || footer.primaryAxisAlignItems !== "MIN") problems.push(`${at}: the footer isn't a horizontal frame, its buttons on the left`);
+    if (bottom) {
+      if (!footer || footer.layoutMode !== "VERTICAL") problems.push(`${at}: the footer isn't a vertical frame, its buttons one above the other`);
+      if (!footer || paintVar(footer.strokes) !== color(k, "border/default").id || !footer.strokesIncludedInLayout || footer.strokeLeftWeight + footer.strokeRightWeight + footer.strokeBottomWeight !== 0) {
+        problems.push(`${at}: no border/default line on the top of the footer only, taking its width in the layout`);
+      }
+    } else if (!footer || footer.layoutMode !== "HORIZONTAL" || footer.primaryAxisAlignItems !== "MIN") problems.push(`${at}: the footer isn't a horizontal frame, its buttons on the left`);
     if ((footer?.children.map((n) => n.name).join(",") ?? "") !== "Primary,Third,Secondary") problems.push(`${at}: the footer doesn't hold Primary, Third, then Secondary (the main action first)`);
-    for (const [name, kind, label, shownBy, inMain] of DIALOG_BUTTONS) {
+    const buttonSize = bottom ? "lg" : "sm";
+    for (const [name, kind, label, property, inMain] of DIALOG_BUTTONS) {
+      // At the bottom a warning always shows its secondary button: no property hides it.
+      const shownBy = bottom && warning && name === "Secondary" ? null : property;
       const nested = await nestedAt(variant, ["Footer", name], "Controls/Button", at, problems);
       if (!nested) continue;
       if (!nested.instance.isExposedInstance) problems.push(`${at}: "${name}" isn't exposed (its words couldn't be set on the dialog)`);
-      if (nested.props.Kind !== kind || nested.props.Size !== "sm" || nested.props.State !== "default" || textProp(nested.instance, "Label") !== label) {
-        problems.push(`${at}: "${name}" isn't a ${kind} sm Button labeled ${label}`);
+      if (nested.props.Kind !== kind || nested.props.Size !== buttonSize || nested.props.State !== "default" || textProp(nested.instance, "Label") !== label) {
+        problems.push(`${at}: "${name}" isn't a ${kind} ${buttonSize} Button labeled ${label}`);
       }
+      if (bottom && nested.instance.layoutSizingHorizontal !== "FILL") problems.push(`${at}: "${name}" doesn't fill the footer`);
       const ref = nested.instance.componentPropertyReferences?.visible?.split("#")[0];
-      if (shownBy ? ref !== shownBy : ref !== undefined) problems.push(`${at}: "${name}" ${shownBy ? `isn't shown by ${shownBy}` : "is hidden by a property; the main action always shows"}`);
+      if (shownBy ? ref !== shownBy : ref !== undefined) problems.push(`${at}: "${name}" ${shownBy ? `isn't shown by ${shownBy}` : "is hidden by a property; this button always shows"}`);
       if (nested.instance.visible !== inMain) problems.push(`${at}: "${name}" is ${nested.instance.visible ? "shown" : "hidden"} in the main, not ${inMain ? "shown" : "hidden"}${shownBy ? ` (${shownBy} is ${inMain ? "on" : "off"} by default)` : ""}`);
     }
 
@@ -2490,14 +2599,14 @@ function dialogInstanceProblems(): string[] {
   const tones = new Set<string>();
   for (const { where, instance, props } of PLACED["Overlay/Dialog"]) {
     const at = `Overlay/Dialog: ${where}`;
-    const token = DIALOG_WIDTH[props.Size];
-    if (!token) {
-      problems.push(`${at}: no rule for Size ${props.Size}`);
+    const width = dialogWidth(props);
+    if (!width) {
+      problems.push(`${at}: no rule for Placement ${props.Placement} and Size ${props.Size}`);
       continue;
     }
-    tones.add(props.Tone);
+    tones.add(`${props.Placement} ${props.Tone}`);
     if (paintVar(instance.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
-    if (boundId(instance, "width") !== size(k, token).id || Math.abs(instance.width - DIALOG_PX[props.Size]) > 0.05) problems.push(`${at}: it isn't ${DIALOG_PX[props.Size]} wide, bound to ${token}`);
+    if (boundId(instance, "width") !== size(k, width[0]).id || Math.abs(instance.width - width[1]) > 0.05) problems.push(`${at}: it isn't ${width[1]} wide, bound to ${width[0]}`);
     if (drawsStroke(instance)) problems.push(`${at}: it draws an edge`);
     if (drawsEffect(instance)) problems.push(`${at}: it draws a shadow`);
     const bar = instance.findChild((n) => n.type === "FRAME" && n.name === "Accent");
@@ -2512,7 +2621,7 @@ function dialogInstanceProblems(): string[] {
       }
     }
   }
-  for (const tone of ["default", "warning"]) if (!tones.has(tone)) problems.push(`Overlay/Dialog: no ${tone} instance on any page to read`);
+  for (const tone of ["center default", "center warning", "bottom default", "bottom warning"]) if (!tones.has(tone)) problems.push(`Overlay/Dialog: no ${tone} instance on any page to read`);
   return problems;
 }
 
@@ -3319,6 +3428,141 @@ async function sectionTabsProblems(set: ComponentNode | ComponentSetNode): Promi
   return problems;
 }
 
+// ---------------------------------------------------------------- 35. Value row
+
+/** The layers each Kind adds after its Texts (written here, not read from the spec). */
+const VALUE_ROW_END: Record<string, string[]> = { line: [], plain: [], change: ["Action"], open: ["Chevron"] };
+const VALUE_ROW_PRESSED = ["change", "open"];
+
+/** Row 35, in the set: see the header. */
+async function valueRowProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const at = `${set.name} / ${variant.name}`;
+    const end = VALUE_ROW_END[p.Kind];
+    if (!end) {
+      problems.push(`${at}: no rule for Kind ${p.Kind}`);
+      continue;
+    }
+    const pressed = VALUE_ROW_PRESSED.indexOf(p.Kind) >= 0;
+    const want = ["Texts", ...end, ...(pressed && p.State === "focus" ? ["Focus ring"] : [])].join(",");
+    if (childNames(variant) !== want) problems.push(`${at}: it holds ${childNames(variant) || "nothing"}, not ${want}`);
+    if (variant.layoutMode !== "HORIZONTAL" || variant.counterAxisAlignItems !== "CENTER") problems.push(`${at}: its parts aren't side by side, centered`);
+    const hovered = pressed && p.State === "hover";
+    if (hovered ? paintVar(variant.fills) !== color(k, "surface/hover").id : filled(variant)) problems.push(`${at}: its fill isn't ${hovered ? "surface/hover" : "none"}`);
+    const rule = ruleProblem(variant, p.Kind === "line" ? null : "border/subtle", "bottom");
+    if (rule) problems.push(`${at}: ${rule}`);
+
+    const block = layerAt(variant, ["Texts"]) as FrameNode | null;
+    if (!block || block.layoutSizingHorizontal !== "FILL" || childNames(block) !== "Name,Value") problems.push(`${at}: Texts doesn't fill the rest, holding Name and Value`);
+    else if (block.layoutMode !== "HORIZONTAL" || block.counterAxisAlignItems !== "MIN") problems.push(`${at}: Name and Value aren't side by side from the same top, so the value isn't level with the label's first line`);
+    const name = layerAt(variant, ["Texts", "Name"]) as FrameNode | null;
+    if (!name || name.layoutSizingHorizontal !== "FILL" || childNames(name) !== "Label,Strong label,Sub label") problems.push(`${at}: Name doesn't fill the rest, holding Label, Strong label and Sub label`);
+    const texts: [string[], string, string, string, boolean][] = [
+      [["Texts", "Name", "Label"], "Label", "text/muted-on-tint", "Show label", true],
+      [["Texts", "Name", "Strong label"], "Label", "text/primary", "Strong label", false],
+      [["Texts", "Name", "Sub label"], "Sub label", "text/muted-on-tint", "Show sub label", false],
+      [["Texts", "Value", "Sub value"], "Sub value", "text/muted-on-tint", "Show sub value", false],
+    ];
+    for (const [path, prop, ink, shownBy, shown] of texts) {
+      const t = textAt(variant, path, prop, ink, at, problems);
+      if (!t) continue;
+      if (refOf(t, "visible") !== shownBy || t.visible !== shown) problems.push(`${at}: ${t.name} isn't ${shown ? "shown" : "hidden"} in the main and shown by ${shownBy}`);
+      if (t.textTruncation === "ENDING" || t.maxLines !== null) problems.push(`${at}: ${t.name} is shortened`);
+      if (path[1] === "Name" && (t.layoutSizingHorizontal !== "FILL" || t.textAutoResize !== "HEIGHT")) problems.push(`${at}: ${t.name} doesn't take the lines it needs`);
+    }
+    if (p.Kind === "change") textAt(variant, ["Action"], "Action", "text/link", at, problems);
+    if (p.Kind === "open") {
+      const chevron = layerAt(variant, ["Chevron"]);
+      if (!drawsGlyph(chevron, "chevron") || glyphInk(chevron) !== color(k, "text/muted-on-tint").id || Math.abs(((chevron as FrameNode | null)?.rotation ?? 0) - 90) > 0.05) {
+        problems.push(`${at}: its chevron isn't the chevron glyph in text/muted-on-tint, turned a quarter`);
+      }
+    }
+
+    if (refOf(layerAt(variant, ["Texts", "Value"]), "visible") !== "Show value") problems.push(`${at}: the value isn't shown by Show value`);
+    const figure = await nestedAt(variant, ["Texts", "Value", "Figure"], "Data/Figure", at, problems);
+    if (!figure) continue;
+    if (!figure.instance.isExposedInstance) problems.push(`${at}: its Figure isn't exposed (its value couldn't be set on the row)`);
+    const size = p.Kind === "line" ? "medium" : "large";
+    if (figure.props.Size !== size || figure.props.Direction !== "none") problems.push(`${at}: its Figure isn't ${size}, with no direction`);
+  }
+  return problems;
+}
+
+/** Row 35, in instances: each Value row shows one of its two labels; every kind is on a page. */
+function valueRowInstanceProblems(): string[] {
+  const problems: string[] = [];
+  const kinds = new Set<string>();
+  for (const { where, instance, props } of PLACED["Data/Value row"]) {
+    kinds.add(props.Kind);
+    if (boolProp(instance, "Show label") === boolProp(instance, "Strong label")) {
+      problems.push(`Data/Value row: ${where}: it shows ${boolProp(instance, "Show label") ? "both its labels" : "no label"}; Show label and Strong label show one or the other`);
+    }
+  }
+  for (const kind of Object.keys(VALUE_ROW_END)) if (!kinds.has(kind)) problems.push(`Data/Value row: no ${kind} instance on any page to read`);
+  return problems;
+}
+
+// ---------------------------------------------------------------- 36. Disclosure
+
+/** Row 36, in the set: see the header. */
+async function disclosureProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
+  const k = theKit();
+  const problems: string[] = [];
+  const slotProps = set.type === "COMPONENT_SET" ? Object.entries(set.componentPropertyDefinitions).filter(([key, d]) => d.type === "SLOT" && key.split("#")[0] === "Content") : [];
+  if (slotProps.length !== 1) problems.push(`${set.name}: ${slotProps.length} Content slot properties, not 1`);
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const at = `${set.name} / ${variant.name}`;
+    const open = p.Expanded === "true";
+    const want = open ? "Row,Content" : "Row";
+    if (childNames(variant) !== want) problems.push(`${at}: it holds ${childNames(variant) || "nothing"}, not ${want}`);
+    if (paintVar(variant.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
+    const edge = ruleProblem(variant, "border/default", "top,right,bottom,left");
+    if (edge) problems.push(`${at}: ${edge}`);
+    if (RADII.some((f) => boundId(variant, f) !== space(k, "radius/md").id) || !variant.clipsContent) problems.push(`${at}: its corners aren't radius/md, clipping`);
+
+    const row = layerAt(variant, ["Row"]) as FrameNode | null;
+    const parts = p.State === "focus" ? "Words,Chevron,Focus ring" : "Words,Chevron";
+    if (!row || row.layoutMode !== "HORIZONTAL" || row.counterAxisAlignItems !== "CENTER" || childNames(row) !== parts) problems.push(`${at}: its row doesn't hold ${parts}, side by side and centered`);
+    const hovered = p.State === "hover";
+    if (row && (hovered ? paintVar(row.fills) !== color(k, "surface/hover").id : filled(row))) problems.push(`${at}: its row's fill isn't ${hovered ? "surface/hover" : "none"}`);
+    const words = layerAt(variant, ["Row", "Words"]) as FrameNode | null;
+    if (!words || words.layoutSizingHorizontal !== "FILL" || childNames(words) !== "Title,Summary") problems.push(`${at}: Words doesn't fill the rest, holding Title and Summary`);
+    for (const [name, ink] of [["Title", "text/primary"], ["Summary", "text/muted-on-tint"]]) {
+      const t = textAt(variant, ["Row", "Words", name], name, ink, at, problems);
+      if (t && (t.layoutSizingHorizontal !== "FILL" || t.textAutoResize !== "HEIGHT" || t.textTruncation === "ENDING")) problems.push(`${at}: ${name} doesn't fill the row and wrap`);
+      if (t && refOf(t, "visible") !== (name === "Summary" ? "Show summary" : undefined)) problems.push(`${at}: ${name} isn't ${name === "Summary" ? "shown by Show summary" : "always shown"}`);
+    }
+    const chevron = layerAt(variant, ["Row", "Chevron"]) as FrameNode | null;
+    if (!drawsGlyph(chevron, "chevron") || glyphInk(chevron) !== color(k, "text/primary").id) problems.push(`${at}: its chevron isn't the chevron glyph in text/primary`);
+    if (Math.abs(Math.abs(chevron?.rotation ?? 0) - (open ? 180 : 0)) > 0.05) problems.push(`${at}: its chevron isn't turned ${open ? "over" : "down"}`);
+
+    if (!open) continue;
+    const slot = layerAt(variant, ["Content"]) as FrameNode | null;
+    if (!slot || (slot as SceneNode).type !== "SLOT") {
+      problems.push(`${at}: "Content" isn't a slot`);
+      continue;
+    }
+    if ((slot as unknown as { componentPropertyReferences: { slotContentId?: string } | null }).componentPropertyReferences?.slotContentId !== slotProps[0]?.[0]) {
+      problems.push(`${at}: its slot doesn't reference the set's Content property`);
+    }
+    const line = ruleProblem(slot, "border/subtle", "top");
+    if (line) problems.push(`${at}: its content: ${line}`);
+    if (slot.paddingTop || slot.paddingRight || slot.paddingBottom || slot.paddingLeft) problems.push(`${at}: its slot has padding; what it holds brings its own`);
+  }
+  return problems;
+}
+
+/** Row 36, in instances: one closed and one open are on a page. */
+function disclosureInstanceProblems(): string[] {
+  return ["false", "true"]
+    .filter((expanded) => !PLACED["Data/Disclosure"].some((r) => r.props.Expanded === expanded))
+    .map((expanded) => `Data/Disclosure: no instance with Expanded ${expanded} on any page to read`);
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -3351,6 +3595,12 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Data/Badge", problems: badgeProblems },
     ...rows("Data/Figure"),
     { component: "Data/Figure", problems: figureProblems },
+    ...rows("Data/Value row"),
+    { component: "Data/Value row", problems: valueRowProblems },
+    { component: "Data/Value row", problems: valueRowInstanceProblems },
+    ...rows("Data/Disclosure"),
+    { component: "Data/Disclosure", problems: disclosureProblems },
+    { component: "Data/Disclosure", problems: disclosureInstanceProblems },
     ...rows("Data/Lot detail header"),
     ...rows("Data/Lot detail row"),
     { component: "Data/Lot detail row", problems: (set) => shownByProblems(set, SHARES_TO_SELL) },

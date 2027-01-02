@@ -69,6 +69,11 @@ then `check:a11y` (both themes × both densities), `check:interactions` and `che
 parts (`scripts/a11y-parts.mjs`), dealt out from the built Storybook, so a new story needs nothing there.
 Then, at the root, `npm run check:narrow`: the stories tagged `narrow`, on pages the size of a phone. A component whose
 documentation says "lg is the touch size" needs an `lg` control on a story with `tags: ["narrow"]`, or the check fails.
+After a tap, nothing stays behind. Every `:hover` rule goes inside `@media (hover: hover) and (pointer: fine) { … }`,
+written exactly so (`npm run check:hover`, at the root): a phone keeps `:hover` on what was tapped last. A component that
+moves focus from a script does it with `moveFocus` (`src/focus/move-focus.ts`), never `.focus()`: the ring then shows only
+to someone using a keyboard, and a field being typed in keeps its highlight. A test of either taps with `tap` and reads
+the ring with `expectFocus` (`src/stories/after-a-tap.ts`).
 In a play function, wait (`waitFor`) for the focus to return after a pop-up closes, and for a kebab menu's first item to
 have it before acting on the menu: the menu focuses it a frame after it opens.
 

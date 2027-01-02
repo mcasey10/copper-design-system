@@ -37,6 +37,28 @@ const waitForInter = async () => {
   return {};
 };
 
+/**
+ * A hover style applies only where a real pointer can hover (`@media (hover: hover) and (pointer: fine)`), so a story that
+ * forces hover would show nothing on a phone, or in a browser on a computer without a mouse, as the checks' can be. Each
+ * of those rules gets a copy right after it, outside the condition, for the class the pseudo-states addon sets on a forced
+ * element (.pseudo-hover), and only for it: a real tap matches nothing more than it does in an application. Angular adds a
+ * component's styles to the page when the component is first drawn, so they are read as they come.
+ */
+const showForcedHover = (sheet: CSSStyleSheet | null) => {
+  if (!sheet) return;
+  for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
+    const rule = sheet.cssRules[i];
+    if (!(rule instanceof CSSMediaRule) || !rule.conditionText.includes("(hover: hover)")) continue;
+    const forced = [...rule.cssRules]
+      .filter((inner) => inner instanceof CSSStyleRule)
+      .map((inner) => `${inner.selectorText.replace(/:hover\b/g, ".pseudo-hover")} { ${inner.style.cssText} }`);
+    sheet.insertRule(`@media all { ${forced.join(" ")} }`, i + 1);
+  }
+};
+new MutationObserver((changes) => {
+  for (const { addedNodes } of changes) for (const node of addedNodes) if (node instanceof HTMLStyleElement) showForcedHover(node.sheet);
+}).observe(document.head, { childList: true });
+
 const preview: Preview = {
   loaders: [waitForInter],
   decorators: [withThemeAndDensity],

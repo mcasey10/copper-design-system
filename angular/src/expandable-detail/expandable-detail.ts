@@ -12,6 +12,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, model, viewChild, ViewEncapsulation } from "@angular/core";
 import type { VariantValue } from "../../../definitions/components";
 import { GLYPHS } from "../../../definitions/glyphs";
+import { moveFocus } from "../focus/move-focus";
 import { Popover } from "../popover/popover";
 import { openingPopUp, registerPopUp, type PopUpOwner } from "../popover/one-at-a-time";
 
@@ -86,6 +87,6 @@ export class ExpandableDetail implements PopUpOwner {
 
   private close(refocus: boolean): void {
     this.expanded.set("false");
-    if (refocus) this.trigger().nativeElement.focus();
+    if (refocus) moveFocus(this.trigger().nativeElement);
   }
 }

@@ -18,7 +18,7 @@ import { FundRow } from "../fund-row/fund-row";
 import { FundTableHeader } from "../fund-table-header/fund-table-header";
 import { Radio } from "../radio/radio";
 import { attrs } from "../stories/lots";
-import { withContent } from "../stories/measure";
+import { styleRules, withContent } from "../stories/measure";
 import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
 import { AccountGroup } from "./account-group";
 
@@ -405,14 +405,7 @@ export const HoverRules: Story = {
       `<div role="radiogroup" aria-label="Accounts, read only" aria-readonly="true">${group("traditional IRA", `data-case="read-only" readOnly="true"`)}</div>`,
   }),
   play: async ({ canvasElement }) => {
-    const rules: CSSStyleRule[] = [];
-    for (const sheet of [...document.styleSheets]) {
-      try {
-        for (const rule of [...sheet.cssRules]) if (rule instanceof CSSStyleRule && rule.selectorText.includes("cu-account-group__")) rules.push(rule);
-      } catch {
-        // A sheet from another origin can't be read; the component's styles are the page's own.
-      }
-    }
+    const rules = styleRules().filter((rule) => rule.selectorText.includes("cu-account-group__"));
     /** The value `property` takes in the rules whose selector has every part, in order (attributes Angular adds aside). */
     const valueFor = (parts: string[], property: string) =>
       rules
@@ -478,14 +471,15 @@ export const RadioLook: Story = {
       .join(""),
   }),
   play: async ({ canvasElement }) => {
-    // Hover and focus forced: each rule of the two components with :hover or :focus-visible copied right after itself.
+    // Hover and focus forced: each rule of the two components with :hover or :focus-visible copied right after itself. So
+    // are the preview's own copies of the hover rules (.pseudo-hover), which hold where the page has no pointer that can hover.
     const added: { list: CSSStyleSheet | CSSGroupingRule; rule: CSSRule }[] = [];
     const force = (list: CSSStyleSheet | CSSGroupingRule) => {
       for (let i = list.cssRules.length - 1; i >= 0; i--) {
         const rule = list.cssRules[i];
         if (rule instanceof CSSGroupingRule) force(rule);
-        else if (rule instanceof CSSStyleRule && /\.cu-radio|\.cu-account-group__/.test(rule.selectorText) && /:hover|:focus-visible/.test(rule.selectorText)) {
-          const selector = rule.selectorText.replace(/:hover/g, ".cu-look-hover").replace(/:focus-visible/g, ".cu-look-focus");
+        else if (rule instanceof CSSStyleRule && /\.cu-radio|\.cu-account-group__/.test(rule.selectorText) && /:hover|\.pseudo-hover|:focus-visible/.test(rule.selectorText)) {
+          const selector = rule.selectorText.replace(/:hover|\.pseudo-hover\b(?!-)/g, ".cu-look-hover").replace(/:focus-visible/g, ".cu-look-focus");
           list.insertRule(`${selector} { ${rule.style.cssText} }`, i + 1);
           added.push({ list, rule: list.cssRules[i + 1] });
         }

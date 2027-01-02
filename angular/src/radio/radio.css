@@ -52,16 +52,18 @@
 }
 
 /* Hover anywhere on the control, the circle or its label: surface/hover inside; a checked ring and dot accent/hover. */
-.cu-radio:hover .cu-radio__input:not(:disabled) {
-  background: var(--cu-color-surface-hover);
-}
+@media (hover: hover) and (pointer: fine) {
+  .cu-radio:hover .cu-radio__input:not(:disabled) {
+    background: var(--cu-color-surface-hover);
+  }
 
-.cu-radio:hover .cu-radio__input:checked:not(:disabled) {
-  border-color: var(--cu-color-accent-hover);
-}
+  .cu-radio:hover .cu-radio__input:checked:not(:disabled) {
+    border-color: var(--cu-color-accent-hover);
+  }
 
-.cu-radio:hover .cu-radio__input:checked:not(:disabled) + .cu-radio__dot {
-  background: var(--cu-color-accent-hover);
+  .cu-radio:hover .cu-radio__input:checked:not(:disabled) + .cu-radio__dot {
+    background: var(--cu-color-accent-hover);
+  }
 }
 
 /* The focus ring: 2px focus/ring, outside the circle (3px away), so it never shifts the layout. The second selector only
@@ -139,14 +141,15 @@
   display: none;
 }
 
-.cu-radio--lg:hover:not(.cu-radio--disabled) {
-  background: var(--cu-color-surface-hover);
+@media (hover: hover) and (pointer: fine) {
+  .cu-radio--lg:hover:not(.cu-radio--disabled):not(:has(.cu-radio__input:checked)) {
+    background: var(--cu-color-surface-hover);
+  }
 }
 
 /* Selected: the tint and a stroke/2 accent edge, with the dot, so the choice never shows by color alone. Pressing or
    hovering it changes only the circle. */
-.cu-radio--lg:has(.cu-radio__input:checked),
-.cu-radio--lg:has(.cu-radio__input:checked):hover:not(.cu-radio--disabled) {
+.cu-radio--lg:has(.cu-radio__input:checked) {
   padding: calc(var(--cu-space-16) - var(--cu-stroke-2));
   border: var(--cu-stroke-2) solid var(--cu-color-accent-default);
   background: var(--cu-color-surface-selected);

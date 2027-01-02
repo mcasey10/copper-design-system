@@ -129,6 +129,27 @@ const DEFINITIONS = {
     variants: { Direction: ["none", "gain", "loss", "toward", "away"], Size: ["large", "medium", "small"] },
     properties: [text("Value", "—")],
   },
+  // 4 × 3 = 12 variants. One label with its value, in a list. Kind line is a line inside a card, 20 tall; the other three
+  // are rows on their own, at least 48 tall and divided from the next: plain is text; change adds a word (Action) that
+  // opens what changes the value; open adds a chevron, and the whole row goes to another screen. State changes nothing in
+  // line and plain, which can't be pressed. Sub label and Sub value are a second, quieter line under each. Strong label
+  // shows the label as a name, in Heading: a second layer, since a Figma boolean can only show a layer, so Show label
+  // hides the first. The value is a nested Figure, exposed, so a gain or an impact has its sign's color. The same in both
+  // densities.
+  "Data/Value row": {
+    variants: { Kind: ["line", "plain", "change", "open"], State: ["default", "hover", "focus"] },
+    properties: [
+      text("Label", "Label"),
+      text("Sub label", "Second line"),
+      text("Sub value", "Second line"),
+      text("Action", "Change"),
+      bool("Show sub label", false),
+      bool("Show sub value", false),
+      bool("Show value", true),
+      bool("Show label", true),
+      bool("Strong label", false),
+    ],
+  },
   // 2 × 4 = 8 variants. The line under a Fund row: the details text, a badge, and the Lot details trigger, which opens
   // the lot details (a slot) below. Expanded is the disclosure's value, as Checked is the Checkbox's. The trigger is
   // disabled until there is something to show (State disabled).
@@ -243,6 +264,13 @@ const DEFINITIONS = {
   "Data/Expandable detail": {
     variants: { Expanded: ["false", "true"], State: ["default", "hover", "focus"] },
     properties: [text("Label", "Details")],
+  },
+  // 2 × 3 = 6 variants. A titled part of a page that opens in place: a row with its title, a line under it (Show summary)
+  // that says what is inside, and a chevron; below it the content (a slot), shown only when Expanded. Expanded is the
+  // part's value, as the Details row's. State is the pointer or the keyboard on the row. The same in both densities.
+  "Data/Disclosure": {
+    variants: { Expanded: ["false", "true"], State: ["default", "hover", "focus"] },
+    properties: [text("Title", "Title"), text("Summary", "What is inside"), bool("Show summary", true), slot("Content")],
   },
   // 3 × 2 = 6 variants. A portfolio's mix as one bar of three segments, Stocks, Bonds and Reserves, each in its chart
   // color: the current mix, the target (drawn lighter) or the mix after the sale. Its row label's words come from Kind
@@ -362,16 +390,20 @@ const DEFINITIONS = {
     variants: {},
     properties: [bool("Show accent", false), slot("Content")],
   },
-  // 3 × 2 = 6 variants. A modal panel that asks for the user's attention or a decision: Size is its width (sm 520, md
-  // 560, lg 800), sm first, as most dialogs are short confirmations. Tone default, or warning: the warning sign before the
+  // 2 × 3 × 2 = 12 variants. A modal panel that asks for the user's attention or a decision. Placement is where it sits:
+  // center (the default), over the middle of the page; or bottom, on a narrow screen: the full width of its bottom edge,
+  // its top corners rounded, its Buttons lg, one above the other after a line, and its close button's target 48. Size is
+  // a centered dialog's width (sm 520, md 560, lg 800), sm first, as most dialogs are short confirmations; bottom looks
+  // the same at every Size. Tone default, or warning: the warning sign before the
   // title and a stripe down the left edge, for a dialog before something that can't easily be undone; the main button
   // stays the ordinary primary, its words naming the action. Title (wraps, never shortened), a close button (Show close),
   // the content (a slot), then the main action and, after it, the secondary one (Show secondary button), both sm Buttons,
   // on the left. A third answer, when the question has one, goes between them (Show third button, off by default: in
-  // code the slot actions). No lines, no edge, no shadow: in code the scrim behind it sets it apart; Figma draws the
-  // panel only. Its Buttons follow the Density mode; its spacing doesn't.
+  // code the slot actions). Centered, no lines; no edge, no shadow: in code the scrim behind it sets it apart; Figma draws
+  // the panel only. A centered dialog's Buttons follow the Density mode; its spacing doesn't, nor does anything at the
+  // bottom.
   "Overlay/Dialog": {
-    variants: { Size: ["sm", "md", "lg"], Tone: ["default", "warning"] },
+    variants: { Placement: ["center", "bottom"], Size: ["sm", "md", "lg"], Tone: ["default", "warning"] },
     properties: [
       text("Title", "Dialog title"),
       bool("Show close", true),

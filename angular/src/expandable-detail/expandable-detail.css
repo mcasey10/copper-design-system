@@ -23,8 +23,10 @@
   cursor: pointer;
 }
 
-.cu-expandable__trigger:hover {
-  color: var(--cu-color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .cu-expandable__trigger:hover {
+    color: var(--cu-color-text-primary);
+  }
 }
 
 .cu-expandable__trigger:focus-visible {

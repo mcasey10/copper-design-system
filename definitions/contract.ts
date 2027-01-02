@@ -139,6 +139,21 @@ export const CONTRACT: Record<string, ComponentContract> = {
       },
     ],
   },
+  "Data/Value row": {
+    // Its own element in every kind. Line and plain are text, the label then its value, and no dt and dd: those are valid
+    // only in a dl, which takes no other row, and a list often mixes rows that are read with rows that are pressed.
+    // Change and open hold one native button (a native link for open, with an address) as large as the row, so the
+    // whole row is the target.
+    notInCode: {
+      "Show label": "In code strongLabel changes the label's style; in Figma Strong label shows a second layer, so a designer hides the first.",
+    },
+    members: [
+      { input: "value", note: "The value: words or a figure, with its sign. In Figma the exposed Figure's Value." },
+      { input: "direction", note: "none | gain | loss | toward | away: the value's color. In Figma the exposed Figure's Direction." },
+      { input: "href", note: "The address an open row goes to. With one, the row is a native link the browser follows; without, a button." },
+      { event: "press", note: "A change row, or an open row without an address, was activated: a click, Enter or Space." },
+    ],
+  },
   "Data/Lot detail header": {
     // One row of column headers (<tr cu-lot-detail-header>, each a th with scope col), inside the lot table's thead.
     host: "tr",
@@ -283,6 +298,15 @@ export const CONTRACT: Record<string, ComponentContract> = {
           "another pop-up closes it. Focus returns to the trigger after Escape.",
       },
       { slot: "default", note: "What the trigger opens: a short detail, such as a tax breakdown." },
+    ],
+  },
+  "Data/Disclosure": {
+    // A heading holding a native button (aria-expanded, aria-controls) with the title and the summary; the content stays
+    // in the page, hidden while closed. expanded (the variant property Expanded) and expandedChange form a two-way pair:
+    // in Angular one model(), [(expanded)].
+    members: [
+      { event: "expandedChange", note: "The user opened or closed it: a click, Enter or Space. Focus stays on the row." },
+      { input: "headingLevel", note: "The Title's heading level, 2 to 4, where the part sits in the page's outline. Default: 2." },
     ],
   },
   "Data/Allocation stacked bar": {
@@ -483,6 +507,10 @@ export const CONTRACT: Record<string, ComponentContract> = {
     // least destructive action). False closes it, and focus goes back to what had it before. In Figma the Buttons are
     // exposed instances; in code the main and secondary Buttons' words are inputs, and the third is a cu-button the
     // application places in the slot actions. The Figma slot Content is the default slot.
+    // Placement bottom only: a tap on the scrim closes it too, except in the warning tone, which always shows the
+    // secondary button; focus starts on the chosen option when the first field is one of a group; and the page behind
+    // doesn't scroll. The autofocus attribute on the dialog itself starts focus on its title, for content with nothing to
+    // fill in that is to be read first.
     notInCode: {
       "Show third button": "In code the application places a secondary Button in the dialog's actions slot, or doesn't.",
     },
@@ -491,8 +519,8 @@ export const CONTRACT: Record<string, ComponentContract> = {
       {
         event: "openChange",
         note:
-          "The user closed the dialog: Escape, the close button or the secondary button (always false). With open, one " +
-          "two-way pair. Never reported for the main button, which reports primary.",
+          "The user closed the dialog: Escape, the close button or the secondary button, or a tap outside one at the bottom " +
+          "(always false). With open, one two-way pair. Never reported for the main button, which reports primary.",
       },
       { input: "primaryLabel", note: "The main button's words, naming the action, such as Apply or Delete scenario. In Figma the exposed Primary Button's Label." },
       { input: "secondaryLabel", note: "The secondary button's words. Default: Cancel. In Figma the exposed Secondary Button's Label." },

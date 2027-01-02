@@ -6,7 +6,7 @@
 //     Navigation), Guidelines, Patterns and Test pages. The console's first line and the notification name the file.
 //
 // The components (Button, Checkbox, Link, Radio, Segmented control, Kebab menu, Text field, Amount input, Badge, Figure,
-// Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header,
+// Value row, Disclosure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header,
 // Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Processing timeline, Summary card, Order fund
 // row, Order entry, Account group, Notice, Coach mark, Popover, Dialog, and the shell: Page title, Header link, Top item,
 // App header, Section tab and Section tabs) are built from

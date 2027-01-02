@@ -8,7 +8,11 @@
 // transaction history keeps "transaction" (it lists recorded transactions, each an executed sell order); the
 // reference is the order number everywhere.
 
-import { accountBalance, accountValues, dollars, historyValues, orderValues, priorityValues, saleFigures, SALES, SETTLEMENT, TAX_YEAR } from "./sample";
+import {
+  accountBalance, accountValues, balanceFirstCosts, bannerValues, dollars, fundBalance, FUNDS, fundShares, historyValues, lotRow, lotsByTerm, lotTotals,
+  orderValues, picksOf, priorityValues, saleFigures, SALES, SAMPLE_AS_OF, SETTLEMENT, shares3, TAX_RATES, TAX_YEAR,
+} from "./sample";
+import type { AssetClass, FundKey } from "./sample";
 import type { HeaderIconName } from "./glyphs";
 
 /** A Segmented control's two options and its group's accessible name. */
@@ -50,6 +54,166 @@ export function amountToSell() {
     helper: `Available in this account: ${available}`,
     /** More than the account holds, and the message it gets. */
     tooMuch: { value: dollars(accountBalance("taxable") + 1), helper: `Enter ${available} or less, the amount available in this account.` },
+  };
+}
+
+/** One Value row's words: its label and its value, with a second line under either, and the value's direction. */
+export interface ValueWords {
+  label: string;
+  value: string;
+  direction?: "none" | "gain" | "loss" | "toward" | "away";
+  subLabel?: string;
+  subValue?: string;
+  /** The label is the row's name (Strong label). */
+  strong?: boolean;
+}
+
+/** What the sample sale is set to, each with Change: the amount, and the priority by its name. */
+export function saleSettings(priority: string = CHOICES.priority.options[0]): readonly ValueWords[] {
+  return [
+    { label: "Amount", value: dollars(saleFigures(SALES.automated).amount) },
+    { label: "Priority", value: priority },
+  ];
+}
+
+/** An asset class where a fund's second line has no room for the whole of it. */
+const CLASS_WORDS: Record<AssetClass, string> = { "US equity": "US equity", "International equity": "Intl. equity", Bonds: "Bonds", Reserves: "Reserves" };
+
+/** The taxable account's funds, the largest first: each one's name, symbol and class, balance and shares. */
+export function accountFunds(): readonly ValueWords[] {
+  return (Object.keys(FUNDS) as FundKey[])
+    .filter((key) => FUNDS[key].account === "taxable")
+    .sort((a, b) => fundBalance(b) - fundBalance(a))
+    .map((key) => ({
+      label: FUNDS[key].name,
+      subLabel: `${FUNDS[key].symbol} · ${CLASS_WORDS[FUNDS[key].assetClass]}`,
+      value: dollars(fundBalance(key)),
+      subValue: `${shares3(fundShares(key))} shares`,
+      strong: true,
+    }));
+}
+
+/** Two of the reasons behind the sample sale, each a heading, a sentence and the figures that show it. */
+export function saleReasons(): readonly { title: string; text: string; lines: readonly ValueWords[] }[] {
+  const sale = saleFigures(SALES.automated);
+  const [growth, bond] = SALES.automated;
+  const tradeOff = priorityValues("Tax-first").changes;
+  return [
+    {
+      title: "Lowers your tax",
+      text: "You would sell these shares for less than you paid. That loss cancels most of the gain on the other fund.",
+      lines: [
+        { label: FUNDS[bond.fund].name, value: dollars(bond.amount), strong: true },
+        { label: `Gain, ${FUNDS[growth.fund].name}`, value: dollars(sale.shortTerm, true), direction: "gain" },
+        { label: `Loss, ${FUNDS[bond.fund].name}`, value: dollars(sale.longTerm, true), direction: "loss" },
+        { label: `Left to tax, at ${Math.round(TAX_RATES.shortTerm * 100)}%`, value: dollars(sale.gain) },
+      ],
+    },
+    {
+      title: "The trade-off",
+      text: `Selling bonds moves them a little further from target. Balance-first avoids that, for about ${balanceFirstCosts()} more in tax.`,
+      lines: tradeOff.map((c) => ({ label: c.label, value: c.value, direction: c.status === "neutral" ? ("none" as const) : c.status })),
+    },
+  ];
+}
+
+/**
+ * The growth fund's lots by term, as the parts of a page that open (Disclosure): each part's title, how many lots it holds
+ * and how many the sample sale sells, and each lot's date with its figures.
+ */
+export function lotGroups() {
+  const picks = picksOf("automated", "growth");
+  return [true, false].map((longTerm) => {
+    const dates = lotsByTerm("growth", longTerm);
+    const sold = dates.filter((date) => picks.some((p) => p.lot === date)).length;
+    return {
+      title: longTerm ? "Long-term lots" : "Short-term lots",
+      summary: `${dates.length} lots, ${sold === 0 ? "none" : sold} being sold`,
+      lots: dates.map((date): readonly ValueWords[] => {
+        const lot = lotRow("growth", date);
+        const pick = picks.find((p) => p.lot === date);
+        const sale = pick && lotTotals([pick]);
+        return [
+          { label: date, value: sale ? "Selling" : "Not selling", strong: true },
+          { label: "Shares", value: sale ? `${sale.sharesToSell} of ${lot.sharesOwned}` : lot.sharesOwned },
+          { label: sale ? "Est. gain on these shares" : "Est. gain if all sold", value: sale ? sale.estGainLoss : lot.estGainLoss, direction: lot.direction },
+          ...(sale ? [{ label: "Est. proceeds", value: sale.estProceeds }] : []),
+        ];
+      }),
+    };
+  });
+}
+
+/**
+ * "Why this sale?", the part of a wide page that explains the sample sale: a summary in words, what the other priority
+ * would change, as a table (each row its label, then its value by priority), and what the figures assume.
+ */
+export function whyThisSale() {
+  const [taxFirst, balanceFirst] = CHOICES.priority.options.map(priorityValues);
+  const rate = (r: number) => `${Math.round(r * 100)}%`;
+  const short = (c: { value: string; status: string }) => ({ value: c.value.replace(/ (from )?target$/, ""), direction: c.status === "neutral" ? "none" : c.status });
+  return {
+    title: "Why this sale?",
+    summary:
+      "Most of this sale comes from your Growth Fund, because US stocks are above your target. Selling part of the Bond Fund " +
+      `at a loss cancels most of that gain, so you would owe about ${taxFirst.estNetTax} in tax. In return, bonds end up slightly ` +
+      "further below their target.",
+    written: { tag: "AI-generated", note: "AI wrote this summary from the figures on this screen. It doesn't choose the funds or calculate anything." },
+    tradeOff: {
+      ...saleReasons()[1],
+      columns: [`${CHOICES.priority.options[0]} (chosen)`, CHOICES.priority.options[1]],
+      rows: [
+        { label: "Est. net tax", values: [taxFirst, balanceFirst].map((v) => ({ value: v.estNetTax, direction: "none" })) },
+        ...taxFirst.changes.map((c, i) => ({ label: c.label, values: [c, balanceFirst.changes[i]].map(short) })),
+      ],
+    },
+    assumes: {
+      label: "What this estimate assumes:",
+      text:
+        `Federal tax only, at ${rate(TAX_RATES.shortTerm)} short-term and ${rate(TAX_RATES.longTerm)} long-term. This sale only, not your gains ` +
+        `earlier this year. Prices as of ${SAMPLE_AS_OF}.`,
+    },
+  };
+}
+
+/** The panels that open at the bottom of a narrow screen: each one's title, and its main button's words. */
+export const PANELS = {
+  priority: { title: "Priority", primary: "Apply" },
+  method: { title: "Cost basis method", primary: "Apply" },
+  summary: { title: "Sale summary", primary: "Review order" },
+} as const;
+
+/** The cost basis methods as choices: each one's name, with its short name, and which shares it sells. */
+export const METHOD_CHOICES = [
+  { name: "Minimum tax (MinTax)", description: "Starts with the lots that add the least tax for each dollar sold." },
+  { name: "Highest in, first out (HIFO)", description: "Sells the shares you paid the most for first." },
+  { name: "First in, first out (FIFO)", description: "Sells your oldest shares first." },
+  { name: "Specific identification (Spec ID)", description: "You choose the lots." },
+  { name: "Average cost (Avg Cost)", description: "Uses one average cost for every share of the fund." },
+] as const;
+
+/**
+ * The sample sale's whole summary, for a narrow screen: each part's lines, with a link's words where one goes with it.
+ * The net tax's link opens its breakdown in place. The figures are the Summary banner's.
+ */
+export function saleSummary() {
+  const v = bannerValues("automated");
+  const bySign = (value = ""): ValueWords["direction"] => (value.startsWith("+") ? "gain" : value.startsWith("\u2212") ? "loss" : "none");
+  return {
+    total: { label: "Sale total", value: v.saleTotal, subValue: v.saleShare },
+    gains: [
+      { label: "Est. short-term gains", value: v.estShortTermGains!, direction: bySign(v.estShortTermGains) },
+      { label: "Est. long-term gains", value: v.estLongTermGains!, direction: bySign(v.estLongTermGains) },
+    ],
+    tax: { label: "Est. net tax", value: v.estTax },
+    breakdown: { show: "Show breakdown", hide: "Hide breakdown", lines: breakdownLines().map((l) => ({ label: l.label, value: l.figure })) },
+    impact: { label: "Impact on your mix", link: "Target allocation", lines: saleReasons()[1].lines },
+    bracket: { label: "Tax bracket", value: v.taxBracket!, link: "Change" },
+    realized: {
+      label: "Realized so far this year",
+      // "ST $1,245.00" on the banner; here the two words stand apart.
+      lines: [v.ytdShortTerm!, v.ytdLongTerm!].map((words) => ({ label: words.split(" ")[0], value: words.split(" ")[1] })),
+    },
   };
 }
 

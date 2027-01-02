@@ -51,10 +51,15 @@
   background: transparent;
 }
 
-.cu-top-item:hover .cu-top-item__line,
 .cu-top-item--current .cu-top-item__line,
 .cu-top-item--open .cu-top-item__line {
   background: var(--cu-color-text-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cu-top-item:hover .cu-top-item__line {
+    background: var(--cu-color-text-primary);
+  }
 }
 
 .cu-top-item:focus-visible {
@@ -97,8 +102,10 @@
   white-space: nowrap;
 }
 
-.cu-top-item__link:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .cu-top-item__link:hover {
+    text-decoration: underline;
+  }
 }
 
 .cu-top-item__link:focus-visible {

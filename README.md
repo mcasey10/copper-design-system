@@ -12,7 +12,7 @@ define is checked for contrast in both themes.
 
 Version 0.1.0 is Copper's first release. It holds the design tokens: primitives, the semantic colors in both themes,
 spacing, sizes, the Default and Compact densities, text styles and the contrast rules. It has
-36 components: Controls (6), Input (2), Data (18), Feedback (2), Overlay (2) and Navigation (6).
+38 components: Controls (6), Input (2), Data (20), Feedback (2), Overlay (2) and Navigation (6).
 They are coded in Angular (`angular/`), with their Storybook, packed as the copper-angular package (its README is
 [angular/package-readme.md](angular/package-readme.md)), and built in Figma by Copper's plugin from the same
 definitions; Storybook and the Figma file's component pages (one per category) list each one. `npm run check:readme` keeps the counts above
@@ -86,10 +86,11 @@ npm run check:interactions  # every play function
 npm run check:docs          # every component has its Docs page
 ```
 
-The narrow pages, the example and the Angular package, from the repository's root once `angular/` is installed
+The hover styles, the narrow pages, the example and the Angular package, from the repository's root once `angular/` is installed
 (`check:narrow` needs the built Storybook, and Chrome):
 
 ```bash
+npm run check:hover        # every hover style only where a pointer can hover, so none stays after a tap
 npm run check:narrow       # the stories tagged narrow on pages a phone's size: no sideways scrolling, axe, touch targets
 npm run check:examples     # an example uses only copper-angular, Angular and its own files
 npm run package            # writes angular/package/copper-angular-<version>.tgz

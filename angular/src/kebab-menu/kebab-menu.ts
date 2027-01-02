@@ -12,6 +12,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, model, output, viewChild, viewChildren, ViewEncapsulation } from "@angular/core";
 import type { VariantValue } from "../../../definitions/components";
 import { GLYPHS } from "../../../definitions/glyphs";
+import { moveFocus } from "../focus/move-focus";
 import { Popover } from "../popover/popover";
 import { openingPopUp, registerPopUp, type PopUpOwner } from "../popover/one-at-a-time";
 
@@ -119,11 +120,11 @@ export class KebabMenu implements PopUpOwner {
   }
 
   private focusItem(index: number): void {
-    this.itemButtons()[index]?.nativeElement.focus();
+    moveFocus(this.itemButtons()[index]?.nativeElement);
   }
 
   private close(refocus: boolean): void {
     this.expanded.set("false");
-    if (refocus) this.button().nativeElement.focus();
+    if (refocus) moveFocus(this.button().nativeElement);
   }
 }

@@ -99,6 +99,108 @@
   max-width: calc(var(--cu-size-320) + var(--cu-size-64));
 }
 
+/* The Value row's "All variants": each cell size/320 wide, a row's width on a narrow screen. */
+.cu-story-rows-grid td {
+  width: var(--cu-size-320);
+  min-width: var(--cu-size-320);
+}
+
+/* A card, as an application draws one around Value rows: what it holds reaches its edges, and is cut at its corners. */
+.cu-story-card {
+  overflow: hidden;
+  border: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  border-radius: var(--cu-radius-md);
+  background: var(--cu-color-surface-raised);
+}
+
+/* A card of words with its lines under them, space/16 inside and space/12 between its parts. */
+.cu-story-card--padded {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-12);
+  padding: var(--cu-space-16);
+}
+
+/* The card's lines, under a rule. */
+.cu-story-card__lines {
+  padding-top: var(--cu-space-12);
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+/* A lot in a Disclosure: its date, then its figures, each lot after a rule. */
+.cu-story-lot {
+  padding: var(--cu-space-12) var(--cu-space-16);
+}
+
+.cu-story-lot + .cu-story-lot {
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+/* "Why this sale?" on a wide page, 1375 wide: a summary in words beside a small table, then what the figures assume. */
+.cu-story-width-1375 {
+  width: calc(var(--cu-space-8) * 172 - var(--cu-stroke-1));
+}
+
+.cu-story-why {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: var(--cu-space-20) var(--cu-space-16);
+}
+
+.cu-story-why__part {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cu-space-8);
+}
+
+.cu-story-why__part:first-child {
+  padding-right: var(--cu-space-32);
+}
+
+.cu-story-why__part:last-child {
+  padding-left: var(--cu-space-32);
+  border-left: var(--cu-stroke-1) solid var(--cu-color-border-default);
+}
+
+.cu-story-why__tag {
+  padding: 0 var(--cu-space-8);
+  border: var(--cu-stroke-1) solid var(--cu-color-accent-default);
+  border-radius: var(--cu-radius-sm);
+  color: var(--cu-color-accent-default);
+}
+
+.cu-story-why__muted {
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-story-why__assumes {
+  padding: var(--cu-space-12) var(--cu-space-16);
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-story-why__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cu-story-why__table th,
+.cu-story-why__table td {
+  padding: var(--cu-space-4) 0;
+  text-align: right;
+}
+
+.cu-story-why__table th[scope="row"] {
+  color: var(--cu-color-text-muted-on-tint);
+  font-weight: inherit;
+  text-align: left;
+}
+
+.cu-story-why__table tbody tr {
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
 /* A line of a choice's sample content: its words, then its figure at the other end, or under them where both don't fit. */
 .cu-story-figure {
   display: flex;
@@ -279,6 +381,52 @@
   inset: auto;
   margin: 0;
   outline: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+/* At the bottom a dialog is as wide as the screen: in the grid, a narrow screen's width. */
+.cu-variants td .cu-dialog--bottom:not([open]) {
+  width: var(--cu-size-320);
+}
+
+/* A dialog's options, one above the other. */
+.cu-story-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-12);
+}
+
+/* A narrow page longer than its screen, so it scrolls. */
+.cu-story-tall {
+  min-height: calc(100vh + var(--cu-size-320));
+}
+
+/* A sale's summary in a dialog at the bottom: Value rows that reach its edges, and parts of several lines spaced as a row
+   is, a rule between them. */
+.cu-story-summary {
+  margin: 0 calc(-1 * var(--cu-space-16));
+}
+
+.cu-story-summary__part {
+  border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+.cu-story-summary__part:last-child {
+  border-bottom: 0;
+}
+
+.cu-story-summary__lines {
+  padding: 0 var(--cu-space-16) var(--cu-space-12);
+}
+
+.cu-story-summary__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--cu-space-16);
+  min-height: var(--cu-size-48);
+  padding: 0 var(--cu-space-16);
+  color: var(--cu-color-text-muted-on-tint);
 }
 
 /* A top item on surface/raised, as in the App header's row, with room below and to its right for its menu (Popover 200

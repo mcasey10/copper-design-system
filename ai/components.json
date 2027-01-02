@@ -1452,6 +1452,226 @@
       "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-figure--docs"
     },
     {
+      "id": "data-value-row",
+      "name": "Data/Value row",
+      "description": "One label and its value on a line, which can lead to a change or to another screen.",
+      "details": "Kind (line / plain / change / open) × State (default / hover / focus). Line is a line inside a card. Plain, change and open are rows on their own, at least 48 tall, divided from the next. Change adds a word that opens what changes the value; open adds a chevron and goes to another screen. In both, the whole row is the target. Line and plain look the same in every state. Show sub label and Show sub value add a second line; Strong label makes the label the row's name. The value is a Figure, exposed, so its color follows its direction. A label or a name takes as many lines as it needs, and neither it nor the value is ever shortened. The value is level with the label's first line; when both don't fit on a line, it goes under the label. The same in both densities.",
+      "useWhen": "A list of facts about one thing: a sale's totals, a setting with Change, a fund in an order.",
+      "dontUseWhen": "Values are compared across columns (use a table), or there is one figure alone (use a Figure).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        },
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        },
+        {
+          "type": "guideline",
+          "name": "When room runs out",
+          "file": "guidelines.json",
+          "id": "when-room-runs-out"
+        }
+      ],
+      "figma": {
+        "name": "Data/Value row",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
+        "variants": 12,
+        "variantProperties": [
+          {
+            "name": "Kind",
+            "values": [
+              "line",
+              "plain",
+              "change",
+              "open"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Label"
+          },
+          {
+            "name": "Sub label",
+            "type": "text",
+            "default": "Second line"
+          },
+          {
+            "name": "Sub value",
+            "type": "text",
+            "default": "Second line"
+          },
+          {
+            "name": "Action",
+            "type": "text",
+            "default": "Change"
+          },
+          {
+            "name": "Show sub label",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show sub value",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show value",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show label",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Strong label",
+            "type": "boolean",
+            "default": false
+          }
+        ]
+      },
+      "angular": {
+        "component": "ValueRow",
+        "selector": "cu-value-row",
+        "package": "copper-angular",
+        "import": "import { ValueRow } from \"copper-angular\";",
+        "source": "angular/src/value-row/value-row.ts",
+        "inputs": [
+          {
+            "name": "kind",
+            "figmaProperty": "Kind",
+            "kind": "variant",
+            "values": [
+              "line",
+              "plain",
+              "change",
+              "open"
+            ]
+          },
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Label"
+          },
+          {
+            "name": "subLabel",
+            "figmaProperty": "Sub label",
+            "kind": "text",
+            "default": "Second line"
+          },
+          {
+            "name": "subValue",
+            "figmaProperty": "Sub value",
+            "kind": "text",
+            "default": "Second line"
+          },
+          {
+            "name": "action",
+            "figmaProperty": "Action",
+            "kind": "text",
+            "default": "Change"
+          },
+          {
+            "name": "showSubLabel",
+            "figmaProperty": "Show sub label",
+            "kind": "boolean",
+            "default": false
+          },
+          {
+            "name": "showSubValue",
+            "figmaProperty": "Show sub value",
+            "kind": "boolean",
+            "default": false
+          },
+          {
+            "name": "showValue",
+            "figmaProperty": "Show value",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "strongLabel",
+            "figmaProperty": "Strong label",
+            "kind": "boolean",
+            "default": false
+          },
+          {
+            "name": "value",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The value: words or a figure, with its sign. In Figma the exposed Figure's Value."
+          },
+          {
+            "name": "direction",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "none | gain | loss | toward | away: the value's color. In Figma the exposed Figure's Direction."
+          },
+          {
+            "name": "href",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The address an open row goes to. With one, the row is a native link the browser follows; without, a button."
+          }
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "press",
+            "note": "A change row, or an open row without an address, was activated: a click, Enter or Space."
+          }
+        ],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": [
+          {
+            "property": "Show label",
+            "reason": "In code strongLabel changes the label's style; in Figma Strong label shows a second layer, so a designer hides the first."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-value-row--docs"
+    },
+    {
       "id": "data-lot-detail-header",
       "name": "Data/Lot detail header",
       "description": "The column headings of a lot table.",
@@ -2693,6 +2913,146 @@
         "figmaOnly": []
       },
       "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-expandable-detail--docs"
+    },
+    {
+      "id": "data-disclosure",
+      "name": "Data/Disclosure",
+      "description": "A titled part of a page that opens and closes in place.",
+      "details": "Expanded (false / true) × State (default / hover / focus). Title and Summary are component properties; Show summary shows the line that says what is inside. Content is a slot, shown when open: it reaches the edges, so a paragraph brings its own space around it. The whole row opens and closes it, and the page moves to make room. In code a heading with a button inside. The same in both densities.",
+      "useWhen": "A page has a part most people can skip, and its title and summary are enough to decide.",
+      "dontUseWhen": "It belongs to a table row (use the Details row), it is a short note beside a control (use an Expandable detail), or people need it before they go on (show it).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        },
+        {
+          "type": "guideline",
+          "name": "When room runs out",
+          "file": "guidelines.json",
+          "id": "when-room-runs-out"
+        }
+      ],
+      "figma": {
+        "name": "Data/Disclosure",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
+        "variants": 6,
+        "variantProperties": [
+          {
+            "name": "Expanded",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Title",
+            "type": "text",
+            "default": "Title"
+          },
+          {
+            "name": "Summary",
+            "type": "text",
+            "default": "What is inside"
+          },
+          {
+            "name": "Show summary",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Content",
+            "type": "slot"
+          }
+        ]
+      },
+      "angular": {
+        "component": "Disclosure",
+        "selector": "cu-disclosure",
+        "package": "copper-angular",
+        "import": "import { Disclosure } from \"copper-angular\";",
+        "source": "angular/src/disclosure/disclosure.ts",
+        "inputs": [
+          {
+            "name": "title",
+            "figmaProperty": "Title",
+            "kind": "text",
+            "default": "Title"
+          },
+          {
+            "name": "summary",
+            "figmaProperty": "Summary",
+            "kind": "text",
+            "default": "What is inside"
+          },
+          {
+            "name": "showSummary",
+            "figmaProperty": "Show summary",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "headingLevel",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The Title's heading level, 2 to 4, where the part sits in the page's outline. Default: 2."
+          }
+        ],
+        "models": [
+          {
+            "name": "expanded",
+            "figmaProperty": "Expanded",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ],
+            "event": "expandedChange",
+            "eventNote": "The user opened or closed it: a click, Enter or Space. Focus stays on the row."
+          }
+        ],
+        "outputs": [],
+        "content": [
+          {
+            "name": "default",
+            "figmaProperty": "Content"
+          }
+        ],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-disclosure--docs"
     },
     {
       "id": "data-allocation-stacked-bar",
@@ -3983,9 +4343,9 @@
       "id": "overlay-dialog",
       "name": "Overlay/Dialog",
       "description": "A panel over the page that asks for the user's attention or a decision before they go on.",
-      "details": "Size (sm 520 / md 560 / lg 800) × Tone (default / warning). Title is a component property; it wraps, never shortened. Show close shows the close button (an ×, the 24px round area under the pointer and on focus); Show secondary button shows the second Button; Show third button (off by default) shows a third, between them, for a question with three answers. Content is a slot: each use places its own. The main action comes first, then the secondary one, all sm Buttons on the left; their words are set on the dialog. Warning adds the warning sign before the title and a stripe down the left edge; its main button stays primary and names the action. Space/24 inside, space/16 under the title and space/24 above the buttons; no lines, no edge, no shadow. Its Buttons follow the Density mode. Figma draws the panel only; in code it opens modally over the scrim, Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main button; Cancel in the warning tone) and goes back to where it was.",
-      "useWhen": "The user must decide or enter something before going on: a setting changed in a few fields, a confirmation.",
-      "dontUseWhen": "The content is short and belongs beside its control (use a Popover), or it informs without asking anything (use a Notice), or the action can be undone easily (just do it).",
+      "details": "Placement (center / bottom) × Size (sm 520 / md 560 / lg 800) × Tone (default / warning). Placement (center / bottom): bottom is for a narrow screen, the full width of its bottom edge, with lg Buttons one above the other and a 48 close button; a tap outside closes it too, except in the warning tone. Size is a centered dialog's width: bottom looks the same at every Size. Title is a component property; it wraps, never shortened. Show close shows the close button (an ×, the 24px round area under the pointer and on focus); Show secondary button shows the second Button; Show third button (off by default) shows a third, between them, for a question with three answers. Content is a slot: each use places its own. The main action comes first, then the secondary one, centered all sm Buttons on the left; their words are set on the dialog. Warning adds the warning sign before the title and a stripe down the left edge; its main button stays primary and names the action. Centered: space/24 inside, space/16 under the title and space/24 above the buttons, no lines, its Buttons following the Density mode. At the bottom: space/16 inside, a line above the buttons, the same in both densities. No edge, no shadow. Figma draws the panel only; in code it opens modally over the scrim, Escape, the close button and the secondary button close it, and focus moves in (the first field, else the main button; Cancel in the warning tone) and goes back to where it was.",
+      "useWhen": "The user must decide or enter something before going on: a setting changed in a few fields, a confirmation; on a narrow screen, with Placement bottom, a choice that returns to the same place.",
+      "dontUseWhen": "The content is short and belongs beside its control (use a Popover), or it informs without asking anything (use a Notice), or the action can be undone easily (just do it), or on a narrow screen the content is a step of its own (give it a screen).",
       "related": [
         {
           "type": "guideline",
@@ -4003,8 +4363,15 @@
       "figma": {
         "name": "Overlay/Dialog",
         "file": "https://www.figma.com/community/file/1719379957484027763",
-        "variants": 6,
+        "variants": 12,
         "variantProperties": [
+          {
+            "name": "Placement",
+            "values": [
+              "center",
+              "bottom"
+            ]
+          },
           {
             "name": "Size",
             "values": [
@@ -4055,6 +4422,15 @@
         "import": "import { Dialog } from \"copper-angular\";",
         "source": "angular/src/dialog/dialog.ts",
         "inputs": [
+          {
+            "name": "placement",
+            "figmaProperty": "Placement",
+            "kind": "variant",
+            "values": [
+              "center",
+              "bottom"
+            ]
+          },
           {
             "name": "size",
             "figmaProperty": "Size",
@@ -4118,7 +4494,7 @@
             "kind": "code-only",
             "note": "Whether the dialog is open: true shows it modally over the page, false closes it.",
             "event": "openChange",
-            "eventNote": "The user closed the dialog: Escape, the close button or the secondary button (always false). With open, one two-way pair. Never reported for the main button, which reports primary."
+            "eventNote": "The user closed the dialog: Escape, the close button or the secondary button, or a tap outside one at the bottom (always false). With open, one two-way pair. Never reported for the main button, which reports primary."
           }
         ],
         "outputs": [

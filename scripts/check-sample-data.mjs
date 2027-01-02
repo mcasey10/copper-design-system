@@ -242,6 +242,7 @@ for (const [priority, picks] of Object.entries(S.PRIORITY_SALES)) {
 }
 if (!(byPriority["Tax-first"].tax < byPriority["Balance-first"].tax)) fail("priorities", "Tax-first isn't the cheaper");
 if (!(byPriority["Balance-first"].off < byPriority["Tax-first"].off)) fail("priorities", "Balance-first doesn't end nearer the target");
+same("priorities", "what Balance-first costs", S.balanceFirstCosts(), `$${Math.round(byPriority["Balance-first"].tax - byPriority["Tax-first"].tax)}`);
 if (totals.size !== 1) fail("scenarios", `they don't raise the same amount: ${[...totals].map((x) => money(x)).join(", ")}`);
 // The Scenario card's inputs: each row's gains and tax in whole dollars (Intl, rounded from the cents), the amount in
 // cents; the tax summary the scenario's; the mixes unrounded (the card's table writes them as scenarioValues does, which a
@@ -380,7 +381,7 @@ for (const file of ["plugin/src", "definitions", "content"].flatMap(walk)) {
   const rel = relative(root, join(root, file)).replace(/\\/g, "/");
   readFileSync(join(root, file), "utf8").split("\n").forEach((text, i) => {
     const code = text.replace(/\/\/.*$/, "").replace(/^\s*\*.*$/, "");
-    for (const m of code.matchAll(/\b(toLocaleString|toLocaleDateString|toLocaleTimeString|localeCompare|Intl)\b/g)) {
+    for (const m of code.matchAll(/\b(toLocaleString|toLocaleDateString|toLocaleTimeString|localeCompare|Intl)\b(?!\. )/g)) { // "Intl. equity" is a word, not a call
       localeCalls++;
       fail(`${rel}:${i + 1}`, `${m[1]} in code the plugin bundles: Figma's plugin sandbox has no Intl (format by hand, as sample.ts's grouped())`);
     }

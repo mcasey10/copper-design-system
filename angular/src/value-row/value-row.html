@@ -1,0 +1,35 @@
+<ng-template #row>
+  @if (kind() === "change") {
+    <span class="cu-value-row__action cu-text-body-strong">{{ action() }}</span>
+  }
+  <span class="cu-value-row__texts">
+    <span class="cu-value-row__name">
+      <span class="cu-value-row__label" [class]="strongLabel() ? 'cu-text-heading' : 'cu-text-body'">{{ label() }}</span>
+      @if (showSubLabel()) {
+        <span class="cu-value-row__sub cu-text-body">{{ subLabel() }}</span>
+      }
+    </span>
+    @if (showValue()) {
+      <span class="cu-value-row__value">
+        <span class="cu-value-row__end">
+          <cu-figure class="cu-value-row__figure" [size]="kind() === 'line' && !strongLabel() ? 'medium' : 'large'" [direction]="direction()" [value]="value()" />
+        </span>
+        @if (showSubValue()) {
+          <span class="cu-value-row__end">
+            <span class="cu-value-row__sub cu-text-body">{{ subValue() }}</span>
+          </span>
+        }
+      </span>
+    }
+  </span>
+  @if (kind() === "open") {
+    <svg class="cu-value-row__glyph" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
+  }
+</ng-template>
+@if (kind() === "open" && href()) {
+  <a [class]="classes()" [attr.href]="href()"><ng-container [ngTemplateOutlet]="row" /></a>
+} @else if (pressed()) {
+  <button [class]="classes()" type="button" (click)="press.emit()"><ng-container [ngTemplateOutlet]="row" /></button>
+} @else {
+  <div [class]="classes()"><ng-container [ngTemplateOutlet]="row" /></div>
+}

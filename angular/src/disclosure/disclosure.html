@@ -1,0 +1,31 @@
+<ng-template #row>
+  <button
+    class="cu-disclosure__row"
+    type="button"
+    [attr.aria-expanded]="open() ? 'true' : 'false'"
+    [attr.aria-controls]="contentId"
+    (click)="toggle()"
+  >
+    <span class="cu-disclosure__words">
+      <span class="cu-disclosure__title cu-text-heading">{{ title() }}</span>
+      @if (showSummary()) {
+        <span class="cu-disclosure__summary cu-text-body">{{ summary() }}</span>
+      }
+    </span>
+    <svg class="cu-disclosure__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
+  </button>
+</ng-template>
+<div class="cu-disclosure" [class.cu-disclosure--open]="open()">
+  @switch (headingLevel()) {
+    @case (3) {
+      <h3 class="cu-disclosure__heading"><ng-container [ngTemplateOutlet]="row" /></h3>
+    }
+    @case (4) {
+      <h4 class="cu-disclosure__heading"><ng-container [ngTemplateOutlet]="row" /></h4>
+    }
+    @default {
+      <h2 class="cu-disclosure__heading"><ng-container [ngTemplateOutlet]="row" /></h2>
+    }
+  }
+  <div class="cu-disclosure__content" [id]="contentId" [hidden]="!open()"><ng-content /></div>
+</div>
