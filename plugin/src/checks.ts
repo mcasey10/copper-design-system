@@ -292,6 +292,16 @@
 //      with no padding. Its text styles (row 2: the title Heading, the summary Body) and sizes (row 4: size/320 wide; the row
 //      at least size/48 tall, space/8 above and below, space/16 at the sides and between; the chevron size/16), the same in
 //      both densities. At least one closed and one open instance on a page.
+//  37. Screen header: in the set, each variant is accent/default, its parts side by side and centered: Mark, Words,
+//      Messages in main; Back, Words in detail. Words fills the rest and holds Title and, in detail, Subtitle (shown by
+//      Show subtitle), each referenced by its property and taking the lines it needs. Mark has a text/on-solid line on
+//      every side and holds Letter, referenced by Letter. Messages, shown by Show messages, holds Icon (the messages icon)
+//      and Count, shown by Show message count: an absolute pill over the icon's corner, text/on-solid, its Number
+//      accent/default, referenced by Message count. Back holds Icon, the chevron turned to point left. Every word and icon
+//      but the number is text/on-solid. Its text styles (row 2: Title, the subtitle Body, the letter Heading, the number
+//      Label-strong) and sizes (row 4: size/320 wide, at least size/64 tall, space/8 above and below; main space/16 and
+//      space/8 at its sides, space/12 between; detail space/4 and space/16, space/4 between; the mark size/32, the buttons
+//      size/48, the icons size/24, the count at least size/16 wide), the same in both densities.
 //  15 also: a Top item's menu is a Popover 200 wide (size/200).
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
@@ -517,6 +527,10 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Navigation/Header link": (p) => ({ Label: p.State === "hover" ? "Body-link" : "Body" }),
   "Navigation/Top item": (p) => ({ "Content › Label": p.Current === "true" ? "Body-strong" : "Body" }),
   "Navigation/App header": () => ({ "Row 1 › Identity › Mark › Letter": "Title", "Row 1 › Identity › Name": "Small" }),
+  "Navigation/Screen header": (p): Record<string, string> =>
+    p.Kind === "main"
+      ? { "Words › Title": "Title", "Mark › Letter": "Heading", "Messages › Count › Number": "Label-strong" }
+      : { "Words › Title": "Title", "Words › Subtitle": "Body" },
   "Navigation/Section tab": (p) => ({ "Content › Label": p.Selected === "true" ? "Body-strong" : "Body" }),
   "Data/Account group": () => ({
     "Band › Identity › Account › Name": "Body-strong",
@@ -1213,6 +1227,33 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       [nav("Rule"), "height", ...s("stroke/1")],
     ];
   }
+  if (setName === "Navigation/Screen header") {
+    const main = p.Kind === "main";
+    const button = main ? "Messages" : "Back";
+    return [
+      [variant, "width", ...s("size/320")],
+      [variant, "minHeight", ...s("size/64")],
+      [variant, "paddingTop", ...sp("space/8")],
+      [variant, "paddingBottom", ...sp("space/8")],
+      [variant, "paddingLeft", ...sp(main ? "space/16" : "space/4")],
+      [variant, "paddingRight", ...sp(main ? "space/8" : "space/16")],
+      [variant, "itemSpacing", ...sp(main ? "space/12" : "space/4")],
+      [nav(button), "width", ...s("size/48")],
+      [nav(button), "height", ...s("size/48")],
+      [nav(`${button} › Icon`), "width", ...s("size/24")],
+      [nav(`${button} › Icon`), "height", ...s("size/24")],
+      ...(main
+        ? ([
+            [nav("Mark"), "width", ...s("size/32")],
+            [nav("Mark"), "height", ...s("size/32")],
+            [nav("Mark"), "strokeTopWeight", ...s("stroke/control")],
+            [nav("Messages › Count"), "minWidth", ...s("size/16")],
+            [nav("Messages › Count"), "paddingLeft", ...sp("space/4")],
+            [nav("Messages › Count"), "paddingRight", ...sp("space/4")],
+          ] as Binding[])
+        : []),
+    ];
+  }
   if (setName === "Data/Account group") {
     const at = (path: string) => layerAt(variant, path.split(" › "));
     return [
@@ -1357,7 +1398,7 @@ const SAME_IN_BOTH_DENSITIES = [
   "Controls/Checkbox", "Controls/Link", "Controls/Radio", "Data/Badge", "Data/Figure", "Data/Summary banner", "Data/Allocation stacked bar",
   "Overlay/Popover", "Controls/Segmented control", "Controls/Kebab menu", "Data/Expandable detail", "Data/Processing timeline",
   "Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab",
-  "Navigation/Section tabs", "Data/Value row", "Data/Disclosure",
+  "Navigation/Section tabs", "Data/Value row", "Data/Disclosure", "Navigation/Screen header",
 ];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -3563,6 +3604,62 @@ function disclosureInstanceProblems(): string[] {
     .map((expanded) => `Data/Disclosure: no instance with Expanded ${expanded} on any page to read`);
 }
 
+// ---------------------------------------------------------------- 37. Screen header
+
+/** Each Kind's parts, left to right (written here, not read from the spec). */
+const SCREEN_HEADER_PARTS: Record<string, string> = { main: "Mark,Words,Messages", detail: "Back,Words" };
+
+/** A text that takes the lines it needs: it fills its frame's width, wraps, and isn't shortened. */
+const wraps = (t: TextNode) => t.layoutSizingHorizontal === "FILL" && t.textAutoResize === "HEIGHT" && t.textTruncation !== "ENDING" && t.maxLines === null;
+
+/** Row 37: see the header. */
+function screenHeaderProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  const white = color(k, "text/on-solid").id;
+  for (const variant of variantsOf(set)) {
+    const kind = propsOf(variant).Kind;
+    const at = `${set.name} / ${variant.name}`;
+    const parts = SCREEN_HEADER_PARTS[kind];
+    if (!parts) {
+      problems.push(`${at}: no rule for Kind ${kind}`);
+      continue;
+    }
+    const main = kind === "main";
+    if (childNames(variant) !== parts) problems.push(`${at}: it holds ${childNames(variant) || "nothing"}, not ${parts}`);
+    if (variant.layoutMode !== "HORIZONTAL" || variant.counterAxisAlignItems !== "CENTER") problems.push(`${at}: its parts aren't side by side, centered`);
+    if (paintVar(variant.fills) !== color(k, "accent/default").id) problems.push(`${at}: its fill isn't accent/default`);
+    const words = layerAt(variant, ["Words"]) as FrameNode | null;
+    const held = main ? "Title" : "Title,Subtitle";
+    if (!words || words.layoutSizingHorizontal !== "FILL" || childNames(words) !== held) problems.push(`${at}: Words doesn't fill the rest, holding ${held}`);
+    for (const name of held.split(",")) {
+      const t = textAt(variant, ["Words", name], name, "text/on-solid", at, problems);
+      if (t && !wraps(t)) problems.push(`${at}: ${name} doesn't take the lines it needs`);
+      if (t && refOf(t, "visible") !== (name === "Subtitle" ? "Show subtitle" : undefined)) problems.push(`${at}: ${name} isn't ${name === "Subtitle" ? "shown by Show subtitle" : "always shown"}`);
+    }
+    const button = layerAt(variant, [main ? "Messages" : "Back"]);
+    const icon = layerAt(variant, [main ? "Messages" : "Back", "Icon"]) as FrameNode | null;
+    if (filled(button)) problems.push(`${at}: its button has a fill`);
+    if (glyphInk(icon) !== white) problems.push(`${at}: its button's icon isn't text/on-solid`);
+    if (!main) {
+      if (!drawsGlyph(icon, "chevron") || Math.abs((icon?.rotation ?? 0) + 90) > 0.05) problems.push(`${at}: Back isn't the chevron glyph, turned to point left`);
+      continue;
+    }
+    if (!icon || icon.getPluginData("svg").indexOf(HEADER_ICONS.messages) < 0) problems.push(`${at}: Messages isn't the messages icon`);
+    if (refOf(button, "visible") !== "Show messages") problems.push(`${at}: Messages isn't shown by Show messages`);
+    const mark = layerAt(variant, ["Mark"]) as FrameNode | null;
+    const line = mark ? ruleProblem(mark, "text/on-solid", "top,right,bottom,left") : "there is none";
+    if (line) problems.push(`${at}: its mark: ${line}`);
+    textAt(variant, ["Mark", "Letter"], "Letter", "text/on-solid", at, problems);
+    const count = layerAt(variant, ["Messages", "Count"]) as FrameNode | null;
+    if (!count || paintVar(count.fills) !== white || RADII.some((f) => boundId(count, f) !== space(k, "radius/pill").id)) problems.push(`${at}: its count isn't a text/on-solid pill`);
+    if (!count || count.layoutPositioning !== "ABSOLUTE" || count.x !== 28 || count.y !== 4) problems.push(`${at}: its count isn't over the icon's corner (absolute at 28, 4)`);
+    if (refOf(count, "visible") !== "Show message count") problems.push(`${at}: its count isn't shown by Show message count`);
+    textAt(variant, ["Messages", "Count", "Number"], "Message count", "accent/default", at, problems);
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -3662,6 +3759,8 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Navigation/Section tab", problems: sectionTabInstanceProblems },
     ...rows("Navigation/Section tabs"),
     { component: "Navigation/Section tabs", problems: sectionTabsProblems },
+    ...rows("Navigation/Screen header"),
+    { component: "Navigation/Screen header", problems: screenHeaderProblems },
   ],
   linkPages: [],
 };

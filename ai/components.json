@@ -5198,6 +5198,166 @@
         ]
       },
       "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-navigation-section-tabs--docs"
+    },
+    {
+      "id": "navigation-screen-header",
+      "name": "Navigation/Screen header",
+      "description": "The bar at the top of a narrow screen: where you are, and the way back.",
+      "details": "Kind (main / detail). Title, Subtitle, Letter and Message count are component properties; Show subtitle, Show messages and Show message count show each part. Main is a place the Bottom navigation goes to: the mark, the title and Messages. Detail is a screen opened from another: Back and the title, with a second line. The title and its second line show in full, on as many lines as they need, and the bar grows. The focus ring of its buttons is white, as the usual one doesn't show on the accent. The same in both densities.",
+      "useWhen": "The screen is narrow and people move through it one step at a time.",
+      "dontUseWhen": "The page is wide (use the App header with a Page title), or the content is a dialog (it has its own title).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "When room runs out",
+          "file": "guidelines.json",
+          "id": "when-room-runs-out"
+        }
+      ],
+      "figma": {
+        "name": "Navigation/Screen header",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
+        "variants": 2,
+        "variantProperties": [
+          {
+            "name": "Kind",
+            "values": [
+              "main",
+              "detail"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Title",
+            "type": "text",
+            "default": "Screen name"
+          },
+          {
+            "name": "Subtitle",
+            "type": "text",
+            "default": "...4782"
+          },
+          {
+            "name": "Letter",
+            "type": "text",
+            "default": "P"
+          },
+          {
+            "name": "Message count",
+            "type": "text",
+            "default": "1"
+          },
+          {
+            "name": "Show subtitle",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show messages",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show message count",
+            "type": "boolean",
+            "default": true
+          }
+        ]
+      },
+      "angular": {
+        "component": "ScreenHeader",
+        "selector": "cu-screen-header",
+        "package": "copper-angular",
+        "import": "import { ScreenHeader } from \"copper-angular\";",
+        "source": "angular/src/screen-header/screen-header.ts",
+        "inputs": [
+          {
+            "name": "kind",
+            "figmaProperty": "Kind",
+            "kind": "variant",
+            "values": [
+              "main",
+              "detail"
+            ]
+          },
+          {
+            "name": "title",
+            "figmaProperty": "Title",
+            "kind": "text",
+            "default": "Screen name"
+          },
+          {
+            "name": "subtitle",
+            "figmaProperty": "Subtitle",
+            "kind": "text",
+            "default": "...4782"
+          },
+          {
+            "name": "letter",
+            "figmaProperty": "Letter",
+            "kind": "text",
+            "default": "P"
+          },
+          {
+            "name": "messageCount",
+            "figmaProperty": "Message count",
+            "kind": "text",
+            "default": "1"
+          },
+          {
+            "name": "showSubtitle",
+            "figmaProperty": "Show subtitle",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showMessages",
+            "figmaProperty": "Show messages",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "showMessageCount",
+            "figmaProperty": "Show message count",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "productName",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The product's name, for screen readers: the mark's words. Default: Product name."
+          },
+          {
+            "name": "backLabel",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "Where Back goes, for screen readers, such as Back to Taxable brokerage. Default: Back."
+          }
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "back",
+            "note": "Back was activated. The application goes one step back, and keeps what was entered."
+          },
+          {
+            "name": "messages",
+            "note": "Messages was activated."
+          }
+        ],
+        "content": [],
+        "states": [],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-navigation-screen-header--docs"
     }
   ]
 }

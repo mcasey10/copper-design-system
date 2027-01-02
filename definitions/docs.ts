@@ -1320,6 +1320,42 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     },
     code: ["A navigation list of links, the selected one the current page, not a tab list (they go to pages); narrow, the bar scrolls sideways with the selected tab in view."],
   },
+  "Navigation/Screen header": {
+    description: "The bar at the top of a narrow screen: where you are, and the way back.",
+    details:
+      "Kind (main / detail). Title, Subtitle, Letter and Message count are component properties; Show subtitle, " +
+      "Show messages and Show message count show each part. Main is a place the Bottom navigation goes to: " +
+      "the mark, the title and Messages. Detail is a screen opened from another: Back and the title, with a second line. " +
+      "The title and its second line show in full, on as many lines as they need, and the bar grows. " +
+      "The focus ring of its buttons is white, as the usual one doesn't show on the accent. The same in both densities.",
+    use: "the screen is narrow and people move through it one step at a time.",
+    dont: "the page is wide (use the App header with a Page title), or the content is a dialog (it has its own title).",
+    related: [COLOR, ROOM],
+    definition: {
+      variantNotes: {
+        Kind: {
+          main: "A place the Bottom navigation goes to: the mark, the title and Messages.",
+          detail: "A screen opened from another: Back and the title, with a second line.",
+        },
+      },
+      propertyNotes: {
+        "Show subtitle": "Shows the second line, such as an account's number. Detail only.",
+        "Show messages": "Shows Messages. Main only.",
+        "Show message count": "Shows how many messages are new.",
+      },
+      behavior: ["The focus ring of its buttons is white, as the usual one doesn't show on the accent."],
+      layout: [
+        "At least 64 tall, and as wide as the screen.",
+        "The title and its second line show in full, on as many lines as they need, and the bar grows.",
+        "The same in both densities.",
+      ],
+    },
+    code: [
+      "A header with the screen's one h1. Back and Messages are buttons that report; the application goes back or opens the messages.",
+      "It is a block as wide as its container. The application keeps it at the top of the screen while the content scrolls.",
+      "On a phone with a notch the bar fills the space beside it and its parts keep clear. That needs viewport-fit=cover in the page's viewport meta tag.",
+    ],
+  },
 };
 
 /**

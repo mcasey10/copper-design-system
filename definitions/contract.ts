@@ -613,4 +613,18 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { input: "label", note: "The tabs' navigation name for screen readers. Default: Sections." },
     ],
   },
+  "Navigation/Screen header": {
+    // A <header> (the page's banner), a block as wide as its container: the application places it. The title is an <h1>,
+    // the subtitle a line of the same heading group. The mark is a picture named by productName. Back and Messages are
+    // native buttons; Messages is named with its count ("Messages, 1 new"). Main shows the mark and Messages, detail shows
+    // Back and the subtitle; the properties of the other kind do nothing. Under a phone's notch the bar fills the space and
+    // what it holds keeps clear of it (env(safe-area-inset-…), which has a value only when the page's viewport says
+    // viewport-fit=cover).
+    members: [
+      { input: "productName", note: "The product's name, for screen readers: the mark's words. Default: Product name." },
+      { input: "backLabel", note: "Where Back goes, for screen readers, such as Back to Taxable brokerage. Default: Back." },
+      { event: "back", note: "Back was activated. The application goes one step back, and keeps what was entered." },
+      { event: "messages", note: "Messages was activated." },
+    ],
+  },
 };

@@ -21,6 +21,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   level with the first. Where both don't fit, the value goes under its label.
 - Disclosure, a new component: a titled part of a page that opens and closes in place, with a line that says what is
   inside while it is closed. And a contrast pair for words in the accent color on a card.
+- Screen header, a new component: the bar at the top of a narrow screen. On one of the product's places it shows the
+  product's mark, the screen's title and the messages; on a screen opened from another, a way back, the title and a line
+  under it. And a contrast pair for its white focus ring.
 - Dialog has a Placement property: `center`, the default, is the dialog as it was. `bottom` is for a narrow screen: the
   panel fills the width of its bottom edge and slides up, its buttons are at the touch size, one under the other, and the
   page behind it doesn't scroll. A tap outside the panel closes it, except in the warning tone.

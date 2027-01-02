@@ -79,7 +79,8 @@
 // open ones in a frame of their own that leaves room for each menu), App header (a single
 // component nesting Header links and Top items), Section tab (selected, at rest, under the pointer, focused) and Section
 // tabs (a single component nesting Section tabs; its previews stacked, two tabs and six). The library's words are
-// placeholders (definitions/words.ts).
+// placeholders (definitions/words.ts). Then what a narrow screen uses in the shell's place: the Screen header (a leaf; its
+// previews stack both kinds, the detail one the sample taxable account's).
 
 import { Kit, pinModes, pageOf, componentSearchPages } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -127,6 +128,7 @@ import { topItemSpec, NAV_MENU_WIDTH, NAV_MENU_Y } from "../components/topItem";
 import { ensureAppHeader } from "../components/appHeader";
 import { sectionTabSpec } from "../components/sectionTab";
 import { ensureSectionTabs } from "../components/sectionTabs";
+import { screenHeaderSpec } from "../components/screenHeader";
 import { HEADER_FEATURES, SECTION_TABS, TOP_ITEMS } from "../../../definitions/words";
 import { TIPS } from "../../../definitions/tips";
 import { ORDER } from "../../../definitions/sample";
@@ -178,6 +180,7 @@ export interface Library {
   appHeader: ComponentNode;
   sectionTab: ComponentSetNode;
   sectionTabs: ComponentNode;
+  screenHeader: ComponentSetNode;
 }
 
 /** The preview rows under each set: a label, and the modes of its frame by token group. */
@@ -415,6 +418,7 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   ],
   // Stacked: two tabs (the default), then six.
   "Navigation/Section tabs": [{}, { [PREVIEW]: "six tabs" }],
+  "Navigation/Screen header": [{ Kind: "main" }, { Kind: "detail" }],
 };
 
 /** The warning preview's words: a question, a sentence in its slot, and a main button that names the action. Generic. */
@@ -447,6 +451,7 @@ const STACKED_PREVIEWS = [
   "Data/Value row", "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals", "Data/Details row",
   "Data/Disclosure", "Data/Fund row", "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar", "Feedback/Notice", "Data/Processing timeline",
   "Data/Summary card", "Data/Order fund row", "Data/Account group", "Navigation/Page title", "Navigation/App header", "Navigation/Section tabs",
+  "Navigation/Screen header",
 ];
 
 /**
@@ -796,6 +801,8 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Navigation/Section tab": (p) => ({ Label: p.Selected === "true" ? SECTION_TABS[0] : SECTION_TABS[1] }),
   "Navigation/Section tabs": (p) =>
     p[PREVIEW] === "six tabs" ? { "Show tab 3": true, "Show tab 4": true, "Show tab 5": true, "Show tab 6": true } : undefined,
+  // A detail screen is the sample taxable account's.
+  "Navigation/Screen header": (p) => (p.Kind === "detail" ? { Title: accountGroups()[0].accountName, Subtitle: accountGroups()[0].accountNumber } : undefined),
 };
 
 /**
@@ -1045,7 +1052,7 @@ const PAGE_ORDER: Record<string, string[]> = {
   ],
   Feedback: ["Feedback/Notice", "Feedback/Coach mark"],
   Overlay: ["Overlay/Popover", "Overlay/Dialog"],
-  Navigation: ["Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab", "Navigation/Section tabs"],
+  Navigation: ["Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab", "Navigation/Section tabs", "Navigation/Screen header"],
 };
 
 /**
@@ -1335,12 +1342,14 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const appHeader = await single(kit, scaffold, "Navigation/App header", (p, s) => ensureAppHeader(kit, p, s, 1, { headerLink, topItem }));
   const sectionTab = await component(kit, scaffold, sectionTabSpec(kit));
   const sectionTabs = await single(kit, scaffold, "Navigation/Section tabs", (p, s) => ensureSectionTabs(kit, p, s, 1, { sectionTab }));
+  // The Screen header, a leaf.
+  const screenHeader = await component(kit, scaffold, screenHeaderSpec(kit));
 
   return {
     button, checkbox, link, radio, segmentedControl, kebabMenu, textField, amountInput, badge, figure, valueRow, lotDetailHeader, lotDetailRow,
     lotDetailsTable, lotDetailTotals, detailsRow, disclosure, fundRow, fundTableHeader, summaryBanner, allocationBar, expandableDetail, scenarioCard,
     processingTimeline, summaryCard, orderFundRow, orderEntry, accountGroup, notice, coachMark, popover, dialog, pageTitle, headerLink,
-    topItem, appHeader, sectionTab, sectionTabs,
+    topItem, appHeader, sectionTab, sectionTabs, screenHeader,
   };
 }
 

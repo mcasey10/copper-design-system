@@ -38,3 +38,4 @@ export { TopItem } from "./top-item/top-item";
 export { AppHeader } from "./app-header/app-header";
 export { SectionTab } from "./section-tab/section-tab";
 export { SectionTabs } from "./section-tabs/section-tabs";
+export { ScreenHeader } from "./screen-header/screen-header";

@@ -465,6 +465,17 @@ const DEFINITIONS = {
       bool("Show tab 8", false),
     ],
   },
+  // 2 variants. The bar at the top of a narrow screen, in the theme's accent. Kind main is one of the places the
+  // Bottom navigation goes to: the mark, the title, and Messages with its count. Kind detail is a screen opened from
+  // another: Back, and the title with a line under it (Show subtitle). The title is the screen's one heading. Its buttons
+  // are layers: in code hover and focus are CSS. The same in both densities.
+  "Navigation/Screen header": {
+    variants: { Kind: ["main", "detail"] },
+    properties: [
+      text("Title", "Screen name"), text("Subtitle", "...4782"), text("Letter", "P"), text("Message count", "1"),
+      bool("Show subtitle", true), bool("Show messages", true), bool("Show message count", true),
+    ],
+  },
 } as const satisfies Record<string, ComponentDef>;
 
 /** Every definition, by component name. */
