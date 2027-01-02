@@ -1,0 +1,12 @@
+<nav class="cu-bottom-navigation" [attr.aria-label]="label()">
+  <ul class="cu-bottom-navigation__list">
+    @for (place of items(); track $index) {
+      <li class="cu-bottom-navigation__item">
+        <a class="cu-bottom-navigation__link" [class.cu-bottom-navigation__link--current]="$index === current()" [attr.href]="place.href" [attr.aria-current]="$index === current() ? 'page' : null">
+          <svg class="cu-bottom-navigation__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="icons[place.icon]" /></svg>
+          <span class="cu-bottom-navigation__words" [class]="$index === current() ? 'cu-text-label-strong' : 'cu-text-label'">{{ place.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

@@ -302,6 +302,13 @@
 //      Label-strong) and sizes (row 4: size/320 wide, at least size/64 tall, space/8 above and below; main space/16 and
 //      space/8 at its sides, space/12 between; detail space/4 and space/16, space/4 between; the mark size/32, the buttons
 //      size/48, the icons size/24, the count at least size/16 wide), the same in both densities.
+//  38. Bottom navigation: in the set, each variant holds Item 1 to Item 5, 1 to 3 always shown, 4 and 5 by Show item 4 (on
+//      in the main) and Show item 5 (off); surface/raised, a border/default line along its top only. Each item fills an
+//      equal part and holds Bar, then Content, which holds Icon (portfolio, transact, resources, profile, help, in
+//      order) and Words. Exactly the current one has its bar, icon and words in accent/default; the others' bar has no
+//      fill, and their icon and words are text/muted-on-tint. Words wrap. Its text styles (row 2: Label, Label-strong when
+//      current) and sizes (row 4: size/320 wide, at least size/64 tall; the bar stroke/accent; the icon size/24, space/4
+//      before the words), the same in both densities.
 //  15 also: a Top item's menu is a Popover 200 wide (size/200).
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
@@ -531,6 +538,8 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
     p.Kind === "main"
       ? { "Words › Title": "Title", "Mark › Letter": "Heading", "Messages › Count › Number": "Label-strong" }
       : { "Words › Title": "Title", "Words › Subtitle": "Body" },
+  "Navigation/Bottom navigation": (p) =>
+    NAV_CURRENT.reduce((all, current, i) => ({ ...all, [`Item ${i + 1} › Content › Words`]: p.Current === current ? "Label-strong" : "Label" }), {} as Record<string, string>),
   "Navigation/Section tab": (p) => ({ "Content › Label": p.Selected === "true" ? "Body-strong" : "Body" }),
   "Data/Account group": () => ({
     "Band › Identity › Account › Name": "Body-strong",
@@ -1227,6 +1236,18 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       [nav("Rule"), "height", ...s("stroke/1")],
     ];
   }
+  if (setName === "Navigation/Bottom navigation") {
+    const each: Binding[] = [];
+    for (let n = 1; n <= 5; n++) {
+      each.push(
+        [nav(`Item ${n} › Bar`), "height", ...s("stroke/accent")],
+        [nav(`Item ${n} › Content`), "itemSpacing", ...sp("space/4")],
+        [nav(`Item ${n} › Content › Icon`), "width", ...s("size/24")],
+        [nav(`Item ${n} › Content › Icon`), "height", ...s("size/24")]
+      );
+    }
+    return [[variant, "width", ...s("size/320")], [variant, "minHeight", ...s("size/64")], [variant, "strokeTopWeight", ...s("stroke/1")], ...each];
+  }
   if (setName === "Navigation/Screen header") {
     const main = p.Kind === "main";
     const button = main ? "Messages" : "Back";
@@ -1399,6 +1420,7 @@ const SAME_IN_BOTH_DENSITIES = [
   "Overlay/Popover", "Controls/Segmented control", "Controls/Kebab menu", "Data/Expandable detail", "Data/Processing timeline",
   "Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab",
   "Navigation/Section tabs", "Data/Value row", "Data/Disclosure", "Navigation/Screen header",
+  "Navigation/Bottom navigation",
 ];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -3660,6 +3682,46 @@ function screenHeaderProblems(set: ComponentNode | ComponentSetNode): string[] {
   return problems;
 }
 
+// ---------------------------------------------------------------- 38. Bottom navigation
+
+/** The places' icons, in order, and which Current value makes each current (written here, not read from the spec). */
+const NAV_ICONS = ["portfolio", "transact", "resources", "profile", "help"] as const;
+const NAV_CURRENT = ["first", "second", "third", "fourth", "fifth"];
+
+/** Row 38: see the header. */
+function bottomNavigationProblems(set: ComponentNode | ComponentSetNode): string[] {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const at = `${set.name} / ${variant.name}`;
+    const current = NAV_CURRENT.indexOf(propsOf(variant).Current);
+    if (current < 0) problems.push(`${at}: no rule for Current ${propsOf(variant).Current}`);
+    if (childNames(variant) !== "Item 1,Item 2,Item 3,Item 4,Item 5") problems.push(`${at}: it doesn't hold Item 1 to Item 5`);
+    if (variant.layoutMode !== "HORIZONTAL") problems.push(`${at}: its items aren't side by side`);
+    if (paintVar(variant.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
+    const line = ruleProblem(variant, "border/default", "top");
+    if (line) problems.push(`${at}: ${line}`);
+    NAV_ICONS.forEach((icon, i) => {
+      const name = `Item ${i + 1}`;
+      const item = layerAt(variant, [name]) as FrameNode | null;
+      if (!item || item.layoutSizingHorizontal !== "FILL" || childNames(item) !== "Bar,Content") {
+        problems.push(`${at}: ${name} doesn't fill an equal part, holding Bar and Content`);
+        return;
+      }
+      const shownBy = i < 3 ? undefined : `Show item ${i + 1}`;
+      if (refOf(item, "visible") !== shownBy || item.visible !== i < 4) problems.push(`${at}: ${name} isn't ${shownBy ? `shown by ${shownBy}, ${i < 4 ? "on" : "off"} in the main` : "always shown"}`);
+      const ink = i === current ? "accent/default" : "text/muted-on-tint";
+      const bar = layerAt(item, ["Bar"]) as FrameNode | null;
+      if (i === current ? paintVar(bar?.fills) !== color(k, ink).id : filled(bar)) problems.push(`${at}: ${name}'s bar ${i === current ? "isn't accent/default" : "has a fill; only the current one's does"}`);
+      const mark = layerAt(item, ["Content", "Icon"]) as FrameNode | null;
+      if (!mark || mark.getPluginData("svg").indexOf(HEADER_ICONS[icon]) < 0 || glyphInk(mark) !== color(k, ink).id) problems.push(`${at}: ${name}'s icon isn't the ${icon} icon in ${ink}`);
+      const words = layerAt(item, ["Content", "Words"]);
+      if (!words || words.type !== "TEXT" || paintVar(words.fills) !== color(k, ink).id || !wraps(words)) problems.push(`${at}: ${name}'s words aren't ${ink}, on the lines they need`);
+    });
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -3761,6 +3823,8 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Navigation/Section tabs", problems: sectionTabsProblems },
     ...rows("Navigation/Screen header"),
     { component: "Navigation/Screen header", problems: screenHeaderProblems },
+    ...rows("Navigation/Bottom navigation"),
+    { component: "Navigation/Bottom navigation", problems: bottomNavigationProblems },
   ],
   linkPages: [],
 };

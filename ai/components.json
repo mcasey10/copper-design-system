@@ -5358,6 +5358,103 @@
         "figmaOnly": []
       },
       "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-navigation-screen-header--docs"
+    },
+    {
+      "id": "navigation-bottom-navigation",
+      "name": "Navigation/Bottom navigation",
+      "description": "The product's main places, at the bottom of a narrow screen, each an icon and a word.",
+      "details": "Current (first to fifth). Three to five items in equal columns, each an icon over its words; Show item 4 and Show item 5 show the last two. The current one has bold words in the accent and a bar along its top edge, so it is never told by color alone. Name each place with one short word: words show in full, on as many lines as they need. In code a list of links, one of them current. The same in both densities.",
+      "useWhen": "A narrow screen needs its three to five main places in reach at all times.",
+      "dontUseWhen": "There are more than five places, the links are sections of one place (use Section tabs), or the user is in the middle of a task (leave it out, so the task's own actions are there instead).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Color and meaning",
+          "file": "guidelines.json",
+          "id": "color-and-meaning"
+        },
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        }
+      ],
+      "figma": {
+        "name": "Navigation/Bottom navigation",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
+        "variants": 5,
+        "variantProperties": [
+          {
+            "name": "Current",
+            "values": [
+              "first",
+              "second",
+              "third",
+              "fourth",
+              "fifth"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Show item 4",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show item 5",
+            "type": "boolean",
+            "default": false
+          }
+        ]
+      },
+      "angular": {
+        "component": "BottomNavigation",
+        "selector": "cu-bottom-navigation",
+        "package": "copper-angular",
+        "import": "import { BottomNavigation } from \"copper-angular\";",
+        "source": "angular/src/bottom-navigation/bottom-navigation.ts",
+        "inputs": [
+          {
+            "name": "items",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The places, in order: each its icon, words and address."
+          },
+          {
+            "name": "current",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The current place's position in items, from 0."
+          },
+          {
+            "name": "label",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The navigation's name for screen readers. Default: Main."
+          }
+        ],
+        "models": [],
+        "outputs": [],
+        "content": [],
+        "states": [],
+        "figmaOnly": [
+          {
+            "property": "Show item 4",
+            "reason": "Code takes a list of items, as many as given."
+          },
+          {
+            "property": "Show item 5",
+            "reason": "Code takes a list of items, as many as given."
+          },
+          {
+            "property": "Current",
+            "reason": "Code marks the current item by its position: the input current."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-navigation-bottom-navigation--docs"
     }
   ]
 }

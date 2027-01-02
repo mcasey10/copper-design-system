@@ -14,6 +14,7 @@ import {
 } from "./sample";
 import type { AssetClass, FundKey } from "./sample";
 import type { VariantValue } from "./components";
+import type { HeaderIconName } from "./glyphs";
 
 /** A Segmented control's two options and its group's accessible name. */
 export interface Choice {
@@ -384,6 +385,15 @@ export const MENU_LINKS: readonly string[] = ["Link 1", "Link 2", "Link 3", "Lin
 
 /** The Section tabs' tabs (Tab 1 to Tab 8). */
 export const SECTION_TABS: readonly string[] = ["Tab 1", "Tab 2", "Tab 3", "Tab 4", "Tab 5", "Tab 6", "Tab 7", "Tab 8"];
+
+/** A Bottom navigation's places: three, four (the first, by default) or five. */
+export const NAV_PLACES = [
+  { icon: "portfolio", label: "Portfolio" },
+  { icon: "transact", label: "Transact" },
+  { icon: "resources", label: "Resources" },
+  { icon: "profile", label: "Profile" },
+  { icon: "help", label: "Help" },
+] as const satisfies readonly { icon: HeaderIconName; label: string }[];
 
 /** The navigation landmarks' names for screen readers: the top items' and the section tabs'. */
 export const NAV_LABELS = { main: "Main", sections: "Sections" } as const;

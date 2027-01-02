@@ -1356,6 +1356,42 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "On a phone with a notch the bar fills the space beside it and its parts keep clear. That needs viewport-fit=cover in the page's viewport meta tag.",
     ],
   },
+  "Navigation/Bottom navigation": {
+    description: "The product's main places, at the bottom of a narrow screen, each an icon and a word.",
+    details:
+      "Current (first to fifth). Three to five items in equal columns, each an icon over its words; Show item 4 and Show " +
+      "item 5 show the last two. The current one has bold words in the accent and a bar along its top edge, so it is " +
+      "never told by color alone. Name each place with one short word: words show in full, on as many lines as they need. " +
+      "In code a list of links, one of them current. The same in both densities.",
+    use: "a narrow screen needs its three to five main places in reach at all times.",
+    dont:
+      "there are more than five places, the links are sections of one place (use Section tabs), or the user is in the " +
+      "middle of a task (leave it out, so the task's own actions are there instead).",
+    related: [COLOR, WORDS],
+    definition: {
+      variantNotes: {
+        Current: {
+          first: "The first place is current.",
+          second: "The second place is current.",
+          third: "The third place is current.",
+          fourth: "The fourth place is current.",
+          fifth: "The fifth place is current: turn on Show item 5.",
+        },
+      },
+      propertyNotes: { "Show item 4": "Shows a fourth place.", "Show item 5": "Shows a fifth place." },
+      behavior: ["The current place has bold words in the accent and a bar along its top edge, so it is never told by color alone."],
+      layout: [
+        "At least 64 tall, as wide as the screen, in equal columns.",
+        "Name each place with one short word: words show in full, on as many lines as they need.",
+        "The same in both densities.",
+      ],
+    },
+    code: [
+      "A navigation list of links, one of them the current page. It takes any list of places, each an icon, words and an address.",
+      "It is a block as wide as its container. The application keeps it at the bottom of the screen, and the content scrolls clear of it.",
+      "On a phone with a home bar the surface fills the space behind it and the links keep clear. That needs viewport-fit=cover in the page's viewport meta tag.",
+    ],
+  },
 };
 
 /**

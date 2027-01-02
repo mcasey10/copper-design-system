@@ -41,4 +41,5 @@ export const CODED = {
   "Navigation/Section tab": { component: "SectionTab", source: "src/section-tab/section-tab.ts" },
   "Navigation/Section tabs": { component: "SectionTabs", source: "src/section-tabs/section-tabs.ts" },
   "Navigation/Screen header": { component: "ScreenHeader", source: "src/screen-header/screen-header.ts" },
+  "Navigation/Bottom navigation": { component: "BottomNavigation", source: "src/bottom-navigation/bottom-navigation.ts" },
 };

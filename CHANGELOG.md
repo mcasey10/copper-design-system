@@ -24,6 +24,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Screen header, a new component: the bar at the top of a narrow screen. On one of the product's places it shows the
   product's mark, the screen's title and the messages; on a screen opened from another, a way back, the title and a line
   under it. And a contrast pair for its white focus ring.
+- Bottom navigation, a new component: a narrow screen's three to five main places, each an icon and a word, one of them
+  current. With three new icons, for a portfolio, transactions and resources, and a contrast pair for words in the accent
+  color under the pointer.
 - Dialog has a Placement property: `center`, the default, is the dialog as it was. `bottom` is for a narrow screen: the
   panel fills the width of its bottom edge and slides up, its buttons are at the touch size, one under the other, and the
   page behind it doesn't scroll. A tap outside the panel closes it, except in the warning tone.

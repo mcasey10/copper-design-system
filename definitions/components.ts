@@ -476,6 +476,14 @@ const DEFINITIONS = {
       bool("Show subtitle", true), bool("Show messages", true), bool("Show message count", true),
     ],
   },
+  // A single component. The product's main places at the bottom of a narrow screen: equal columns, each an icon over its
+  // words, one of them current. Current is never told by color alone: its words are bold and a bar runs along its top
+  // edge. Figma holds three to five (Show item 4, Show item 5); code takes a list. The items are layers, each with its
+  // icon. The same in both densities.
+  "Navigation/Bottom navigation": {
+    variants: { Current: ["first", "second", "third", "fourth", "fifth"] },
+    properties: [bool("Show item 4", true), bool("Show item 5", false)],
+  },
 } as const satisfies Record<string, ComponentDef>;
 
 /** Every definition, by component name. */

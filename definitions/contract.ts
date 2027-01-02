@@ -627,4 +627,19 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { event: "messages", note: "Messages was activated." },
     ],
   },
+  "Navigation/Bottom navigation": {
+    // A <nav> (named by label) holding a list of native links, a block as wide as its container: the application places
+    // it. The current one has aria-current="page". Over a phone's home bar the surface fills the space and the links keep
+    // clear of it (env(safe-area-inset-…), which has a value only when the page's viewport says viewport-fit=cover).
+    notInCode: {
+      "Show item 4": "Code takes a list of items, as many as given.",
+      "Show item 5": "Code takes a list of items, as many as given.",
+      Current: "Code marks the current item by its position: the input current.",
+    },
+    members: [
+      { input: "items", note: "The places, in order: each its icon, words and address." },
+      { input: "current", note: "The current place's position in items, from 0." },
+      { input: "label", note: "The navigation's name for screen readers. Default: Main." },
+    ],
+  },
 };

@@ -9,7 +9,7 @@
 // Value row, Disclosure, Lot detail header, Lot detail row, Lot details table, Lot detail totals, Details row, Fund row, Fund table header,
 // Summary banner, Allocation stacked bar, Expandable detail, Scenario card, Processing timeline, Summary card, Order fund
 // row, Order entry, Account group, Notice, Coach mark, Popover, Dialog, and the shell: Page title, Header link, Top item,
-// App header, Section tab, Section tabs and Screen header) are built from
+// App header, Section tab, Section tabs, Screen header and Bottom navigation) are built from
 // definitions/components.ts by Copper's specs (src/components/), with their descriptions and usage from
 // definitions/docs.ts. The pages are drawn by Foundry's
 // builders with Copper's words (content/figma.ts) and the config's roles. foundry.config.json gives the names (only the

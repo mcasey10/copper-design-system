@@ -1,0 +1,85 @@
+/* Navigation/Bottom navigation. Every value is a token, and nothing comes from the Density collection. surface/raised with a
+   border/default line along its top, as wide as its container and at least size/64 tall, its places in equal columns. On a
+   phone its surface also fills the space behind the home bar and beside the notch (env(safe-area-inset-…)), and its links
+   keep clear of it. */
+:host {
+  display: block;
+}
+
+.cu-bottom-navigation {
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  background: var(--cu-color-surface-raised);
+}
+
+.cu-bottom-navigation__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cu-bottom-navigation__item {
+  flex: 1 1 0;
+  display: flex;
+  min-width: 0;
+}
+
+/* A place: room for the bar along its top edge, then the icon over the words, centered. With the line over it, 64 tall. No
+   space at its sides, so that a bold word fits in a fifth of a 320 screen. */
+.cu-bottom-navigation__link {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cu-space-4);
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: calc(var(--cu-size-64) - var(--cu-stroke-1));
+  padding: calc(var(--cu-stroke-accent) + var(--cu-space-4)) 0 var(--cu-space-4);
+  color: var(--cu-color-text-muted-on-tint);
+  text-decoration: none;
+}
+
+/* Current: bold words (its text class) and a bar, as well as the color. */
+.cu-bottom-navigation__link--current {
+  color: var(--cu-color-accent-default);
+}
+
+.cu-bottom-navigation__link--current::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--cu-stroke-accent);
+  background: var(--cu-color-accent-default);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cu-bottom-navigation__link:hover {
+    background: var(--cu-color-surface-hover);
+  }
+}
+
+/* Inside the link: the places touch, and the screen ends under them. */
+.cu-bottom-navigation__link:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) * -1);
+}
+
+.cu-bottom-navigation__icon {
+  flex: none;
+  width: var(--cu-size-24);
+  height: var(--cu-size-24);
+  fill: currentColor;
+}
+
+/* In full, on as many lines as they need; a word wider than its column breaks, as a last resort. */
+.cu-bottom-navigation__words {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  text-align: center;
+}
