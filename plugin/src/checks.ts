@@ -67,7 +67,10 @@
 //  12. Link: its Label in Label-link (sm) or Body-link (md), underlined; no Link instance, on any page and nested ones
 //      included, draws a stroke (a link has none). The Summary banner's Change and Target allocation are Link sm
 //      instances (row 10).
-//  13. Radio: its Label in Body-medium; its circle size/16 and, when checked, its dot size/8 (row 4); every Radio
+//  13. Radio: its Label in Body-medium; its circle size/16 and, when checked, its dot size/8 (row 4). At lg its Label in
+//      Heading over its Description in Body; its circle size/24, its dot size/12, in a card size/320 wide with space/16
+//      inside; every lg instance draws its card (surface/raised with a stroke/1 border/strong edge, surface/hover on
+//      hover; checked, surface/selected with a stroke/2 accent/default edge) and has its Content slot. Every Radio
 //      instance on any page draws its 2px ring in its Checked and State's color (unchecked border/strong, checked
 //      accent/default, accent/hover on hover, border/disabled when disabled), and a dot in the ring's color exactly when
 //      checked.
@@ -446,7 +449,8 @@ function linkProblems(set: ComponentNode | ComponentSetNode): string[] {
 const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<string, string>> = {
   "Controls/Checkbox": (p) => ({ Label: p.Size === "lg" ? "Body" : "Label" }),
   "Controls/Link": (p) => ({ Label: p.Size === "sm" ? "Label-link" : "Body-link" }),
-  "Controls/Radio": () => ({ Label: "Body-medium" }),
+  "Controls/Radio": (p): Record<string, string> =>
+    p.Size === "lg" ? { "Header › Text › Label": "Heading", "Header › Text › Description": "Body" } : { Label: "Body-medium" },
   "Controls/Segmented control": () => ({ "Segment 1 › Label": "Body-strong", "Segment 2 › Label": "Body-strong" }),
   "Data/Expandable detail": () => ({ Label: "Label" }),
   "Overlay/Dialog": () => ({ "Header › Title": "Title", "Content › Text": "Body" }),
@@ -774,12 +778,25 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     ];
   }
   if (setName === "Controls/Radio") {
-    const circle = variant.findChild((n) => n.type === "FRAME" && n.name === "Circle") as FrameNode | null;
+    const lg = p.Size === "lg";
+    const circle = layerAt(variant, lg ? ["Header", "Circle"] : ["Circle"]) as FrameNode | null;
     const dot = (circle?.findChild((n) => n.type === "FRAME" && n.name === "Dot") ?? null) as FrameNode | null;
+    const side = s(lg ? "size/24" : "size/16");
+    const dotSide = s(lg ? "size/12" : "size/8");
+    // lg's card: space/16 inside, and its slot lined up with the text (the circle and its gap).
+    const card: Binding[] = lg
+      ? [
+          [variant, "width", ...s("size/320")],
+          ...(["paddingTop", "paddingBottom", "paddingLeft", "paddingRight"] as const).map((f): Binding => [variant, f, ...sp("space/16")]),
+          [layerAt(variant, ["Header"]), "itemSpacing", ...sp("space/12")],
+          [layerAt(variant, ["Content"]), "paddingLeft", ...s("size/36")],
+        ]
+      : [];
     return [
-      [circle, "width", ...s("size/16")],
-      [circle, "height", ...s("size/16")],
-      ...(p.Checked === "true" ? ([[dot, "width", ...s("size/8")], [dot, "height", ...s("size/8")]] as Binding[]) : []),
+      [circle, "width", ...side],
+      [circle, "height", ...side],
+      ...(p.Checked === "true" ? ([[dot, "width", ...dotSide], [dot, "height", ...dotSide]] as Binding[]) : []),
+      ...card,
     ];
   }
   if (setName === "Data/Allocation stacked bar") {
@@ -1598,12 +1615,32 @@ const RADIO_RING: Record<string, Record<string, string>> = {
   true: { default: "accent/default", hover: "accent/hover", focus: "accent/default", disabled: "border/disabled" },
 };
 
+/** An lg Radio's card: its fill, its edge and the edge's width, by Checked and State; focus as default (written here, not read from the spec). */
+const RADIO_CARD: Record<string, Record<string, [string, string, string]>> = {
+  false: {
+    default: ["surface/raised", "border/strong", "stroke/1"], hover: ["surface/hover", "border/strong", "stroke/1"],
+    focus: ["surface/raised", "border/strong", "stroke/1"], disabled: ["surface/raised", "border/disabled", "stroke/1"],
+  },
+  true: {
+    default: ["surface/selected", "accent/default", "stroke/2"], hover: ["surface/selected", "accent/default", "stroke/2"],
+    focus: ["surface/selected", "accent/default", "stroke/2"], disabled: ["surface/raised", "border/disabled", "stroke/2"],
+  },
+};
+
 function radioProblems(): string[] {
   const k = theKit();
   const problems: string[] = [];
   for (const { where, instance, props } of PLACED["Controls/Radio"]) {
     const ring = RADIO_RING[props.Checked]?.[props.State];
-    const circle = instance.findChild((n) => n.type === "FRAME" && n.name === "Circle") as FrameNode | null;
+    const circle = layerAt(instance, props.Size === "lg" ? ["Header", "Circle"] : ["Circle"]) as FrameNode | null;
+    if (props.Size === "lg") {
+      const [fill, edge, width] = RADIO_CARD[props.Checked]?.[props.State] ?? [];
+      const wide = !!width && ["strokeTopWeight", "strokeRightWeight", "strokeBottomWeight", "strokeLeftWeight"].every((f) => boundId(instance, f) === size(k, width).id);
+      if (!fill || !edge || paintVar(instance.fills) !== color(k, fill).id || paintVar(instance.strokes) !== color(k, edge).id || !wide) {
+        problems.push(`Controls/Radio: ${where}: its card isn't ${fill} with a ${width} ${edge} edge`);
+      }
+      if (layerAt(instance, ["Content"])?.type !== "SLOT") problems.push(`Controls/Radio: ${where}: its card has no Content slot`);
+    }
     if (!ring || !circle) {
       problems.push(`Controls/Radio: ${where}: no circle to read`);
       continue;

@@ -8,7 +8,7 @@
 // transaction history keeps "transaction" (it lists recorded transactions, each an executed sell order); the
 // reference is the order number everywhere.
 
-import { accountValues, historyValues, orderValues, SETTLEMENT, TAX_YEAR } from "./sample";
+import { accountValues, historyValues, orderValues, priorityValues, SETTLEMENT, TAX_YEAR } from "./sample";
 import type { HeaderIconName } from "./glyphs";
 
 /** A Segmented control's two options and its group's accessible name. */
@@ -24,6 +24,22 @@ export const CHOICES = {
   modes: { label: "Mode", options: ["Automated", "Manual"] },
   priority: { label: "Optimization priority", options: ["Tax-first", "Balance-first"] },
 } as const satisfies Record<string, Choice>;
+
+/**
+ * The optimization priority as two choices that show what each changes (Radio at lg): its name, what it does, then its
+ * figures for the sample sale, the net tax and all stocks' and bonds' change in the mix (definitions/sample.ts).
+ */
+export function priorityChoices() {
+  const does = { "Tax-first": "Keeps your estimated tax low.", "Balance-first": "Puts your target mix first." } as const;
+  return CHOICES.priority.options.map((name) => {
+    const v = priorityValues(name);
+    return {
+      name,
+      description: does[name],
+      figures: [{ label: "Est. net tax", value: v.estNetTax, direction: "none" as const }, ...v.changes.map((c) => ({ label: c.label, value: c.value, direction: c.status === "neutral" ? ("none" as const) : c.status }))],
+    };
+  });
+}
 
 /** A scenario card's kebab menu: its button's accessible name and the items. */
 export const SCENARIO_MENU = { label: "More options for Scenario 1", items: ["Duplicate", "Delete"] } as const;

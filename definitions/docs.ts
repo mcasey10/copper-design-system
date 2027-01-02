@@ -86,11 +86,14 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Controls/Radio": {
     description: "One option of a group, of which the user selects exactly one.",
     details:
-      "Checked (false / true) × State (default / hover / focus / disabled). Label and Show label are component " +
-      "properties. A 16px circle with a 2px ring; a selected radio has an accent ring with an accent dot, so its center " +
-      "is never mistaken for an empty one. The label is Body-medium. One size in both densities. The group is the " +
-      "parent's: its options sit together under their question, and the parent checks one. Disabled is exempt from " +
-      "contrast, as every disabled control. Without Show label, the label is still the radio's accessible name.",
+      "Size (md / lg) × Checked (false / true) × State (default / hover / focus / disabled). Label, Show label, " +
+      "Description, Show description and Content (a slot) are component properties. A 16px circle with a 2px ring; a " +
+      "selected radio has an accent ring with an accent dot, so its center is never mistaken for an empty one. The label " +
+      "is Body-medium. Size (md / lg): lg is the touch size, a card with a description and content, all of it the target. " +
+      "Its circle is 24px and its label Heading; selected, the card is tinted with a 2px accent border. The description " +
+      "and the content show only at lg. The same in both densities. The group is the parent's: its options sit together " +
+      "under their question, and the parent checks one. Disabled is exempt from contrast, as every disabled control. " +
+      "Without Show label, the label is still the radio's accessible name.",
     use: "the user picks exactly one of a few options that are all worth seeing at once, such as an account or a cost basis method.",
     dont:
       "the user may pick several options or none (use Checkboxes), there are many options (use a list the user can " +
@@ -98,14 +101,25 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     related: [COLOR],
     definition: {
       variantNotes: {
+        Size: {
+          md: "A 16px circle and its label on one line.",
+          lg: "The touch size: a card with a description and content, all of it the target.",
+        },
         Checked: { true: "An accent ring with an accent dot, so its center is never mistaken for an empty one." },
         State: { disabled: "Exempt from contrast, as every disabled control." },
       },
-      parts: ["A 16px circle with a 2px ring.", "The label is Body-medium."],
+      parts: [
+        "A circle with a 2px ring, 16px, or 24px at lg.",
+        "The label is Body-medium, or Heading at lg.",
+        "At lg, the description and the content (a slot), such as what the choice changes. Selected, the card is tinted with a 2px accent border.",
+      ],
       behavior: ["The group is the parent's: its options sit together under their question, and the parent checks one."],
-      layout: ["One size in both densities."],
+      layout: ["The same in both densities: md hugs its label; lg fills its container, 12 from the next card."],
     },
-    code: ["Without Show label, the label is still the radio's accessible name."],
+    code: [
+      "Without Show label, the label is still the radio's accessible name.",
+      "At lg the description and the content describe the radio: a screen reader reads them after its label.",
+    ],
   },
   "Controls/Segmented control": {
     description: "Two options side by side in a pill, of which exactly one is selected, such as Automated and Manual.",

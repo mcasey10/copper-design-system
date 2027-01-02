@@ -1,5 +1,5 @@
 /* Controls/Radio. Every value is a token. The circle is size/16 with a stroke/2 ring, its dot size/8, and the gap to the
-   label space/8, in both densities: nothing here comes from the Density collection. The native input is the circle
+   label space/8, in both densities (lg, the touch size, is at the end): nothing here comes from the Density collection. The native input is the circle
    (appearance: none), so it keeps its keyboard behavior and its accessible name; the dot is a span over its center. */
 :host {
   display: inline-flex;
@@ -89,5 +89,84 @@
 }
 
 .cu-radio--disabled .cu-radio__label {
+  color: var(--cu-color-text-disabled);
+}
+
+/* lg, the touch size: a card that fills its container, the whole of it the native label, so a tap anywhere selects the
+   radio. A size/24 circle (its dot size/12), space/12, then the label, the description and the content, space/6 between
+   them. The text wraps and the card grows. Its edge is inside its space/16 padding, so the thicker edge of a selected
+   card moves nothing. */
+:host(.cu-fills) {
+  display: flex;
+}
+
+.cu-radio--lg {
+  box-sizing: border-box;
+  align-items: flex-start;
+  gap: var(--cu-space-12);
+  width: 100%;
+  min-height: var(--cu-size-48);
+  padding: calc(var(--cu-space-16) - var(--cu-stroke-1));
+  border: var(--cu-stroke-1) solid var(--cu-color-border-strong);
+  border-radius: var(--cu-radius-md);
+  background: var(--cu-color-surface-raised);
+}
+
+.cu-radio--lg .cu-radio__circle {
+  width: var(--cu-size-24);
+  height: var(--cu-size-24);
+}
+
+.cu-radio--lg .cu-radio__dot {
+  width: var(--cu-size-12);
+  height: var(--cu-size-12);
+}
+
+.cu-radio__text,
+.cu-radio__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-6);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cu-radio__text {
+  flex: 1;
+}
+
+.cu-radio__content:empty {
+  display: none;
+}
+
+.cu-radio--lg:hover:not(.cu-radio--disabled) {
+  background: var(--cu-color-surface-hover);
+}
+
+/* Selected: the tint and a stroke/2 accent edge, with the dot, so the choice never shows by color alone. Pressing or
+   hovering it changes only the circle. */
+.cu-radio--lg:has(.cu-radio__input:checked),
+.cu-radio--lg:has(.cu-radio__input:checked):hover:not(.cu-radio--disabled) {
+  padding: calc(var(--cu-space-16) - var(--cu-stroke-2));
+  border: var(--cu-stroke-2) solid var(--cu-color-accent-default);
+  background: var(--cu-color-surface-selected);
+}
+
+/* The focus ring goes round the card, not the circle. */
+.cu-radio--lg .cu-radio__input:focus-visible,
+.cu-radio--lg:focus-visible .cu-radio__input {
+  outline: none;
+}
+
+.cu-radio--lg:has(.cu-radio__input:focus-visible),
+.cu-radio--lg:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}
+
+.cu-radio--lg.cu-radio--disabled,
+.cu-radio--lg.cu-radio--disabled:has(.cu-radio__input:checked) {
+  border-color: var(--cu-color-border-disabled);
+  background: var(--cu-color-surface-raised);
   color: var(--cu-color-text-disabled);
 }

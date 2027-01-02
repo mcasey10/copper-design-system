@@ -99,6 +99,31 @@
   max-width: calc(var(--cu-size-320) + var(--cu-size-64));
 }
 
+/* A line of a choice's sample content: its words, then its figure at the other end, or under them where both don't fit. */
+.cu-story-figure {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--cu-space-12);
+}
+
+.cu-story-figure__label {
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-story-figure__value {
+  margin-left: auto;
+  text-align: right;
+}
+
+.cu-story-figure__value--toward {
+  color: var(--cu-color-finance-toward);
+}
+
+.cu-story-figure__value--away {
+  color: var(--cu-color-finance-away);
+}
+
 /* A test story's caption over each case (stories/captions.ts): what the case shows, in muted Caption text. */
 .cu-story-caption {
   margin: var(--cu-space-12) 0 var(--cu-space-4);

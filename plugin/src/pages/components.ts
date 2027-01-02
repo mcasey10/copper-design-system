@@ -91,7 +91,7 @@ import { roleVar, roleStyle } from "@mcasey10/foundry/plugin/core/roles";
 import { buttonSpec } from "../components/button";
 import { checkboxSpec } from "../components/checkbox";
 import { linkSpec } from "../components/link";
-import { radioSpec } from "../components/radio";
+import { ensureRadioContent, radioSpec } from "../components/radio";
 import { allocationBarSpec } from "../components/allocationBar";
 import { textFieldSpec } from "../components/textField";
 import { amountInputSpec } from "../components/amountInput";
@@ -128,7 +128,7 @@ import { ensureSectionTabs } from "../components/sectionTabs";
 import { HEADER_FEATURES, SECTION_TABS, TOP_ITEMS } from "../../../definitions/words";
 import { TIPS } from "../../../definitions/tips";
 import { ORDER } from "../../../definitions/sample";
-import { accountGroups, breakdownLines, CHOICES, orderEntries, orderPlaced, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
+import { accountGroups, breakdownLines, CHOICES, orderEntries, orderPlaced, priorityChoices, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
 import { scenarioCard as sampleCard } from "../../../definitions/sample";
 import { space, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import content from "../../../content/figma";
@@ -192,7 +192,7 @@ const PREVIEW = "Preview";
  * row's gain, loss and hold-period gain, and a read-only gain; Lot details table in both Terms; Lot detail totals in each
  * Direction; Details row collapsed, expanded and disabled; Fund row in each mode; the Fund table header; the Summary
  * banner for each account type with the sample sales, and the taxable one before an amount; Link at both sizes, and
- * hovered; Radio unchecked and checked, at rest and disabled; the Allocation stacked bar's three kinds at md, then the
+ * hovered; Radio checked and unchecked, at rest and disabled, then at lg, as the optimization priority's choices; the Allocation stacked bar's three kinds at md, then the
  * current mix with its legend, and the current mix and the mix after the sale at sm; Notice in each
  * tone, and the warning without its title and without its action. A single component (no variants) has one entry with no
  * properties.
@@ -222,10 +222,12 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Size: "md", State: "hover" },
   ],
   "Controls/Radio": [
-    { Checked: "true", State: "default" },
-    { Checked: "false", State: "default" },
-    { Checked: "true", State: "disabled" },
-    { Checked: "false", State: "disabled" },
+    { Size: "md", Checked: "true", State: "default" },
+    { Size: "md", Checked: "false", State: "default" },
+    { Size: "md", Checked: "true", State: "disabled" },
+    { Size: "md", Checked: "false", State: "disabled" },
+    { Size: "lg", Checked: "true", State: "default" },
+    { Size: "lg", Checked: "false", State: "default" },
   ],
   "Input/Text field": [
     { Size: "md", State: "default", Content: "value" },
@@ -685,7 +687,11 @@ function lotValues(p: Props): Record<string, string | boolean> {
  */
 export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string, string | boolean> | undefined> = {
   "Controls/Link": (p) => ({ Label: p.Size === "sm" ? "Target allocation" : "Transaction history" }),
-  "Controls/Radio": (p) => ({ Label: p.Checked === "true" ? "MinTax" : "Spec ID" }),
+  "Controls/Radio": (p): Record<string, string | boolean> => {
+    if (p.Size === "md") return { Label: p.Checked === "true" ? "MinTax" : "Spec ID" };
+    const choice = priorityChoices()[p.Checked === "true" ? 0 : 1];
+    return { Label: choice.name, Description: choice.description, "Show description": true };
+  },
   "Controls/Segmented control": (p) => {
     const [first, second] = (p.Size === "md" ? CHOICES.modes : CHOICES.priority).options;
     return { "Label 1": first, "Label 2": second };
@@ -1160,7 +1166,7 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const button = await component(kit, scaffold, buttonSpec(kit));
   const checkbox = await component(kit, scaffold, checkboxSpec(kit));
   const link = await component(kit, scaffold, linkSpec(kit));
-  const radio = await component(kit, scaffold, radioSpec(kit));
+  const radio = await component(kit, scaffold, radioSpec(kit), { after: (set) => ensureRadioContent(kit, set) });
   const segmentedControl = await component(kit, scaffold, segmentedControlSpec(kit));
   // The kebab menu in a frame of its own that leaves room on the left for its open variants' menus (each menu's right edge
   // is its button's).

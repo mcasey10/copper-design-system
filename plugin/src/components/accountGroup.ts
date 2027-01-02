@@ -172,7 +172,7 @@ export function accountGroupSpec(kit: Kit, deps: AccountGroupDeps): ComponentSet
       if (band.layoutSizingHorizontal !== "FILL") band.layoutSizingHorizontal = "FILL";
 
       const identity = ensureFrame(band, "Identity", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/8"), padding: zero, radius: none }, 0);
-      const radio = await ensureInstance(identity, "Radio", variantOf(deps.radio, { Checked: p.Selected, State: readOnly ? "default" : p.State }), 0);
+      const radio = await ensureInstance(identity, "Radio", variantOf(deps.radio, { Size: "md", Checked: p.Selected, State: readOnly ? "default" : p.State }), 0);
       setProps(radio, { "Show label": false });
       const account = ensureFrame(identity, "Account", { direction: "HORIZONTAL", align: "CENTER", gap: space(kit, "space/4"), padding: zero, radius: none }, 1);
       const name = await ensureText(kit, account, "Name", defaultText(NAME, "Account name"), "Body-strong", "text/primary", 0);

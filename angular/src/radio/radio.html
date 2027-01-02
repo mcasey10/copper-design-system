@@ -1,4 +1,4 @@
-<label class="cu-radio" [class.cu-radio--disabled]="disabled()">
+<label class="cu-radio" [class.cu-radio--lg]="size() === 'lg'" [class.cu-radio--disabled]="disabled()">
   <span class="cu-radio__circle">
     <input
       class="cu-radio__input"
@@ -7,13 +7,25 @@
       [checked]="checked() === 'true'"
       [disabled]="disabled()"
       [attr.aria-label]="showLabel() ? null : label()"
+      [attr.aria-labelledby]="labelledBy()"
+      [attr.aria-describedby]="describedBy()"
       (change)="onChange($event)"
     />
     @if (checked() === "true") {
       <span class="cu-radio__dot" aria-hidden="true"></span>
     }
   </span>
-  @if (showLabel()) {
+  @if (size() === "lg") {
+    <span class="cu-radio__text">
+      @if (showLabel()) {
+        <span class="cu-radio__label cu-text-heading" [id]="id + '-label'">{{ label() }}</span>
+      }
+      @if (showDescription()) {
+        <span class="cu-radio__description cu-text-body" [id]="id + '-description'">{{ description() }}</span>
+      }
+      <span class="cu-radio__content" [id]="id + '-content'"><ng-content /></span>
+    </span>
+  } @else if (showLabel()) {
     <span class="cu-radio__label cu-text-body-medium">{{ label() }}</span>
   }
 </label>

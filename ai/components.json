@@ -410,7 +410,7 @@
       "id": "controls-radio",
       "name": "Controls/Radio",
       "description": "One option of a group, of which the user selects exactly one.",
-      "details": "Checked (false / true) × State (default / hover / focus / disabled). Label and Show label are component properties. A 16px circle with a 2px ring; a selected radio has an accent ring with an accent dot, so its center is never mistaken for an empty one. The label is Body-medium. One size in both densities. The group is the parent's: its options sit together under their question, and the parent checks one. Disabled is exempt from contrast, as every disabled control. Without Show label, the label is still the radio's accessible name.",
+      "details": "Size (md / lg) × Checked (false / true) × State (default / hover / focus / disabled). Label, Show label, Description, Show description and Content (a slot) are component properties. A 16px circle with a 2px ring; a selected radio has an accent ring with an accent dot, so its center is never mistaken for an empty one. The label is Body-medium. Size (md / lg): lg is the touch size, a card with a description and content, all of it the target. Its circle is 24px and its label Heading; selected, the card is tinted with a 2px accent border. The description and the content show only at lg. The same in both densities. The group is the parent's: its options sit together under their question, and the parent checks one. Disabled is exempt from contrast, as every disabled control. Without Show label, the label is still the radio's accessible name.",
       "useWhen": "The user picks exactly one of a few options that are all worth seeing at once, such as an account or a cost basis method.",
       "dontUseWhen": "The user may pick several options or none (use Checkboxes), there are many options (use a list the user can search), or picking one starts an action at once (use buttons).",
       "related": [
@@ -424,8 +424,15 @@
       "figma": {
         "name": "Controls/Radio",
         "file": "https://www.figma.com/community/file/1719379957484027763",
-        "variants": 8,
+        "variants": 16,
         "variantProperties": [
+          {
+            "name": "Size",
+            "values": [
+              "md",
+              "lg"
+            ]
+          },
           {
             "name": "Checked",
             "values": [
@@ -453,6 +460,20 @@
             "name": "Show label",
             "type": "boolean",
             "default": true
+          },
+          {
+            "name": "Description",
+            "type": "text",
+            "default": "What this option does."
+          },
+          {
+            "name": "Show description",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Content",
+            "type": "slot"
           }
         ]
       },
@@ -464,6 +485,15 @@
         "source": "angular/src/radio/radio.ts",
         "inputs": [
           {
+            "name": "size",
+            "figmaProperty": "Size",
+            "kind": "variant",
+            "values": [
+              "md",
+              "lg"
+            ]
+          },
+          {
             "name": "label",
             "figmaProperty": "Label",
             "kind": "text",
@@ -474,6 +504,18 @@
             "figmaProperty": "Show label",
             "kind": "boolean",
             "default": true
+          },
+          {
+            "name": "description",
+            "figmaProperty": "Description",
+            "kind": "text",
+            "default": "What this option does."
+          },
+          {
+            "name": "showDescription",
+            "figmaProperty": "Show description",
+            "kind": "boolean",
+            "default": false
           },
           {
             "name": "disabled",
@@ -505,7 +547,12 @@
           }
         ],
         "outputs": [],
-        "content": [],
+        "content": [
+          {
+            "name": "default",
+            "figmaProperty": "Content"
+          }
+        ],
         "states": [
           {
             "figma": "default",

@@ -55,12 +55,17 @@ const DEFINITIONS = {
     variants: { Size: ["md", "sm"], State: ["default", "hover", "focus"] },
     properties: [text("Label", "Link")],
   },
-  // 2 × 4 = 8 variants. One option of a group, of which exactly one is selected: a 16px circle with a 2px ring and, when
-  // checked, an accent ring with an accent dot. One size in both densities, as Checkbox. Checked is the control's value;
-  // the group (its name and which option is checked) is the parent's.
+  // 2 × 2 × 4 = 16 variants. One option of a group, of which exactly one is selected: a circle with a 2px ring and, when
+  // checked, an accent ring with an accent dot. Size: md is the 16px circle with one line; lg, the touch size, a 24px
+  // circle in a card the whole of which is the target, with a description and content (a slot), such as what the choice
+  // changes, which md doesn't show. Both the same in both densities, as Checkbox. Checked is the control's value; the
+  // group (its name and which option is checked) is the parent's.
   "Controls/Radio": {
-    variants: { Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
-    properties: [text("Label", "Label"), bool("Show label", true)],
+    variants: { Size: ["md", "lg"], Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
+    properties: [
+      text("Label", "Label"), bool("Show label", true), text("Description", "What this option does."), bool("Show description", false),
+      slot("Content"),
+    ],
   },
   // 2 × 2 × 3 = 12 variants. Two options side by side in a pill, of which exactly one is selected: the mode toggle (md:
   // 32-tall segments in a 1.5px border, with the automated and manual icons) and the optimization priority toggle (sm:

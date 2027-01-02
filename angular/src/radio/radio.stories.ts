@@ -14,6 +14,8 @@ import {
 import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
+import { CHOICES, priorityChoices } from "../../../definitions/words";
+import { doubleText, expectNothingCut } from "../stories/text-size";
 import { Radio } from "./radio";
 
 const NAME = "Controls/Radio";
@@ -135,5 +137,108 @@ export const Compact: Story = {
     };
     const dots = [...canvasElement.querySelectorAll(".cu-radio__dot")].map((d) => d.getBoundingClientRect().width);
     await expect([...size("Default"), ...size("Compact"), ...dots]).toEqual([16, 16, 16, 16, 8, 8]);
+  },
+};
+
+/** What a choice changes, for a Radio's content: each figure's words and its value, its direction in words and in color. */
+const FIGURES = `@for (f of c.figures; track f.label) {
+  <span class="cu-story-figure">
+    <span class="cu-story-figure__label cu-text-body">{{ f.label }}</span>
+    <span class="cu-story-figure__value cu-story-figure__value--{{ f.direction }} cu-text-body-strong-numeric">{{ f.value }}</span>
+  </span>
+}`;
+
+/** The optimization priority as two cards, the parent checking the one the user selects. */
+const priorities = () => ({
+  props: { question: CHOICES.priority.label, choices: priorityChoices(), chosen: CHOICES.priority.options[0] as string },
+  template: `<div role="radiogroup" [attr.aria-label]="question" class="cu-story-phone">
+    @for (c of choices; track c.name) {
+      <cu-radio size="lg" name="priority" [label]="c.name" [description]="c.description" [showDescription]="true" [checked]="chosen === c.name ? 'true' : 'false'" (checkedChange)="chosen = c.name">${FIGURES}</cu-radio>
+    }
+  </div>`,
+});
+
+/** lg, the touch size, in a frame as wide as a phone: two choices, each a card that says what it does and what it changes. */
+export const Touch: Story = {
+  name: "Touch size",
+  tags: ["narrow"],
+  parameters: { controls: { disable: true } },
+  render: priorities,
+};
+
+/** A tap anywhere on a card selects it. A screen reader says the label, then the description and the figures. */
+export const TouchSelect: Story = {
+  name: "Touch size, select",
+  tags: ["play-fn"],
+  parameters: { controls: { disable: true } },
+  render: priorities,
+  play: async ({ canvas, userEvent }) => {
+    const radio = (name: string) => canvas.getByRole("radio", { name });
+    const [first, second] = priorityChoices();
+    for (const c of [first, second]) {
+      await expect(radio(c.name)).toHaveAccessibleDescription([c.description, ...c.figures.map((f) => `${f.label} ${f.value}`)].join(" "));
+      await expect(radio(c.name).getBoundingClientRect().height).toBe(24);
+    }
+    const card = radio(second.name).closest("label")!;
+    const before = card.getBoundingClientRect();
+    await userEvent.click(canvas.getByText(second.description));
+    await expect(radio(second.name)).toBeChecked();
+    await expect(radio(first.name)).not.toBeChecked();
+    // The selected card's thicker edge moves nothing.
+    await expect(card.getBoundingClientRect().height).toBe(before.height);
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(radio(first.name)).toBeChecked();
+  },
+};
+
+/** lg in its states, unselected then selected. */
+export const TouchStates: Story = {
+  name: "Touch size, states",
+  tags: ["narrow"],
+  parameters: { pseudo: FORCED_STATES, controls: { disable: true } },
+  render: () => ({
+    template: `<div class="cu-story-phone">${["false", "true"]
+      .flatMap((checked) =>
+        [
+          ["Default", ""],
+          ["Hover", 'data-state="hover"'],
+          ["Focus", 'data-state="focus"'],
+          ["Disabled", "disabled"],
+        ].map(
+          ([label, attributes]) =>
+            `<cu-radio size="lg" label="${label}" description="${checked === "true" ? "Selected" : "Not selected"}" [showDescription]="true" checked="${checked}" ${attributes}></cu-radio>`
+        )
+      )
+      .join("")}</div>`,
+  }),
+};
+
+/** A label and a description too long for one line wrap, and the card grows. */
+export const TouchLongLabel: Story = {
+  name: "Touch size, long label",
+  tags: ["narrow", "play-fn"],
+  render: () => ({
+    template: `<div class="cu-story-phone">
+      <cu-radio size="lg" checked="true" label="Sample International Fund With A Long Name" description="Sells the shares you choose, lot by lot, whatever tax they add." [showDescription]="true"></cu-radio>
+      <cu-radio size="lg" label="A label and nothing else"></cu-radio>
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    await expectNothingCut(canvasElement.querySelector<HTMLElement>(".cu-story-phone")!);
+    const alone = canvas.getByRole("radio", { name: "A label and nothing else" }).closest("label")!;
+    await expect(alone.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+  },
+};
+
+/** Text at twice its size: each line wraps, a figure goes under its words where both don't fit, and nothing is cut. */
+export const TouchLargeText: Story = {
+  name: "Touch size, text at 200%",
+  tags: ["narrow", "play-fn"],
+  parameters: { controls: { disable: true } },
+  render: priorities,
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>(".cu-story-phone")!;
+    doubleText(frame);
+    await expectNothingCut(frame);
   },
 };

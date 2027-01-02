@@ -8,7 +8,7 @@
 //   1b. The later screens: each account's balance, mix line, masked number and RMD; each scenario's shares (within
 //      each lot), its MinTax rows (on the lots MinTax chooses), its rows, tax summary and mix, the same total in each,
 //      its card's inputs (and its account's name and masked number; the card's Account name and Account number
-//      defaults the recommendation's),
+//      defaults the recommendation's); each priority's tax and change in the mix, for the same amount,
 //      and the system recommendation being the automated sale; the order (on the pinned date, its order number ORD- and
 //      six digits, "Processing" on the order screens, its figures its scenario's, its net proceeds, the portfolio and the
 //      year's realized gains after it, the FIFO comparison netted the same way); the history (one entry per order,
@@ -219,6 +219,29 @@ for (const [key, sc] of Object.entries(S.SCENARIOS)) {
   if (v.total !== money(r.amount)) fail(where, `total "${v.total}", recomputed ${money(r.amount)}`);
   say(`  ${where} (${sc.name}, ${sc.kind}): ${r.rows.map((x) => `${x.symbol} ${x.method} ${x.amount} ST ${x.shortTerm} LT ${x.longTerm} tax ${x.estTax}`).join("; ")}; tax ${money(r.tax)}; after ${Object.values(r.after).join(" / ")}`);
 }
+// The priorities: the scenarios' amount by each, on the lots MinTax chooses; the tax and each class's change recomputed,
+// with its direction against the target in words. Tax-first is the cheaper and Balance-first ends nearer the target.
+const byPriority = {};
+for (const [priority, picks] of Object.entries(S.PRIORITY_SALES)) {
+  const where = `priority ${priority}`;
+  const { byFund, amount, tax } = recompute(picks, where);
+  totals.add(r2(amount));
+  for (const fund of Object.keys(byFund)) same(where, `${fund}'s lots`, picks.filter((p) => p.fund === fund).map((p) => ({ lot: p.lot, amount: r2(p.amount) })), minTax(fund, byFund[fund].amount));
+  const before = mixOf(keys), after = mixOf(keys, Object.fromEntries(Object.entries(byFund).map(([fund, x]) => [fund, x.amount])));
+  let off = 0;
+  const changes = ["Stocks", "Bonds"].map((c) => {
+    const target = CLASSES[c].reduce((s, a) => s + S.TARGET[a], 0);
+    const was = Math.abs(before[c] - target), is = Math.abs(after[c] - target);
+    off += is;
+    const status = is < was ? "toward" : is > was ? "away" : "neutral";
+    return { label: c, value: pts(after[c] - before[c]) + { toward: ", toward target", away: ", away from target", neutral: "" }[status], status };
+  });
+  same(where, "values", S.priorityValues(priority), { estNetTax: money(tax), changes });
+  byPriority[priority] = { tax, off };
+  say(`  ${where}: tax ${money(tax)}; ${changes.map((x) => `${x.label} ${x.value}`).join("; ")}`);
+}
+if (!(byPriority["Tax-first"].tax < byPriority["Balance-first"].tax)) fail("priorities", "Tax-first isn't the cheaper");
+if (!(byPriority["Balance-first"].off < byPriority["Tax-first"].off)) fail("priorities", "Balance-first doesn't end nearer the target");
 if (totals.size !== 1) fail("scenarios", `they don't raise the same amount: ${[...totals].map((x) => money(x)).join(", ")}`);
 // The Scenario card's inputs: each row's gains and tax in whole dollars (Intl, rounded from the cents), the amount in
 // cents; the tax summary the scenario's; the mixes unrounded (the card's table writes them as scenarioValues does, which a

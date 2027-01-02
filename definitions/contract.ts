@@ -63,7 +63,8 @@ export const CONTRACT: Record<string, ComponentContract> = {
   },
   "Controls/Radio": {
     // checked (the variant property Checked) and checkedChange form a two-way pair: in Angular one model(), [(checked)].
-    // The group is the parent's: it gives every radio of the group the same name and checks one.
+    // The group is the parent's: it gives every radio of the group the same name and checks one. The Figma slot Content is
+    // the default slot: what the choice changes, such as its figures (lg).
     members: [
       {
         event: "checkedChange",

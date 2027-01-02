@@ -532,6 +532,29 @@ export function mixes(picks: readonly Pick[]) {
   const gap = byMix((c) => target[c] - after[c]);
   return { current, target, after, gap };
 }
+/**
+ * The same $25,000.00 from the taxable account by each optimization priority: Tax-first is the automated sale itself;
+ * Balance-first sells more of the growth fund, whose class is above its target, and less of the bond fund, so the mix ends
+ * nearer the target and the tax is higher. Both by MinTax: each fund's picks are the lots MinTax chooses.
+ */
+export const PRIORITY_SALES = {
+  "Tax-first": SALES.automated,
+  "Balance-first": [
+    { fund: "growth", lot: "08/15/2025", amount: 17500 },
+    { fund: "bond", lot: "10/20/2021", amount: 7500 },
+  ],
+} as const satisfies Record<string, readonly Pick[]>;
+export type Priority = keyof typeof PRIORITY_SALES;
+/** What a change does to the mix, in words, so its color is never the only sign. */
+const DIRECTION_WORDS = { toward: ", toward target", away: ", away from target", neutral: "" } as const;
+/** What a priority changes, as its choice shows it: the net tax, then all stocks' and bonds' change in the portfolio's mix. */
+export function priorityValues(priority: Priority) {
+  const picks = PRIORITY_SALES[priority];
+  return {
+    estNetTax: dollars(picksTax(picks)),
+    changes: impact(picks, BANNER_CLASSES).map(({ label, change, status }) => ({ label, value: points(change) + DIRECTION_WORDS[status], status })),
+  };
+}
 /** A gain or loss with its term: "+$1,322.31 ST", "−$1,052.12 LT". */
 function withTerm(st: number, lt: number) {
   if (st !== 0 && lt !== 0) return `${dollars(st, true)} ST, ${dollars(lt, true)} LT`;
