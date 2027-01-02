@@ -12,7 +12,7 @@ define is checked for contrast in both themes.
 
 Version 0.1.0 is Copper's first release. It holds the design tokens: primitives, the semantic colors in both themes,
 spacing, sizes, the Default and Compact densities, text styles and the contrast rules. It has
-36 components: Controls (6), Input (2), Data (18), Feedback (2), Overlay (2) and Navigation (6).
+37 components: Controls (6), Input (2), Data (19), Feedback (2), Overlay (2) and Navigation (6).
 They are coded in Angular (`angular/`), with their Storybook, packed as the copper-angular package (its README is
 [angular/package-readme.md](angular/package-readme.md)), and built in Figma by Copper's plugin from the same
 definitions; Storybook and the Figma file's component pages (one per category) list each one. `npm run check:readme` keeps the counts above

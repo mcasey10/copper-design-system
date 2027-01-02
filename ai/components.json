@@ -1452,6 +1452,226 @@
       "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-figure--docs"
     },
     {
+      "id": "data-value-row",
+      "name": "Data/Value row",
+      "description": "One label and its value on a line, which can lead to a change or to another screen.",
+      "details": "Kind (line / plain / change / open) × State (default / hover / focus). Line is a line inside a card. Plain, change and open are rows on their own, at least 48 tall, divided from the next. Change adds a word that opens what changes the value; open adds a chevron and goes to another screen. In both, the whole row is the target. Line and plain look the same in every state. Show sub label and Show sub value add a second line; Strong label makes the label the row's name. The value is a Figure, exposed, so its color follows its direction. The label wraps, and a name shortens after two lines. The value never shortens: when both don't fit on a line, it goes under the label. The same in both densities.",
+      "useWhen": "A list of facts about one thing: a sale's totals, a setting with Change, a fund in an order.",
+      "dontUseWhen": "Values are compared across columns (use a table), or there is one figure alone (use a Figure).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        },
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        },
+        {
+          "type": "guideline",
+          "name": "When room runs out",
+          "file": "guidelines.json",
+          "id": "when-room-runs-out"
+        }
+      ],
+      "figma": {
+        "name": "Data/Value row",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
+        "variants": 12,
+        "variantProperties": [
+          {
+            "name": "Kind",
+            "values": [
+              "line",
+              "plain",
+              "change",
+              "open"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Label",
+            "type": "text",
+            "default": "Label"
+          },
+          {
+            "name": "Sub label",
+            "type": "text",
+            "default": "Second line"
+          },
+          {
+            "name": "Sub value",
+            "type": "text",
+            "default": "Second line"
+          },
+          {
+            "name": "Action",
+            "type": "text",
+            "default": "Change"
+          },
+          {
+            "name": "Show sub label",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show sub value",
+            "type": "boolean",
+            "default": false
+          },
+          {
+            "name": "Show value",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Show label",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Strong label",
+            "type": "boolean",
+            "default": false
+          }
+        ]
+      },
+      "angular": {
+        "component": "ValueRow",
+        "selector": "cu-value-row",
+        "package": "copper-angular",
+        "import": "import { ValueRow } from \"copper-angular\";",
+        "source": "angular/src/value-row/value-row.ts",
+        "inputs": [
+          {
+            "name": "kind",
+            "figmaProperty": "Kind",
+            "kind": "variant",
+            "values": [
+              "line",
+              "plain",
+              "change",
+              "open"
+            ]
+          },
+          {
+            "name": "label",
+            "figmaProperty": "Label",
+            "kind": "text",
+            "default": "Label"
+          },
+          {
+            "name": "subLabel",
+            "figmaProperty": "Sub label",
+            "kind": "text",
+            "default": "Second line"
+          },
+          {
+            "name": "subValue",
+            "figmaProperty": "Sub value",
+            "kind": "text",
+            "default": "Second line"
+          },
+          {
+            "name": "action",
+            "figmaProperty": "Action",
+            "kind": "text",
+            "default": "Change"
+          },
+          {
+            "name": "showSubLabel",
+            "figmaProperty": "Show sub label",
+            "kind": "boolean",
+            "default": false
+          },
+          {
+            "name": "showSubValue",
+            "figmaProperty": "Show sub value",
+            "kind": "boolean",
+            "default": false
+          },
+          {
+            "name": "showValue",
+            "figmaProperty": "Show value",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "strongLabel",
+            "figmaProperty": "Strong label",
+            "kind": "boolean",
+            "default": false
+          },
+          {
+            "name": "value",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The value: words or a figure, with its sign. In Figma the exposed Figure's Value."
+          },
+          {
+            "name": "direction",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "none | gain | loss | toward | away: the value's color. In Figma the exposed Figure's Direction."
+          },
+          {
+            "name": "href",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The address an open row goes to. With one, the row is a native link the browser follows; without, a button."
+          }
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "press",
+            "note": "A change row, or an open row without an address, was activated: a click, Enter or Space."
+          }
+        ],
+        "content": [],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": [
+          {
+            "property": "Show label",
+            "reason": "In code strongLabel changes the label's style; in Figma Strong label shows a second layer, so a designer hides the first."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-value-row--docs"
+    },
+    {
       "id": "data-lot-detail-header",
       "name": "Data/Lot detail header",
       "description": "The column headings of a lot table.",

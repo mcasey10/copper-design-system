@@ -12,6 +12,7 @@ export const CODED = {
   "Input/Amount input": { component: "AmountInput", source: "src/amount-input/amount-input.ts" },
   "Data/Badge": { component: "Badge", source: "src/badge/badge.ts" },
   "Data/Figure": { component: "Figure", source: "src/figure/figure.ts" },
+  "Data/Value row": { component: "ValueRow", source: "src/value-row/value-row.ts" },
   "Data/Lot detail header": { component: "LotDetailHeader", source: "src/lot-detail-header/lot-detail-header.ts" },
   "Data/Lot detail row": { component: "LotDetailRow", source: "src/lot-detail-row/lot-detail-row.ts" },
   "Data/Lot details table": { component: "LotDetailsTable", source: "src/lot-details-table/lot-details-table.ts" },

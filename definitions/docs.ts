@@ -310,6 +310,48 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     },
     code: ["A gain's direction follows its sign."],
   },
+  "Data/Value row": {
+    description: "One label and its value on a line, which can lead to a change or to another screen.",
+    details:
+      "Kind (line / plain / change / open) × State (default / hover / focus). Line is a line inside a card. Plain, change " +
+      "and open are rows on their own, at least 48 tall, divided from the next. Change adds a word that opens what " +
+      "changes the value; open adds a chevron and goes to another screen. In both, the whole row is the target. Line and " +
+      "plain look the same in every state. Show sub label and Show sub value add a second line; Strong label makes the " +
+      "label the row's name. The value is a Figure, exposed, so its color follows its direction. The label wraps, and a " +
+      "name shortens after two lines. The value never shortens: when both don't fit on a line, it goes under the label. " +
+      "The same in both densities.",
+    use: "a list of facts about one thing: a sale's totals, a setting with Change, a fund in an order.",
+    dont: "values are compared across columns (use a table), or there is one figure alone (use a Figure).",
+    related: [FIGURES, WORDS, ROOM],
+    definition: {
+      variantNotes: {
+        Kind: {
+          line: "A line inside a card.",
+          plain: "A row on its own, which is read and can't be pressed.",
+          change: "Adds a word that opens what changes the value.",
+          open: "Adds a chevron and goes to another screen.",
+        },
+        State: { hover: "Line and plain look the same in every state." },
+      },
+      propertyNotes: {
+        "Show sub label": "Show sub label and Show sub value add a second line.",
+        "Strong label": "Makes the label the row's name. Turn Show label off with it.",
+      },
+      parts: ["The value is a Figure, exposed, so its color follows its direction."],
+      behavior: ["In change and open, the whole row is the target."],
+      layout: [
+        "Plain, change and open are rows on their own, at least 48 tall, divided from the next.",
+        "The label wraps, and a name shortens after two lines.",
+        "The value never shortens: when both don't fit on a line, it goes under the label.",
+        "The same in both densities.",
+      ],
+    },
+    code: [
+      "A change row's button reads its word first, then its label and value, such as “Change Amount $0.00”; an open row's reads its label and value.",
+      "Line and plain are text, the label then its value, and not Tab stops.",
+      "Rows that are a list take role=\"listitem\", and the element around them role=\"list\".",
+    ],
+  },
   "Data/Details row": {
     description: "The line under a fund row that explains it and opens the fund's lot details.",
     details:

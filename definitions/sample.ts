@@ -555,6 +555,8 @@ export function priorityValues(priority: Priority) {
     changes: impact(picks, BANNER_CLASSES).map(({ label, change, status }) => ({ label, value: points(change) + DIRECTION_WORDS[status], status })),
   };
 }
+/** How much more tax Balance-first costs than Tax-first, for the same amount, in whole dollars: "$116". */
+export const balanceFirstCosts = () => wholeDollars(picksTax(PRIORITY_SALES["Balance-first"]) - picksTax(PRIORITY_SALES["Tax-first"]));
 /** A gain or loss with its term: "+$1,322.31 ST", "−$1,052.12 LT". */
 function withTerm(st: number, lt: number) {
   if (st !== 0 && lt !== 0) return `${dollars(st, true)} ST, ${dollars(lt, true)} LT`;

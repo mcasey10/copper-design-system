@@ -16,6 +16,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Amount input at `lg` shows its amount at 20 pixels, so that a phone's browser doesn't zoom in on the field.
 - A text style, Body-large: 16 pixels, regular, for text read as a paragraph. And contrast pairs for text on a card
   under the pointer.
+- Value row, a new component: one label and its value on a line. It can be a line inside a card, a row that is read, a
+  row with Change, or a row that opens another screen. A long label wraps, a value never shortens, and where both don't
+  fit the value goes under its label.
 - `npm run check:narrow`, in CI: it opens the stories made for narrow screens on pages the size of a phone, and fails on
   sideways scrolling, an accessibility problem, or a touch target under 44 by 44 pixels.
 - `npm run check:hover`, in CI: it fails on a hover style that would stay on a control after a tap.

@@ -99,6 +99,34 @@
   max-width: calc(var(--cu-size-320) + var(--cu-size-64));
 }
 
+/* The Value row's "All variants": each cell size/320 wide, a row's width on a narrow screen. */
+.cu-story-rows-grid td {
+  width: var(--cu-size-320);
+  min-width: var(--cu-size-320);
+}
+
+/* A card, as an application draws one around Value rows: what it holds reaches its edges, and is cut at its corners. */
+.cu-story-card {
+  overflow: hidden;
+  border: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  border-radius: var(--cu-radius-md);
+  background: var(--cu-color-surface-raised);
+}
+
+/* A card of words with its lines under them, space/16 inside and space/12 between its parts. */
+.cu-story-card--padded {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-12);
+  padding: var(--cu-space-16);
+}
+
+/* The card's lines, under a rule. */
+.cu-story-card__lines {
+  padding-top: var(--cu-space-12);
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
 /* A line of a choice's sample content: its words, then its figure at the other end, or under them where both don't fit. */
 .cu-story-figure {
   display: flex;

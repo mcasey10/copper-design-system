@@ -129,6 +129,27 @@ const DEFINITIONS = {
     variants: { Direction: ["none", "gain", "loss", "toward", "away"], Size: ["large", "medium", "small"] },
     properties: [text("Value", "—")],
   },
+  // 4 × 3 = 12 variants. One label with its value, in a list. Kind line is a line inside a card, 20 tall; the other three
+  // are rows on their own, at least 48 tall and divided from the next: plain is text; change adds a word (Action) that
+  // opens what changes the value; open adds a chevron, and the whole row goes to another screen. State changes nothing in
+  // line and plain, which can't be pressed. Sub label and Sub value are a second, quieter line under each. Strong label
+  // shows the label as a name, in Heading: a second layer, since a Figma boolean can only show a layer, so Show label
+  // hides the first. The value is a nested Figure, exposed, so a gain or an impact has its sign's color. The same in both
+  // densities.
+  "Data/Value row": {
+    variants: { Kind: ["line", "plain", "change", "open"], State: ["default", "hover", "focus"] },
+    properties: [
+      text("Label", "Label"),
+      text("Sub label", "Second line"),
+      text("Sub value", "Second line"),
+      text("Action", "Change"),
+      bool("Show sub label", false),
+      bool("Show sub value", false),
+      bool("Show value", true),
+      bool("Show label", true),
+      bool("Strong label", false),
+    ],
+  },
   // 2 × 4 = 8 variants. The line under a Fund row: the details text, a badge, and the Lot details trigger, which opens
   // the lot details (a slot) below. Expanded is the disclosure's value, as Checked is the Checkbox's. The trigger is
   // disabled until there is something to show (State disabled).

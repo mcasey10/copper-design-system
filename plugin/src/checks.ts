@@ -268,6 +268,17 @@
 //      exposed Navigation/Section tabs, Tab 1 selected and the others not; Tab 3 to Tab 8 each shown by its Show tab
 //      boolean and hidden in the main; Rule border/default. Its sizes (row 4: Tabs size/48 tall, space/20 at its sides;
 //      the rule stroke/1).
+//  35. Value row: in the set, each variant holds Name, Value, then Action (change only) or Chevron (open only; the chevron
+//      glyph, turned a quarter), then the focus ring (change and open, when focused). Name fills the rest and holds Label
+//      (text/muted-on-tint, wrapping, shown by Show label), Strong label (text/primary, two lines at most, shown by Strong
+//      label, hidden in the main), both referenced by Label, and Sub label (text/muted-on-tint, hidden, shown by Show sub
+//      label). Value, shown by Show value, holds an exposed Figure (medium in a line, large in the rest; no direction) and
+//      Sub value (hidden, shown by Show sub value), neither shortened. Action text/link, referenced by Action. Every kind but
+//      line has a border/subtle line at its bottom only; surface/hover exactly in change and open under the pointer. Its
+//      text styles (row 2: the label, the second lines Body, the strong label Heading, the action Body-strong) and sizes
+//      (row 4: size/320 wide, space/16 between; every kind but line at least size/48 tall, space/8 above and below and
+//      space/16 at the sides, line none; the chevron size/16), the same in both densities. Every Value row instance on any
+//      page shows one of its two labels. At least one instance of each kind.
 //  15 also: a Top item's menu is a Popover 200 wide (size/200).
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
@@ -326,7 +337,7 @@ const PLACED: Record<string, PlacedInstance[]> = {
   "Controls/Link": [], "Controls/Radio": [], "Data/Allocation stacked bar": [], "Overlay/Popover": [], "Feedback/Coach mark": [],
   "Data/Badge": [], "Controls/Segmented control": [], "Controls/Kebab menu": [], "Data/Expandable detail": [], "Feedback/Notice": [],
   "Overlay/Dialog": [], "Data/Processing timeline": [], "Data/Summary card": [], "Data/Order fund row": [], "Data/Order entry": [],
-  "Data/Account group": [], "Navigation/Top item": [], "Navigation/Section tab": [],
+  "Data/Account group": [], "Navigation/Top item": [], "Navigation/Section tab": [], "Data/Value row": [],
 };
 
 /** True if a node sits inside `cover` (the cover's frame), the frame itself included. */
@@ -337,7 +348,7 @@ function insideCover(node: BaseNode, cover: FrameNode | undefined): boolean {
 }
 
 /**
- * Lists the instances rows 11 to 28 read, on every page, each with its main component read from the instance itself
+ * Lists the instances rows 11 to 35 read, on every page, each with its main component read from the instance itself
  * (getMainComponentAsync, as dynamic-page requires). Nothing is keyed by a node's id: in the build that places rows in an
  * instance's slot, the slot's children and a page search give the same rows different ids (a real Figma probe), so
  * each row reads every main where it walks the node. Instances inside an annotation block's "Don't" frame are a
@@ -455,6 +466,13 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
     p.Size === "lg" ? { "Header › Text › Label": "Heading", "Header › Text › Description": "Body" } : { Label: "Body-medium" },
   "Controls/Segmented control": () => ({ "Segment 1 › Label": "Body-strong", "Segment 2 › Label": "Body-strong" }),
   "Data/Expandable detail": () => ({ Label: "Label" }),
+  "Data/Value row": (p): Record<string, string> => ({
+    "Name › Label": "Body",
+    "Name › Strong label": "Heading",
+    "Name › Sub label": "Body",
+    "Value › Sub value": "Body",
+    ...(p.Kind === "change" ? { Action: "Body-strong" } : {}),
+  }),
   "Overlay/Dialog": () => ({ "Header › Title": "Title", "Content › Text": "Body" }),
   "Data/Processing timeline": (p) => {
     const styles: Record<string, string> = {};
@@ -964,6 +982,20 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   }
   // Figure hugs its text: it has no size of its own, and nothing in it is bound to a Density variable (checked below).
   if (setName === "Data/Figure") return [];
+  if (setName === "Data/Value row") {
+    const line = p.Kind === "line";
+    const chevron = layerAt(variant, ["Chevron"]);
+    return [
+      [variant, "width", ...s("size/320")],
+      [variant, "itemSpacing", ...sp("space/16")],
+      [variant, "paddingTop", ...sp(line ? "space/0" : "space/8")],
+      [variant, "paddingBottom", ...sp(line ? "space/0" : "space/8")],
+      [variant, "paddingLeft", ...sp(line ? "space/0" : "space/16")],
+      [variant, "paddingRight", ...sp(line ? "space/0" : "space/16")],
+      ...(line ? [] : ([[variant, "minHeight", ...s("size/48")]] as Binding[])),
+      ...(p.Kind === "open" ? ([[chevron, "width", ...s("size/16")], [chevron, "height", ...s("size/16")]] as Binding[]) : []),
+    ];
+  }
   if (setName === "Overlay/Dialog") {
     const at = (path: string) => layerAt(variant, path.split(" › "));
     const width = DIALOG_WIDTH[p.Size];
@@ -1266,7 +1298,7 @@ const SAME_IN_BOTH_DENSITIES = [
   "Controls/Checkbox", "Controls/Link", "Controls/Radio", "Data/Badge", "Data/Figure", "Data/Summary banner", "Data/Allocation stacked bar",
   "Overlay/Popover", "Controls/Segmented control", "Controls/Kebab menu", "Data/Expandable detail", "Data/Processing timeline",
   "Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab",
-  "Navigation/Section tabs",
+  "Navigation/Section tabs", "Data/Value row",
 ];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -3319,6 +3351,79 @@ async function sectionTabsProblems(set: ComponentNode | ComponentSetNode): Promi
   return problems;
 }
 
+// ---------------------------------------------------------------- 35. Value row
+
+/** The layers each Kind adds after its Name and its Value (written here, not read from the spec). */
+const VALUE_ROW_END: Record<string, string[]> = { line: [], plain: [], change: ["Action"], open: ["Chevron"] };
+const VALUE_ROW_PRESSED = ["change", "open"];
+
+/** Row 35, in the set: see the header. */
+async function valueRowProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const at = `${set.name} / ${variant.name}`;
+    const end = VALUE_ROW_END[p.Kind];
+    if (!end) {
+      problems.push(`${at}: no rule for Kind ${p.Kind}`);
+      continue;
+    }
+    const pressed = VALUE_ROW_PRESSED.indexOf(p.Kind) >= 0;
+    const want = ["Name", "Value", ...end, ...(pressed && p.State === "focus" ? ["Focus ring"] : [])].join(",");
+    if (childNames(variant) !== want) problems.push(`${at}: it holds ${childNames(variant) || "nothing"}, not ${want}`);
+    if (variant.layoutMode !== "HORIZONTAL" || variant.counterAxisAlignItems !== "CENTER") problems.push(`${at}: its parts aren't side by side, centered`);
+    const hovered = pressed && p.State === "hover";
+    if (hovered ? paintVar(variant.fills) !== color(k, "surface/hover").id : filled(variant)) problems.push(`${at}: its fill isn't ${hovered ? "surface/hover" : "none"}`);
+    const rule = ruleProblem(variant, p.Kind === "line" ? null : "border/subtle", "bottom");
+    if (rule) problems.push(`${at}: ${rule}`);
+
+    const name = layerAt(variant, ["Name"]) as FrameNode | null;
+    if (!name || name.layoutSizingHorizontal !== "FILL" || childNames(name) !== "Label,Strong label,Sub label") problems.push(`${at}: Name doesn't fill the rest, holding Label, Strong label and Sub label`);
+    const texts: [string[], string, string, string, boolean, number | null][] = [
+      [["Name", "Label"], "Label", "text/muted-on-tint", "Show label", true, null],
+      [["Name", "Strong label"], "Label", "text/primary", "Strong label", false, 2],
+      [["Name", "Sub label"], "Sub label", "text/muted-on-tint", "Show sub label", false, null],
+      [["Value", "Sub value"], "Sub value", "text/muted-on-tint", "Show sub value", false, null],
+    ];
+    for (const [path, prop, ink, shownBy, shown, lines] of texts) {
+      const t = textAt(variant, path, prop, ink, at, problems);
+      if (!t) continue;
+      if (refOf(t, "visible") !== shownBy || t.visible !== shown) problems.push(`${at}: ${t.name} isn't ${shown ? "shown" : "hidden"} in the main and shown by ${shownBy}`);
+      if (t.maxLines !== lines || (t.textTruncation === "ENDING") !== (lines !== null)) problems.push(`${at}: ${t.name} ${lines ? `isn't shortened after ${lines} lines` : "is shortened"}`);
+    }
+    if (p.Kind === "change") textAt(variant, ["Action"], "Action", "text/link", at, problems);
+    if (p.Kind === "open") {
+      const chevron = layerAt(variant, ["Chevron"]);
+      if (!drawsGlyph(chevron, "chevron") || glyphInk(chevron) !== color(k, "text/muted-on-tint").id || Math.abs(((chevron as FrameNode | null)?.rotation ?? 0) - 90) > 0.05) {
+        problems.push(`${at}: its chevron isn't the chevron glyph in text/muted-on-tint, turned a quarter`);
+      }
+    }
+
+    if (refOf(layerAt(variant, ["Value"]), "visible") !== "Show value") problems.push(`${at}: the value isn't shown by Show value`);
+    const figure = await nestedAt(variant, ["Value", "Figure"], "Data/Figure", at, problems);
+    if (!figure) continue;
+    if (!figure.instance.isExposedInstance) problems.push(`${at}: its Figure isn't exposed (its value couldn't be set on the row)`);
+    const size = p.Kind === "line" ? "medium" : "large";
+    if (figure.props.Size !== size || figure.props.Direction !== "none") problems.push(`${at}: its Figure isn't ${size}, with no direction`);
+  }
+  return problems;
+}
+
+/** Row 35, in instances: each Value row shows one of its two labels; every kind is on a page. */
+function valueRowInstanceProblems(): string[] {
+  const problems: string[] = [];
+  const kinds = new Set<string>();
+  for (const { where, instance, props } of PLACED["Data/Value row"]) {
+    kinds.add(props.Kind);
+    if (boolProp(instance, "Show label") === boolProp(instance, "Strong label")) {
+      problems.push(`Data/Value row: ${where}: it shows ${boolProp(instance, "Show label") ? "both its labels" : "no label"}; Show label and Strong label show one or the other`);
+    }
+  }
+  for (const kind of Object.keys(VALUE_ROW_END)) if (!kinds.has(kind)) problems.push(`Data/Value row: no ${kind} instance on any page to read`);
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -3351,6 +3456,9 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     { component: "Data/Badge", problems: badgeProblems },
     ...rows("Data/Figure"),
     { component: "Data/Figure", problems: figureProblems },
+    ...rows("Data/Value row"),
+    { component: "Data/Value row", problems: valueRowProblems },
+    { component: "Data/Value row", problems: valueRowInstanceProblems },
     ...rows("Data/Lot detail header"),
     ...rows("Data/Lot detail row"),
     { component: "Data/Lot detail row", problems: (set) => shownByProblems(set, SHARES_TO_SELL) },

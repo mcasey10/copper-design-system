@@ -1,11 +1,13 @@
 /* Data/Figure. Every value is a token. The figure's color by Direction; its text style by Size (the class). It hugs its
-   text and never wraps or truncates. Nothing here comes from the Density collection. */
+   text and never wraps or truncates, except in a Value row, which lets a value of several words break between them where a
+   whole line is too short for it. Nothing here comes from the Density collection. */
 :host {
+  --cu-figure-white-space: nowrap;
   display: inline-flex;
 }
 
 .cu-figure {
-  white-space: nowrap;
+  white-space: var(--cu-figure-white-space);
   color: var(--cu-color-text-primary);
 }
 

@@ -29,7 +29,7 @@
 // in previews are filled: each Lot details table preview holds two lots, and each expanded Details row preview holds a
 // long-term and a short-term table and then a Lot detail totals (before any shares are chosen, as its lots show). The
 // Fund table header's preview rows also show it over two Fund rows, as a fund list. A composite is built after the sets
-// it nests: the Data section builds Badge, Lot detail header, Lot detail row, Lot details table, Lot detail totals,
+// it nests: the Data section builds Badge, Figure, Value row (which nests it; its previews stack each kind), Lot detail header, Lot detail row, Lot details table, Lot detail totals,
 // Details row, Fund row, then Fund table header (its previews hold Fund rows), the Summary banner (which nests Figures and
 // Links, so the Controls section builds Link first) and the Allocation stacked bar (its previews stacked, as a scenario
 // shows its bars). The Feedback section builds Notice, which nests the link Button: its previews show the degraded-mode
@@ -99,6 +99,7 @@ import { badgeSpec } from "../components/badge";
 import { detailsRowSpec, ensureLotDetails } from "../components/detailsRow";
 import { dropImpactStatusVariants, fundRowSpec } from "../components/fundRow";
 import { figureSpec } from "../components/figure";
+import { valueRowSpec } from "../components/valueRow";
 import { summaryBannerSpec } from "../components/summaryBanner";
 import { ensureLotDetailHeader } from "../components/lotDetailHeader";
 import { lotDetailRowSpec } from "../components/lotDetailRow";
@@ -128,7 +129,10 @@ import { ensureSectionTabs } from "../components/sectionTabs";
 import { HEADER_FEATURES, SECTION_TABS, TOP_ITEMS } from "../../../definitions/words";
 import { TIPS } from "../../../definitions/tips";
 import { ORDER } from "../../../definitions/sample";
-import { accountGroups, amountToSell, breakdownLines, CHOICES, orderEntries, orderPlaced, priorityChoices, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
+import {
+  accountFunds, accountGroups, amountToSell, breakdownLines, CHOICES, orderEntries, orderPlaced, priorityChoices, saleReasons, saleSettings,
+  SCENARIO_MENU, STATUS_BADGES, summaryCards, type ValueWords,
+} from "../../../definitions/words";
 import { scenarioCard as sampleCard } from "../../../definitions/sample";
 import { space, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import content from "../../../content/figma";
@@ -145,6 +149,7 @@ export interface Library {
   amountInput: ComponentSetNode;
   badge: ComponentSetNode;
   figure: ComponentSetNode;
+  valueRow: ComponentSetNode;
   lotDetailHeader: ComponentNode;
   lotDetailRow: ComponentSetNode;
   lotDetailsTable: ComponentSetNode;
@@ -189,7 +194,7 @@ const PREVIEW = "Preview";
  * Text field's default, error and disabled at both sizes; Amount input in dollars at md (default, error, disabled), and at
  * sm in dollars and shares (default), in shares with an error, and in percent (default), then at lg, asking how much to
  * sell; Badge with each icon; Figure in each direction at the
- * medium size, then a large gain and a small impact; the Lot detail header; Lot detail
+ * medium size, then a large gain and a small impact; the Value row in each kind; the Lot detail header; Lot detail
  * row's gain, loss and hold-period gain, and a read-only gain; Lot details table in both Terms; Lot detail totals in each
  * Direction; Details row collapsed, expanded and disabled; Fund row in each mode; the Fund table header; the Summary
  * banner for each account type with the sample sales, and the taxable one before an amount; Link at both sizes, and
@@ -283,6 +288,16 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Direction: "away", Size: "medium" },
     { Direction: "gain", Size: "large" },
     { Direction: "toward", Size: "small" },
+  ],
+  // Stacked, as a list shows them: a line, a plain row, the sale's Amount with Change at rest, hovered and focused, then a
+  // fund that opens, its name and both second lines shown.
+  "Data/Value row": [
+    { Kind: "line", State: "default" },
+    { Kind: "plain", State: "default" },
+    { Kind: "change", State: "default" },
+    { Kind: "change", State: "hover" },
+    { Kind: "change", State: "focus" },
+    { Kind: "open", State: "default" },
   ],
   "Data/Lot detail header": [{}],
   "Data/Lot detail row": [
@@ -418,8 +433,8 @@ const NARROW_NOTICE = 448;
 
 /** Sets whose preview instances stack, as rows of a table, rather than sit side by side. */
 const STACKED_PREVIEWS = [
-  "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals", "Data/Details row", "Data/Fund row",
-  "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar", "Feedback/Notice", "Data/Processing timeline",
+  "Data/Value row", "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals", "Data/Details row",
+  "Data/Fund row", "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar", "Feedback/Notice", "Data/Processing timeline",
   "Data/Summary card", "Data/Order fund row", "Data/Account group", "Navigation/Page title", "Navigation/App header", "Navigation/Section tabs",
 ];
 
@@ -620,6 +635,27 @@ const FIGURE_PREVIEW: Record<string, string> = {
   away: FUND_PREVIEW.active.impact,
 };
 
+/** A Value row preview's words, by Kind: a reason's gain, the sale's amount (plain and change), the account's largest fund. */
+const rowWords = (p: Props): ValueWords => (p.Kind === "line" ? saleReasons()[0].lines[1] : p.Kind === "open" ? accountFunds()[0] : saleSettings()[0]);
+
+/** A Value row preview's text and boolean property values: a name takes the strong label in place of the plain one. */
+function valueRowValues(p: Props): Record<string, string | boolean> {
+  const w = rowWords(p);
+  const values: Record<string, string | boolean> = {
+    Label: w.label, "Show sub label": !!w.subLabel, "Show sub value": !!w.subValue, "Show label": !w.strong, "Strong label": !!w.strong,
+  };
+  if (w.subLabel) values["Sub label"] = w.subLabel;
+  if (w.subValue) values["Sub value"] = w.subValue;
+  return values;
+}
+
+/** Sets a Value row preview's Figure: its value and its direction. */
+const fillValueRow: Fill = async (row, p) => {
+  const w = rowWords(p);
+  const figure = row.findOne((n) => n.type === "INSTANCE" && n.name === "Figure") as InstanceNode | null;
+  if (figure) setProps(figure, { Value: w.value, Direction: w.direction ?? "none" });
+};
+
 /** The direction a figure's text gives it: a gain or loss by its sign, none otherwise. */
 export const signDirection = (value: string) => (value.startsWith("+") ? "gain" : /^[\u2212-]/.test(value) ? "loss" : "none");
 
@@ -712,6 +748,7 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
     return p.Unit === "shares" ? { Value: "12.500" } : p.Unit === "percent" ? { Value: "55%" } : undefined;
   },
   "Data/Figure": (p) => ({ Value: FIGURE_PREVIEW[p.Direction] }),
+  "Data/Value row": valueRowValues,
   "Data/Fund row": fundRowValues,
   "Data/Summary banner": bannerPreviewValues,
   "Data/Lot detail row": lotValues,
@@ -972,8 +1009,8 @@ const PAGE_ORDER: Record<string, string[]> = {
   Controls: ["Controls/Button", "Controls/Checkbox", "Controls/Link", "Controls/Radio", "Controls/Segmented control", "Controls/Kebab menu"],
   Input: ["Input/Text field", "Input/Amount input"],
   Data: [
-    "Data/Badge", "Data/Figure", "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals",
-    "Data/Details row", "Data/Fund row", "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar",
+    "Data/Badge", "Data/Figure", "Data/Value row", "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table",
+    "Data/Lot detail totals", "Data/Details row", "Data/Fund row", "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar",
     "Data/Expandable detail", "Data/Scenario card", "Data/Processing timeline", "Data/Summary card", "Data/Order fund row",
     "Data/Order entry", "Data/Account group",
   ],
@@ -1193,6 +1230,8 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const badge = await component(kit, scaffold, badgeSpec(kit));
   // Figure, a leaf the Fund row (and the Summary banner) nest.
   const figure = await component(kit, scaffold, figureSpec(kit));
+  // The Value row, which nests a Figure.
+  const valueRow = await component(kit, scaffold, valueRowSpec(kit, { figure }), { fill: fillValueRow });
   // The lot table's parts, leaves first: the header (a single component), the row, the table.
   const lotDetailHeader = await single(kit, scaffold, "Data/Lot detail header", (p, s) => ensureLotDetailHeader(kit, p, s, 1));
   const lotDetailRow = await component(kit, scaffold, lotDetailRowSpec(kit, { amountInput, checkbox }));
@@ -1267,7 +1306,7 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const sectionTabs = await single(kit, scaffold, "Navigation/Section tabs", (p, s) => ensureSectionTabs(kit, p, s, 1, { sectionTab }));
 
   return {
-    button, checkbox, link, radio, segmentedControl, kebabMenu, textField, amountInput, badge, figure, lotDetailHeader, lotDetailRow,
+    button, checkbox, link, radio, segmentedControl, kebabMenu, textField, amountInput, badge, figure, valueRow, lotDetailHeader, lotDetailRow,
     lotDetailsTable, lotDetailTotals, detailsRow, fundRow, fundTableHeader, summaryBanner, allocationBar, expandableDetail, scenarioCard,
     processingTimeline, summaryCard, orderFundRow, orderEntry, accountGroup, notice, coachMark, popover, dialog, pageTitle, headerLink,
     topItem, appHeader, sectionTab, sectionTabs,

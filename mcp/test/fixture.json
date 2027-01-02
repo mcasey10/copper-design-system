@@ -17,7 +17,7 @@
     "nodeModules": ["process"],
     "packages": ["@modelcontextprotocol/sdk", "ajv", "ajv-formats", "fast-deep-equal", "fast-uri", "json-schema-traverse", "zod", "zod-to-json-schema"]
   },
-  "counts": { "components": 36, "icons": 0, "sections": 4, "patterns": 3 },
+  "counts": { "components": 37, "icons": 0, "sections": 4, "patterns": 3 },
   "categories": ["Controls", "Data", "Feedback", "Input", "Navigation", "Overlay"],
   "collections": ["primitives", "color", "spacing", "size", "density", "typography"],
   "package": {

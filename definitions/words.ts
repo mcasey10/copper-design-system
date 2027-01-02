@@ -8,7 +8,11 @@
 // transaction history keeps "transaction" (it lists recorded transactions, each an executed sell order); the
 // reference is the order number everywhere.
 
-import { accountBalance, accountValues, dollars, historyValues, orderValues, priorityValues, saleFigures, SALES, SETTLEMENT, TAX_YEAR } from "./sample";
+import {
+  accountBalance, accountValues, balanceFirstCosts, dollars, fundBalance, FUNDS, fundShares, historyValues, orderValues, priorityValues,
+  saleFigures, SALES, SETTLEMENT, shares3, TAX_RATES, TAX_YEAR,
+} from "./sample";
+import type { AssetClass, FundKey } from "./sample";
 import type { HeaderIconName } from "./glyphs";
 
 /** A Segmented control's two options and its group's accessible name. */
@@ -51,6 +55,66 @@ export function amountToSell() {
     /** More than the account holds, and the message it gets. */
     tooMuch: { value: dollars(accountBalance("taxable") + 1), helper: `Enter ${available} or less, the amount available in this account.` },
   };
+}
+
+/** One Value row's words: its label and its value, with a second line under either, and the value's direction. */
+export interface ValueWords {
+  label: string;
+  value: string;
+  direction?: "none" | "gain" | "loss" | "toward" | "away";
+  subLabel?: string;
+  subValue?: string;
+  /** The label is the row's name (Strong label). */
+  strong?: boolean;
+}
+
+/** What the sample sale is set to, each with Change: the amount, and the priority by its name. */
+export function saleSettings(priority: string = CHOICES.priority.options[0]): readonly ValueWords[] {
+  return [
+    { label: "Amount", value: dollars(saleFigures(SALES.automated).amount) },
+    { label: "Priority", value: priority },
+  ];
+}
+
+/** An asset class where a fund's second line has no room for the whole of it. */
+const CLASS_WORDS: Record<AssetClass, string> = { "US equity": "US equity", "International equity": "Intl. equity", Bonds: "Bonds", Reserves: "Reserves" };
+
+/** The taxable account's funds, the largest first: each one's name, symbol and class, balance and shares. */
+export function accountFunds(): readonly ValueWords[] {
+  return (Object.keys(FUNDS) as FundKey[])
+    .filter((key) => FUNDS[key].account === "taxable")
+    .sort((a, b) => fundBalance(b) - fundBalance(a))
+    .map((key) => ({
+      label: FUNDS[key].name,
+      subLabel: `${FUNDS[key].symbol} · ${CLASS_WORDS[FUNDS[key].assetClass]}`,
+      value: dollars(fundBalance(key)),
+      subValue: `${shares3(fundShares(key))} shares`,
+      strong: true,
+    }));
+}
+
+/** Two of the reasons behind the sample sale, each a heading, a sentence and the figures that show it. */
+export function saleReasons(): readonly { title: string; text: string; lines: readonly ValueWords[] }[] {
+  const sale = saleFigures(SALES.automated);
+  const [growth, bond] = SALES.automated;
+  const tradeOff = priorityValues("Tax-first").changes;
+  return [
+    {
+      title: "Lowers your tax",
+      text: "You would sell these shares for less than you paid. That loss cancels most of the gain on the other fund.",
+      lines: [
+        { label: FUNDS[bond.fund].name, value: dollars(bond.amount), strong: true },
+        { label: `Gain, ${FUNDS[growth.fund].name}`, value: dollars(sale.shortTerm, true), direction: "gain" },
+        { label: `Loss, ${FUNDS[bond.fund].name}`, value: dollars(sale.longTerm, true), direction: "loss" },
+        { label: `Left to tax, at ${Math.round(TAX_RATES.shortTerm * 100)}%`, value: dollars(sale.gain) },
+      ],
+    },
+    {
+      title: "The trade-off",
+      text: `Selling bonds moves them a little further from target. Balance-first avoids that, for about ${balanceFirstCosts()} more in tax.`,
+      lines: tradeOff.map((c) => ({ label: c.label, value: c.value, direction: c.status === "neutral" ? ("none" as const) : c.status })),
+    },
+  ];
 }
 
 /** A scenario card's kebab menu: its button's accessible name and the items. */

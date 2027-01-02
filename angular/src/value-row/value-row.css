@@ -1,0 +1,145 @@
+/* Data/Value row. Every value is a token, and nothing comes from the Density collection. The host fills its container. A
+   plain, change or open row has a border/subtle line under it, except the last of its container; lines are space/4
+   apart. */
+:host {
+  display: block;
+  border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+:host(.cu-value-row-line),
+:host(:last-child) {
+  border-bottom: 0;
+}
+
+:host(.cu-value-row-line:not(:last-child)) {
+  margin-bottom: var(--cu-space-4);
+}
+
+/* The row: the texts, then the action or the chevron, which goes on a line of its own where the texts need all the room. */
+.cu-value-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--cu-space-16);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--cu-size-48);
+  padding: var(--cu-space-8) var(--cu-space-16);
+  border: 0;
+  background: transparent;
+  color: var(--cu-color-text-primary);
+  text-align: left;
+  text-decoration: none;
+}
+
+.cu-value-row--line {
+  min-height: 0;
+  padding: 0;
+}
+
+.cu-value-row--press {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cu-value-row--press:hover {
+    background: var(--cu-color-surface-hover);
+  }
+}
+
+/* The focus ring sits inside the row, which touches its neighbors. */
+.cu-value-row--press:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) * -1);
+}
+
+/* The label and the value share a line where both fit: the value takes its own width and never shortens; the label
+   takes the rest and wraps. Where the label would be left with less than size/64, a name less than size/120, or either
+   less than its longest word, the value goes under it, at the left. They share a baseline; a name, which can take two
+   lines, is centered on its value instead. */
+.cu-value-row__texts {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--cu-space-16);
+}
+
+.cu-value-row--strong .cu-value-row__texts {
+  align-items: center;
+}
+
+.cu-value-row__name {
+  flex: 9999 1 var(--cu-size-64);
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.cu-value-row--strong .cu-value-row__name {
+  flex-basis: var(--cu-size-120);
+}
+
+.cu-value-row__label {
+  display: block;
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+/* A name shortens after two lines; a screen reader reads the whole of it, and the screen the row opens shows it. */
+.cu-value-row--strong .cu-value-row__label {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--cu-color-text-primary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.cu-value-row__sub {
+  display: block;
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-value-row__value {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  max-width: 100%;
+}
+
+/* A line of the value's column. Beside the label the column is as wide as its longest line, and the space before a shorter
+   one puts it at the right. Under the label the column takes the whole width, over size/200, so that space is none and
+   the lines start at the left. The space has no part in the line's baseline, which is its words'. */
+.cu-value-row__end {
+  display: flex;
+  align-items: baseline;
+}
+
+.cu-value-row__end::before {
+  content: "";
+  align-self: flex-start;
+  flex: 1 1 0;
+  max-width: calc((var(--cu-size-200) - 100%) * 9999);
+}
+
+/* A value with several words ("−0.2%, away from target") may break between them, only where a whole line is too short for
+   it; a figure never breaks. */
+.cu-value-row__figure {
+  --cu-figure-white-space: normal;
+}
+
+/* The action comes first in the text, so the button reads "Change Amount $25,000.00", and is drawn last. Its column is as
+   wide as "Change", so the values of rows one above the other line up. */
+.cu-value-row__action {
+  flex: none;
+  order: 1;
+  min-width: calc(var(--cu-space-40) + var(--cu-space-16));
+  color: var(--cu-color-text-link);
+  text-align: right;
+}
+
+.cu-value-row__glyph {
+  flex: none;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: var(--cu-color-text-muted-on-tint);
+  transform: rotate(-90deg);
+}

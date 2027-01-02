@@ -139,6 +139,21 @@ export const CONTRACT: Record<string, ComponentContract> = {
       },
     ],
   },
+  "Data/Value row": {
+    // Its own element in every kind. Line and plain are text, the label then its value, and no dt and dd: those are valid
+    // only in a dl, which takes no other row, and a list often mixes rows that are read with rows that are pressed.
+    // Change and open hold one native button (a native link for open, with an address) as large as the row, so the
+    // whole row is the target.
+    notInCode: {
+      "Show label": "In code strongLabel changes the label's style; in Figma Strong label shows a second layer, so a designer hides the first.",
+    },
+    members: [
+      { input: "value", note: "The value: words or a figure, with its sign. In Figma the exposed Figure's Value." },
+      { input: "direction", note: "none | gain | loss | toward | away: the value's color. In Figma the exposed Figure's Direction." },
+      { input: "href", note: "The address an open row goes to. With one, the row is a native link the browser follows; without, a button." },
+      { event: "press", note: "A change row, or an open row without an address, was activated: a click, Enter or Space." },
+    ],
+  },
   "Data/Lot detail header": {
     // One row of column headers (<tr cu-lot-detail-header>, each a th with scope col), inside the lot table's thead.
     host: "tr",
