@@ -31,17 +31,28 @@
   padding-right: calc(var(--cu-space-16) + env(safe-area-inset-right));
 }
 
-/* The letter in a square, which grows with larger text. */
+/* The letter in a square, which grows with larger text and stays a square: it is as wide as the letter's line is tall, and
+   as tall as it is wide. */
 .cu-screen-header__mark {
   flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   box-sizing: border-box;
   min-width: var(--cu-size-32);
-  min-height: var(--cu-size-32);
+  aspect-ratio: 1;
   border: var(--cu-stroke-control) solid currentColor;
   border-radius: var(--cu-radius-sm);
+}
+
+.cu-screen-header__mark::before,
+.cu-screen-header__letter {
+  grid-area: 1 / 1;
+}
+
+/* An empty line of the same text, turned on its side: its width is the line's height, at whatever size the text is. */
+.cu-screen-header__mark::before {
+  content: "\200b";
+  writing-mode: vertical-rl;
 }
 
 /* The title and its line take the rest, in full, on as many lines as they need; a word longer than a line breaks. */
@@ -100,20 +111,23 @@
   transform: rotate(90deg);
 }
 
-/* Messages with its count: the envelope stays at the middle of the square, and the count starts over its corner. A longer
-   count, or larger text, makes the button wider, so the count never covers the envelope or leaves the bar. */
+/* Messages with its count, which stands on the envelope's corner and covers only that, space/8 each way, at every text
+   size. A longer count makes the button wider, and larger text makes it taller too: the count grows away from the
+   envelope, and the bar grows with the button. */
 .cu-screen-header__button--counted {
+  flex-direction: column-reverse;
+  align-items: flex-start;
   justify-content: flex-start;
   width: auto;
   min-width: var(--cu-size-48);
-  padding-left: var(--cu-space-12);
+  height: auto;
+  padding: var(--cu-space-4) 0 var(--cu-space-12) var(--cu-space-12);
 }
 
 .cu-screen-header__count {
   flex: none;
-  align-self: flex-start;
   box-sizing: border-box;
-  margin: var(--cu-space-4) 0 0 calc(var(--cu-space-8) * -1);
+  margin: 0 0 calc(var(--cu-space-8) * -1) var(--cu-space-16);
   min-width: var(--cu-size-16);
   padding: 0 var(--cu-space-4);
   border-radius: var(--cu-radius-pill);

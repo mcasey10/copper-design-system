@@ -2,13 +2,13 @@
 // the documentation registry, through Foundry's Angular story helpers. The places are the library's (NAV_PLACES,
 // definitions/words.ts). The stories tagged "narrow" are opened on phone-sized pages too (npm run check:narrow).
 import { argsToTemplate, moduleMetadata, type Meta, type StoryObj } from "@storybook/angular";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 import { angularArgTypes, angularDefaultArgs, docsText } from "@mcasey10/foundry/targets/angular/stories";
 import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { NAV_LABELS, NAV_PLACES } from "../../../definitions/words";
-import { doubleText, expectNothingCut } from "../stories/text-size";
+import { doubleText, expectNothingCut, expectWordsWhole } from "../stories/text-size";
 import { BottomNavigation, type NavigationPlace } from "./bottom-navigation";
 
 const NAME = "Navigation/Bottom navigation";
@@ -83,11 +83,23 @@ export const LongWords: Story = {
     await expect(canvas.getByRole("link", { name: "Buy, sell and exchange" })).toBeInTheDocument();
     const columns = canvas.getAllByRole("link").map((link) => link.getBoundingClientRect());
     await expect(new Set(columns.map((c) => `${Math.round(c.width)} by ${Math.round(c.height)}`)).size).toBe(1);
-    await expectNothingCut(canvasElement.querySelector<HTMLElement>(".cu-story-phone")!);
+    const frame = canvasElement.querySelector<HTMLElement>(".cu-story-phone")!;
+    await expectNothingCut(frame);
+    await expectWordsWhole(frame);
   },
 };
 
-/** Text at twice its size: the icons stay, and the words wrap, a word wider than its column breaking inside. */
+/** The places of a navigation, row by row, from where they are drawn. */
+const rowsOf = (nav: Element): DOMRect[][] => {
+  const rows = new Map<number, DOMRect[]>();
+  for (const link of nav.querySelectorAll("a")) {
+    const box = link.getBoundingClientRect();
+    rows.set(Math.round(box.top), [...(rows.get(Math.round(box.top)) ?? []), box]);
+  }
+  return [...rows.values()];
+};
+
+/** Text at twice its size: the icons stay, and the places take a second row, each row as wide as the screen. No word breaks. */
 export const LargeText: Story = {
   name: "Text at 200%",
   tags: ["narrow", "play-fn"],
@@ -96,10 +108,21 @@ export const LargeText: Story = {
     props: { four: places(4), five: places(5) },
     template: `<div class="cu-story-phone"><cu-bottom-navigation [items]="four" label="Four places"></cu-bottom-navigation><cu-bottom-navigation [items]="five" [current]="2" label="Five places"></cu-bottom-navigation></div>`,
   }),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready;
     const frame = canvasElement.querySelector<HTMLElement>(".cu-story-phone")!;
     doubleText(frame);
     await expectNothingCut(frame);
+    await expectWordsWhole(frame);
+    for (const nav of canvas.getAllByRole("navigation")) {
+      const rows = rowsOf(nav);
+      await expect(rows, "two rows").toHaveLength(2);
+      for (const row of rows) {
+        await expect(row.length, "no place alone in its row").toBeGreaterThan(1);
+        await expect(Math.abs(row.reduce((sum, box) => sum + box.width, 0) - nav.clientWidth), "a row as wide as the screen").toBeLessThan(0.5);
+      }
+      await expect(rows.flat().length).toBe(nav.querySelectorAll("a").length);
+    }
   },
 };
 
@@ -109,8 +132,9 @@ export const Structure: Story = {
   args: { current: 1 },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const nav = canvas.getByRole("navigation", { name: NAV_LABELS.main });
-    await expect(nav.querySelectorAll("ul > li > a")).toHaveLength(4);
+    await expect(within(within(nav).getByRole("list")).getAllByRole("listitem")).toHaveLength(4);
     const links = canvas.getAllByRole("link");
+    await expect(links.every((link) => link.parentElement!.role === "listitem")).toBe(true);
     await expect(links.map((link) => link.getAttribute("aria-current"))).toEqual([null, "page", null, null]);
     for (const [i, { label }] of places(4).entries()) {
       await userEvent.tab();

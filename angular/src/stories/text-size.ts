@@ -15,6 +15,21 @@ export function doubleText(root: HTMLElement): void {
   }
 }
 
+/** No word in an element is broken in the middle: each one's letters are on one line. */
+export async function expectWordsWhole(root: HTMLElement): Promise<void> {
+  const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const text = texts.currentNode as Text;
+    for (const word of text.data.matchAll(/\S+/g)) {
+      const range = document.createRange();
+      range.setStart(text, word.index);
+      range.setEnd(text, word.index + word[0].length);
+      const lines = new Set([...range.getClientRects()].map((box) => Math.round(box.top)));
+      await expect(lines.size, `"${word[0]}" is on one line`).toBeLessThanOrEqual(1);
+    }
+  }
+}
+
 /** Nothing in an element is cut or sticks out of it: each box inside is as wide and as tall as what it holds. */
 export async function expectNothingCut(root: HTMLElement): Promise<void> {
   const edge = root.getBoundingClientRect();

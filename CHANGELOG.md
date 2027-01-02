@@ -23,9 +23,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   inside while it is closed. And a contrast pair for words in the accent color on a card.
 - Screen header, a new component: the bar at the top of a narrow screen. On one of the product's places it shows the
   product's mark, the screen's title and the messages; on a screen opened from another, a way back, the title and a line
-  under it. And a contrast pair for its white focus ring.
+  under it. With larger text the mark stays a square and the count leaves the envelope in view. And a contrast pair for its white focus ring.
 - Bottom navigation, a new component: a narrow screen's three to five main places, each an icon and a word, one of them
-  current. With three new icons, for a portfolio, transactions and resources, and a contrast pair for words in the accent
+  current. Where the words don't fit side by side, as with larger text, the places take a second row, and no word is
+  broken. With three new icons, for a portfolio, transactions and resources, and a contrast pair for words in the accent
   color under the pointer.
 - Account card, a new component: one account in a list on a narrow screen, with its name, balance, number and mix, and a
   badge such as the remaining RMD. The whole card opens the account. The name shows in full, and the balance goes under it

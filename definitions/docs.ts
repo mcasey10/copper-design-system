@@ -1327,6 +1327,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "Show messages and Show message count show each part. Main is a place the Bottom navigation goes to: " +
       "the mark, the title and Messages. Detail is a screen opened from another: Back and the title, with a second line. " +
       "The title and its second line show in full, on as many lines as they need, and the bar grows. " +
+      "With larger text the mark stays a square, and the count covers only the envelope's corner. " +
       "The focus ring of its buttons is white, as the usual one doesn't show on the accent. The same in both densities.",
     use: "the screen is narrow and people move through it one step at a time.",
     dont: "the page is wide (use the App header with a Page title), or the content is a dialog (it has its own title).",
@@ -1347,6 +1348,7 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       layout: [
         "At least 64 tall, and as wide as the screen.",
         "The title and its second line show in full, on as many lines as they need, and the bar grows.",
+        "With larger text the mark grows and stays a square, and the count grows away from the envelope, covering only its corner.",
         "The same in both densities.",
       ],
     },
@@ -1361,7 +1363,8 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     details:
       "Current (first to fifth). Three to five items in equal columns, each an icon over its words; Show item 4 and Show " +
       "item 5 show the last two. The current one has bold words in the accent and a bar along its top edge, so it is " +
-      "never told by color alone. Name each place with one short word: words show in full, on as many lines as they need. " +
+      "never told by color alone. Name each place with one short word. A word is never shortened or broken: where the places " +
+      "don't fit side by side, as with larger text, they take a second row. " +
       "In code a list of links, one of them current. The same in both densities.",
     use: "a narrow screen needs its three to five main places in reach at all times.",
     dont:
@@ -1382,7 +1385,9 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       behavior: ["The current place has bold words in the accent and a bar along its top edge, so it is never told by color alone."],
       layout: [
         "At least 64 tall, as wide as the screen, in equal columns.",
-        "Name each place with one short word: words show in full, on as many lines as they need.",
+        "Name each place with one short word. A word is never shortened or broken in the middle.",
+        "Where the places don't fit side by side, as with larger text, they take a second row: four as two and two, five as three and two or two and three. A column is wider than the others only when its word needs it.",
+        "In Figma the places stay in one row, as text there has one size. A word that breaks is too long: choose a shorter one.",
         "The same in both densities.",
       ],
     },

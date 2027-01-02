@@ -1,12 +1,16 @@
 <nav class="cu-bottom-navigation" [attr.aria-label]="label()">
-  <ul class="cu-bottom-navigation__list">
-    @for (place of items(); track $index) {
-      <li class="cu-bottom-navigation__item">
-        <a class="cu-bottom-navigation__link" [class.cu-bottom-navigation__link--current]="$index === current()" [attr.href]="place.href" [attr.aria-current]="$index === current() ? 'page' : null">
-          <svg class="cu-bottom-navigation__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="icons[place.icon]" /></svg>
-          <span class="cu-bottom-navigation__words" [class]="$index === current() ? 'cu-text-label-strong' : 'cu-text-label'">{{ place.label }}</span>
-        </a>
-      </li>
+  <div class="cu-bottom-navigation__list" role="list">
+    @for (group of groups(); track $index) {
+      <div class="cu-bottom-navigation__group" [class.cu-bottom-navigation__group--pair]="group.length === 2" role="none">
+        @for (place of group; track place.index) {
+          <div class="cu-bottom-navigation__item" role="listitem">
+            <a class="cu-bottom-navigation__link" [class.cu-bottom-navigation__link--current]="place.index === current()" [attr.href]="place.href" [attr.aria-current]="place.index === current() ? 'page' : null">
+              <svg class="cu-bottom-navigation__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="icons[place.icon]" /></svg>
+              <span class="cu-bottom-navigation__words" [class]="place.index === current() ? 'cu-text-label-strong' : 'cu-text-label'">{{ place.label }}</span>
+            </a>
+          </div>
+        }
+      </div>
     }
-  </ul>
+  </div>
 </nav>

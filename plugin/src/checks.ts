@@ -295,8 +295,9 @@
 //  37. Screen header: in the set, each variant is accent/default, its parts side by side and centered: Mark, Words,
 //      Messages in main; Back, Words in detail. Words fills the rest and holds Title and, in detail, Subtitle (shown by
 //      Show subtitle), each referenced by its property and taking the lines it needs. Mark has a text/on-solid line on
-//      every side and holds Letter, referenced by Letter. Messages, shown by Show messages, holds Icon (the messages icon)
-//      and Count, shown by Show message count: an absolute pill over the icon's corner, text/on-solid, its Number
+//      every side, is a square, and holds Letter, referenced by Letter. Messages, shown by Show messages, holds Icon (the messages icon)
+//      and Count, shown by Show message count: an absolute pill, text/on-solid, covering only the icon's corner (8 by 8),
+//      its Number
 //      accent/default, referenced by Message count. Back holds Icon, the chevron turned to point left. Every word and icon
 //      but the number is text/on-solid. Its text styles (row 2: Title, the subtitle Body, the letter Heading, the number
 //      Label-strong) and sizes (row 4: size/320 wide, at least size/64 tall, space/8 above and below; main space/16 and
@@ -3702,10 +3703,12 @@ function screenHeaderProblems(set: ComponentNode | ComponentSetNode): string[] {
     const mark = layerAt(variant, ["Mark"]) as FrameNode | null;
     const line = mark ? ruleProblem(mark, "text/on-solid", "top,right,bottom,left") : "there is none";
     if (line) problems.push(`${at}: its mark: ${line}`);
+    if (mark && Math.abs(mark.width - mark.height) > 0.05) problems.push(`${at}: its mark isn't a square (${mark.width} by ${mark.height})`);
     textAt(variant, ["Mark", "Letter"], "Letter", "text/on-solid", at, problems);
     const count = layerAt(variant, ["Messages", "Count"]) as FrameNode | null;
     if (!count || paintVar(count.fills) !== white || RADII.some((f) => boundId(count, f) !== space(k, "radius/pill").id)) problems.push(`${at}: its count isn't a text/on-solid pill`);
     if (!count || count.layoutPositioning !== "ABSOLUTE" || count.x !== 28 || count.y !== 4) problems.push(`${at}: its count isn't over the icon's corner (absolute at 28, 4)`);
+    if (count && icon && (Math.round(icon.x + icon.width - count.x) > 8 || Math.round(count.y + count.height - icon.y) > 8)) problems.push(`${at}: its count covers more of the envelope than its corner`);
     if (refOf(count, "visible") !== "Show message count") problems.push(`${at}: its count isn't shown by Show message count`);
     textAt(variant, ["Messages", "Count", "Number"], "Message count", "accent/default", at, problems);
   }

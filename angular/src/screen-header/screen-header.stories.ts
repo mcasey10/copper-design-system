@@ -158,7 +158,7 @@ export const LongTitle: Story = {
   },
 };
 
-/** Text at twice its size: the bar grows with it, the mark and the count too, and nothing is cut. */
+/** Text at twice its size: the bar grows with it. The mark stays a square, the count covers only the envelope's corner, and nothing is cut. */
 export const LargeText: Story = {
   name: "Text at 200%",
   tags: ["narrow", "play-fn"],
@@ -176,6 +176,20 @@ export const LargeText: Story = {
     const frame = canvasElement.querySelector<HTMLElement>(".cu-story-phone")!;
     doubleText(frame);
     await expectNothingCut(frame);
+    const boxes = (selector: string) => [...frame.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
+    const marks = boxes(".cu-screen-header__mark");
+    await expect(marks).toHaveLength(2);
+    for (const mark of marks) {
+      await expect(mark.width, "the mark grows").toBeGreaterThan(48);
+      await expect(Math.abs(mark.width - mark.height), "the mark is a square").toBeLessThan(0.5);
+    }
+    const counts = boxes(".cu-screen-header__count");
+    const envelopes = boxes(".cu-screen-header__button--counted .cu-screen-header__icon");
+    await expect(counts).toHaveLength(2);
+    for (const [i, count] of counts.entries()) {
+      const over = [envelopes[i].right - count.left, count.bottom - envelopes[i].top].map(Math.round);
+      await expect(over, "the count covers the envelope's corner only, 8 by 8").toEqual([8, 8]);
+    }
   },
 };
 

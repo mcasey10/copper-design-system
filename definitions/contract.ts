@@ -629,7 +629,7 @@ export const CONTRACT: Record<string, ComponentContract> = {
   },
   "Navigation/Bottom navigation": {
     // A <nav> (named by label) holding a list of native links, a block as wide as its container: the application places
-    // it. The current one has aria-current="page". Over a phone's home bar the surface fills the space and the links keep
+    // it. Where the places don't fit side by side they take a second row. The current one has aria-current="page". Over a phone's home bar the surface fills the space and the links keep
     // clear of it (env(safe-area-inset-…), which has a value only when the page's viewport says viewport-fit=cover).
     notInCode: {
       "Show item 4": "Code takes a list of items, as many as given.",

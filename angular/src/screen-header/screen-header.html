@@ -1,6 +1,6 @@
 <header class="cu-screen-header" [class]="'cu-screen-header--' + kind()">
   @if (kind() === "main") {
-    <span class="cu-screen-header__mark" role="img" [attr.aria-label]="productName()"><span class="cu-text-heading" aria-hidden="true">{{ letter() }}</span></span>
+    <span class="cu-screen-header__mark cu-text-heading" role="img" [attr.aria-label]="productName()"><span class="cu-screen-header__letter" aria-hidden="true">{{ letter() }}</span></span>
     <h1 class="cu-screen-header__words cu-screen-header__title cu-text-title">{{ title() }}</h1>
     @if (showMessages()) {
       <button class="cu-screen-header__button" [class.cu-screen-header__button--counted]="showMessageCount()" type="button" [attr.aria-label]="messagesLabel()" (click)="messages.emit()">
