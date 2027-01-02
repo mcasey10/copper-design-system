@@ -317,8 +317,9 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "and open are rows on their own, at least 48 tall, divided from the next. Change adds a word that opens what " +
       "changes the value; open adds a chevron and goes to another screen. In both, the whole row is the target. Line and " +
       "plain look the same in every state. Show sub label and Show sub value add a second line; Strong label makes the " +
-      "label the row's name. The value is a Figure, exposed, so its color follows its direction. The label wraps, and a " +
-      "name shortens after two lines. The value never shortens: when both don't fit on a line, it goes under the label. " +
+      "label the row's name. The value is a Figure, exposed, so its color follows its direction. A label or a " +
+      "name takes as many lines as it needs, and neither it nor the value is ever shortened. The value is level with the " +
+      "label's first line; when both don't fit on a line, it goes under the label. " +
       "The same in both densities.",
     use: "a list of facts about one thing: a sale's totals, a setting with Change, a fund in an order.",
     dont: "values are compared across columns (use a table), or there is one figure alone (use a Figure).",
@@ -341,8 +342,9 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       behavior: ["In change and open, the whole row is the target."],
       layout: [
         "Plain, change and open are rows on their own, at least 48 tall, divided from the next.",
-        "The label wraps, and a name shortens after two lines.",
-        "The value never shortens: when both don't fit on a line, it goes under the label.",
+        "A label or a name takes as many lines as it needs, and neither it nor the value is ever shortened.",
+        "The value is level with the label's first line, and the second lines follow under each. When both don't fit on a line, the value goes under the label.",
+        "The chevron is centered on the row.",
         "The same in both densities.",
       ],
     },

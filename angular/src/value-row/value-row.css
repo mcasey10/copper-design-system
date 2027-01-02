@@ -15,7 +15,8 @@
   margin-bottom: var(--cu-space-4);
 }
 
-/* The row: the texts, then the action or the chevron, which goes on a line of its own where the texts need all the room. */
+/* The row: the texts, then the action or the chevron, centered on the row's height, which goes on a line of its own where
+   the texts need all the room. */
 .cu-value-row {
   display: flex;
   flex-wrap: wrap;
@@ -55,18 +56,14 @@
 
 /* The label and the value share a line where both fit: the value takes its own width and never shortens; the label
    takes the rest and wraps. Where the label would be left with less than size/64, a name less than size/120, or either
-   less than its longest word, the value goes under it, at the left. They share a baseline; a name, which can take two
-   lines, is centered on its value instead. */
+   less than its longest word, the value goes under it, at the left. The value's first line is level with the label's, and
+   the second lines follow under each. */
 .cu-value-row__texts {
   display: flex;
   flex: 1 1 0;
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: var(--cu-space-16);
-}
-
-.cu-value-row--strong .cu-value-row__texts {
-  align-items: center;
 }
 
 .cu-value-row__name {
@@ -84,13 +81,9 @@
   color: var(--cu-color-text-muted-on-tint);
 }
 
-/* A name shortens after two lines; a screen reader reads the whole of it, and the screen the row opens shows it. */
+/* A name shows in full, on as many lines as it needs. */
 .cu-value-row--strong .cu-value-row__label {
-  display: -webkit-box;
-  overflow: hidden;
   color: var(--cu-color-text-primary);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .cu-value-row__sub {

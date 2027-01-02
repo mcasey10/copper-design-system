@@ -120,7 +120,7 @@ export const SecondLines: Story = {
   },
 };
 
-/** A name too long for two lines is shortened, and the amount, seven figures here, never is. */
+/** A long name takes the lines it needs, and the amount, seven figures here, stays on one, level with the name's first. */
 const long = (): ValueWords[] => {
   const [fund] = accountFunds().filter((f) => f.label === FUNDS.international.name);
   const times = 10; // Ten times the sample fund: an amount of seven figures.
@@ -134,19 +134,28 @@ export const LongName: Story = {
   render: () => card("open", long()),
 };
 
-/** The value stays whole and beside the name, or goes under it; the button's name has all the words. */
+/**
+ * The name is whole, on three lines; the value is level with its first line, each second line follows its own, and the
+ * chevron is at the middle of the row. The button's name has all the words.
+ */
 export const LongNameTest: Story = {
-  name: "A long name, read out",
+  name: "A long name, measured",
   tags: ["play-fn"],
   parameters: { controls: { disable: true } },
   render: () => card("open", long()),
   play: async ({ canvas, canvasElement }) => {
     const [fund] = long();
     await expect(canvas.getByRole("button")).toHaveAccessibleName([fund.label, fund.subLabel, fund.value, fund.subValue].join(" "));
-    const words = canvasElement.querySelector(".cu-value-row__label")!;
-    await expect(words.getBoundingClientRect().height, "the name takes two lines").toBe(48);
-    const value = canvasElement.querySelector(".cu-figure")!;
-    await expect(value.getBoundingClientRect().height, "the amount takes one").toBe(24);
+    const box = (selector: string) => canvasElement.querySelector(selector)!.getBoundingClientRect();
+    const [row, name, value, chevron] = [".cu-value-row", ".cu-value-row__label", ".cu-figure", ".cu-value-row__glyph"].map(box);
+    const [subLabel, subValue] = [...canvasElement.querySelectorAll(".cu-value-row__sub")].map((line) => line.getBoundingClientRect());
+    await expect(name.height, "the name takes three lines").toBe(72);
+    await expect(value.height, "the amount takes one").toBe(24);
+    await expect(Math.abs(value.top - name.top), "the amount is level with the name's first line").toBeLessThan(0.5);
+    await expect(Math.abs(subLabel.top - name.bottom), "the symbol follows the name").toBeLessThan(0.5);
+    await expect(Math.abs(subValue.top - value.bottom), "the shares follow the amount").toBeLessThan(0.5);
+    await expect(Math.abs(chevron.top + chevron.bottom - row.top - row.bottom) / 2, "the chevron is at the middle of the row").toBeLessThan(0.5);
+    await expectNothingCut(canvasElement.querySelector<HTMLElement>(".cu-story-phone")!);
   },
 };
 
@@ -156,7 +165,7 @@ export const LargeText: Story = {
   tags: ["narrow", "play-fn"],
   parameters: { controls: { disable: true } },
   render: () => ({
-    props: { settings: saleSettings(), funds: accountFunds().filter((f) => f.label !== FUNDS.international.name), lines: saleReasons()[1].lines },
+    props: { settings: saleSettings(), funds: accountFunds(), lines: saleReasons()[1].lines },
     template: `<div class="cu-story-phone">
       <div class="cu-story-card">@for (r of settings; track r.label) { <cu-value-row kind="change" ${INPUTS}></cu-value-row> }</div>
       <div class="cu-story-card">@for (r of funds; track r.label) { <cu-value-row kind="open" ${INPUTS}></cu-value-row> }</div>

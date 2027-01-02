@@ -40,7 +40,7 @@ export class ValueRow {
   readonly showSubValue = input<boolean>(false);
   /** Show value (boolean property). Without it, the sub value is hidden too. */
   readonly showValue = input<boolean>(true);
-  /** Strong label (boolean property): the label is the row's name, in Heading, on two lines at most. */
+  /** Strong label (boolean property): the label is the row's name, in Heading, never shortened. */
   readonly strongLabel = input<boolean>(false);
   /** The value: words or a figure, with its sign. */
   readonly value = input<string>("—");

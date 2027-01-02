@@ -272,15 +272,16 @@
 //      exposed Navigation/Section tabs, Tab 1 selected and the others not; Tab 3 to Tab 8 each shown by its Show tab
 //      boolean and hidden in the main; Rule border/default. Its sizes (row 4: Tabs size/48 tall, space/20 at its sides;
 //      the rule stroke/1).
-//  35. Value row: in the set, each variant holds Name, Value, then Action (change only) or Chevron (open only; the chevron
-//      glyph, turned a quarter), then the focus ring (change and open, when focused). Name fills the rest and holds Label
-//      (text/muted-on-tint, wrapping, shown by Show label), Strong label (text/primary, two lines at most, shown by Strong
-//      label, hidden in the main), both referenced by Label, and Sub label (text/muted-on-tint, hidden, shown by Show sub
-//      label). Value, shown by Show value, holds an exposed Figure (medium in a line, large in the rest; no direction) and
-//      Sub value (hidden, shown by Show sub value), neither shortened. Action text/link, referenced by Action. Every kind but
-//      line has a border/subtle line at its bottom only; surface/hover exactly in change and open under the pointer. Its
+//  35. Value row: in the set, each variant holds Texts, then Action (change only) or Chevron (open only; the chevron
+//      glyph, turned a quarter), then the focus ring (change and open, when focused), centered on its height. Texts fills
+//      the rest and holds Name and Value, both starting at its top, so their first lines are level. Name fills the rest and
+//      holds Label (text/muted-on-tint, shown by Show label), Strong label (text/primary, shown by Strong label, hidden in
+//      the main), both referenced by Label, and Sub label (text/muted-on-tint, hidden, shown by Show sub label), all
+//      wrapping. Value, shown by Show value, holds an exposed Figure (medium in a line, large in the rest; no direction) and
+//      Sub value (hidden, shown by Show sub value). No text is shortened. Action text/link, referenced by Action. Every kind
+//      but line has a border/subtle line at its bottom only; surface/hover exactly in change and open under the pointer. Its
 //      text styles (row 2: the label, the second lines Body, the strong label Heading, the action Body-strong) and sizes
-//      (row 4: size/320 wide, space/16 between; every kind but line at least size/48 tall, space/8 above and below and
+//      (row 4: size/320 wide, space/16 between, in Texts too; every kind but line at least size/48 tall, space/8 above and below and
 //      space/16 at the sides, line none; the chevron size/16), the same in both densities. Every Value row instance on any
 //      page shows one of its two labels. At least one instance of each kind.
 //  36. Disclosure: in the set, each variant holds Row, then Content when Expanded; surface/raised, a border/default edge on
@@ -480,10 +481,10 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Controls/Segmented control": () => ({ "Segment 1 › Label": "Body-strong", "Segment 2 › Label": "Body-strong" }),
   "Data/Expandable detail": () => ({ Label: "Label" }),
   "Data/Value row": (p): Record<string, string> => ({
-    "Name › Label": "Body",
-    "Name › Strong label": "Heading",
-    "Name › Sub label": "Body",
-    "Value › Sub value": "Body",
+    "Texts › Name › Label": "Body",
+    "Texts › Name › Strong label": "Heading",
+    "Texts › Name › Sub label": "Body",
+    "Texts › Value › Sub value": "Body",
     ...(p.Kind === "change" ? { Action: "Body-strong" } : {}),
   }),
   "Data/Disclosure": () => ({ "Row › Words › Title": "Heading", "Row › Words › Summary": "Body" }),
@@ -1007,6 +1008,7 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       [variant, "paddingLeft", ...sp(line ? "space/0" : "space/16")],
       [variant, "paddingRight", ...sp(line ? "space/0" : "space/16")],
       ...(line ? [] : ([[variant, "minHeight", ...s("size/48")]] as Binding[])),
+      [layerAt(variant, ["Texts"]), "itemSpacing", ...sp("space/16")],
       ...(p.Kind === "open" ? ([[chevron, "width", ...s("size/16")], [chevron, "height", ...s("size/16")]] as Binding[]) : []),
     ];
   }
@@ -3428,7 +3430,7 @@ async function sectionTabsProblems(set: ComponentNode | ComponentSetNode): Promi
 
 // ---------------------------------------------------------------- 35. Value row
 
-/** The layers each Kind adds after its Name and its Value (written here, not read from the spec). */
+/** The layers each Kind adds after its Texts (written here, not read from the spec). */
 const VALUE_ROW_END: Record<string, string[]> = { line: [], plain: [], change: ["Action"], open: ["Chevron"] };
 const VALUE_ROW_PRESSED = ["change", "open"];
 
@@ -3445,7 +3447,7 @@ async function valueRowProblems(set: ComponentNode | ComponentSetNode): Promise<
       continue;
     }
     const pressed = VALUE_ROW_PRESSED.indexOf(p.Kind) >= 0;
-    const want = ["Name", "Value", ...end, ...(pressed && p.State === "focus" ? ["Focus ring"] : [])].join(",");
+    const want = ["Texts", ...end, ...(pressed && p.State === "focus" ? ["Focus ring"] : [])].join(",");
     if (childNames(variant) !== want) problems.push(`${at}: it holds ${childNames(variant) || "nothing"}, not ${want}`);
     if (variant.layoutMode !== "HORIZONTAL" || variant.counterAxisAlignItems !== "CENTER") problems.push(`${at}: its parts aren't side by side, centered`);
     const hovered = pressed && p.State === "hover";
@@ -3453,19 +3455,23 @@ async function valueRowProblems(set: ComponentNode | ComponentSetNode): Promise<
     const rule = ruleProblem(variant, p.Kind === "line" ? null : "border/subtle", "bottom");
     if (rule) problems.push(`${at}: ${rule}`);
 
-    const name = layerAt(variant, ["Name"]) as FrameNode | null;
+    const block = layerAt(variant, ["Texts"]) as FrameNode | null;
+    if (!block || block.layoutSizingHorizontal !== "FILL" || childNames(block) !== "Name,Value") problems.push(`${at}: Texts doesn't fill the rest, holding Name and Value`);
+    else if (block.layoutMode !== "HORIZONTAL" || block.counterAxisAlignItems !== "MIN") problems.push(`${at}: Name and Value aren't side by side from the same top, so the value isn't level with the label's first line`);
+    const name = layerAt(variant, ["Texts", "Name"]) as FrameNode | null;
     if (!name || name.layoutSizingHorizontal !== "FILL" || childNames(name) !== "Label,Strong label,Sub label") problems.push(`${at}: Name doesn't fill the rest, holding Label, Strong label and Sub label`);
-    const texts: [string[], string, string, string, boolean, number | null][] = [
-      [["Name", "Label"], "Label", "text/muted-on-tint", "Show label", true, null],
-      [["Name", "Strong label"], "Label", "text/primary", "Strong label", false, 2],
-      [["Name", "Sub label"], "Sub label", "text/muted-on-tint", "Show sub label", false, null],
-      [["Value", "Sub value"], "Sub value", "text/muted-on-tint", "Show sub value", false, null],
+    const texts: [string[], string, string, string, boolean][] = [
+      [["Texts", "Name", "Label"], "Label", "text/muted-on-tint", "Show label", true],
+      [["Texts", "Name", "Strong label"], "Label", "text/primary", "Strong label", false],
+      [["Texts", "Name", "Sub label"], "Sub label", "text/muted-on-tint", "Show sub label", false],
+      [["Texts", "Value", "Sub value"], "Sub value", "text/muted-on-tint", "Show sub value", false],
     ];
-    for (const [path, prop, ink, shownBy, shown, lines] of texts) {
+    for (const [path, prop, ink, shownBy, shown] of texts) {
       const t = textAt(variant, path, prop, ink, at, problems);
       if (!t) continue;
       if (refOf(t, "visible") !== shownBy || t.visible !== shown) problems.push(`${at}: ${t.name} isn't ${shown ? "shown" : "hidden"} in the main and shown by ${shownBy}`);
-      if (t.maxLines !== lines || (t.textTruncation === "ENDING") !== (lines !== null)) problems.push(`${at}: ${t.name} ${lines ? `isn't shortened after ${lines} lines` : "is shortened"}`);
+      if (t.textTruncation === "ENDING" || t.maxLines !== null) problems.push(`${at}: ${t.name} is shortened`);
+      if (path[1] === "Name" && (t.layoutSizingHorizontal !== "FILL" || t.textAutoResize !== "HEIGHT")) problems.push(`${at}: ${t.name} doesn't take the lines it needs`);
     }
     if (p.Kind === "change") textAt(variant, ["Action"], "Action", "text/link", at, problems);
     if (p.Kind === "open") {
@@ -3475,8 +3481,8 @@ async function valueRowProblems(set: ComponentNode | ComponentSetNode): Promise<
       }
     }
 
-    if (refOf(layerAt(variant, ["Value"]), "visible") !== "Show value") problems.push(`${at}: the value isn't shown by Show value`);
-    const figure = await nestedAt(variant, ["Value", "Figure"], "Data/Figure", at, problems);
+    if (refOf(layerAt(variant, ["Texts", "Value"]), "visible") !== "Show value") problems.push(`${at}: the value isn't shown by Show value`);
+    const figure = await nestedAt(variant, ["Texts", "Value", "Figure"], "Data/Figure", at, problems);
     if (!figure) continue;
     if (!figure.instance.isExposedInstance) problems.push(`${at}: its Figure isn't exposed (its value couldn't be set on the row)`);
     const size = p.Kind === "line" ? "medium" : "large";

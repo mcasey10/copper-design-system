@@ -17,8 +17,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - A text style, Body-large: 16 pixels, regular, for text read as a paragraph. And contrast pairs for text on a card
   under the pointer.
 - Value row, a new component: one label and its value on a line. It can be a line inside a card, a row that is read, a
-  row with Change, or a row that opens another screen. A long label wraps, a value never shortens, and where both don't
-  fit the value goes under its label.
+  row with Change, or a row that opens another screen. A name shows in full, on as many lines as it needs, with its value
+  level with the first. Where both don't fit, the value goes under its label.
 - Disclosure, a new component: a titled part of a page that opens and closes in place, with a line that says what is
   inside while it is closed. And a contrast pair for words in the accent color on a card.
 - Dialog has a Placement property: `center`, the default, is the dialog as it was. `bottom` is for a narrow screen: the
