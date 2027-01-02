@@ -21,6 +21,8 @@ export async function expectNothingCut(root: HTMLElement): Promise<void> {
   for (const element of root.querySelectorAll<HTMLElement>("*")) {
     // An element that isn't drawn (a slot with nothing in it, or what a closed part holds) has no place to be in.
     if (element.getClientRects().length === 0) continue;
+    // Nor has one only a screen reader gets.
+    if (getComputedStyle(element).clipPath === "inset(50%)") continue;
     const box = element.getBoundingClientRect();
     const name = `${element.tagName.toLowerCase()}.${element.getAttribute("class") ?? ""}`;
     await expect(box.left, `${name} starts inside the frame`).toBeGreaterThanOrEqual(edge.left - 0.5);

@@ -309,6 +309,16 @@
 //      fill, and their icon and words are text/muted-on-tint. Words wrap. Its text styles (row 2: Label, Label-strong when
 //      current) and sizes (row 4: size/320 wide, at least size/64 tall; the bar stroke/accent; the icon size/24, space/4
 //      before the words), the same in both densities.
+//  39. Account card: in the set, each variant holds Texts, Chevron, then the focus ring (when focused), side by side and
+//      centered; surface/hover under the pointer, surface/raised otherwise, a border/default edge on every side, radius/md.
+//      Texts fills the rest and holds Words, then Badge: a warning, clock Data/Badge, exposed, hidden in the main and shown
+//      by Show badge. Words holds Line and Details. Line holds Name, which fills it and takes the lines it needs, and
+//      Balance, both starting at its top, so the balance is level with the name's first line. Details holds Number and
+//      Allocation, which wraps. Each is referenced by its property: the name and the balance text/primary, the number and
+//      the mix text/muted-on-tint; none is shortened. The chevron is the chevron glyph in text/muted-on-tint, turned a
+//      quarter. Its text styles (row 2: the name and the balance Heading, the number and the mix Body) and sizes (row 4:
+//      size/320 wide, space/16 inside; space/8 before the chevron and the badge, space/16 between the name and the balance,
+//      space/4 before the number; the chevron size/16), the same in both densities.
 //  15 also: a Top item's menu is a Popover 200 wide (size/200).
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
@@ -534,6 +544,10 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
   "Navigation/Header link": (p) => ({ Label: p.State === "hover" ? "Body-link" : "Body" }),
   "Navigation/Top item": (p) => ({ "Content › Label": p.Current === "true" ? "Body-strong" : "Body" }),
   "Navigation/App header": () => ({ "Row 1 › Identity › Mark › Letter": "Title", "Row 1 › Identity › Name": "Small" }),
+  "Data/Account card": () => ({
+    "Texts › Words › Line › Name": "Heading", "Texts › Words › Line › Balance": "Heading",
+    "Texts › Words › Details › Number": "Body", "Texts › Words › Details › Allocation": "Body",
+  }),
   "Navigation/Screen header": (p): Record<string, string> =>
     p.Kind === "main"
       ? { "Words › Title": "Title", "Mark › Letter": "Heading", "Messages › Count › Number": "Label-strong" }
@@ -1236,6 +1250,22 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       [nav("Rule"), "height", ...s("stroke/1")],
     ];
   }
+  if (setName === "Data/Account card") {
+    return [
+      [variant, "width", ...s("size/320")],
+      [variant, "paddingTop", ...sp("space/16")],
+      [variant, "paddingBottom", ...sp("space/16")],
+      [variant, "paddingLeft", ...sp("space/16")],
+      [variant, "paddingRight", ...sp("space/16")],
+      [variant, "itemSpacing", ...sp("space/8")],
+      [variant, "strokeTopWeight", ...s("stroke/1")],
+      [nav("Texts"), "itemSpacing", ...sp("space/8")],
+      [nav("Texts › Words"), "itemSpacing", ...sp("space/4")],
+      [nav("Texts › Words › Line"), "itemSpacing", ...sp("space/16")],
+      [nav("Chevron"), "width", ...s("size/16")],
+      [nav("Chevron"), "height", ...s("size/16")],
+    ];
+  }
   if (setName === "Navigation/Bottom navigation") {
     const each: Binding[] = [];
     for (let n = 1; n <= 5; n++) {
@@ -1420,7 +1450,7 @@ const SAME_IN_BOTH_DENSITIES = [
   "Overlay/Popover", "Controls/Segmented control", "Controls/Kebab menu", "Data/Expandable detail", "Data/Processing timeline",
   "Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab",
   "Navigation/Section tabs", "Data/Value row", "Data/Disclosure", "Navigation/Screen header",
-  "Navigation/Bottom navigation",
+  "Navigation/Bottom navigation", "Data/Account card",
 ];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -3722,6 +3752,54 @@ function bottomNavigationProblems(set: ComponentNode | ComponentSetNode): string
   return problems;
 }
 
+// ---------------------------------------------------------------- 39. Account card
+
+/** Row 39: see the header. */
+async function accountCardProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
+  const k = theKit();
+  const problems: string[] = [];
+  for (const variant of variantsOf(set)) {
+    const state = propsOf(variant).State;
+    const at = `${set.name} / ${variant.name}`;
+    const want = state === "focus" ? "Texts,Chevron,Focus ring" : "Texts,Chevron";
+    if (childNames(variant) !== want) problems.push(`${at}: it holds ${childNames(variant) || "nothing"}, not ${want}`);
+    if (variant.layoutMode !== "HORIZONTAL" || variant.counterAxisAlignItems !== "CENTER") problems.push(`${at}: its parts aren't side by side, centered`);
+    const fill = state === "hover" ? "surface/hover" : "surface/raised";
+    if (paintVar(variant.fills) !== color(k, fill).id) problems.push(`${at}: its fill isn't ${fill}`);
+    const edge = ruleProblem(variant, "border/default", "top,right,bottom,left");
+    if (edge) problems.push(`${at}: ${edge}`);
+    if (RADII.some((f) => boundId(variant, f) !== space(k, "radius/md").id)) problems.push(`${at}: its corners aren't radius/md`);
+    const frames: [string[], string][] = [[["Texts"], "Words,Badge"], [["Texts", "Words"], "Line,Details"], [["Texts", "Words", "Line"], "Name,Balance"], [["Texts", "Words", "Details"], "Number,Allocation"]];
+    for (const [path, held] of frames) {
+      const frame = layerAt(variant, path) as FrameNode | null;
+      if (!frame || frame.layoutSizingHorizontal !== "FILL" || childNames(frame) !== held) problems.push(`${at}: ${path[path.length - 1]} doesn't fill the rest, holding ${held}`);
+    }
+    const line = layerAt(variant, ["Texts", "Words", "Line"]) as FrameNode | null;
+    if (line && (line.layoutMode !== "HORIZONTAL" || line.counterAxisAlignItems !== "MIN")) problems.push(`${at}: the name and the balance aren't side by side from the same top, so the balance isn't level with the name's first line`);
+    const texts: [string[], string, string, boolean][] = [
+      [["Texts", "Words", "Line", "Name"], "Account name", "text/primary", true],
+      [["Texts", "Words", "Line", "Balance"], "Balance", "text/primary", false],
+      [["Texts", "Words", "Details", "Number"], "Account number", "text/muted-on-tint", false],
+      [["Texts", "Words", "Details", "Allocation"], "Allocation", "text/muted-on-tint", true],
+    ];
+    for (const [path, prop, ink, wrapping] of texts) {
+      const t = textAt(variant, path, prop, ink, at, problems);
+      if (t && (wrapping ? !wraps(t) : t.textTruncation === "ENDING")) problems.push(`${at}: ${t.name} ${wrapping ? "doesn't take the lines it needs" : "is shortened"}`);
+    }
+    const badge = await nestedAt(variant, ["Texts", "Badge"], "Data/Badge", at, problems);
+    if (badge) {
+      if (!badge.instance.isExposedInstance) problems.push(`${at}: its Badge isn't exposed`);
+      if (refOf(badge.instance, "visible") !== "Show badge" || badge.instance.visible) problems.push(`${at}: its Badge isn't hidden in the main and shown by Show badge`);
+      if (badge.props.Tone !== "warning" || badge.props.Icon !== "clock") problems.push(`${at}: its Badge isn't a warning with the clock`);
+    }
+    const chevron = layerAt(variant, ["Chevron"]) as FrameNode | null;
+    if (!drawsGlyph(chevron, "chevron") || glyphInk(chevron) !== color(k, "text/muted-on-tint").id || Math.abs((chevron?.rotation ?? 0) - 90) > 0.05) {
+      problems.push(`${at}: its chevron isn't the chevron glyph in text/muted-on-tint, turned a quarter`);
+    }
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -3797,6 +3875,8 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Data/Account group"),
     { component: "Data/Account group", problems: accountGroupProblems },
     { component: "Data/Account group", problems: accountGroupInstanceProblems },
+    ...rows("Data/Account card"),
+    { component: "Data/Account card", problems: accountCardProblems },
     ...rows("Feedback/Notice"),
     { component: "Feedback/Notice", problems: noticeProblems },
     { component: "Feedback/Notice", problems: noticeInstanceProblems },

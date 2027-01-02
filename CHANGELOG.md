@@ -27,6 +27,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Bottom navigation, a new component: a narrow screen's three to five main places, each an icon and a word, one of them
   current. With three new icons, for a portfolio, transactions and resources, and a contrast pair for words in the accent
   color under the pointer.
+- Account card, a new component: one account in a list on a narrow screen, with its name, balance, number and mix, and a
+  badge such as the remaining RMD. The whole card opens the account. The name shows in full, and the balance goes under it
+  where both don't fit.
 - Dialog has a Placement property: `center`, the default, is the dialog as it was. `bottom` is for a narrow screen: the
   panel fills the width of its bottom edge and slides up, its buttons are at the touch size, one under the other, and the
   page behind it doesn't scroll. A tap outside the panel closes it, except in the warning tone.

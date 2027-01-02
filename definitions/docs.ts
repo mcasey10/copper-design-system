@@ -1392,6 +1392,36 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "On a phone with a home bar the surface fills the space behind it and the links keep clear. That needs viewport-fit=cover in the page's viewport meta tag.",
     ],
   },
+  "Data/Account card": {
+    description: "One account in a list on a narrow screen: its name, number, mix and balance. The card opens it.",
+    details:
+      "State (default / hover / focus). Account name, Account number, Balance and Allocation are component properties; " +
+      "Show badge shows a Badge under them, such as the remaining RMD. The whole card is one link, with a chevron at its " +
+      "right. The name takes as many lines as it needs, with the balance level with the first; the name, the balance " +
+      "and the number are never shortened. The same in both densities.",
+    use: "a narrow screen lists accounts, each of which opens on its own screen.",
+    dont: "the user chooses an account within a task, or its funds show in place (use the Account group).",
+    related: [FIGURES, WORDS, ROOM],
+    definition: {
+      variantNotes: {
+        State: { default: "At rest.", hover: "Under the pointer: the card takes surface/hover.", focus: "Reached by the keyboard: the focus ring goes round the card." },
+      },
+      propertyNotes: {
+        "Account number": "The masked number, never shortened.",
+        Allocation: "The account's mix, in words.",
+        "Show badge": "Shows a Badge under the words, such as the remaining RMD. Off by default.",
+      },
+      behavior: ["The whole card is one link, with a chevron at its right."],
+      layout: [
+        "The name takes as many lines as it needs, with the balance level with the first; the name, the balance and the number are never shortened.",
+        "The same in both densities.",
+      ],
+    },
+    code: [
+      "A link with an address, or a button without one. It fills its container; put the cards in a list under a heading.",
+      "Where the name and the balance don't fit side by side, the balance goes under the name, as a Value row's value does. Figma can't draw that, so there the name wraps.",
+    ],
+  },
 };
 
 /**

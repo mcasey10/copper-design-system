@@ -5,7 +5,7 @@
 //      row's its own gains netted; a traditional IRA's ordinary income; a Roth IRA's none); each sale's totals and its
 //      share of the portfolio; the hold-period saving. Compares them with what sample.ts gives the components (fundRow,
 //      lotRow, lotTotals, waitAndSave, bannerValues) and with each other: a sale's total is the sum of its rows.
-//   1b. The later screens: each account's balance, mix line, masked number and RMD; each scenario's shares (within
+//   1b. The later screens: each account's balance, mix line, mix in words, masked number and RMD; each scenario's shares (within
 //      each lot), its MinTax rows (on the lots MinTax chooses), its rows, tax summary and mix, the same total in each,
 //      its card's inputs (and its account's name and masked number; the card's Account name and Account number
 //      defaults the recommendation's); each priority's tax and change in the mix, for the same amount,
@@ -157,6 +157,8 @@ for (const [account, a] of Object.entries(S.ACCOUNTS)) {
   };
   if (a.rmd) want.badge = `Remaining ${year} RMD: ${money(r2(r2(a.rmd.priorYearEnd / a.rmd.factor) - a.rmd.taken))}`;
   same(`account ${account}`, "values", S.accountValues(account), want);
+  const inWords = Object.keys(CLASSES).filter((c) => Math.round(m[c]) > 0).map((c) => `${Math.round(m[c])}% ${c.toLowerCase()}`).join(", ");
+  same(`account ${account}`, "mix in words", S.mixWords(S.accountMix(account)), inWords);
   if (!/^\d{4}$/.test(a.lastFour) || lastFours.has(a.lastFour)) fail(`account ${account}`, `last four digits "${a.lastFour}" not four digits, or not unique`);
   lastFours.add(a.lastFour);
   say(`  account ${a.name} ${want.accountNumber}: ${want.balance}, ${want.allocation}${want.badge ? `; ${want.badge}` : ""}`);

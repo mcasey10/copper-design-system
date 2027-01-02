@@ -9,7 +9,7 @@
 // reference is the order number everywhere.
 
 import {
-  accountBalance, accountValues, balanceFirstCosts, bannerValues, dollars, fundBalance, FUNDS, fundShares, historyValues, lotRow, lotsByTerm, lotTotals,
+  accountBalance, accountMix, accountValues, balanceFirstCosts, bannerValues, dollars, fundBalance, FUNDS, fundShares, historyValues, lotRow, lotsByTerm, lotTotals, mixWords,
   orderValues, picksOf, priorityValues, saleFigures, SALES, SAMPLE_AS_OF, SETTLEMENT, shares3, TAX_RATES, TAX_YEAR,
 } from "./sample";
 import type { AssetClass, FundKey } from "./sample";
@@ -361,6 +361,11 @@ export const ACCOUNT_BADGE = { tone: "warning", icon: "clock" } as const;
 /** The three accounts' bands, in the order a screen lists them: name, masked number, mix, balance and badge (sample.ts). */
 export function accountGroups() {
   return (["taxable", "traditional IRA", "Roth IRA"] as const).map((key) => ({ key, ...accountValues(key) }));
+}
+
+/** The same accounts as cards on a narrow screen: an Account group's words, with the mix in words. */
+export function accountCards() {
+  return accountGroups().map((account) => ({ ...account, allocation: mixWords(accountMix(account.key)) }));
 }
 
 // The shell's words in the library: placeholders, since the library stays neutral and an application (Vantage) gives its

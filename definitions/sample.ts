@@ -445,6 +445,11 @@ function mix(funds: readonly FundKey[], sold: Partial<Record<FundKey, number>> =
 }
 /** A mix in whole percents, each rounded on its own (so they may sum to 99 or 101): "72% Stocks / 11% Bonds / 16% Reserves". */
 export const mixLine = (m: Record<MixClass, number>) => MIX_ORDER.map((c) => `${Math.round(m[c])}% ${c}`).join(" / ");
+/** The same as words, without the classes it has none of: "72% stocks, 11% bonds, 16% reserves", or "100% bonds". */
+export const mixWords = (m: Record<MixClass, number>) =>
+  MIX_ORDER.filter((c) => Math.round(m[c]) > 0).map((c) => `${Math.round(m[c])}% ${c.toLowerCase()}`).join(", ");
+/** An account's mix, in percents, unrounded. */
+export const accountMix = (account: Account) => mix(fundsIn(account));
 /** A share in one decimal: "57.8%". */
 export const percent1 = (x: number) => `${(Math.round(x * 10) / 10).toFixed(1)}%`;
 

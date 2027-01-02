@@ -239,6 +239,16 @@
   gap: var(--cu-space-16);
 }
 
+/* A list of cards, space/12 between them, without the browser's marks and indent. */
+.cu-story-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* A paragraph placed in a popover: no margins of its own (the popover sets the spacing). */
 .cu-story-flush {
   margin: 0;

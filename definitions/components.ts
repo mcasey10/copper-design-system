@@ -484,6 +484,17 @@ const DEFINITIONS = {
     variants: { Current: ["first", "second", "third", "fourth", "fifth"] },
     properties: [bool("Show item 4", true), bool("Show item 5", false)],
   },
+  // 3 variants. One account, as a card that is one link: its name and balance, its masked number and mix under them, an
+  // optional badge (such as the traditional IRA's remaining RMD) and a chevron. It holds no funds and selects nothing:
+  // it opens the account. Account name and Account number are two properties, as the Account group's: the name wraps, and
+  // neither is ever shortened. State is the pointer or the keyboard on the card. The same in both densities.
+  "Data/Account card": {
+    variants: { State: ["default", "hover", "focus"] },
+    properties: [
+      text("Account name", "Taxable brokerage"), text("Account number", "...4782"), text("Balance", "$513,802.40"),
+      text("Allocation", "72% stocks, 11% bonds, 16% reserves"), bool("Show badge", false),
+    ],
+  },
 } as const satisfies Record<string, ComponentDef>;
 
 /** Every definition, by component name. */

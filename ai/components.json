@@ -5455,6 +5455,157 @@
         ]
       },
       "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-navigation-bottom-navigation--docs"
+    },
+    {
+      "id": "data-account-card",
+      "name": "Data/Account card",
+      "description": "One account in a list on a narrow screen: its name, number, mix and balance. The card opens it.",
+      "details": "State (default / hover / focus). Account name, Account number, Balance and Allocation are component properties; Show badge shows a Badge under them, such as the remaining RMD. The whole card is one link, with a chevron at its right. The name takes as many lines as it needs, with the balance level with the first; the name, the balance and the number are never shortened. The same in both densities.",
+      "useWhen": "A narrow screen lists accounts, each of which opens on its own screen.",
+      "dontUseWhen": "The user chooses an account within a task, or its funds show in place (use the Account group).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Figures",
+          "file": "guidelines.json",
+          "id": "figures"
+        },
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        },
+        {
+          "type": "guideline",
+          "name": "When room runs out",
+          "file": "guidelines.json",
+          "id": "when-room-runs-out"
+        }
+      ],
+      "figma": {
+        "name": "Data/Account card",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
+        "variants": 3,
+        "variantProperties": [
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Account name",
+            "type": "text",
+            "default": "Taxable brokerage"
+          },
+          {
+            "name": "Account number",
+            "type": "text",
+            "default": "...4782"
+          },
+          {
+            "name": "Balance",
+            "type": "text",
+            "default": "$513,802.40"
+          },
+          {
+            "name": "Allocation",
+            "type": "text",
+            "default": "72% stocks, 11% bonds, 16% reserves"
+          },
+          {
+            "name": "Show badge",
+            "type": "boolean",
+            "default": false
+          }
+        ]
+      },
+      "angular": {
+        "component": "AccountCard",
+        "selector": "cu-account-card",
+        "package": "copper-angular",
+        "import": "import { AccountCard } from \"copper-angular\";",
+        "source": "angular/src/account-card/account-card.ts",
+        "inputs": [
+          {
+            "name": "accountName",
+            "figmaProperty": "Account name",
+            "kind": "text",
+            "default": "Taxable brokerage"
+          },
+          {
+            "name": "accountNumber",
+            "figmaProperty": "Account number",
+            "kind": "text",
+            "default": "...4782"
+          },
+          {
+            "name": "balance",
+            "figmaProperty": "Balance",
+            "kind": "text",
+            "default": "$513,802.40"
+          },
+          {
+            "name": "allocation",
+            "figmaProperty": "Allocation",
+            "kind": "text",
+            "default": "72% stocks, 11% bonds, 16% reserves"
+          },
+          {
+            "name": "href",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The account's address. Without one the card is a button."
+          }
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "press",
+            "note": "The card, without an address, was activated."
+          }
+        ],
+        "content": [
+          {
+            "name": "badge",
+            "select": "[badge]",
+            "figmaProperty": null,
+            "note": "The account's badge (a cu-badge), such as its remaining RMD."
+          }
+        ],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": [
+          {
+            "property": "Show badge",
+            "reason": "In code the application places a Badge in the card's badge slot, or doesn't."
+          }
+        ]
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-account-card--docs"
     }
   ]
 }

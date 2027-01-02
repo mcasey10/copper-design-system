@@ -1,0 +1,122 @@
+/* Data/Account card. Every value is a token, and nothing comes from the Density collection. The card fills its container:
+   its texts, then the chevron at the middle of its height, which goes on a line of its own where the texts need all the
+   room (larger text on a small screen). */
+:host {
+  display: block;
+}
+
+.cu-account-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--cu-space-8);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--cu-space-16);
+  border: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  border-radius: var(--cu-radius-md);
+  background: var(--cu-color-surface-raised);
+  color: var(--cu-color-text-primary);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cu-account-card:hover {
+    background: var(--cu-color-surface-hover);
+  }
+}
+
+/* The focus ring goes round the card. */
+.cu-account-card:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) + var(--cu-stroke-1));
+}
+
+/* What a screen reader reads, in its order: there, but not seen, and taking no room. Not positioned, so a card never
+   covers a header that stays while the page scrolls. */
+.cu-account-card__words {
+  display: block;
+  width: var(--cu-stroke-1);
+  height: var(--cu-stroke-1);
+  margin-bottom: calc(var(--cu-stroke-1) * -1);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cu-account-card__texts {
+  flex: 1 1 0;
+}
+
+/* The name and the balance share a line where both fit, by a Value row's rules for a name and its value (value-row.css):
+   the balance takes its own width and never shortens; the name takes the rest and wraps. Where the name would be left with
+   less than size/120, or less than its longest word, the balance goes under it, at the left. */
+.cu-account-card__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--cu-space-16);
+}
+
+.cu-account-card__name {
+  flex: 9999 1 var(--cu-size-120);
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* Under the name the balance takes the whole line, over size/200, so the space before it is none and it starts at the left. */
+.cu-account-card__end {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  max-width: 100%;
+}
+
+.cu-account-card__end::before {
+  content: "";
+  align-self: flex-start;
+  flex: 1 1 0;
+  max-width: calc((var(--cu-size-200) - 100%) * 9999);
+}
+
+.cu-account-card__balance {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cu-account-card__details {
+  display: block;
+  margin-top: var(--cu-space-4);
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-account-card__number,
+.cu-account-card__allocation {
+  display: block;
+}
+
+.cu-account-card__number {
+  white-space: nowrap;
+}
+
+/* The badge, if the account has one. With larger text its words wrap where the whole line is too short for them
+   (--cu-badge-white-space, set in the template). */
+.cu-account-card__badge {
+  display: flex;
+  margin-top: var(--cu-space-8);
+}
+
+.cu-account-card__badge:empty {
+  display: none;
+}
+
+.cu-account-card__glyph {
+  flex: none;
+  margin-left: auto;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: var(--cu-color-text-muted-on-tint);
+  transform: rotate(-90deg);
+}

@@ -38,5 +38,6 @@ export { TopItem } from "./top-item/top-item";
 export { AppHeader } from "./app-header/app-header";
 export { SectionTab } from "./section-tab/section-tab";
 export { SectionTabs } from "./section-tabs/section-tabs";
+export { AccountCard } from "./account-card/account-card";
 export { ScreenHeader } from "./screen-header/screen-header";
 export { BottomNavigation, type NavigationPlace } from "./bottom-navigation/bottom-navigation";

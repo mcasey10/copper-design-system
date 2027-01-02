@@ -642,4 +642,15 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { input: "label", note: "The navigation's name for screen readers. Default: Main." },
     ],
   },
+  "Data/Account card": {
+    // One native link, or a button when it has no address, around the whole card, named by its words in reading order:
+    // name, "ending in" the number's digits, balance, mix, badge. In Figma the badge is an exposed Badge; in code the
+    // application places a cu-badge. A list of cards is the application's: a <ul> under its heading.
+    notInCode: { "Show badge": "In code the application places a Badge in the card's badge slot, or doesn't." },
+    members: [
+      { input: "href", note: "The account's address. Without one the card is a button." },
+      { event: "press", note: "The card, without an address, was activated." },
+      { slot: "badge", note: "The account's badge (a cu-badge), such as its remaining RMD." },
+    ],
+  },
 };
