@@ -179,7 +179,7 @@ export function lotDetailRowSpec(kit: Kit, deps: LotDetailRowDeps): ComponentSet
       const input = await ensureInstance(shares, "Amount input", variantOf(deps.amountInput, { Unit: "shares", Size: "sm", State: "default" }), 0);
       setProps(input, { Label: "Shares to sell", Value: "0.000", "Show label": false, "Show helper": false });
       if (!input.isExposedInstance) input.isExposedInstance = true;
-      const box = await ensureInstance(shares, "Checkbox", variantOf(deps.checkbox, { Checked: "false", State: "default" }), 1);
+      const box = await ensureInstance(shares, "Checkbox", variantOf(deps.checkbox, { Size: "md", Checked: "false", State: "default" }), 1);
       setProps(box, { Label: "All" });
       if (!box.isExposedInstance) box.isExposedInstance = true;
       const readOnly = ensureFrame(

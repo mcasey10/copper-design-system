@@ -40,10 +40,11 @@ const DEFINITIONS = {
     variants: { Kind: ["primary", "secondary", "link"], Size: ["md", "sm", "lg"], State: BUTTON_STATES },
     properties: [text("Label", "Button")],
   },
-  // 2 × 4 = 8 variants. One size, a 16px box, in both densities. Checked is a variant property, not a State: it is the
-  // control's value. No pressed state: a press toggles Checked.
+  // 2 × 2 × 4 = 16 variants. md is a 16px box; lg the touch size, a 24px box in a target 48 tall. Both the same in both
+  // densities. Checked is a variant property, not a State: it is the control's value. No pressed state: a press toggles
+  // Checked.
   "Controls/Checkbox": {
-    variants: { Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
+    variants: { Size: ["md", "lg"], Checked: ["false", "true"], State: ["default", "hover", "focus", "disabled"] },
     properties: [text("Label", "Label"), bool("Show label", true)],
   },
   // 2 × 3 = 6 variants. Text that goes somewhere or does something, in a sentence or a small label line: sm (12, as in

@@ -2,7 +2,7 @@
 // every page is drawn). Each failure is a line in the run report, and the notification says "library checks: N FAILED".
 //   1. Button's link kind uses Body-link and is underlined in every state; the other kinds use Body-strong. (Foundry's
 //      link-text rows check one layer in every variant, so they can't hold a rule that depends on the kind.)
-//   2. Each newer component's text layers use their text styles: Checkbox's label is Label; Amount input's label is
+//   2. Each newer component's text layers use their text styles: Checkbox's label is Label (Body at lg); Amount input's label is
 //      Label, its value Body-numeric (tabular figures), its helper Label, or Label-strong in an error; Badge's label is
 //      Badge. Figure: its value in its Size's style (large Heading, medium Body-strong-numeric, small Label-strong).
 //      Details row: the details text Small-italic, the trigger's label Label. Fund row: the fund name Label, the
@@ -21,7 +21,7 @@
 //      Spacing, so both densities resolve: Button's primary and secondary kinds (the link kind hugs its label; lg, the touch
 //      size, is bound to size/48 and no Density variable), and every
 //      Text field and Amount input. A component that is the same in both densities is bound to its Size and Spacing steps and to no
-//      Density variable (Checkbox, Badge, Figure): Checkbox's box is size/16; Badge's padding is space/2 above and below and space/8 at the sides,
+//      Density variable (Checkbox, Badge, Figure): Checkbox's box is size/16 (size/24 at lg, in a target size/48); Badge's padding is space/2 above and below and space/8 at the sides,
 //      its gap space/4 and its icon size/16. Details row: its header's minimum height and side padding
 //      (row/details-height, row/details-padding-x). Fund row: its main row's height, side padding, top padding and
 //      bottom padding (row/height, row/padding-x, row/padding-top, row/padding-bottom), each cell's side padding
@@ -444,7 +444,7 @@ function linkProblems(set: ComponentNode | ComponentSetNode): string[] {
 
 /** The text style each named text layer must use, by component and variant. */
 const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<string, string>> = {
-  "Controls/Checkbox": () => ({ Label: "Label" }),
+  "Controls/Checkbox": (p) => ({ Label: p.Size === "lg" ? "Body" : "Label" }),
   "Controls/Link": (p) => ({ Label: p.Size === "sm" ? "Label-link" : "Body-link" }),
   "Controls/Radio": () => ({ Label: "Body-medium" }),
   "Controls/Segmented control": () => ({ "Segment 1 › Label": "Body-strong", "Segment 2 › Label": "Body-strong" }),
@@ -688,9 +688,11 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   }
   if (setName === "Controls/Checkbox") {
     const box = variant.findChild((n) => n.type === "FRAME" && n.name === "Box");
+    const side = s(p.Size === "lg" ? "size/24" : "size/16");
     return [
-      [box, "width", ...s("size/16")],
-      [box, "height", ...s("size/16")],
+      [box, "width", ...side],
+      [box, "height", ...side],
+      ...(p.Size === "lg" ? ([[variant, "minWidth", ...s("size/48")], [variant, "minHeight", ...s("size/48")]] as Binding[]) : []),
     ];
   }
   // Link hugs its line: no size of its own; nothing in it is bound to a Density variable (checked below).

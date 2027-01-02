@@ -185,7 +185,7 @@ const PREVIEW = "Preview";
 
 /**
  * The instances in each preview row: Button's kinds at md and sm, then its pills at the touch size, lg; Checkbox
- * unchecked and checked, at rest and disabled;
+ * unchecked and checked, at rest and disabled, then at lg;
  * Text field's default, error and disabled at both sizes; Amount input in dollars at md (default, error, disabled), and at
  * sm in dollars and shares (default), in shares with an error, and in percent (default); Badge with each icon; Figure in each direction at the
  * medium size, then a large gain and a small impact; the Lot detail header; Lot detail
@@ -209,10 +209,12 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Kind: "secondary", Size: "lg", State: "default" },
   ],
   "Controls/Checkbox": [
-    { Checked: "false", State: "default" },
-    { Checked: "true", State: "default" },
-    { Checked: "false", State: "disabled" },
-    { Checked: "true", State: "disabled" },
+    { Size: "md", Checked: "false", State: "default" },
+    { Size: "md", Checked: "true", State: "default" },
+    { Size: "md", Checked: "false", State: "disabled" },
+    { Size: "md", Checked: "true", State: "disabled" },
+    { Size: "lg", Checked: "false", State: "default" },
+    { Size: "lg", Checked: "true", State: "default" },
   ],
   "Controls/Link": [
     { Size: "md", State: "default" },

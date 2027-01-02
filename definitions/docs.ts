@@ -164,15 +164,16 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     description: "A box the user checks to turn one option on or off, with an optional label.",
     details:
       "Checked (false / true) × State (default / hover / focus / disabled). Label and Show label are component " +
-      "properties. A checked box is filled and shows a check mark, so it never relies on color alone. One size, a " +
-      "16px box, in both densities: the box takes no height or padding from the Density mode. Without Show label, " +
-      "the label is still the box's accessible name.",
+      "properties. Size (md / lg): lg is the touch size, a 24px box in a target 48 tall. md is a 16px box. A checked box " +
+      "is filled and shows a check mark, so it never relies on color alone. The same in both densities: the box takes no " +
+      "height or padding from the Density mode. Without Show label, the label is still the box's accessible name.",
     use: "the user turns one option on or off, such as selling all shares of a fund, or picks any number of items from a list.",
     dont: "the user must pick exactly one of several options, or the choice starts an action at once (use a button).",
     related: [COLOR, FUND_LIST],
     definition: {
+      variantNotes: { Size: { md: "A 16px box.", lg: "The touch size, a 24px box in a target 48 tall. Its label is Body, and wraps." } },
       behavior: ["A checked box is filled and shows a check mark, so it never relies on color alone."],
-      layout: ["One size, a 16px box, in both densities: the box takes no height or padding from the Density mode."],
+      layout: ["The same in both densities: the box takes no height or padding from the Density mode."],
     },
     code: ["Without Show label, the label is still the box's accessible name."],
   },

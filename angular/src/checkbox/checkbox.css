@@ -1,4 +1,4 @@
-/* Controls/Checkbox. Every value is a token. The box is size/16 and the gap to the label space/8 in both densities:
+/* Controls/Checkbox. Every value is a token. The box is size/16 (size/24 at lg) and the gap to the label space/8 in both densities:
    nothing here comes from the Density collection. The native input is the box (appearance: none), so it keeps its
    keyboard behavior and its accessible name; the check mark is an SVG over it. */
 :host {
@@ -19,6 +19,23 @@
   flex: none;
   width: var(--cu-size-16);
   height: var(--cu-size-16);
+}
+
+/* lg, the touch size: a size/24 box in a target size/48 each way at least, the whole of which is the label, so a tap
+   anywhere on it toggles the box. The label wraps, and the target grows with it. */
+.cu-checkbox--lg {
+  min-width: var(--cu-size-48);
+  min-height: var(--cu-size-48);
+}
+
+.cu-checkbox--lg .cu-checkbox__box {
+  width: var(--cu-size-24);
+  height: var(--cu-size-24);
+}
+
+.cu-checkbox--lg .cu-checkbox__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .cu-checkbox__input {
