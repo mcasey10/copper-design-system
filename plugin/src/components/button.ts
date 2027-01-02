@@ -1,9 +1,10 @@
-// Controls/Button: Kind (primary / secondary / link) × Size (md / sm) × State (default / hover / pressed / focus /
-// disabled), 30 variants, from definitions/components.ts. Property: Label (text).
+// Controls/Button: Kind (primary / secondary / link) × Size (md / sm / lg) × State (default / hover / pressed / focus /
+// disabled), 45 variants, from definitions/components.ts. Property: Label (text).
 // Primary and secondary are pills; their height and side padding come from the Density collection (control/height and
-// control/padding-x, or the -sm forms), so a frame's Density mode resizes them. The link kind is text only: it hugs its
-// label (at least size/24 tall, as in code), looks the same at both sizes, and is underlined in every state through its
-// text style, Body-link. Focus keeps the default look and adds Foundry's focus ring outside the control. Every fill,
+// control/padding-x, or the -sm forms), so a frame's Density mode resizes them. lg is the touch size: at least size/48
+// tall in both densities, space/28 at its sides, drawn size/320 wide (the narrowest phone); an instance is set to fill its
+// container, as the code does. The link kind is text only: it hugs its label at md and sm (at least size/24 tall, as in
+// code), looks the same at both, and is underlined in every state through its text style, Body-link. Focus keeps the default look and adds Foundry's focus ring outside the control. Every fill,
 // stroke, padding, gap and radius is bound to a variable (zeros to space/0 and radius/none), as the angular/ CSS does.
 // Every kind has a 1.5px stroke (stroke/control) included in the layout, as code's border is, so each button is as wide
 // as in code (label + 2 × side padding + 2 × 1.5): secondary's is border/strong (border/disabled when disabled); primary's
@@ -64,6 +65,7 @@ export function buttonSpec(kit: Kit): ComponentSetSpec {
     async build(comp: ComponentNode, p: Props) {
       const link = p.Kind === "link";
       const md = p.Size === "md";
+      const lg = p.Size === "lg";
       const look = LOOKS[p.Kind][p.State === "focus" ? "default" : p.State];
       const zero = space(kit, "space/0");
       const radius = space(kit, link ? "radius/sm" : "radius/pill");
@@ -72,8 +74,13 @@ export function buttonSpec(kit: Kit): ComponentSetSpec {
         align: "CENTER",
         justify: "CENTER",
         gap: zero,
-        padding: link ? zero : { x: density(kit, md ? "control/padding-x" : "control/padding-x-sm"), y: zero },
-        height: link ? undefined : density(kit, md ? "control/height" : "control/height-sm"),
+        padding: link
+          ? zero
+          : lg
+            ? { x: space(kit, "space/28"), y: space(kit, "space/12") }
+            : { x: density(kit, md ? "control/padding-x" : "control/padding-x-sm"), y: zero },
+        width: lg ? size(kit, "size/320") : undefined,
+        height: link || lg ? undefined : density(kit, md ? "control/height" : "control/height-sm"),
         radius,
         fill: look.fill ? color(kit, look.fill) : undefined,
         stroke: color(kit, look.stroke),
@@ -81,9 +88,14 @@ export function buttonSpec(kit: Kit): ComponentSetSpec {
       });
       // The stroke takes space, as code's border does (box-sizing: border-box).
       if (!comp.strokesIncludedInLayout) comp.strokesIncludedInLayout = true;
-      // The link kind hugs its label but keeps a 24px target, as min-height does in code.
-      if (link) setNum(comp, "minHeight", size(kit, "size/24"));
+      // The link kind hugs its label but keeps a 24px target, and every lg button a 48px one, as min-height does in code.
+      if (link || lg) setNum(comp, "minHeight", size(kit, lg ? "size/48" : "size/24"));
       const label = await ensureText(kit, comp, "Label", defaultText(NAME, "Label"), labelStyle(p.Kind), look.text, 0);
+      // At lg the label fills the button, centered, so a long one wraps and the button grows.
+      if (lg) {
+        if (label.layoutSizingHorizontal !== "FILL") label.layoutSizingHorizontal = "FILL";
+        if (label.textAlignHorizontal !== "CENTER") label.textAlignHorizontal = "CENTER";
+      }
       const ring = ensureFocusRing(kit, comp, p.State === "focus", radius);
       prune(comp, ring ? [label, ring] : [label]);
     },

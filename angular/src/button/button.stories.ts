@@ -13,6 +13,7 @@ import {
 import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
+import { doubleText, expectNothingCut } from "../stories/text-size";
 import { Button } from "./button";
 
 const NAME = "Controls/Button";
@@ -38,7 +39,7 @@ export const Secondary: Story = { args: { kind: "secondary", label: "Cancel" } }
 
 export const Link: Story = { args: { kind: "link", label: "Edit scenario" } };
 
-/** Both sizes of each kind: md (48px) for a page action, sm (36px) inside a row. The link looks the same at both. */
+/** The two sizes of a dense page, in each kind: md (48px) for a page action, sm (36px) inside a row. The link looks the same at both. */
 export const Sizes: Story = {
   render: () => ({
     template: `<div class="cu-story-row">
@@ -119,5 +120,72 @@ export const Compact: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Medium" }).getBoundingClientRect().height).toBe(40);
     await expect(canvas.getByRole("button", { name: "Small" }).getBoundingClientRect().height).toBe(32);
+  },
+};
+
+const TOUCH_STATES = [
+  { label: "Default", attributes: "" },
+  { label: "Hover", attributes: 'data-state="hover"' },
+  { label: "Pressed", attributes: 'data-state="pressed"' },
+  { label: "Focus", attributes: 'data-state="focus"' },
+  { label: "Disabled", attributes: "disabled" },
+];
+
+/** lg, the touch size, each kind in its states, in a frame as wide as a phone: 48px tall, filling the frame. */
+export const Touch: Story = {
+  name: "Touch size",
+  tags: ["narrow"],
+  parameters: { pseudo: FORCED_STATES, controls: { disable: true } },
+  render: () => ({
+    template: `<div class="cu-story-phone">${["primary", "secondary", "link"]
+      .map((kind) => TOUCH_STATES.map(({ label, attributes }) => `<cu-button kind="${kind}" size="lg" label="${label}" ${attributes}></cu-button>`).join(""))
+      .join("")}</div>`,
+  }),
+};
+
+/** A label too long for one line wraps, and the button grows; beside other content it hugs its label, 48px tall. */
+export const TouchLongLabel: Story = {
+  name: "Touch size, long label",
+  tags: ["narrow", "play-fn"],
+  render: () => ({
+    template: `<div class="cu-story-phone">
+      <cu-button size="lg" label="Sell all shares of Sample International Fund With A Long Name"></cu-button>
+      <cu-button kind="secondary" size="lg" label="Choose a different account to sell from"></cu-button>
+      <div class="cu-story-row"><cu-button kind="secondary" size="lg" label="Sell"></cu-button><cu-button kind="link" size="lg" label="Cancel"></cu-button></div>
+    </div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>(".cu-story-phone")!;
+    await expectNothingCut(frame);
+    const long = canvas.getByRole("button", { name: /^Sell all shares/ }).getBoundingClientRect();
+    await expect(long.width).toBe(frame.getBoundingClientRect().width);
+    await expect(long.height).toBeGreaterThan(48);
+    for (const name of ["Sell", "Cancel"]) await expect(canvas.getByRole("button", { name }).getBoundingClientRect().height).toBe(48);
+  },
+};
+
+/** Text at twice its size: the labels wrap and the buttons grow; nothing is cut. */
+export const TouchLargeText: Story = {
+  name: "Touch size, text at 200%",
+  tags: ["narrow", "play-fn"],
+  render: () => ({
+    template: `<div class="cu-story-phone"><cu-button size="lg" label="Get recommendation"></cu-button><cu-button kind="secondary" size="lg" label="Keep the current sale"></cu-button><cu-button kind="link" size="lg" label="Cancel"></cu-button></div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>(".cu-story-phone")!;
+    doubleText(frame);
+    await expectNothingCut(frame);
+  },
+};
+
+/** lg stays 48px in the Compact density, where md becomes 40px. */
+export const TouchCompact: Story = {
+  name: "Touch size in Compact",
+  tags: ["play-fn"],
+  render: () => ({
+    template: `<div class="cu-density-compact cu-story-phone"><cu-button size="lg" label="Touch"></cu-button><cu-button kind="link" size="lg" label="Cancel"></cu-button></div>`,
+  }),
+  play: async ({ canvas }) => {
+    for (const name of ["Touch", "Cancel"]) await expect(canvas.getByRole("button", { name }).getBoundingClientRect().height).toBe(48);
   },
 };

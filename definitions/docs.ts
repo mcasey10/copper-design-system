@@ -45,17 +45,21 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Controls/Button": {
     description: "Starts an action, in primary, secondary or link style.",
     details:
-      "Kind (primary / secondary / link) × Size (md / sm) × State (default / hover / pressed / focus / disabled). Label " +
-      "is a component property. Height and side padding follow the Density mode. The link kind is text only, looks " +
-      "the same at both sizes, and is underlined in every state.",
+      "Kind (primary / secondary / link) × Size (md / sm / lg) × State (default / hover / pressed / focus / disabled). Label " +
+      "is a component property. Height and side padding follow the Density mode at md and sm. lg is the touch size: 48 tall " +
+      "in both densities, filling its container. Its label wraps rather than being cut. The link kind is text only, looks " +
+      "the same at md and sm, and is underlined in every state.",
     use: "the user starts an action. One primary per area; secondary for the others; link for a quiet action in a row or a control.",
     dont:
       "the user goes to another page, or the words sit in a sentence or a small label line (use a Link), or the action " +
       "needs an icon to be understood (Copper has no icons yet).",
     related: [WORDS, FUND_LIST],
     definition: {
-      variantNotes: { Kind: { link: "Text only, looks the same at both sizes, and is underlined in every state." } },
-      layout: ["Height and side padding follow the Density mode."],
+      variantNotes: {
+        Kind: { link: "Text only, looks the same at md and sm, and is underlined in every state. At lg its target is 48 tall." },
+        Size: { lg: "The touch size: 48 tall in both densities, filling its container. Its label wraps rather than being cut." },
+      },
+      layout: ["Height and side padding follow the Density mode at md and sm."],
     },
   },
   "Controls/Link": {

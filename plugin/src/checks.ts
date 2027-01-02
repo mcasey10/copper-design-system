@@ -18,7 +18,8 @@
 //      With nothing raw, both themes and both densities resolve everywhere. A side with no stroke (width 0, such as
 //      the sides of a row's bottom divider) has nothing to bind.
 //   4. Sizes: heights, side paddings and the field's gaps are bound to Density variables, not straight to Size or
-//      Spacing, so both densities resolve: Button's primary and secondary kinds (the link kind hugs its label), and every
+//      Spacing, so both densities resolve: Button's primary and secondary kinds (the link kind hugs its label; lg, the touch
+//      size, is bound to size/48 and no Density variable), and every
 //      Text field and Amount input. A component that is the same in both densities is bound to its Size and Spacing steps and to no
 //      Density variable (Checkbox, Badge, Figure): Checkbox's box is size/16; Badge's padding is space/2 above and below and space/8 at the sides,
 //      its gap space/4 and its icon size/16. Details row: its header's minimum height and side padding
@@ -667,6 +668,16 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   const s = (token: string): [Variable, string] => [size(k, token), `the Size variable ${token}`];
   const sp = (token: string): [Variable, string] => [space(k, token), `the Spacing variable ${token}`];
   if (setName === "Controls/Button") {
+    // lg, the touch size: the same in both densities, at least 48 tall.
+    if (p.Size === "lg") {
+      const side = sp(p.Kind === "link" ? "space/0" : "space/28");
+      return [
+        [variant, "width", ...s("size/320")],
+        [variant, "minHeight", ...s("size/48")],
+        [variant, "paddingLeft", ...side],
+        [variant, "paddingRight", ...side],
+      ];
+    }
     if (p.Kind === "link") return [];
     const padding = md ? "control/padding-x" : "control/padding-x-sm";
     return [

@@ -33,10 +33,11 @@ const BUTTON_STATES = ["default", "hover", "pressed", "focus", "disabled"] as co
 const FIELD_STATES = ["default", "focus", "error", "error-focus", "disabled"] as const;
 
 const DEFINITIONS = {
-  // 3 × 2 × 5 = 30 variants. md (48px) is the page action; sm (36px) the buttons inside a row. The link kind looks
-  // the same at both sizes. No icon property: Copper has no icons yet.
+  // 3 × 3 × 5 = 45 variants. md (48px) is the page action; sm (36px) the buttons inside a row; lg (48px in both
+  // densities) is the touch size: it fills its container, and its label wraps. The link kind looks the same at md and
+  // sm; at lg its target is 48px. No icon property: Copper has no icons yet.
   "Controls/Button": {
-    variants: { Kind: ["primary", "secondary", "link"], Size: ["md", "sm"], State: BUTTON_STATES },
+    variants: { Kind: ["primary", "secondary", "link"], Size: ["md", "sm", "lg"], State: BUTTON_STATES },
     properties: [text("Label", "Button")],
   },
   // 2 × 4 = 8 variants. One size, a 16px box, in both densities. Checked is a variant property, not a State: it is the

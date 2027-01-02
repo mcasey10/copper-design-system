@@ -1,6 +1,7 @@
 // Controls/Button: Copper's button, from definitions/components.ts and definitions/contract.ts.
 // Kind × Size from the definition; hover, pressed and focus are CSS (:hover, :active, :focus-visible); disabled is the
-// native disabled of the button inside. Height and side padding follow the Density mode (button.css).
+// native disabled of the button inside. Height and side padding follow the Density mode, except at lg, the touch size
+// (button.css).
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, output, ViewEncapsulation } from "@angular/core";
 import type { VariantValue } from "../../../definitions/components";
 
@@ -10,11 +11,12 @@ import type { VariantValue } from "../../../definitions/components";
   styleUrl: "./button.css",
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
+  host: { "[class.cu-fills]": "size() === 'lg'" },
 })
 export class Button {
   /** Kind: primary | secondary | link. */
   readonly kind = input<VariantValue<"Controls/Button", "Kind">>("primary");
-  /** Size: md | sm. The link kind looks the same at both sizes. */
+  /** Size: md | sm | lg. The link kind looks the same at md and sm. lg is the touch size: 48px in both densities, filling its container. */
   readonly size = input<VariantValue<"Controls/Button", "Size">>("md");
   /** Label (text property). */
   readonly label = input<string>("Button");

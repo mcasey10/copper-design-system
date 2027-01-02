@@ -5,7 +5,7 @@
       "id": "controls-button",
       "name": "Controls/Button",
       "description": "Starts an action, in primary, secondary or link style.",
-      "details": "Kind (primary / secondary / link) × Size (md / sm) × State (default / hover / pressed / focus / disabled). Label is a component property. Height and side padding follow the Density mode. The link kind is text only, looks the same at both sizes, and is underlined in every state.",
+      "details": "Kind (primary / secondary / link) × Size (md / sm / lg) × State (default / hover / pressed / focus / disabled). Label is a component property. Height and side padding follow the Density mode at md and sm. lg is the touch size: 48 tall in both densities, filling its container. Its label wraps rather than being cut. The link kind is text only, looks the same at md and sm, and is underlined in every state.",
       "useWhen": "The user starts an action. One primary per area; secondary for the others; link for a quiet action in a row or a control.",
       "dontUseWhen": "The user goes to another page, or the words sit in a sentence or a small label line (use a Link), or the action needs an icon to be understood (Copper has no icons yet).",
       "related": [
@@ -25,7 +25,7 @@
       "figma": {
         "name": "Controls/Button",
         "file": "https://www.figma.com/community/file/1719379957484027763",
-        "variants": 30,
+        "variants": 45,
         "variantProperties": [
           {
             "name": "Kind",
@@ -39,7 +39,8 @@
             "name": "Size",
             "values": [
               "md",
-              "sm"
+              "sm",
+              "lg"
             ]
           },
           {
@@ -84,7 +85,8 @@
             "kind": "variant",
             "values": [
               "md",
-              "sm"
+              "sm",
+              "lg"
             ]
           },
           {
