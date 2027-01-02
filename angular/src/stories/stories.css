@@ -127,6 +127,80 @@
   border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
 }
 
+/* A lot in a Disclosure: its date, then its figures, each lot after a rule. */
+.cu-story-lot {
+  padding: var(--cu-space-12) var(--cu-space-16);
+}
+
+.cu-story-lot + .cu-story-lot {
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+/* "Why this sale?" on a wide page, 1375 wide: a summary in words beside a small table, then what the figures assume. */
+.cu-story-width-1375 {
+  width: calc(var(--cu-space-8) * 172 - var(--cu-stroke-1));
+}
+
+.cu-story-why {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: var(--cu-space-20) var(--cu-space-16);
+}
+
+.cu-story-why__part {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--cu-space-8);
+}
+
+.cu-story-why__part:first-child {
+  padding-right: var(--cu-space-32);
+}
+
+.cu-story-why__part:last-child {
+  padding-left: var(--cu-space-32);
+  border-left: var(--cu-stroke-1) solid var(--cu-color-border-default);
+}
+
+.cu-story-why__tag {
+  padding: 0 var(--cu-space-8);
+  border: var(--cu-stroke-1) solid var(--cu-color-accent-default);
+  border-radius: var(--cu-radius-sm);
+  color: var(--cu-color-accent-default);
+}
+
+.cu-story-why__muted {
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-story-why__assumes {
+  padding: var(--cu-space-12) var(--cu-space-16);
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-story-why__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cu-story-why__table th,
+.cu-story-why__table td {
+  padding: var(--cu-space-4) 0;
+  text-align: right;
+}
+
+.cu-story-why__table th[scope="row"] {
+  color: var(--cu-color-text-muted-on-tint);
+  font-weight: inherit;
+  text-align: left;
+}
+
+.cu-story-why__table tbody tr {
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
 /* A line of a choice's sample content: its words, then its figure at the other end, or under them where both don't fit. */
 .cu-story-figure {
   display: flex;

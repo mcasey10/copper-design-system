@@ -19,6 +19,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Value row, a new component: one label and its value on a line. It can be a line inside a card, a row that is read, a
   row with Change, or a row that opens another screen. A long label wraps, a value never shortens, and where both don't
   fit the value goes under its label.
+- Disclosure, a new component: a titled part of a page that opens and closes in place, with a line that says what is
+  inside while it is closed. And a contrast pair for words in the accent color on a card.
 - `npm run check:narrow`, in CI: it opens the stories made for narrow screens on pages the size of a phone, and fails on
   sideways scrolling, an accessibility problem, or a touch target under 44 by 44 pixels.
 - `npm run check:hover`, in CI: it fails on a hover style that would stay on a control after a tap.

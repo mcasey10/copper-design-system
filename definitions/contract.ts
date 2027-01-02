@@ -300,6 +300,15 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { slot: "default", note: "What the trigger opens: a short detail, such as a tax breakdown." },
     ],
   },
+  "Data/Disclosure": {
+    // A heading holding a native button (aria-expanded, aria-controls) with the title and the summary; the content stays
+    // in the page, hidden while closed. expanded (the variant property Expanded) and expandedChange form a two-way pair:
+    // in Angular one model(), [(expanded)].
+    members: [
+      { event: "expandedChange", note: "The user opened or closed it: a click, Enter or Space. Focus stays on the row." },
+      { input: "headingLevel", note: "The Title's heading level, 2 to 4, where the part sits in the page's outline. Default: 2." },
+    ],
+  },
   "Data/Allocation stacked bar": {
     // One image (role img) named by its row label and each shown segment's whole percent, such as "Current: Stocks 58%,
     // Bonds 33%, Reserves 10%"; the visible words inside are hidden from assistive technology, which reads the name.

@@ -279,6 +279,14 @@
 //      (row 4: size/320 wide, space/16 between; every kind but line at least size/48 tall, space/8 above and below and
 //      space/16 at the sides, line none; the chevron size/16), the same in both densities. Every Value row instance on any
 //      page shows one of its two labels. At least one instance of each kind.
+//  36. Disclosure: in the set, each variant holds Row, then Content when Expanded; surface/raised, a border/default edge on
+//      every side, radius/md, clipping. Row holds Words, Chevron, then the focus ring (when focused); surface/hover exactly
+//      under the pointer. Words fills the rest and holds Title (text/primary) and Summary (text/muted-on-tint, shown by Show
+//      summary), each referenced by its property and wrapping. The chevron is the chevron glyph in text/primary, turned over
+//      exactly when Expanded. Content is a slot on the set's one Content property, a border/subtle line along its top only,
+//      with no padding. Its text styles (row 2: the title Heading, the summary Body) and sizes (row 4: size/320 wide; the row
+//      at least size/48 tall, space/8 above and below, space/16 at the sides and between; the chevron size/16), the same in
+//      both densities. At least one closed and one open instance on a page.
 //  15 also: a Top item's menu is a Popover 200 wide (size/200).
 // The rules are written here, not read from the specs, so a mistake in a spec can't pass its own check.
 
@@ -338,6 +346,7 @@ const PLACED: Record<string, PlacedInstance[]> = {
   "Data/Badge": [], "Controls/Segmented control": [], "Controls/Kebab menu": [], "Data/Expandable detail": [], "Feedback/Notice": [],
   "Overlay/Dialog": [], "Data/Processing timeline": [], "Data/Summary card": [], "Data/Order fund row": [], "Data/Order entry": [],
   "Data/Account group": [], "Navigation/Top item": [], "Navigation/Section tab": [], "Data/Value row": [],
+  "Data/Disclosure": [],
 };
 
 /** True if a node sits inside `cover` (the cover's frame), the frame itself included. */
@@ -473,6 +482,7 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
     "Value › Sub value": "Body",
     ...(p.Kind === "change" ? { Action: "Body-strong" } : {}),
   }),
+  "Data/Disclosure": () => ({ "Row › Words › Title": "Heading", "Row › Words › Summary": "Body" }),
   "Overlay/Dialog": () => ({ "Header › Title": "Title", "Content › Text": "Body" }),
   "Data/Processing timeline": (p) => {
     const styles: Record<string, string> = {};
@@ -996,8 +1006,23 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
       ...(p.Kind === "open" ? ([[chevron, "width", ...s("size/16")], [chevron, "height", ...s("size/16")]] as Binding[]) : []),
     ];
   }
+  if (setName === "Data/Disclosure") {
+    const row = layerAt(variant, ["Row"]);
+    const chevron = layerAt(variant, ["Row", "Chevron"]);
+    return [
+      [variant, "width", ...s("size/320")],
+      [row, "minHeight", ...s("size/48")],
+      [row, "itemSpacing", ...sp("space/16")],
+      [row, "paddingTop", ...sp("space/8")],
+      [row, "paddingBottom", ...sp("space/8")],
+      [row, "paddingLeft", ...sp("space/16")],
+      [row, "paddingRight", ...sp("space/16")],
+      [chevron, "width", ...s("size/16")],
+      [chevron, "height", ...s("size/16")],
+    ];
+  }
   if (setName === "Overlay/Dialog") {
-    const at = (path: string) => layerAt(variant, path.split(" › "));
+    const at =(path: string) => layerAt(variant, path.split(" › "));
     const width = DIALOG_WIDTH[p.Size];
     const sides = (node: SceneNode | null, token: string): Binding[] =>
       ["paddingTop", "paddingBottom", "paddingLeft", "paddingRight"].map((f) => [node, f, ...sp(token)] as Binding);
@@ -1298,7 +1323,7 @@ const SAME_IN_BOTH_DENSITIES = [
   "Controls/Checkbox", "Controls/Link", "Controls/Radio", "Data/Badge", "Data/Figure", "Data/Summary banner", "Data/Allocation stacked bar",
   "Overlay/Popover", "Controls/Segmented control", "Controls/Kebab menu", "Data/Expandable detail", "Data/Processing timeline",
   "Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab",
-  "Navigation/Section tabs", "Data/Value row",
+  "Navigation/Section tabs", "Data/Value row", "Data/Disclosure",
 ];
 
 function sizeProblems(set: ComponentNode | ComponentSetNode): string[] {
@@ -3424,6 +3449,64 @@ function valueRowInstanceProblems(): string[] {
   return problems;
 }
 
+// ---------------------------------------------------------------- 36. Disclosure
+
+/** Row 36, in the set: see the header. */
+async function disclosureProblems(set: ComponentNode | ComponentSetNode): Promise<string[]> {
+  const k = theKit();
+  const problems: string[] = [];
+  const slotProps = set.type === "COMPONENT_SET" ? Object.entries(set.componentPropertyDefinitions).filter(([key, d]) => d.type === "SLOT" && key.split("#")[0] === "Content") : [];
+  if (slotProps.length !== 1) problems.push(`${set.name}: ${slotProps.length} Content slot properties, not 1`);
+  for (const variant of variantsOf(set)) {
+    const p = propsOf(variant);
+    const at = `${set.name} / ${variant.name}`;
+    const open = p.Expanded === "true";
+    const want = open ? "Row,Content" : "Row";
+    if (childNames(variant) !== want) problems.push(`${at}: it holds ${childNames(variant) || "nothing"}, not ${want}`);
+    if (paintVar(variant.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
+    const edge = ruleProblem(variant, "border/default", "top,right,bottom,left");
+    if (edge) problems.push(`${at}: ${edge}`);
+    if (RADII.some((f) => boundId(variant, f) !== space(k, "radius/md").id) || !variant.clipsContent) problems.push(`${at}: its corners aren't radius/md, clipping`);
+
+    const row = layerAt(variant, ["Row"]) as FrameNode | null;
+    const parts = p.State === "focus" ? "Words,Chevron,Focus ring" : "Words,Chevron";
+    if (!row || row.layoutMode !== "HORIZONTAL" || row.counterAxisAlignItems !== "CENTER" || childNames(row) !== parts) problems.push(`${at}: its row doesn't hold ${parts}, side by side and centered`);
+    const hovered = p.State === "hover";
+    if (row && (hovered ? paintVar(row.fills) !== color(k, "surface/hover").id : filled(row))) problems.push(`${at}: its row's fill isn't ${hovered ? "surface/hover" : "none"}`);
+    const words = layerAt(variant, ["Row", "Words"]) as FrameNode | null;
+    if (!words || words.layoutSizingHorizontal !== "FILL" || childNames(words) !== "Title,Summary") problems.push(`${at}: Words doesn't fill the rest, holding Title and Summary`);
+    for (const [name, ink] of [["Title", "text/primary"], ["Summary", "text/muted-on-tint"]]) {
+      const t = textAt(variant, ["Row", "Words", name], name, ink, at, problems);
+      if (t && (t.layoutSizingHorizontal !== "FILL" || t.textAutoResize !== "HEIGHT" || t.textTruncation === "ENDING")) problems.push(`${at}: ${name} doesn't fill the row and wrap`);
+      if (t && refOf(t, "visible") !== (name === "Summary" ? "Show summary" : undefined)) problems.push(`${at}: ${name} isn't ${name === "Summary" ? "shown by Show summary" : "always shown"}`);
+    }
+    const chevron = layerAt(variant, ["Row", "Chevron"]) as FrameNode | null;
+    if (!drawsGlyph(chevron, "chevron") || glyphInk(chevron) !== color(k, "text/primary").id) problems.push(`${at}: its chevron isn't the chevron glyph in text/primary`);
+    if (Math.abs(Math.abs(chevron?.rotation ?? 0) - (open ? 180 : 0)) > 0.05) problems.push(`${at}: its chevron isn't turned ${open ? "over" : "down"}`);
+
+    if (!open) continue;
+    const slot = layerAt(variant, ["Content"]) as FrameNode | null;
+    if (!slot || (slot as SceneNode).type !== "SLOT") {
+      problems.push(`${at}: "Content" isn't a slot`);
+      continue;
+    }
+    if ((slot as unknown as { componentPropertyReferences: { slotContentId?: string } | null }).componentPropertyReferences?.slotContentId !== slotProps[0]?.[0]) {
+      problems.push(`${at}: its slot doesn't reference the set's Content property`);
+    }
+    const line = ruleProblem(slot, "border/subtle", "top");
+    if (line) problems.push(`${at}: its content: ${line}`);
+    if (slot.paddingTop || slot.paddingRight || slot.paddingBottom || slot.paddingLeft) problems.push(`${at}: its slot has padding; what it holds brings its own`);
+  }
+  return problems;
+}
+
+/** Row 36, in instances: one closed and one open are on a page. */
+function disclosureInstanceProblems(): string[] {
+  return ["false", "true"]
+    .filter((expanded) => !PLACED["Data/Disclosure"].some((r) => r.props.Expanded === expanded))
+    .map((expanded) => `Data/Disclosure: no instance with Expanded ${expanded} on any page to read`);
+}
+
 // ---------------------------------------------------------------- The rows
 
 const rows = (component: string): ComponentCheck[] => [
@@ -3459,6 +3542,9 @@ export const LIBRARY_CHECKS: LibraryChecks = {
     ...rows("Data/Value row"),
     { component: "Data/Value row", problems: valueRowProblems },
     { component: "Data/Value row", problems: valueRowInstanceProblems },
+    ...rows("Data/Disclosure"),
+    { component: "Data/Disclosure", problems: disclosureProblems },
+    { component: "Data/Disclosure", problems: disclosureInstanceProblems },
     ...rows("Data/Lot detail header"),
     ...rows("Data/Lot detail row"),
     { component: "Data/Lot detail row", problems: (set) => shownByProblems(set, SHARES_TO_SELL) },

@@ -19,8 +19,8 @@ export function doubleText(root: HTMLElement): void {
 export async function expectNothingCut(root: HTMLElement): Promise<void> {
   const edge = root.getBoundingClientRect();
   for (const element of root.querySelectorAll<HTMLElement>("*")) {
-    // An element that isn't drawn (a slot with nothing in it) has no place to be in.
-    if (getComputedStyle(element).display === "none") continue;
+    // An element that isn't drawn (a slot with nothing in it, or what a closed part holds) has no place to be in.
+    if (element.getClientRects().length === 0) continue;
     const box = element.getBoundingClientRect();
     const name = `${element.tagName.toLowerCase()}.${element.getAttribute("class") ?? ""}`;
     await expect(box.left, `${name} starts inside the frame`).toBeGreaterThanOrEqual(edge.left - 0.5);

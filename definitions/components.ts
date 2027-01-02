@@ -265,6 +265,13 @@ const DEFINITIONS = {
     variants: { Expanded: ["false", "true"], State: ["default", "hover", "focus"] },
     properties: [text("Label", "Details")],
   },
+  // 2 × 3 = 6 variants. A titled part of a page that opens in place: a row with its title, a line under it (Show summary)
+  // that says what is inside, and a chevron; below it the content (a slot), shown only when Expanded. Expanded is the
+  // part's value, as the Details row's. State is the pointer or the keyboard on the row. The same in both densities.
+  "Data/Disclosure": {
+    variants: { Expanded: ["false", "true"], State: ["default", "hover", "focus"] },
+    properties: [text("Title", "Title"), text("Summary", "What is inside"), bool("Show summary", true), slot("Content")],
+  },
   // 3 × 2 = 6 variants. A portfolio's mix as one bar of three segments, Stocks, Bonds and Reserves, each in its chart
   // color: the current mix, the target (drawn lighter) or the mix after the sale. Its row label's words come from Kind
   // (Show label); a legend above names the colors (Show legend). md (24 tall) writes each segment's percentage on it;

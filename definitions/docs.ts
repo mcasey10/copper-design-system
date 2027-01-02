@@ -691,6 +691,35 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
       "The panel stays on the screen: above the line when there's no room below, and to the trigger's left (right edges aligned) when there's no room on the right, as for a trigger at a card's right edge.",
     ],
   },
+  "Data/Disclosure": {
+    description: "A titled part of a page that opens and closes in place.",
+    details:
+      "Expanded (false / true) × State (default / hover / focus). Title and Summary are component properties; Show summary " +
+      "shows the line that says what is inside. Content is a slot, shown when open: it reaches the edges, so a paragraph " +
+      "brings its own space around it. The whole row opens and closes it, and the page moves to make room. In code a " +
+      "heading with a button inside. The same in both densities.",
+    use: "a page has a part most people can skip, and its title and summary are enough to decide.",
+    dont:
+      "it belongs to a table row (use the Details row), it is a short note beside a control (use an Expandable detail), " +
+      "or people need it before they go on (show it).",
+    related: [WORDS, ROOM],
+    definition: {
+      variantNotes: {
+        Expanded: { true: "The chevron turns over and the content shows, after a line." },
+        State: { focus: "The focus ring sits inside the row." },
+      },
+      propertyNotes: {
+        "Show summary": "Shows the line that says what is inside.",
+        Content: "A slot, shown when open. It reaches the edges, so a paragraph brings its own space around it.",
+      },
+      behavior: ["The whole row opens and closes it, and the page moves to make room."],
+      layout: ["The row is at least 48 tall. The title and the summary wrap.", "The same in both densities."],
+    },
+    code: [
+      "A heading with a button inside, read as its title, its summary, and whether it is open.",
+      "The content stays in the page, hidden while it is closed, and keeps what was typed or chosen in it.",
+    ],
+  },
   "Data/Allocation stacked bar": {
     description: "A portfolio's mix of stocks, bonds and reserves as one bar: the current mix, the target or the mix after a sale.",
     details:

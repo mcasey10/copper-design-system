@@ -23,6 +23,7 @@ export const CODED = {
   "Data/Summary banner": { component: "SummaryBanner", source: "src/summary-banner/summary-banner.ts" },
   "Data/Allocation stacked bar": { component: "AllocationStackedBar", source: "src/allocation-stacked-bar/allocation-stacked-bar.ts" },
   "Data/Expandable detail": { component: "ExpandableDetail", source: "src/expandable-detail/expandable-detail.ts" },
+  "Data/Disclosure": { component: "Disclosure", source: "src/disclosure/disclosure.ts" },
   "Data/Scenario card": { component: "ScenarioCard", source: "src/scenario-card/scenario-card.ts" },
   "Data/Processing timeline": { component: "ProcessingTimeline", source: "src/processing-timeline/processing-timeline.ts" },
   "Data/Summary card": { component: "SummaryCard", source: "src/summary-card/summary-card.ts" },

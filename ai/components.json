@@ -2915,6 +2915,146 @@
       "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-expandable-detail--docs"
     },
     {
+      "id": "data-disclosure",
+      "name": "Data/Disclosure",
+      "description": "A titled part of a page that opens and closes in place.",
+      "details": "Expanded (false / true) × State (default / hover / focus). Title and Summary are component properties; Show summary shows the line that says what is inside. Content is a slot, shown when open: it reaches the edges, so a paragraph brings its own space around it. The whole row opens and closes it, and the page moves to make room. In code a heading with a button inside. The same in both densities.",
+      "useWhen": "A page has a part most people can skip, and its title and summary are enough to decide.",
+      "dontUseWhen": "It belongs to a table row (use the Details row), it is a short note beside a control (use an Expandable detail), or people need it before they go on (show it).",
+      "related": [
+        {
+          "type": "guideline",
+          "name": "Words",
+          "file": "guidelines.json",
+          "id": "words"
+        },
+        {
+          "type": "guideline",
+          "name": "When room runs out",
+          "file": "guidelines.json",
+          "id": "when-room-runs-out"
+        }
+      ],
+      "figma": {
+        "name": "Data/Disclosure",
+        "file": "https://www.figma.com/community/file/1719379957484027763",
+        "variants": 6,
+        "variantProperties": [
+          {
+            "name": "Expanded",
+            "values": [
+              "false",
+              "true"
+            ]
+          },
+          {
+            "name": "State",
+            "values": [
+              "default",
+              "hover",
+              "focus"
+            ]
+          }
+        ],
+        "componentProperties": [
+          {
+            "name": "Title",
+            "type": "text",
+            "default": "Title"
+          },
+          {
+            "name": "Summary",
+            "type": "text",
+            "default": "What is inside"
+          },
+          {
+            "name": "Show summary",
+            "type": "boolean",
+            "default": true
+          },
+          {
+            "name": "Content",
+            "type": "slot"
+          }
+        ]
+      },
+      "angular": {
+        "component": "Disclosure",
+        "selector": "cu-disclosure",
+        "package": "copper-angular",
+        "import": "import { Disclosure } from \"copper-angular\";",
+        "source": "angular/src/disclosure/disclosure.ts",
+        "inputs": [
+          {
+            "name": "title",
+            "figmaProperty": "Title",
+            "kind": "text",
+            "default": "Title"
+          },
+          {
+            "name": "summary",
+            "figmaProperty": "Summary",
+            "kind": "text",
+            "default": "What is inside"
+          },
+          {
+            "name": "showSummary",
+            "figmaProperty": "Show summary",
+            "kind": "boolean",
+            "default": true
+          },
+          {
+            "name": "headingLevel",
+            "figmaProperty": null,
+            "kind": "code-only",
+            "note": "The Title's heading level, 2 to 4, where the part sits in the page's outline. Default: 2."
+          }
+        ],
+        "models": [
+          {
+            "name": "expanded",
+            "figmaProperty": "Expanded",
+            "kind": "variant",
+            "values": [
+              "false",
+              "true"
+            ],
+            "event": "expandedChange",
+            "eventNote": "The user opened or closed it: a click, Enter or Space. Focus stays on the row."
+          }
+        ],
+        "outputs": [],
+        "content": [
+          {
+            "name": "default",
+            "figmaProperty": "Content"
+          }
+        ],
+        "states": [
+          {
+            "figma": "default",
+            "code": [
+              "no input: the resting state"
+            ]
+          },
+          {
+            "figma": "hover",
+            "code": [
+              ":hover"
+            ]
+          },
+          {
+            "figma": "focus",
+            "code": [
+              ":focus-visible"
+            ]
+          }
+        ],
+        "figmaOnly": []
+      },
+      "storybook": "https://mcasey10.github.io/copper-design-system/storybook/?path=/docs/components-data-disclosure--docs"
+    },
+    {
       "id": "data-allocation-stacked-bar",
       "name": "Data/Allocation stacked bar",
       "description": "A portfolio's mix of stocks, bonds and reserves as one bar: the current mix, the target or the mix after a sale.",

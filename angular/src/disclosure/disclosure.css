@@ -1,0 +1,83 @@
+/* Data/Disclosure. Every value is a token, and nothing comes from the Density collection. The host fills its container. What
+   the part holds reaches its edges, and is cut at its corners. */
+:host {
+  display: block;
+}
+
+.cu-disclosure {
+  overflow: hidden;
+  border: var(--cu-stroke-1) solid var(--cu-color-border-default);
+  border-radius: var(--cu-radius-md);
+  background: var(--cu-color-surface-raised);
+}
+
+.cu-disclosure__heading {
+  margin: 0;
+}
+
+/* The row: the whole of it is the button. Its corners follow the part's, inside its edge, so its focus ring isn't cut. */
+.cu-disclosure__row {
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-16);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--cu-size-48);
+  padding: var(--cu-space-8) var(--cu-space-16);
+  border: 0;
+  border-radius: calc(var(--cu-radius-md) - var(--cu-stroke-1));
+  background: transparent;
+  color: var(--cu-color-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cu-disclosure--open .cu-disclosure__row {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cu-disclosure__row:hover {
+    background: var(--cu-color-surface-hover);
+  }
+}
+
+.cu-disclosure__row:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-focus-ring);
+  outline-offset: calc(var(--cu-stroke-2) * -1);
+}
+
+.cu-disclosure__words {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.cu-disclosure__title,
+.cu-disclosure__summary {
+  display: block;
+}
+
+.cu-disclosure__summary {
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-disclosure__glyph {
+  flex: none;
+  width: var(--cu-size-16);
+  height: var(--cu-size-16);
+  fill: currentColor;
+}
+
+.cu-disclosure--open .cu-disclosure__glyph {
+  transform: rotate(180deg);
+}
+
+.cu-disclosure__content {
+  border-top: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
+.cu-disclosure__content[hidden] {
+  display: none;
+}

@@ -9,8 +9,8 @@
 // reference is the order number everywhere.
 
 import {
-  accountBalance, accountValues, balanceFirstCosts, dollars, fundBalance, FUNDS, fundShares, historyValues, orderValues, priorityValues,
-  saleFigures, SALES, SETTLEMENT, shares3, TAX_RATES, TAX_YEAR,
+  accountBalance, accountValues, balanceFirstCosts, dollars, fundBalance, FUNDS, fundShares, historyValues, lotRow, lotsByTerm, lotTotals,
+  orderValues, picksOf, priorityValues, saleFigures, SALES, SAMPLE_AS_OF, SETTLEMENT, shares3, TAX_RATES, TAX_YEAR,
 } from "./sample";
 import type { AssetClass, FundKey } from "./sample";
 import type { HeaderIconName } from "./glyphs";
@@ -115,6 +115,65 @@ export function saleReasons(): readonly { title: string; text: string; lines: re
       lines: tradeOff.map((c) => ({ label: c.label, value: c.value, direction: c.status === "neutral" ? ("none" as const) : c.status })),
     },
   ];
+}
+
+/**
+ * The growth fund's lots by term, as the parts of a page that open (Disclosure): each part's title, how many lots it holds
+ * and how many the sample sale sells, and each lot's date with its figures.
+ */
+export function lotGroups() {
+  const picks = picksOf("automated", "growth");
+  return [true, false].map((longTerm) => {
+    const dates = lotsByTerm("growth", longTerm);
+    const sold = dates.filter((date) => picks.some((p) => p.lot === date)).length;
+    return {
+      title: longTerm ? "Long-term lots" : "Short-term lots",
+      summary: `${dates.length} lots, ${sold === 0 ? "none" : sold} being sold`,
+      lots: dates.map((date): readonly ValueWords[] => {
+        const lot = lotRow("growth", date);
+        const pick = picks.find((p) => p.lot === date);
+        const sale = pick && lotTotals([pick]);
+        return [
+          { label: date, value: sale ? "Selling" : "Not selling", strong: true },
+          { label: "Shares", value: sale ? `${sale.sharesToSell} of ${lot.sharesOwned}` : lot.sharesOwned },
+          { label: sale ? "Est. gain on these shares" : "Est. gain if all sold", value: sale ? sale.estGainLoss : lot.estGainLoss, direction: lot.direction },
+          ...(sale ? [{ label: "Est. proceeds", value: sale.estProceeds }] : []),
+        ];
+      }),
+    };
+  });
+}
+
+/**
+ * "Why this sale?", the part of a wide page that explains the sample sale: a summary in words, what the other priority
+ * would change, as a table (each row its label, then its value by priority), and what the figures assume.
+ */
+export function whyThisSale() {
+  const [taxFirst, balanceFirst] = CHOICES.priority.options.map(priorityValues);
+  const rate = (r: number) => `${Math.round(r * 100)}%`;
+  const short = (c: { value: string; status: string }) => ({ value: c.value.replace(/ (from )?target$/, ""), direction: c.status === "neutral" ? "none" : c.status });
+  return {
+    title: "Why this sale?",
+    summary:
+      "Most of this sale comes from your Growth Fund, because US stocks are above your target. Selling part of the Bond Fund " +
+      `at a loss cancels most of that gain, so you would owe about ${taxFirst.estNetTax} in tax. In return, bonds end up slightly ` +
+      "further below their target.",
+    written: { tag: "AI-generated", note: "AI wrote this summary from the figures on this screen. It doesn't choose the funds or calculate anything." },
+    tradeOff: {
+      ...saleReasons()[1],
+      columns: [`${CHOICES.priority.options[0]} (chosen)`, CHOICES.priority.options[1]],
+      rows: [
+        { label: "Est. net tax", values: [taxFirst, balanceFirst].map((v) => ({ value: v.estNetTax, direction: "none" })) },
+        ...taxFirst.changes.map((c, i) => ({ label: c.label, values: [c, balanceFirst.changes[i]].map(short) })),
+      ],
+    },
+    assumes: {
+      label: "What this estimate assumes:",
+      text:
+        `Federal tax only, at ${rate(TAX_RATES.shortTerm)} short-term and ${rate(TAX_RATES.longTerm)} long-term. This sale only, not your gains ` +
+        `earlier this year. Prices as of ${SAMPLE_AS_OF}.`,
+    },
+  };
 }
 
 /** A scenario card's kebab menu: its button's accessible name and the items. */

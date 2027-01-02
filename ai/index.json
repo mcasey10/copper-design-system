@@ -19,7 +19,7 @@
     {
       "file": "components.json",
       "url": "https://mcasey10.github.io/copper-design-system/ai/components.json",
-      "contains": "37 components: what each is for, when to use it, its Figma properties, its Angular inputs and outputs, and its links."
+      "contains": "38 components: what each is for, when to use it, its Figma properties, its Angular inputs and outputs, and its links."
     },
     {
       "file": "tokens.dtcg.json",
@@ -98,7 +98,7 @@
           {
             "title": "components.json",
             "url": "https://mcasey10.github.io/copper-design-system/ai/components.json",
-            "note": "37 components: what each is for, when to use it, its Figma properties, its Angular inputs and outputs, and its links."
+            "note": "38 components: what each is for, when to use it, its Figma properties, its Angular inputs and outputs, and its links."
           },
           {
             "title": "tokens.dtcg.json",
