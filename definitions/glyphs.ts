@@ -40,7 +40,8 @@ export const GLYPHS = {
 export type GlyphName = keyof typeof GLYPHS;
 
 // The header's icons: larger, thin-line shapes for the App header's global features (a Header link's icon above its
-// label), on a 24 × 24 grid and drawn at 24, one to one. The same format as the glyphs above: SVG path data, filled with
+// label), the Screen header's Messages and the Bottom navigation's places (portfolio, transact, resources, and profile),
+// on a 24 × 24 grid and drawn at 24, one to one. The same format as the glyphs above: SVG path data, filled with
 // the even-odd rule, straight segments only (rings are 32-sided polygons), so both builds draw exactly the same outline;
 // each line is 1.25 thick, drawn as a filled outline. Original shapes. A shape inside a ring (the question mark, the head)
 // is a further contour, filled again inside the ring's hole.
@@ -63,7 +64,19 @@ export const HEADER_ICONS = {
   /** A door's frame and an arrow leaving it: sign out. */
   "sign-out":
     "M11 2.88L3.87 2.88L3.88 21.12L11 21.12L11 19.88L5.12 19.88L5.12 4.12L11 4.12Z M9 11.38L18.49 11.38L16.06 8.94L16.94 8.06L20.88 12L16.94 15.94L16.06 15.06L18.49 12.62L9 12.62Z",
+  /** A pie, its top right quarter moved out: the portfolio. */
+  portfolio:
+    "M11.2 12.8L20.02 12.8L19.85 14.52L19.35 16.18L18.53 17.7L17.44 19.04L16.1 20.13L14.58 20.95L12.92 21.45L11.2 21.62L9.48 21.45L7.82 20.95L6.3 20.13L4.96 19.04L3.87 17.7L3.05 16.18L2.55 14.52L2.38 12.8L2.55 11.08L3.05 9.42L3.87 7.9L4.96 6.56L6.3 5.47L7.82 4.65L9.48 4.15L11.2 3.98Z M9.95 14.05L18.67 14.05L18.19 15.7L17.49 17.01L16.55 18.15L15.41 19.09L14.1 19.79L12.68 20.22L11.2 20.37L9.72 20.22L8.3 19.79L6.99 19.09L5.85 18.15L4.91 17.01L4.21 15.7L3.78 14.28L3.63 12.8L3.78 11.32L4.21 9.9L4.91 8.59L5.85 7.45L6.99 6.51L8.3 5.81L9.95 5.33Z M13.5 10.5L13.5 2.38L15.08 2.54L16.61 3L18.01 3.75L19.24 4.76L20.25 5.99L21 7.39L21.46 8.92L21.62 10.5Z M14.75 9.25L14.75 3.74L16.13 4.15L17.32 4.79L18.36 5.64L19.21 6.68L19.85 7.87L20.26 9.25Z",
+  /** An arrow to the right over an arrow to the left: to transact. */
+  transact:
+    "M2.6 7.13L19.01 7.13L16.82 4.93L17.7 4.05L21.4 7.75L17.7 11.45L16.82 10.57L19.01 8.37L2.6 8.37Z M21.4 15.63L4.99 15.63L7.18 13.43L6.3 12.55L2.6 16.25L6.3 19.95L7.18 19.07L4.99 16.87L21.4 16.87Z",
+  /** An open book: resources. */
+  resources:
+    "M2.38 4.5L4.5 4.5L6 4.58L7.5 4.84L9 5.26L10.5 5.84L12 6.6L13.5 5.84L15 5.26L16.5 4.84L18 4.58L19.5 4.5L21.62 4.5L21.62 18.2L19.5 18.2L18 18.28L16.5 18.54L15 18.96L13.5 19.54L12 20.3L10.5 19.54L9 18.96L7.5 18.54L6 18.28L4.5 18.2L2.38 18.2Z M3.63 5.75L4.5 5.75L6 5.84L7.5 6.12L9 6.57L10.5 7.21L11.38 7.67L11.38 18.56L10.5 18.17L9 17.64L7.5 17.26L6 17.03L4.5 16.95L3.63 16.95Z M20.37 5.75L19.5 5.75L18 5.84L16.5 6.12L15 6.57L13.5 7.21L12.63 7.67L12.63 18.56L13.5 18.17L15 17.64L16.5 17.26L18 17.03L19.5 16.95L20.37 16.95Z",
 } as const;
 
-/** A header icon's name: "search" | "help" | "messages" | "documents" | "profile" | "sign-out". */
+/**
+ * A header icon's name: "search" | "help" | "messages" | "documents" | "profile" | "sign-out" | "portfolio" | "transact" |
+ * "resources".
+ */
 export type HeaderIconName = keyof typeof HEADER_ICONS;

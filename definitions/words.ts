@@ -13,7 +13,7 @@ import {
   orderValues, picksOf, priorityValues, saleFigures, SALES, SAMPLE_AS_OF, SETTLEMENT, shares3, TAX_RATES, TAX_YEAR,
 } from "./sample";
 import type { AssetClass, FundKey } from "./sample";
-import type { HeaderIconName } from "./glyphs";
+import type { VariantValue } from "./components";
 
 /** A Segmented control's two options and its group's accessible name. */
 export interface Choice {
@@ -366,7 +366,7 @@ export function accountGroups() {
 // own. The global features are named by their icons.
 
 /** The App header's six global features, in order: each Header link's icon and words. */
-export const HEADER_FEATURES: readonly { icon: HeaderIconName; label: string }[] = [
+export const HEADER_FEATURES: readonly { icon: VariantValue<"Navigation/Header link", "Icon">; label: string }[] = [
   { icon: "search", label: "Search" },
   { icon: "help", label: "Help" },
   { icon: "messages", label: "Messages" },
