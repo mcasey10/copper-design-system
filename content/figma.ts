@@ -48,6 +48,7 @@ const content = {
           Display: "Account overview",
           Title: "Review your changes",
           Heading: "Holdings",
+          "Body-large": "An explanation reads as a paragraph of its own.",
           Body: "Changes stay in a draft until you submit them.",
           "Body-medium": "Keep the current allocation",
           "Body-strong": "$12,480.00",
