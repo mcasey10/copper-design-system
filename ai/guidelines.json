@@ -64,11 +64,15 @@
     {
       "id": "when-room-runs-out",
       "name": "When room runs out",
-      "summary": "What gives way in a narrow space: names shorten, figures and column widths don't.",
+      "summary": "What gives way in a narrow space: a name shortens in a table and wraps on a narrow screen; figures and column widths don't give way.",
       "rules": [
         {
-          "term": "Names shorten",
-          "text": "Names shorten with an ellipsis (a fund name, a scenario name, an account name); figures and masked numbers never do."
+          "term": "Long names",
+          "text": "In a table, a long name shortens with an ellipsis (a fund name, a scenario name, an account name); on the cards and rows of a narrow screen, it shows in full."
+        },
+        {
+          "term": "Figures stay whole",
+          "text": "Figures and masked numbers never shorten."
         },
         {
           "term": "Rows keep their widths",

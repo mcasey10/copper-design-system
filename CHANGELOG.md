@@ -32,6 +32,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 - After a tap on a phone, a control no longer keeps its hover color, and no focus ring appears on what a pop-up, a menu or
   a dialog gives focus to. With a mouse or a keyboard nothing changes, and a field being typed in keeps its highlight.
+- The guideline for long names, in When room runs out: in a table a long name shortens with an ellipsis, as before; on the
+  cards and rows of a narrow screen it shows in full. Figures and masked numbers never shorten, now a rule of its own.
 
 ## [0.1.0] - 2026-12-28
 
