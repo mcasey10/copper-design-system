@@ -9,6 +9,7 @@ import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { MENU_LINKS, TOP_ITEMS } from "../../../definitions/words";
 import { ExpandableDetail } from "../expandable-detail/expandable-detail";
+import { expectFocus, tap } from "../stories/after-a-tap";
 import { TopItem } from "./top-item";
 
 const NAME = "Navigation/Top item";
@@ -138,6 +139,20 @@ export const Keyboard: Story = {
     await userEvent.tab();
     await waitFor(() => expect(isOpen(button)).toBe(false));
     await expect(canvas.getByRole("link", { name: "After" })).toHaveFocus();
+  },
+};
+
+/** Opened by a tap, then closed with Escape on a keyboard: focus is back on the button, now with its ring. */
+export const EscapeAfterATap: Story = {
+  name: "Escape after a tap",
+  tags: ["play-fn"],
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: TOP_ITEMS[1] });
+    await tap(userEvent, button);
+    await waitFor(() => expect(isOpen(button)).toBe(true));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(isOpen(button)).toBe(false));
+    await expectFocus(button, true, "on the button, after Escape");
   },
 };
 

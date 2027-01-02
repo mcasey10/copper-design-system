@@ -47,8 +47,10 @@
   color: var(--cu-color-text-on-solid);
 }
 
-.cu-button--primary:hover:not(:disabled) {
-  background: var(--cu-color-accent-hover);
+@media (hover: hover) and (pointer: fine) {
+  .cu-button--primary:hover:not(:disabled) {
+    background: var(--cu-color-accent-hover);
+  }
 }
 
 .cu-button--primary:active:not(:disabled) {
@@ -61,8 +63,10 @@
   border-color: var(--cu-color-border-strong);
 }
 
-.cu-button--secondary:hover:not(:disabled) {
-  background: var(--cu-color-surface-hover);
+@media (hover: hover) and (pointer: fine) {
+  .cu-button--secondary:hover:not(:disabled) {
+    background: var(--cu-color-surface-hover);
+  }
 }
 
 .cu-button--secondary:active:not(:disabled) {
@@ -88,7 +92,12 @@
   min-height: var(--cu-size-48);
 }
 
-.cu-button--link:hover:not(:disabled),
+@media (hover: hover) and (pointer: fine) {
+  .cu-button--link:hover:not(:disabled) {
+    color: var(--cu-color-text-link-hover);
+  }
+}
+
 .cu-button--link:active:not(:disabled) {
   color: var(--cu-color-text-link-hover);
 }

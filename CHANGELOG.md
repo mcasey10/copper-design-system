@@ -18,6 +18,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
   under the pointer.
 - `npm run check:narrow`, in CI: it opens the stories made for narrow screens on pages the size of a phone, and fails on
   sideways scrolling, an accessibility problem, or a touch target under 44 by 44 pixels.
+- `npm run check:hover`, in CI: it fails on a hover style that would stay on a control after a tap.
+
+### Changed
+
+- After a tap on a phone, a control no longer keeps its hover color, and no focus ring appears on what a pop-up, a menu or
+  a dialog gives focus to. With a mouse or a keyboard nothing changes, and a field being typed in keeps its highlight.
 
 ## [0.1.0] - 2026-12-28
 

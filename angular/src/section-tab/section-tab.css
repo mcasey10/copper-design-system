@@ -31,8 +31,10 @@
 }
 
 /* Under the pointer: on the host, which is exactly the link's box (so Storybook's forced hover, set on the host, shows it). */
-:host(:hover) .cu-section-tab__line {
-  background: var(--cu-color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  :host(:hover) .cu-section-tab__line {
+    background: var(--cu-color-text-primary);
+  }
 }
 
 :host .cu-section-tab--selected .cu-section-tab__line {

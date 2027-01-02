@@ -18,8 +18,10 @@
   cursor: pointer;
 }
 
-.cu-link:hover {
-  color: var(--cu-color-text-link-hover);
+@media (hover: hover) and (pointer: fine) {
+  .cu-link:hover {
+    color: var(--cu-color-text-link-hover);
+  }
 }
 
 /* The focus ring: 2px focus/ring, outside the link (3px away), as every control's, so it never shifts the layout. */

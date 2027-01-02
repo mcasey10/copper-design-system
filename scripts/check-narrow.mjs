@@ -7,6 +7,11 @@
 //   - a story that doesn't render, or whose own test fails at that size.
 // check:a11y opens every story in one window, 1024 wide, so none of this shows there: a story in a narrow box isn't a page.
 //
+// Then it taps: every control on those stories, and on the stories tagged `tap` (a component that isn't for a phone's page
+// but moves focus after a tap), is tapped with a real touch on a phone's page, and it fails if a focus ring shows afterwards
+// on anything but a field (angular/src/focus/move-focus.ts says why none should). Controls a tap brings up, such as a
+// dialog's buttons, are tapped too.
+//
 // Which stories: the tag is in the story's file, `tags: ["narrow"]`, and the built Storybook lists it, so there is no list of
 // stories to keep. Nor can one be forgotten: every component with a touch size must show a control of that size on a story
 // tagged `narrow`, or the check fails and names it. A component has a touch size when its Size has `lg` and its
@@ -45,12 +50,16 @@ const option = (name) => {
 const only = option("--only");
 const added = option("--add");
 
-const stories = Object.values(readJson(join(storybook.static, "index.json")).entries).filter((e) => e.type === "story" && e.tags?.includes("narrow") && e.id.includes(only));
+const tagged = (...tags) => Object.values(readJson(join(storybook.static, "index.json")).entries).filter((e) => e.type === "story" && tags.some((tag) => e.tags?.includes(tag)) && e.id.includes(only));
+const stories = tagged("narrow");
 // The components with the touch size, and the selector each has in Angular.
 const withTouch = readJson("ai/components.json").components.filter(
   (c) => c.figma.variantProperties.some((p) => p.name === "Size" && p.values.includes("lg")) && /\blg is the touch size\b/.test(c.details)
 );
-const jobs = stories.flatMap((story) => PAGES.flatMap(([width, height]) => THEMES.map((theme) => ({ story, width, height, theme }))));
+const jobs = [
+  ...stories.flatMap((story) => PAGES.flatMap(([width, height]) => THEMES.map((theme) => ({ story, width, height, theme })))),
+  ...tagged("narrow", "tap").map((story) => ({ story, width: 390, height: 844, theme: THEMES[0], taps: true })),
+];
 if (!jobs.length && !withTouch.length) {
   console.log("Narrow pages: no component has a touch size, and no story is tagged narrow. Nothing to check.");
   process.exit(0);
@@ -117,7 +126,30 @@ const MEASURE = `(() => {
   return { page: innerWidth + " × " + innerHeight, wide, out: out.filter((e) => !out.some((o) => o !== e && e.contains(o))).slice(0, 3).map(name), controls: [...controls.values()] };
 })()`;
 
-const axeSource = readFileSync(createRequire(createRequire(import.meta.url).resolve("@mcasey10/foundry/package.json")).resolve("axe-core/axe.min.js"), "utf8");
+// In the page: the next control to tap and where (one not tapped yet, that a finger reaches now), and, after a tap, the
+// control that shows a focus ring, if it isn't one a person types in.
+const NEXT = `(() => {
+  const tapped = (window.__tapped ??= (addEventListener("click", (e) => { if (e.target.closest?.("a[href]")) e.preventDefault(); }, true), new Set()));
+  for (const e of document.querySelectorAll("#storybook-root :is(button, a[href], input, select, textarea)")) {
+    if (tapped.has(e) || e.disabled || !e.checkVisibility()) continue;
+    const at = e.matches("input[type=checkbox], input[type=radio]") ? (e.closest("label") ?? e) : e;
+    at.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    const box = at.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    if (!hit || !(at.contains(hit) || hit.contains(at))) continue;
+    tapped.add(e);
+    return { x, y, what: (e.getAttribute("aria-label") || at.textContent).trim().replace(/\\s+/g, " ").slice(0, 40) };
+  }
+  return null;
+})()`;
+const RING = `(() => {
+  const e = document.activeElement;
+  if (!e || e === document.body || !e.matches(":focus-visible") || e.matches("textarea, select, [contenteditable], input:not([type=checkbox]):not([type=radio])")) return "";
+  return e.tagName.toLowerCase() + " \\"" + (e.getAttribute("aria-label") || e.labels?.[0]?.textContent || e.textContent).trim().replace(/\\s+/g, " ").slice(0, 40) + "\\"";
+})()`;
+const MOST_TAPS = 40;
+
+const axeSource =readFileSync(createRequire(createRequire(import.meta.url).resolve("@mcasey10/foundry/package.json")).resolve("axe-core/axe.min.js"), "utf8");
 const AXE = `axe.run(document.getElementById("storybook-root"), { rules: ${JSON.stringify(Object.fromEntries(storybook.a11y.disabledRules.map((rule) => [rule, { enabled: false }])))} })
   .then((results) => results.violations.map((v) => v.id + " [" + v.impact + "]: " + v.help + ", at " + v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join("; ")))`;
 
@@ -145,10 +177,30 @@ async function openTab() {
 }
 
 const measured = new Map(); // selector → how many of its controls were measured
+let taps = 0;
+
+/** Taps the story's controls one after another with a finger and returns where a focus ring showed, in words. */
+async function tapAll(tab) {
+  if (await tab.evaluate(`matchMedia("(hover: hover) and (pointer: fine)").matches`)) return ["the page isn't a phone's: its pointer can hover"];
+  const found = [];
+  for (let i = 0; ; i++) {
+    const at = await tab.evaluate(NEXT);
+    if (!at) return found;
+    if (i === MOST_TAPS) return [...found, `more than ${MOST_TAPS} controls to tap: raise MOST_TAPS`];
+    await tab.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x, y: at.y }] });
+    await tab.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    // A menu moves focus a frame after it opens, and a dialog's close event comes a moment after it closes.
+    await sleep(150);
+    taps++;
+    const ring = await tab.evaluate(RING);
+    if (ring) found.push(`a focus ring shows after a tap on "${at.what}": on ${ring}`);
+  }
+}
 
 /** Opens one story on one page in one theme and returns what is wrong, in words. */
-async function check(tab, { story, width, height, theme }) {
-  await tab.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+async function check(tab, { story, width, height, theme, taps: tapped = false }) {
+  await tab.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: tapped });
+  await tab.send("Emulation.setTouchEmulationEnabled", { enabled: tapped });
   await tab.send("Page.navigate", { url: `${origin}/iframe.html?id=${story.id}&viewMode=story&globals=theme:${theme}` });
   let end = null;
   for (const limit = Date.now() + 30000; !end && Date.now() < limit; await sleep(100)) {
@@ -160,6 +212,7 @@ async function check(tab, { story, width, height, theme }) {
   await tab.evaluate("document.fonts.ready.then(() => new Promise((done) => setTimeout(done, 350)))");
   const shown = await tab.evaluate(`document.documentElement.getAttribute("data-theme")`);
   if (shown !== theme.toLowerCase()) return [`it shows the theme ${shown}, not ${theme}`];
+  if (tapped) return tapAll(tab);
 
   const found = [];
   const page = await tab.evaluate(MEASURE);
@@ -191,7 +244,7 @@ try {
       for (let job = queue.shift(); job; job = queue.shift()) {
         const found = await check(tab, job).catch((error) => [String(error.message ?? error).split("\n")[0]]);
         if (!found.length) clean++;
-        for (const what of found) problems.push(`${job.story.title} › ${job.story.name} (${job.width} × ${job.height}, ${job.theme}): ${what}`);
+        for (const what of found) problems.push(`${job.story.title} › ${job.story.name} (${job.taps ? "tapped" : `${job.width} × ${job.height}`}, ${job.theme}): ${what}`);
       }
       tab.close();
     })
@@ -208,5 +261,9 @@ if (!only) {
 }
 for (const problem of problems.sort()) console.error(`  ✗ ${problem}`);
 const controls = [...measured].map(([selector, count]) => `${selector} ${count}`).sort().join(", ");
-console.log(`Narrow pages: ${stories.length} stories × ${PAGES.map((p) => p.join(" × ")).join(", ")} × ${THEMES.length} themes: ${clean} of ${jobs.length} clean — ${problems.length} problem(s). Touch targets measured: ${controls || "none"}.`);
+console.log(`Narrow pages: ${stories.length} stories × ${PAGES.map((p) => p.join(" × ")).join(", ")} × ${THEMES.length} themes, and ${jobs.filter((job) => job.taps).length} tapped: ${clean} of ${jobs.length} clean — ${problems.length} problem(s). Touch targets measured: ${controls || "none"}. Taps: ${taps}.`);
+if (!taps && !only) {
+  console.error("  ✗ nothing was tapped");
+  process.exit(1);
+}
 process.exit(problems.length ? 1 : 0);

@@ -8,6 +8,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { SECTION_TABS } from "../../../definitions/words";
+import { styleRules } from "../stories/measure";
 import { SectionTab } from "./section-tab";
 
 const NAME = "Navigation/Section tab";
@@ -83,9 +84,7 @@ export const Structure: Story = {
     await expect(getComputedStyle(part("rest", ".cu-section-tab__line")).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     // Under the pointer: the story's forced hover is applied only once this test has finished, so the test reads the rule
     // itself, the one that marks the line when the host is hovered.
-    const hoverRule = [...document.styleSheets]
-      .flatMap((sheet) => { try { return [...sheet.cssRules]; } catch { return []; } })
-      .find((r): r is CSSStyleRule => r instanceof CSSStyleRule && /\]:hover \.cu-section-tab__line/.test(r.selectorText));
+    const hoverRule = styleRules().find((r) => /\]:hover \.cu-section-tab__line/.test(r.selectorText));
     await expect(hoverRule?.style.getPropertyValue("background")).toBe("var(--cu-color-text-primary)");
     const a = selected.getBoundingClientRect();
     const words = part("selected", ".cu-section-tab__words").getBoundingClientRect();

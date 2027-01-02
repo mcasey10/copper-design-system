@@ -13,6 +13,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, input
 import type { VariantValue } from "../../../definitions/components";
 import { GLYPHS } from "../../../definitions/glyphs";
 import { Button } from "../button/button";
+import { focusToReturnTo, moveFocus } from "../focus/move-focus";
 
 /** Each dialog's title and content get their own ids (aria-labelledby, aria-describedby). */
 let nextId = 0;
@@ -75,13 +76,14 @@ export class Dialog {
     effect(() => {
       const element = this.dialog().nativeElement;
       if (this.open() && !element.open && element.isConnected) this.show(element);
-      else if (!this.open() && element.open) element.close();
+      else if (!this.open() && element.open) this.dismiss();
     });
   }
 
-  /** The close button and the secondary button: the dialog closes (its close event reports it). */
+  /** The close button and the secondary button: the dialog closes (its close event reports it), and focus goes back. */
   protected dismiss(): void {
     this.dialog().nativeElement.close();
+    this.giveFocusBack();
   }
 
   protected onPrimary(): void {
@@ -90,20 +92,28 @@ export class Dialog {
 
   /**
    * The dialog closed: Escape, the close or secondary button, or open set false (the browser's close event, a moment
-   * later). Reports it, and gives focus back, unless focus has already moved on (to another dialog opened since).
+   * later). Reports it, and gives focus back if that hasn't been done.
    */
   protected onClose(): void {
     if (this.open()) this.open.set(false);
+    this.giveFocusBack();
+  }
+
+  /**
+   * Focus goes back to what had it, unless it has already moved on (to another dialog opened since). The browser does it
+   * first, on closing; done again here, it follows the rule for the focus ring (focus/move-focus.ts).
+   */
+  private giveFocusBack(): void {
     const back = this.returnTo;
     this.returnTo = null;
     const active = document.activeElement;
-    const lost = !active || active === document.body || this.dialog().nativeElement.contains(active);
-    if (back && back.isConnected && lost) back.focus();
+    const lost = !active || active === document.body || active === back || this.dialog().nativeElement.contains(active);
+    if (back && back.isConnected && lost) moveFocus(back);
   }
 
   private show(element: HTMLDialogElement): void {
-    const active = document.activeElement;
-    this.returnTo = active instanceof HTMLElement && !element.contains(active) ? active : null;
+    const back = focusToReturnTo();
+    this.returnTo = element.contains(back) ? null : back;
     element.showModal();
     this.firstFocus(element);
   }
@@ -116,6 +126,6 @@ export class Dialog {
     const secondary = element.querySelector<HTMLButtonElement>(".cu-dialog__secondary button");
     const close = element.querySelector<HTMLButtonElement>(".cu-dialog__close");
     const order = this.warning() ? [secondary, close, primary] : [field, primary, secondary, close];
-    order.find((candidate) => !!candidate)?.focus();
+    moveFocus(order.find((candidate) => !!candidate));
   }
 }

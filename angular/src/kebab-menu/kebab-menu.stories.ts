@@ -16,6 +16,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { SCENARIO_MENU } from "../../../definitions/words";
+import { expectFocus, tap } from "../stories/after-a-tap";
 import { KebabMenu } from "./kebab-menu";
 
 const NAME = "Controls/Kebab menu";
@@ -147,6 +148,44 @@ export const Keyboard: Story = {
     await expect(args.select).toHaveBeenLastCalledWith(0);
     await waitFor(() => expect(isOpen(button)).toBe(false));
     await waitFor(() => expect(button).toHaveFocus());
+  },
+};
+
+/**
+ * By tap: focus moves into the menu and, an item chosen, back to the button, as by keyboard, so a screen reader follows
+ * it; the focus ring shows on neither.
+ */
+export const AfterATap: Story = {
+  name: "After a tap",
+  tags: ["play-fn", "tap"],
+  play: async ({ canvas, args, userEvent }) => {
+    const button = canvas.getByRole("button", { name: SCENARIO_MENU.label });
+    await tap(userEvent, button);
+    await waitFor(() => expect(isOpen(button)).toBe(true));
+    const items = [...menuOf(button).querySelectorAll("[role=menuitem]")];
+    await expectFocus(items[0], false, "on the first item, after a tap");
+    await tap(userEvent, items[0]);
+    await expect(args.select).toHaveBeenLastCalledWith(0);
+    await waitFor(() => expect(isOpen(button)).toBe(false));
+    await expectFocus(button, false, "back on the button, after a tap");
+  },
+};
+
+/** A tap opens it, then a key is used: the focus ring shows, in the menu and back on the button. */
+export const AKeyAfterATap: Story = {
+  name: "A key after a tap",
+  tags: ["play-fn"],
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: SCENARIO_MENU.label });
+    await tap(userEvent, button);
+    await waitFor(() => expect(isOpen(button)).toBe(true));
+    const items = [...menuOf(button).querySelectorAll("[role=menuitem]")];
+    await expectFocus(items[0], false, "on the first item, after a tap");
+    await userEvent.keyboard("{ArrowDown}");
+    await expectFocus(items[1], true, "on the next item, after Down");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(isOpen(button)).toBe(false));
+    await expectFocus(button, true, "back on the button, after Escape");
   },
 };
 

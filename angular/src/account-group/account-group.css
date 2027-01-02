@@ -85,16 +85,18 @@
 }
 
 /* Hover anywhere on a band that selects, except its chevron: the circle as the Radio's under the pointer. */
-.cu-account-group__band:not(.cu-account-group__band--read-only):hover:not(:has(.cu-account-group__chevron:hover)) .cu-account-group__input {
-  background: var(--cu-color-surface-hover);
-}
+@media (hover: hover) and (pointer: fine) {
+  .cu-account-group__band:not(.cu-account-group__band--read-only):hover:not(:has(.cu-account-group__chevron:hover)) .cu-account-group__input {
+    background: var(--cu-color-surface-hover);
+  }
 
-.cu-account-group__band:not(.cu-account-group__band--read-only):hover:not(:has(.cu-account-group__chevron:hover)) .cu-account-group__input:checked {
-  border-color: var(--cu-color-accent-hover);
-}
+  .cu-account-group__band:not(.cu-account-group__band--read-only):hover:not(:has(.cu-account-group__chevron:hover)) .cu-account-group__input:checked {
+    border-color: var(--cu-color-accent-hover);
+  }
 
-.cu-account-group__band:not(.cu-account-group__band--read-only):hover:not(:has(.cu-account-group__chevron:hover)) .cu-account-group__input:checked + .cu-account-group__dot {
-  background: var(--cu-color-accent-hover);
+  .cu-account-group__band:not(.cu-account-group__band--read-only):hover:not(:has(.cu-account-group__chevron:hover)) .cu-account-group__input:checked + .cu-account-group__dot {
+    background: var(--cu-color-accent-hover);
+  }
 }
 
 /* The radio's focus ring, outside the circle. The second selector only matches when a story forces focus on the band
@@ -165,9 +167,11 @@
   pointer-events: auto;
 }
 
-.cu-account-group__chevron:hover,
-.cu-account-group__band--read-only:hover .cu-account-group__chevron {
-  background: var(--cu-color-surface-pressed);
+@media (hover: hover) and (pointer: fine) {
+  .cu-account-group__chevron:hover,
+  .cu-account-group__band--read-only:hover .cu-account-group__chevron {
+    background: var(--cu-color-surface-pressed);
+  }
 }
 
 /* The chevron's focus ring, outside it. The second selector only matches when a story forces focus on a read-only band. */

@@ -38,6 +38,7 @@
     "check:sample-data": "node scripts/check-sample-data.mjs",
     "check:readme": "node scripts/check-readme.mjs",
     "check:counts": "tsx scripts/check-counts.ts",
+    "check:hover": "node scripts/check-hover.mjs",
     "check:narrow": "node scripts/check-narrow.mjs",
     "check:a11y:part": "node scripts/a11y-parts.mjs",
     "check:a11y:compare": "node scripts/a11y-parts.mjs compare",

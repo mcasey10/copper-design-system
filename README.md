@@ -86,10 +86,11 @@ npm run check:interactions  # every play function
 npm run check:docs          # every component has its Docs page
 ```
 
-The narrow pages, the example and the Angular package, from the repository's root once `angular/` is installed
+The hover styles, the narrow pages, the example and the Angular package, from the repository's root once `angular/` is installed
 (`check:narrow` needs the built Storybook, and Chrome):
 
 ```bash
+npm run check:hover        # every hover style only where a pointer can hover, so none stays after a tap
 npm run check:narrow       # the stories tagged narrow on pages a phone's size: no sideways scrolling, axe, touch targets
 npm run check:examples     # an example uses only copper-angular, Angular and its own files
 npm run package            # writes angular/package/copper-angular-<version>.tgz

@@ -27,8 +27,10 @@
 }
 
 /* Under the pointer: on the host, which is exactly the link's box (so Storybook's forced hover, set on the host, shows it). */
-:host(:hover) .cu-header-link__label {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  :host(:hover) .cu-header-link__label {
+    text-decoration: underline;
+  }
 }
 
 .cu-header-link:focus-visible {

@@ -17,6 +17,7 @@ import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
 import { TIPS } from "../../../definitions/tips";
+import { expectFocus, tap } from "../stories/after-a-tap";
 import { CoachMark } from "./coach-mark";
 
 const NAME = "Feedback/Coach mark";
@@ -161,6 +162,35 @@ export const Escape: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(isOpen(beacon)).toBe(false));
     await waitFor(() => expect(beacon).toHaveFocus());
+  },
+};
+
+/** Got it, tapped: focus goes back to the beacon, for a screen reader to follow, without its focus ring. */
+export const AfterATap: Story = {
+  name: "After a tap",
+  tags: ["play-fn", "tap"],
+  play: async ({ canvas, userEvent }) => {
+    const beacon = canvas.getByRole("button", { name: TIPS.modes.label });
+    await tap(userEvent, beacon);
+    await waitFor(() => expect(isOpen(beacon)).toBe(true));
+    await tap(userEvent, tipOf(beacon).querySelector("button") as HTMLButtonElement);
+    await waitFor(() => expect(isOpen(beacon)).toBe(false));
+    await expectFocus(beacon, false, "back on the beacon, after a tap");
+  },
+};
+
+/** Opened by a tap, then closed by keyboard from Got it: focus is back on the beacon, with its ring. */
+export const AKeyAfterATap: Story = {
+  name: "A key after a tap",
+  tags: ["play-fn"],
+  play: async ({ canvas, userEvent }) => {
+    const beacon = canvas.getByRole("button", { name: TIPS.modes.label });
+    await tap(userEvent, beacon);
+    await waitFor(() => expect(isOpen(beacon)).toBe(true));
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(isOpen(beacon)).toBe(false));
+    await expectFocus(beacon, true, "back on the beacon, after Enter");
   },
 };
 

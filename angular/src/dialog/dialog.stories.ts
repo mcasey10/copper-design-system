@@ -19,6 +19,7 @@ import { docFor } from "../../../definitions/docs";
 import { Button } from "../button/button";
 import { TextField } from "../text-field/text-field";
 import { stackedGrid } from "@mcasey10/foundry/targets/angular/stories";
+import { expectFocus, tap } from "../stories/after-a-tap";
 import { withContent } from "../stories/measure";
 import { Dialog } from "./dialog";
 
@@ -100,6 +101,16 @@ export const AllVariants: Story = {
     ),
 };
 
+/** A dialog whose application closes it on its main button. */
+function closedByItsMainButton(args: object) {
+  return {
+    props: { ...args, isOpen: false },
+    template:
+      `<cu-button kind="secondary" label="${OPENER}" (press)="isOpen = true"></cu-button>` +
+      `<cu-dialog [open]="isOpen" (openChange)="isOpen = $event" (primary)="isOpen = false">${CONTENT}</cu-dialog>`,
+  };
+}
+
 /** The dialog element in a story's canvas, and the Button that opens it. */
 const parts = (canvasElement: HTMLElement) => ({
   dialog: canvasElement.querySelector("dialog") as HTMLDialogElement,
@@ -115,6 +126,9 @@ const focusOn = (element: Element | null, step: string) =>
       throw new Error(`focus isn't on ${step}: it is on ${at}`);
     }
   });
+
+/** The next time `dialog` has closed: the browser's close event, a moment after it does. Ask before closing it. */
+const closeEvent = (dialog: HTMLDialogElement) => new Promise<void>((done) => dialog.addEventListener("close", () => done(), { once: true }));
 
 /** Closes `dialog` as the browser does on Escape: requestClose() where the browser has it (cancel, then close). */
 const closeAsEscape = (dialog: HTMLDialogElement) => {
@@ -170,6 +184,76 @@ export const CloseAndCancel: Story = {
       await expect(args.openChange).toHaveBeenLastCalledWith(false);
       await focusOn(opener, `the Button that opened it, after ${name}`);
     }
+  },
+};
+
+/**
+ * By tap: focus moves into the dialog and, closed each way (Close, Cancel, the phone's back gesture, and the application
+ * setting open false), back to the Button that opened it, for a screen reader to follow; the focus ring shows on neither.
+ * The last round opens it from a Button the tap gave no focus to, as Safari's gives none: focus still goes back to it.
+ */
+export const AfterATap: Story = {
+  name: "After a tap",
+  tags: ["play-fn", "tap"],
+  render: closedByItsMainButton,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const { dialog, opener } = parts(canvasElement);
+    for (const how of ["Close", "Cancel", "back", "Apply", "Close, as in Safari"]) {
+      const safari = how.endsWith("Safari");
+      if (safari) {
+        opener.blur();
+        opener.addEventListener("mousedown", (event) => event.preventDefault(), { once: true });
+      }
+      await tap(userEvent, opener);
+      await waitFor(() => expect(dialog.open).toBe(true));
+      await expectFocus(canvas.getByRole("button", { name: "Apply" }), false, `on the main button, after a tap (${how})`);
+      const closed = closeEvent(dialog);
+      if (how === "back") closeAsEscape(dialog);
+      else await tap(userEvent, canvas.getByRole("button", { name: how.split(",")[0] }));
+      await closed;
+      await expectFocus(opener, false, `back on the Button that opened it, after ${how}`);
+    }
+  },
+};
+
+/** The same by keyboard: the focus ring shows on the main button and, closed each way, back on the Button that opened it. */
+export const AfterAKey: Story = {
+  name: "After a key",
+  tags: ["play-fn"],
+  render: closedByItsMainButton,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const { dialog, opener } = parts(canvasElement);
+    await userEvent.tab();
+    for (const how of ["Close", "Cancel", "Escape", "Apply"]) {
+      await focusOn(opener, "the Button that opens it");
+      await userEvent.keyboard("{Enter}");
+      await waitFor(() => expect(dialog.open).toBe(true));
+      await expectFocus(canvas.getByRole("button", { name: "Apply" }), true, `on the main button, after Enter (${how})`);
+      const closed = closeEvent(dialog);
+      if (how === "Escape") {
+        await userEvent.keyboard("{Escape}");
+        closeAsEscape(dialog);
+      } else {
+        canvas.getByRole("button", { name: how }).focus();
+        await userEvent.keyboard("{Enter}");
+      }
+      await closed;
+      await expectFocus(opener, true, `back on the Button that opened it, after ${how}`);
+    }
+  },
+};
+
+/** A field is being typed in: opened by a tap, the dialog still shows its first field's highlight. */
+export const AFieldAfterATap: Story = {
+  name: "A field after a tap",
+  tags: ["play-fn"],
+  args: WithAField.args,
+  render: WithAField.render,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const { dialog, opener } = parts(canvasElement);
+    await tap(userEvent, opener);
+    await waitFor(() => expect(dialog.open).toBe(true));
+    await expectFocus(canvas.getByRole("textbox", { name: "Amount" }), true, "on the field, after a tap");
   },
 };
 

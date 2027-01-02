@@ -122,6 +122,8 @@ jobs:
       - name: Angular, check:css
         working-directory: angular
         run: npm run check:css
+      # Every hover style only where a real pointer can hover, so none stays on a control after a tap.
+      - run: npm run check:hover
       - &storybook-build
         name: Angular, build Storybook
         working-directory: angular

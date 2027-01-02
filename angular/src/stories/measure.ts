@@ -56,6 +56,22 @@ export const middleOf = (element: Element): number => {
   return (r.top + r.bottom) / 2;
 };
 
+/**
+ * Every style rule on the page, those inside a condition too: a hover rule sits inside the one for a pointer that can
+ * hover, so a test that reads hover's rules reads them here.
+ */
+export function styleRules(): CSSStyleRule[] {
+  const within = (rules: CSSRuleList): CSSStyleRule[] =>
+    [...rules].flatMap((rule) => (rule instanceof CSSStyleRule ? [rule] : rule instanceof CSSGroupingRule ? within(rule.cssRules) : []));
+  return [...document.styleSheets].flatMap((sheet) => {
+    try {
+      return within(sheet.cssRules);
+    } catch {
+      return []; // A sheet from another origin can't be read; the components' styles are the page's own.
+    }
+  });
+}
+
 /** `grid` with `content` inside every `tag` element (each cell's component), so its slot shows what a use places. */
 export function withContent(grid: VariantsTemplate, tag: string, content: string): VariantsTemplate {
   return { ...grid, template: grid.template.split(`></${tag}>`).join(`>${content}</${tag}>`) };

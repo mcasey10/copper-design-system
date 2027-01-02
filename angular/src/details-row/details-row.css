@@ -45,8 +45,10 @@
   cursor: pointer;
 }
 
-.cu-details-row__trigger:hover:not(:disabled) {
-  color: var(--cu-color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .cu-details-row__trigger:hover:not(:disabled) {
+    color: var(--cu-color-text-primary);
+  }
 }
 
 /* The focus ring sits inside the trigger (2px focus/ring on its edge), as in a tightly packed line. */

@@ -20,6 +20,7 @@ import { TIPS } from "../../../definitions/tips";
 import { breakdownLines, SCENARIO_MENU } from "../../../definitions/words";
 import { CoachMark } from "../coach-mark/coach-mark";
 import { KebabMenu } from "../kebab-menu/kebab-menu";
+import { expectFocus, tap } from "../stories/after-a-tap";
 import { breakdownSpans } from "../stories/breakdown";
 import { withContent } from "../stories/measure";
 import { ExpandableDetail } from "./expandable-detail";
@@ -140,6 +141,20 @@ export const Keyboard: Story = {
     await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.keyboard(" ");
     await waitFor(() => expect(isOpen(trigger)).toBe(true));
+  },
+};
+
+/** Opened by a tap, then closed with Escape on a keyboard: focus is back on the trigger, now with its ring. */
+export const EscapeAfterATap: Story = {
+  name: "Escape after a tap",
+  tags: ["play-fn"],
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Breakdown" });
+    await tap(userEvent, trigger);
+    await waitFor(() => expect(isOpen(trigger)).toBe(true));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(isOpen(trigger)).toBe(false));
+    await expectFocus(trigger, true, "on the trigger, after Escape");
   },
 };
 
