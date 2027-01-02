@@ -21,6 +21,16 @@ and versions follow [Semantic Versioning](https://semver.org/).
   level with the first. Where both don't fit, the value goes under its label.
 - Disclosure, a new component: a titled part of a page that opens and closes in place, with a line that says what is
   inside while it is closed. And a contrast pair for words in the accent color on a card.
+- Screen header, a new component: the bar at the top of a narrow screen. On one of the product's places it shows the
+  product's mark, the screen's title and the messages; on a screen opened from another, a way back, the title and a line
+  under it. With larger text the mark stays a square and the count leaves the envelope in view. And a contrast pair for its white focus ring.
+- Bottom navigation, a new component: a narrow screen's three to five main places, each an icon and a word, one of them
+  current. Where the words don't fit side by side, as with larger text, the places take a second row, and no word is
+  broken. With three new icons, for a portfolio, transactions and resources, and a contrast pair for words in the accent
+  color under the pointer.
+- Account card, a new component: one account in a list on a narrow screen, with its name, balance, number and mix, and a
+  badge such as the remaining RMD. The whole card opens the account. The name shows in full, and the balance goes under it
+  where both don't fit.
 - Dialog has a Placement property: `center`, the default, is the dialog as it was. `bottom` is for a narrow screen: the
   panel fills the width of its bottom edge and slides up, its buttons are at the touch size, one under the other, and the
   page behind it doesn't scroll. A tap outside the panel closes it, except in the warning tone.
@@ -32,6 +42,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 - After a tap on a phone, a control no longer keeps its hover color, and no focus ring appears on what a pop-up, a menu or
   a dialog gives focus to. With a mouse or a keyboard nothing changes, and a field being typed in keeps its highlight.
+- The guideline for long names, in When room runs out: in a table a long name shortens with an ellipsis, as before; on the
+  cards and rows of a narrow screen it shows in full. Figures and masked numbers never shorten, now a rule of its own.
 
 ## [0.1.0] - 2026-12-28
 

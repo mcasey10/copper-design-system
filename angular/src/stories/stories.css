@@ -239,6 +239,128 @@
   gap: var(--cu-space-16);
 }
 
+/* A list of cards, space/12 between them, without the browser's marks and indent. */
+.cu-story-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Whole narrow screens (stories/portfolio-screens.ts): at least as tall as the phone's screen, the header at the top and
+   the navigation at the bottom while the page scrolls between them. Both take their own room, so at either end nothing is
+   covered; a control reached by the keyboard is scrolled clear of them. */
+.cu-story-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.cu-story-app__screen {
+  flex: 1 0 auto;
+}
+
+.cu-story-app__top,
+.cu-story-app__bottom {
+  position: sticky;
+}
+
+.cu-story-app__top {
+  top: 0;
+}
+
+.cu-story-app__bottom {
+  bottom: 0;
+}
+
+.cu-story-app__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cu-space-12);
+  padding: var(--cu-space-16) calc(var(--cu-space-16) + env(safe-area-inset-right)) var(--cu-space-16)
+    calc(var(--cu-space-16) + env(safe-area-inset-left));
+}
+
+.cu-story-app__main:focus-visible {
+  outline: none;
+}
+
+.cu-story-app__main :is(a, button) {
+  scroll-margin: calc(var(--cu-size-64) + var(--cu-space-16) + env(safe-area-inset-top)) 0
+    calc(var(--cu-size-64) + var(--cu-space-16) + env(safe-area-inset-bottom));
+}
+
+.cu-story-app__heading {
+  margin: var(--cu-space-4) 0 0;
+}
+
+/* A total's name over it. */
+.cu-story-total__label {
+  margin: 0;
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+/* A mix's classes: each a square in the bar's color and its name, then its share, and its target under it. */
+.cu-story-mix {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--cu-space-8) var(--cu-space-12);
+  margin: 0;
+}
+
+.cu-story-mix__class dt {
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-6);
+}
+
+.cu-story-mix__class dd {
+  margin: 0 0 0 var(--cu-space-16);
+}
+
+.cu-story-mix__class--line {
+  display: flex;
+  align-items: center;
+  gap: var(--cu-space-6);
+}
+
+.cu-story-mix__class--line dd {
+  margin: 0;
+}
+
+.cu-story-mix__target {
+  color: var(--cu-color-text-muted-on-tint);
+}
+
+.cu-story-mix__swatch {
+  flex: none;
+  width: var(--cu-size-8);
+  height: var(--cu-size-8);
+}
+
+.cu-story-mix__swatch--stocks {
+  background: var(--cu-color-chart-equity);
+}
+
+.cu-story-mix__swatch--bonds {
+  background: var(--cu-color-chart-bonds);
+}
+
+.cu-story-mix__swatch--reserves {
+  background: var(--cu-color-chart-reserves);
+}
+
+/* A card's title, over its rows. */
+.cu-story-card__title {
+  margin: 0;
+  padding: var(--cu-space-12) var(--cu-space-16);
+  border-bottom: var(--cu-stroke-1) solid var(--cu-color-border-subtle);
+}
+
 /* A paragraph placed in a popover: no margins of its own (the popover sets the spacing). */
 .cu-story-flush {
   margin: 0;

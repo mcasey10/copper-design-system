@@ -71,6 +71,8 @@
 // page's read-only two (chevrons on: the taxable account selected and open, the traditional IRA's chevron under the
 // pointer), then the taxable account open again, its slot holding the Fund table header and an automated, an active and
 // an inactive Fund row, so every column of a fund shows inside a group (its default content stays the inactive rows).
+// The Account card, last in the Data section, nests a Badge; its previews are stacked: the taxable account, the traditional
+// IRA with its RMD badge, then the Roth IRA under the pointer and focused.
 // The Navigation section, last on the page, holds the shell: Page title (a single component that nests a Segmented
 // control and a Coach mark, so it's built once the Controls and Feedback sections exist; its previews stacked, with and
 // without the mode toggle), Header link (each icon at rest, then Messages under the pointer and focused), Top item (its
@@ -79,7 +81,9 @@
 // open ones in a frame of their own that leaves room for each menu), App header (a single
 // component nesting Header links and Top items), Section tab (selected, at rest, under the pointer, focused) and Section
 // tabs (a single component nesting Section tabs; its previews stacked, two tabs and six). The library's words are
-// placeholders (definitions/words.ts).
+// placeholders (definitions/words.ts). Then what a narrow screen uses in the shell's place: the Screen header (a leaf; its
+// previews stack both kinds, the detail one the sample taxable account's) and the Bottom navigation (a leaf; its previews
+// stacked: four places, the first current, then three, then five, the last current).
 
 import { Kit, pinModes, pageOf, componentSearchPages } from "@mcasey10/foundry/plugin/core/helpers";
 import { buildComponentsPage as buildScaffold, type ComponentsScaffold } from "@mcasey10/foundry/plugin/library/pages/components";
@@ -127,7 +131,10 @@ import { topItemSpec, NAV_MENU_WIDTH, NAV_MENU_Y } from "../components/topItem";
 import { ensureAppHeader } from "../components/appHeader";
 import { sectionTabSpec } from "../components/sectionTab";
 import { ensureSectionTabs } from "../components/sectionTabs";
-import { HEADER_FEATURES, SECTION_TABS, TOP_ITEMS } from "../../../definitions/words";
+import { accountCardSpec } from "../components/accountCard";
+import { screenHeaderSpec } from "../components/screenHeader";
+import { bottomNavigationSpec } from "../components/bottomNavigation";
+import { HEADER_FEATURES, SECTION_TABS, TOP_ITEMS, accountCards } from "../../../definitions/words";
 import { TIPS } from "../../../definitions/tips";
 import { ORDER } from "../../../definitions/sample";
 import {
@@ -178,6 +185,9 @@ export interface Library {
   appHeader: ComponentNode;
   sectionTab: ComponentSetNode;
   sectionTabs: ComponentNode;
+  accountCard: ComponentSetNode;
+  screenHeader: ComponentSetNode;
+  bottomNavigation: ComponentSetNode;
 }
 
 /** The preview rows under each set: a label, and the modes of its frame by token group. */
@@ -415,6 +425,9 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
   ],
   // Stacked: two tabs (the default), then six.
   "Navigation/Section tabs": [{}, { [PREVIEW]: "six tabs" }],
+  "Data/Account card": [{ State: "default" }, { State: "default", [PREVIEW]: "with badge" }, { State: "hover" }, { State: "focus" }],
+  "Navigation/Screen header": [{ Kind: "main" }, { Kind: "detail" }],
+  "Navigation/Bottom navigation": [{ Current: "first" }, { Current: "second", [PREVIEW]: "three places" }, { Current: "fifth", [PREVIEW]: "five places" }],
 };
 
 /** The warning preview's words: a question, a sentence in its slot, and a main button that names the action. Generic. */
@@ -447,6 +460,7 @@ const STACKED_PREVIEWS = [
   "Data/Value row", "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table", "Data/Lot detail totals", "Data/Details row",
   "Data/Disclosure", "Data/Fund row", "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar", "Feedback/Notice", "Data/Processing timeline",
   "Data/Summary card", "Data/Order fund row", "Data/Account group", "Navigation/Page title", "Navigation/App header", "Navigation/Section tabs",
+  "Navigation/Screen header", "Navigation/Bottom navigation", "Data/Account card",
 ];
 
 /**
@@ -796,6 +810,13 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Navigation/Section tab": (p) => ({ Label: p.Selected === "true" ? SECTION_TABS[0] : SECTION_TABS[1] }),
   "Navigation/Section tabs": (p) =>
     p[PREVIEW] === "six tabs" ? { "Show tab 3": true, "Show tab 4": true, "Show tab 5": true, "Show tab 6": true } : undefined,
+  "Data/Account card": (p) => {
+    const a = accountCards()[p[PREVIEW] === "with badge" ? 1 : p.State === "default" ? 0 : 2];
+    return { "Account name": a.accountName, "Account number": a.accountNumber, Balance: a.balance, Allocation: a.allocation, "Show badge": !!a.badge };
+  },
+  "Navigation/Bottom navigation": (p): Record<string, boolean> | undefined => (p[PREVIEW] === "three places" ? { "Show item 4": false } : p[PREVIEW] === "five places" ? { "Show item 5": true } : undefined),
+  // A detail screen is the sample taxable account's.
+  "Navigation/Screen header": (p) => (p.Kind === "detail" ? { Title: accountGroups()[0].accountName, Subtitle: accountGroups()[0].accountNumber } : undefined),
 };
 
 /**
@@ -1041,11 +1062,11 @@ const PAGE_ORDER: Record<string, string[]> = {
     "Data/Badge", "Data/Figure", "Data/Value row", "Data/Lot detail header", "Data/Lot detail row", "Data/Lot details table",
     "Data/Lot detail totals", "Data/Details row", "Data/Disclosure", "Data/Fund row", "Data/Fund table header", "Data/Summary banner", "Data/Allocation stacked bar",
     "Data/Expandable detail", "Data/Scenario card", "Data/Processing timeline", "Data/Summary card", "Data/Order fund row",
-    "Data/Order entry", "Data/Account group",
+    "Data/Order entry", "Data/Account group", "Data/Account card",
   ],
   Feedback: ["Feedback/Notice", "Feedback/Coach mark"],
   Overlay: ["Overlay/Popover", "Overlay/Dialog"],
-  Navigation: ["Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab", "Navigation/Section tabs"],
+  Navigation: ["Navigation/Page title", "Navigation/Header link", "Navigation/Top item", "Navigation/App header", "Navigation/Section tab", "Navigation/Section tabs", "Navigation/Screen header", "Navigation/Bottom navigation"],
 };
 
 /**
@@ -1320,6 +1341,9 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
     fill: fillAccount(fundTableHeader, fundRow),
   });
 
+  // The Account card, which nests a Badge.
+  const accountCard = await component(kit, scaffold, accountCardSpec(kit, { badge }));
+
   // The shell. Page title nests the Segmented control and the Coach mark; the App header nests Header links and Top items
   // (whose menus are Popovers); the Section tabs nest Section tabs.
   const pageTitle = await single(kit, scaffold, "Navigation/Page title", (p, s) => ensurePageTitle(kit, p, s, 1, { segmentedControl, coachMark }));
@@ -1335,12 +1359,15 @@ async function sections(kit: Kit, page: PageNode, scaffold: ComponentsScaffold):
   const appHeader = await single(kit, scaffold, "Navigation/App header", (p, s) => ensureAppHeader(kit, p, s, 1, { headerLink, topItem }));
   const sectionTab = await component(kit, scaffold, sectionTabSpec(kit));
   const sectionTabs = await single(kit, scaffold, "Navigation/Section tabs", (p, s) => ensureSectionTabs(kit, p, s, 1, { sectionTab }));
+  // The Screen header and the Bottom navigation, both leaves.
+  const screenHeader = await component(kit, scaffold, screenHeaderSpec(kit));
+  const bottomNavigation = await component(kit, scaffold, bottomNavigationSpec(kit));
 
   return {
     button, checkbox, link, radio, segmentedControl, kebabMenu, textField, amountInput, badge, figure, valueRow, lotDetailHeader, lotDetailRow,
     lotDetailsTable, lotDetailTotals, detailsRow, disclosure, fundRow, fundTableHeader, summaryBanner, allocationBar, expandableDetail, scenarioCard,
     processingTimeline, summaryCard, orderFundRow, orderEntry, accountGroup, notice, coachMark, popover, dialog, pageTitle, headerLink,
-    topItem, appHeader, sectionTab, sectionTabs,
+    topItem, appHeader, sectionTab, sectionTabs, accountCard, screenHeader, bottomNavigation,
   };
 }
 

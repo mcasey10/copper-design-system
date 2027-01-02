@@ -1,0 +1,24 @@
+<header class="cu-screen-header" [class]="'cu-screen-header--' + kind()">
+  @if (kind() === "main") {
+    <span class="cu-screen-header__mark cu-text-heading" role="img" [attr.aria-label]="productName()"><span class="cu-screen-header__letter" aria-hidden="true">{{ letter() }}</span></span>
+    <h1 class="cu-screen-header__words cu-screen-header__title cu-text-title">{{ title() }}</h1>
+    @if (showMessages()) {
+      <button class="cu-screen-header__button" [class.cu-screen-header__button--counted]="showMessageCount()" type="button" [attr.aria-label]="messagesLabel()" (click)="messages.emit()">
+        <svg class="cu-screen-header__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="envelope" /></svg>
+        @if (showMessageCount()) {
+          <span class="cu-screen-header__count cu-text-label-strong" aria-hidden="true">{{ messageCount() }}</span>
+        }
+      </button>
+    }
+  } @else {
+    <button class="cu-screen-header__button" type="button" [attr.aria-label]="backLabel()" (click)="back.emit()">
+      <svg class="cu-screen-header__icon cu-screen-header__icon--back" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
+    </button>
+    <hgroup class="cu-screen-header__words">
+      <h1 class="cu-screen-header__title cu-text-title">{{ title() }}</h1>
+      @if (showSubtitle()) {
+        <p class="cu-screen-header__subtitle cu-text-body">{{ subtitle() }}</p>
+      }
+    </hgroup>
+  }
+</header>

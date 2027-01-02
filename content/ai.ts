@@ -34,8 +34,8 @@ const SECTION_WORDS: Record<string, { summary: string; terms: string[] }> = {
     terms: ["Sentence case", "Account numbers", "Actions"],
   },
   "When room runs out": {
-    summary: "What gives way in a narrow space: names shorten, figures and column widths don't.",
-    terms: ["Names shorten", "Rows keep their widths"],
+    summary: "What gives way in a narrow space: a name shortens in a table and wraps on a narrow screen; figures and column widths don't give way.",
+    terms: ["Long names", "Figures stay whole", "Rows keep their widths"],
   },
 };
 

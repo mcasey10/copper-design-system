@@ -46,7 +46,8 @@ export const GUIDELINES: GuidelineSection[] = [
   {
     name: "When room runs out",
     rules: [
-      "Names shorten with an ellipsis (a fund name, a scenario name, an account name); figures and masked numbers never do.",
+      "In a table, a long name shortens with an ellipsis (a fund name, a scenario name, an account name); on the cards and rows of a narrow screen, it shows in full.",
+      "Figures and masked numbers never shorten.",
       "Rows keep their column widths; a narrower container scrolls.",
     ],
   },

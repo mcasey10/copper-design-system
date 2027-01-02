@@ -613,4 +613,44 @@ export const CONTRACT: Record<string, ComponentContract> = {
       { input: "label", note: "The tabs' navigation name for screen readers. Default: Sections." },
     ],
   },
+  "Navigation/Screen header": {
+    // A <header> (the page's banner), a block as wide as its container: the application places it. The title is an <h1>,
+    // the subtitle a line of the same heading group. The mark is a picture named by productName. Back and Messages are
+    // native buttons; Messages is named with its count ("Messages, 1 new"). Main shows the mark and Messages, detail shows
+    // Back and the subtitle; the properties of the other kind do nothing. Under a phone's notch the bar fills the space and
+    // what it holds keeps clear of it (env(safe-area-inset-…), which has a value only when the page's viewport says
+    // viewport-fit=cover).
+    members: [
+      { input: "productName", note: "The product's name, for screen readers: the mark's words. Default: Product name." },
+      { input: "backLabel", note: "Where Back goes, for screen readers, such as Back to Taxable brokerage. Default: Back." },
+      { event: "back", note: "Back was activated. The application goes one step back, and keeps what was entered." },
+      { event: "messages", note: "Messages was activated." },
+    ],
+  },
+  "Navigation/Bottom navigation": {
+    // A <nav> (named by label) holding a list of native links, a block as wide as its container: the application places
+    // it. Where the places don't fit side by side they take a second row. The current one has aria-current="page". Over a phone's home bar the surface fills the space and the links keep
+    // clear of it (env(safe-area-inset-…), which has a value only when the page's viewport says viewport-fit=cover).
+    notInCode: {
+      "Show item 4": "Code takes a list of items, as many as given.",
+      "Show item 5": "Code takes a list of items, as many as given.",
+      Current: "Code marks the current item by its position: the input current.",
+    },
+    members: [
+      { input: "items", note: "The places, in order: each its icon, words and address." },
+      { input: "current", note: "The current place's position in items, from 0." },
+      { input: "label", note: "The navigation's name for screen readers. Default: Main." },
+    ],
+  },
+  "Data/Account card": {
+    // One native link, or a button when it has no address, around the whole card, named by its words in reading order:
+    // name, "ending in" the number's digits, balance, mix, badge. In Figma the badge is an exposed Badge; in code the
+    // application places a cu-badge. A list of cards is the application's: a <ul> under its heading.
+    notInCode: { "Show badge": "In code the application places a Badge in the card's badge slot, or doesn't." },
+    members: [
+      { input: "href", note: "The account's address. Without one the card is a button." },
+      { event: "press", note: "The card, without an address, was activated." },
+      { slot: "badge", note: "The account's badge (a cu-badge), such as its remaining RMD." },
+    ],
+  },
 };

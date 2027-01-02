@@ -1,0 +1,20 @@
+<ng-template #card>
+  <span class="cu-account-card__texts">
+    <span class="cu-account-card__words">{{ words() }}</span>
+    <span class="cu-account-card__line" aria-hidden="true">
+      <span class="cu-account-card__name cu-text-heading">{{ accountName() }}</span>
+      <span class="cu-account-card__end"><span class="cu-account-card__balance cu-text-heading">{{ balance() }}</span></span>
+    </span>
+    <span class="cu-account-card__details cu-text-body" aria-hidden="true">
+      <span class="cu-account-card__number">{{ accountNumber() }}</span>
+      <span class="cu-account-card__allocation">{{ allocation() }}</span>
+    </span>
+    <span class="cu-account-card__badge" [style.--cu-badge-white-space]="'normal'"><ng-content select="[badge]" /></span>
+  </span>
+  <svg class="cu-account-card__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill-rule="evenodd" [attr.d]="chevron" /></svg>
+</ng-template>
+@if (href()) {
+  <a class="cu-account-card" [attr.href]="href()"><ng-container [ngTemplateOutlet]="card" /></a>
+} @else {
+  <button class="cu-account-card" type="button" (click)="press.emit()"><ng-container [ngTemplateOutlet]="card" /></button>
+}

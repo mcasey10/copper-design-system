@@ -1,0 +1,137 @@
+/* Navigation/Screen header. Every value is a token, and nothing comes from the Density collection. A bar in accent/default,
+   as wide as its container and at least size/64 tall, everything on it text/on-solid. A title on more lines makes it
+   taller, its parts centered. On a phone the bar also fills the space beside and over the notch (env(safe-area-inset-…)),
+   and its parts keep clear of it. */
+:host {
+  display: block;
+}
+
+.cu-screen-header {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: calc(var(--cu-size-64) + env(safe-area-inset-top));
+  padding-top: calc(var(--cu-space-8) + env(safe-area-inset-top));
+  padding-bottom: var(--cu-space-8);
+  background: var(--cu-color-accent-default);
+  color: var(--cu-color-text-on-solid);
+}
+
+/* Main: the mark space/16 from the edge, space/12, the title, then Messages space/8 from the other edge. */
+.cu-screen-header--main {
+  column-gap: var(--cu-space-12);
+  padding-left: calc(var(--cu-space-16) + env(safe-area-inset-left));
+  padding-right: calc(var(--cu-space-8) + env(safe-area-inset-right));
+}
+
+/* Detail: Back space/4 from the edge, space/4, then the title and its line. */
+.cu-screen-header--detail {
+  column-gap: var(--cu-space-4);
+  padding-left: calc(var(--cu-space-4) + env(safe-area-inset-left));
+  padding-right: calc(var(--cu-space-16) + env(safe-area-inset-right));
+}
+
+/* The letter in a square, which grows with larger text and stays a square: it is as wide as the letter's line is tall, and
+   as tall as it is wide. */
+.cu-screen-header__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: var(--cu-size-32);
+  aspect-ratio: 1;
+  border: var(--cu-stroke-control) solid currentColor;
+  border-radius: var(--cu-radius-sm);
+}
+
+.cu-screen-header__mark::before,
+.cu-screen-header__letter {
+  grid-area: 1 / 1;
+}
+
+/* An empty line of the same text, turned on its side: its width is the line's height, at whatever size the text is. */
+.cu-screen-header__mark::before {
+  content: "\200b";
+  writing-mode: vertical-rl;
+}
+
+/* The title and its line take the rest, in full, on as many lines as they need; a word longer than a line breaks. */
+.cu-screen-header__words {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.cu-screen-header__title,
+.cu-screen-header__subtitle {
+  margin: 0;
+}
+
+/* Back and Messages: a size/48 square that never gets narrower. */
+.cu-screen-header__button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cu-size-48);
+  height: var(--cu-size-48);
+  padding: 0;
+  border: 0;
+  border-radius: var(--cu-radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cu-screen-header__button:hover {
+    background: var(--cu-color-accent-hover);
+  }
+}
+
+.cu-screen-header__button:active {
+  background: var(--cu-color-accent-pressed);
+}
+
+/* The one place in Copper where a ring isn't focus/ring, which doesn't show on the accent. */
+.cu-screen-header__button:focus-visible {
+  outline: var(--cu-stroke-2) solid var(--cu-color-text-on-solid);
+  outline-offset: calc(var(--cu-stroke-2) * -1);
+}
+
+.cu-screen-header__icon {
+  flex: none;
+  width: var(--cu-size-24);
+  height: var(--cu-size-24);
+  fill: currentColor;
+}
+
+.cu-screen-header__icon--back {
+  transform: rotate(90deg);
+}
+
+/* Messages with its count, which stands on the envelope's corner and covers only that, space/8 each way, at every text
+   size. A longer count makes the button wider, and larger text makes it taller too: the count grows away from the
+   envelope, and the bar grows with the button. */
+.cu-screen-header__button--counted {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: auto;
+  min-width: var(--cu-size-48);
+  height: auto;
+  padding: var(--cu-space-4) 0 var(--cu-space-12) var(--cu-space-12);
+}
+
+.cu-screen-header__count {
+  flex: none;
+  box-sizing: border-box;
+  margin: 0 0 calc(var(--cu-space-8) * -1) var(--cu-space-16);
+  min-width: var(--cu-size-16);
+  padding: 0 var(--cu-space-4);
+  border-radius: var(--cu-radius-pill);
+  background: var(--cu-color-text-on-solid);
+  color: var(--cu-color-accent-default);
+  text-align: center;
+}

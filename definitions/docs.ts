@@ -1320,6 +1320,113 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
     },
     code: ["A navigation list of links, the selected one the current page, not a tab list (they go to pages); narrow, the bar scrolls sideways with the selected tab in view."],
   },
+  "Navigation/Screen header": {
+    description: "The bar at the top of a narrow screen: where you are, and the way back.",
+    details:
+      "Kind (main / detail). Title, Subtitle, Letter and Message count are component properties; Show subtitle, " +
+      "Show messages and Show message count show each part. Main is a place the Bottom navigation goes to: " +
+      "the mark, the title and Messages. Detail is a screen opened from another: Back and the title, with a second line. " +
+      "The title and its second line show in full, on as many lines as they need, and the bar grows. " +
+      "With larger text the mark stays a square, and the count covers only the envelope's corner. " +
+      "The focus ring of its buttons is white, as the usual one doesn't show on the accent. The same in both densities.",
+    use: "the screen is narrow and people move through it one step at a time.",
+    dont: "the page is wide (use the App header with a Page title), or the content is a dialog (it has its own title).",
+    related: [COLOR, ROOM],
+    definition: {
+      variantNotes: {
+        Kind: {
+          main: "A place the Bottom navigation goes to: the mark, the title and Messages.",
+          detail: "A screen opened from another: Back and the title, with a second line.",
+        },
+      },
+      propertyNotes: {
+        "Show subtitle": "Shows the second line, such as an account's number. Detail only.",
+        "Show messages": "Shows Messages. Main only.",
+        "Show message count": "Shows how many messages are new.",
+      },
+      behavior: ["The focus ring of its buttons is white, as the usual one doesn't show on the accent."],
+      layout: [
+        "At least 64 tall, and as wide as the screen.",
+        "The title and its second line show in full, on as many lines as they need, and the bar grows.",
+        "With larger text the mark grows and stays a square, and the count grows away from the envelope, covering only its corner.",
+        "The same in both densities.",
+      ],
+    },
+    code: [
+      "A header with the screen's one h1. Back and Messages are buttons that report; the application goes back or opens the messages.",
+      "It is a block as wide as its container. The application keeps it at the top of the screen while the content scrolls.",
+      "On a phone with a notch the bar fills the space beside it and its parts keep clear. That needs viewport-fit=cover in the page's viewport meta tag.",
+    ],
+  },
+  "Navigation/Bottom navigation": {
+    description: "The product's main places, at the bottom of a narrow screen, each an icon and a word.",
+    details:
+      "Current (first to fifth). Three to five items in equal columns, each an icon over its words; Show item 4 and Show " +
+      "item 5 show the last two. The current one has bold words in the accent and a bar along its top edge, so it is " +
+      "never told by color alone. Name each place with one short word. A word is never shortened or broken: where the places " +
+      "don't fit side by side, as with larger text, they take a second row. " +
+      "In code a list of links, one of them current. The same in both densities.",
+    use: "a narrow screen needs its three to five main places in reach at all times.",
+    dont:
+      "there are more than five places, the links are sections of one place (use Section tabs), or the user is in the " +
+      "middle of a task (leave it out, so the task's own actions are there instead).",
+    related: [COLOR, WORDS],
+    definition: {
+      variantNotes: {
+        Current: {
+          first: "The first place is current.",
+          second: "The second place is current.",
+          third: "The third place is current.",
+          fourth: "The fourth place is current.",
+          fifth: "The fifth place is current: turn on Show item 5.",
+        },
+      },
+      propertyNotes: { "Show item 4": "Shows a fourth place.", "Show item 5": "Shows a fifth place." },
+      behavior: ["The current place has bold words in the accent and a bar along its top edge, so it is never told by color alone."],
+      layout: [
+        "At least 64 tall, as wide as the screen, in equal columns.",
+        "Name each place with one short word. A word is never shortened or broken in the middle.",
+        "Where the places don't fit side by side, as with larger text, they take a second row: four as two and two, five as three and two or two and three. A column is wider than the others only when its word needs it.",
+        "In Figma the places stay in one row, as text there has one size. A word that breaks is too long: choose a shorter one.",
+        "The same in both densities.",
+      ],
+    },
+    code: [
+      "A navigation list of links, one of them the current page. It takes any list of places, each an icon, words and an address.",
+      "It is a block as wide as its container. The application keeps it at the bottom of the screen, and the content scrolls clear of it.",
+      "On a phone with a home bar the surface fills the space behind it and the links keep clear. That needs viewport-fit=cover in the page's viewport meta tag.",
+    ],
+  },
+  "Data/Account card": {
+    description: "One account in a list on a narrow screen: its name, number, mix and balance. The card opens it.",
+    details:
+      "State (default / hover / focus). Account name, Account number, Balance and Allocation are component properties; " +
+      "Show badge shows a Badge under them, such as the remaining RMD. The whole card is one link, with a chevron at its " +
+      "right. The name takes as many lines as it needs, with the balance level with the first; the name, the balance " +
+      "and the number are never shortened. The same in both densities.",
+    use: "a narrow screen lists accounts, each of which opens on its own screen.",
+    dont: "the user chooses an account within a task, or its funds show in place (use the Account group).",
+    related: [FIGURES, WORDS, ROOM],
+    definition: {
+      variantNotes: {
+        State: { default: "At rest.", hover: "Under the pointer: the card takes surface/hover.", focus: "Reached by the keyboard: the focus ring goes round the card." },
+      },
+      propertyNotes: {
+        "Account number": "The masked number, never shortened.",
+        Allocation: "The account's mix, in words.",
+        "Show badge": "Shows a Badge under the words, such as the remaining RMD. Off by default.",
+      },
+      behavior: ["The whole card is one link, with a chevron at its right."],
+      layout: [
+        "The name takes as many lines as it needs, with the balance level with the first; the name, the balance and the number are never shortened.",
+        "The same in both densities.",
+      ],
+    },
+    code: [
+      "A link with an address, or a button without one. It fills its container; put the cards in a list under a heading.",
+      "Where the name and the balance don't fit side by side, the balance goes under the name, as a Value row's value does. Figma can't draw that, so there the name wraps.",
+    ],
+  },
 };
 
 /**

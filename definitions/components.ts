@@ -465,6 +465,36 @@ const DEFINITIONS = {
       bool("Show tab 8", false),
     ],
   },
+  // 2 variants. The bar at the top of a narrow screen, in the theme's accent. Kind main is one of the places the
+  // Bottom navigation goes to: the mark, the title, and Messages with its count. Kind detail is a screen opened from
+  // another: Back, and the title with a line under it (Show subtitle). The title is the screen's one heading. Its buttons
+  // are layers: in code hover and focus are CSS. The same in both densities.
+  "Navigation/Screen header": {
+    variants: { Kind: ["main", "detail"] },
+    properties: [
+      text("Title", "Screen name"), text("Subtitle", "...4782"), text("Letter", "P"), text("Message count", "1"),
+      bool("Show subtitle", true), bool("Show messages", true), bool("Show message count", true),
+    ],
+  },
+  // A single component. The product's main places at the bottom of a narrow screen: equal columns, each an icon over its
+  // words, one of them current. Current is never told by color alone: its words are bold and a bar runs along its top
+  // edge. Figma holds three to five (Show item 4, Show item 5); code takes a list. The items are layers, each with its
+  // icon. The same in both densities.
+  "Navigation/Bottom navigation": {
+    variants: { Current: ["first", "second", "third", "fourth", "fifth"] },
+    properties: [bool("Show item 4", true), bool("Show item 5", false)],
+  },
+  // 3 variants. One account, as a card that is one link: its name and balance, its masked number and mix under them, an
+  // optional badge (such as the traditional IRA's remaining RMD) and a chevron. It holds no funds and selects nothing:
+  // it opens the account. Account name and Account number are two properties, as the Account group's: the name wraps, and
+  // neither is ever shortened. State is the pointer or the keyboard on the card. The same in both densities.
+  "Data/Account card": {
+    variants: { State: ["default", "hover", "focus"] },
+    properties: [
+      text("Account name", "Taxable brokerage"), text("Account number", "...4782"), text("Balance", "$513,802.40"),
+      text("Allocation", "72% stocks, 11% bonds, 16% reserves"), bool("Show badge", false),
+    ],
+  },
 } as const satisfies Record<string, ComponentDef>;
 
 /** Every definition, by component name. */

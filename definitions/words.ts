@@ -9,10 +9,11 @@
 // reference is the order number everywhere.
 
 import {
-  accountBalance, accountValues, balanceFirstCosts, bannerValues, dollars, fundBalance, FUNDS, fundShares, historyValues, lotRow, lotsByTerm, lotTotals,
+  accountBalance, accountMix, accountValues, balanceFirstCosts, bannerValues, dollars, fundBalance, FUNDS, fundShares, historyValues, lotRow, lotsByTerm, lotTotals, mixWords,
   orderValues, picksOf, priorityValues, saleFigures, SALES, SAMPLE_AS_OF, SETTLEMENT, shares3, TAX_RATES, TAX_YEAR,
 } from "./sample";
-import type { AssetClass, FundKey } from "./sample";
+import type { Account, AssetClass, FundKey } from "./sample";
+import type { VariantValue } from "./components";
 import type { HeaderIconName } from "./glyphs";
 
 /** A Segmented control's two options and its group's accessible name. */
@@ -80,9 +81,9 @@ export function saleSettings(priority: string = CHOICES.priority.options[0]): re
 const CLASS_WORDS: Record<AssetClass, string> = { "US equity": "US equity", "International equity": "Intl. equity", Bonds: "Bonds", Reserves: "Reserves" };
 
 /** The taxable account's funds, the largest first: each one's name, symbol and class, balance and shares. */
-export function accountFunds(): readonly ValueWords[] {
+export function accountFunds(account: Account = "taxable"): readonly ValueWords[] {
   return (Object.keys(FUNDS) as FundKey[])
-    .filter((key) => FUNDS[key].account === "taxable")
+    .filter((key) => FUNDS[key].account === account)
     .sort((a, b) => fundBalance(b) - fundBalance(a))
     .map((key) => ({
       label: FUNDS[key].name,
@@ -362,11 +363,16 @@ export function accountGroups() {
   return (["taxable", "traditional IRA", "Roth IRA"] as const).map((key) => ({ key, ...accountValues(key) }));
 }
 
+/** The same accounts as cards on a narrow screen: an Account group's words, with the mix in words. */
+export function accountCards() {
+  return accountGroups().map((account) => ({ ...account, allocation: mixWords(accountMix(account.key)) }));
+}
+
 // The shell's words in the library: placeholders, since the library stays neutral and an application (Vantage) gives its
 // own. The global features are named by their icons.
 
 /** The App header's six global features, in order: each Header link's icon and words. */
-export const HEADER_FEATURES: readonly { icon: HeaderIconName; label: string }[] = [
+export const HEADER_FEATURES: readonly { icon: VariantValue<"Navigation/Header link", "Icon">; label: string }[] = [
   { icon: "search", label: "Search" },
   { icon: "help", label: "Help" },
   { icon: "messages", label: "Messages" },
@@ -384,6 +390,15 @@ export const MENU_LINKS: readonly string[] = ["Link 1", "Link 2", "Link 3", "Lin
 
 /** The Section tabs' tabs (Tab 1 to Tab 8). */
 export const SECTION_TABS: readonly string[] = ["Tab 1", "Tab 2", "Tab 3", "Tab 4", "Tab 5", "Tab 6", "Tab 7", "Tab 8"];
+
+/** A Bottom navigation's places: three, four (the first, by default) or five. */
+export const NAV_PLACES = [
+  { icon: "portfolio", label: "Portfolio" },
+  { icon: "transact", label: "Transact" },
+  { icon: "resources", label: "Resources" },
+  { icon: "profile", label: "Profile" },
+  { icon: "help", label: "Help" },
+] as const satisfies readonly { icon: HeaderIconName; label: string }[];
 
 /** The navigation landmarks' names for screen readers: the top items' and the section tabs'. */
 export const NAV_LABELS = { main: "Main", sections: "Sections" } as const;

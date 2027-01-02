@@ -39,9 +39,9 @@ export interface CopperCounts {
     /** The Figma drawing code's component files (plugin/src/components/*.ts). */
     pluginComponents: number;
     /**
-     * The Angular components in their sources: every @Component( declaration under angular/src/, but in stories, in
-     * src/foundations/ (Storybook's own Foundations pages, which the package doesn't export) and in src/examples/
-     * (screens built with copper-angular, as an application builds them).
+     * The Angular components in their sources: every @Component( declaration under angular/src/, but in stories and
+     * what they share (src/stories/), in src/foundations/ (Storybook's own Foundations pages, which the package
+     * doesn't export) and in src/examples/ (screens built with copper-angular, as an application builds them).
      */
     angularComponents: number;
     /** ai/components.json: its entries, and their Figma variants added up. */
@@ -103,7 +103,7 @@ export function copperCounts(root: string): CopperCounts {
     contrastPairsPerTheme: rules.reduce((n, r) => n + r.foreground.length * r.background.length, 0),
     appears: {
       pluginComponents: readdirSync(resolve(root, "plugin/src/components")).filter((f) => f.endsWith(".ts")).length,
-      angularComponents: componentDeclarations(resolve(root, "angular/src"), ["foundations", "examples"]),
+      angularComponents: componentDeclarations(resolve(root, "angular/src"), ["stories", "foundations", "examples"]),
       aiComponents: ai.components.length,
       aiVariants: ai.components.reduce((n: number, c: { figma: { variants: number } }) => n + c.figma.variants, 0),
       aiTextStyles: dtcgTokens(dtcg.typography),
