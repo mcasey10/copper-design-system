@@ -104,7 +104,8 @@
 //      manual glyphs, sm has none, and the border counts in the layout. Every instance on any page: surface/raised, a
 //      border/strong border on every side, radius/pill; the selected segment accent/default with text/on-solid label and icon, the
 //      other no fill (surface/hover when hovered) with text/primary; the focus ring exactly when focused; md's icons
-//      following Show icons. At least one md and one sm instance with each segment selected.
+//      following Show icons. At least one instance of each size with each segment selected. lg is as md, size/320 wide,
+//      its two segments sharing that width, size/48 tall with space/8 at their sides.
 //  19. Kebab menu: its target, its button size/24 and its icon size/16 (row 4); in the set, the icon is the kebab glyph.
 //      Every instance on any page: the button size/24, its icon text/primary, surface/hover when hovered or open (no
 //      fill otherwise), the focus ring only when focused and closed; closed, no menu; open, a visible Popover instance
@@ -702,22 +703,23 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
   // Link hugs its line: no size of its own; nothing in it is bound to a Density variable (checked below).
   if (setName === "Controls/Link") return [];
   if (setName === "Controls/Segmented control") {
-    const each: Binding[] = [];
+    const lg = p.Size === "lg";
+    const each: Binding[] = lg ? [[variant, "width", ...s("size/320")]] : [];
     for (const name of ["Segment 1", "Segment 2"]) {
       const segment = variant.findChild((n) => n.type === "FRAME" && n.name === name) as FrameNode | null;
-      const side = sp(md ? "space/16" : "space/12");
+      const side = sp(md ? "space/16" : lg ? "space/8" : "space/12");
       each.push(
-        [segment, "height", ...s(md ? "size/32" : "size/28")],
+        [segment, "height", ...s(md ? "size/32" : lg ? "size/48" : "size/28")],
         [segment, "paddingLeft", ...side],
         [segment, "paddingRight", ...side],
         [segment, "itemSpacing", ...sp("space/6")]
       );
-      if (md) {
+      if (md || lg) {
         const icon = segment?.findChild((n) => n.type === "FRAME" && n.name === "Icon") ?? null;
         each.push([icon, "width", ...s("size/16")], [icon, "height", ...s("size/16")]);
       }
     }
-    const border = s(md ? "stroke/control" : "stroke/1");
+    const border = s(md || lg ? "stroke/control" : "stroke/1");
     return [
       [variant, "paddingTop", ...sp("space/2")],
       [variant, "paddingBottom", ...sp("space/2")],
@@ -1939,18 +1941,23 @@ function badgeProblems(): string[] {
 }
 
 /**
- * Row 18, in the set: md's icons are the automated and the manual glyphs, sm has none; the border counts in the layout
- * (an instance takes it from its main, and a check of what instances draw can't read it).
+ * Row 18, in the set: md's and lg's icons are the automated and the manual glyphs, sm has none; lg's two segments share its
+ * width; the border counts in the layout (an instance takes it from its main, and a check of what instances draw can't
+ * read it).
  */
 function segmentedGlyphProblems(set: ComponentNode | ComponentSetNode): string[] {
   const problems: string[] = [];
   for (const variant of variantsOf(set)) {
-    const md = propsOf(variant).Size === "md";
+    const sm = propsOf(variant).Size === "sm";
+    if (propsOf(variant).Size === "lg") {
+      const widths = [1, 2].map((n) => layerAt(variant, [`Segment ${n}`]) as FrameNode | null);
+      if (widths.some((w) => w?.layoutSizingHorizontal !== "FILL")) problems.push(`${set.name} / ${variant.name}: its segments don't share its width`);
+    }
     if (!variant.strokesIncludedInLayout) problems.push(`${set.name} / ${variant.name}: its border doesn't count in the layout (the padding would sit under it)`);
     for (const [i, glyph] of (["automated", "manual"] as const).entries()) {
       const icon = layerAt(variant, [`Segment ${i + 1}`, "Icon"]);
-      if (md && !drawsGlyph(icon, glyph)) problems.push(`${set.name} / ${variant.name}: Segment ${i + 1}'s icon isn't the ${glyph} glyph`);
-      if (!md && icon) problems.push(`${set.name} / ${variant.name}: Segment ${i + 1} has an icon; sm has none`);
+      if (!sm && !drawsGlyph(icon, glyph)) problems.push(`${set.name} / ${variant.name}: Segment ${i + 1}'s icon isn't the ${glyph} glyph`);
+      if (sm && icon) problems.push(`${set.name} / ${variant.name}: Segment ${i + 1} has an icon; sm has none`);
     }
   }
   return problems;
@@ -1963,12 +1970,13 @@ function segmentedProblems(): string[] {
   const seen = new Set<string>();
   for (const { where, instance, props } of PLACED["Controls/Segmented control"]) {
     const at = `Controls/Segmented control: ${where}`;
-    const md = props.Size === "md";
+    const sm = props.Size === "sm";
+    const tall = sm ? "size/28" : props.Size === "lg" ? "size/48" : "size/32";
     seen.add(`${props.Size} ${props.Selected}`);
-    const border = size(k, md ? "stroke/control" : "stroke/1");
+    const border = size(k, sm ? "stroke/1" : "stroke/control");
     if (paintVar(instance.fills) !== color(k, "surface/raised").id) problems.push(`${at}: its fill isn't surface/raised`);
     if (paintVar(instance.strokes) !== color(k, "border/strong").id || STROKE_WIDTHS.some((f) => boundId(instance, f) !== border.id)) {
-      problems.push(`${at}: its border isn't ${md ? "stroke/control" : "stroke/1"} border/strong on every side`);
+      problems.push(`${at}: its border isn't ${sm ? "stroke/1" : "stroke/control"} border/strong on every side`);
     }
     if (RADII.some((f) => boundId(instance, f) !== space(k, "radius/pill").id)) problems.push(`${at}: it isn't radius/pill`);
     if (hasRing(instance) !== (props.State === "focus")) problems.push(`${at}: its focus ring doesn't follow its State`);
@@ -1983,16 +1991,16 @@ function segmentedProblems(): string[] {
       const ink = selected ? "text/on-solid" : "text/primary";
       const drawn = Array.isArray(segment.fills) && segment.fills.some((f: Paint) => f.visible !== false);
       if (fill ? paintVar(segment.fills) !== color(k, fill).id : drawn) problems.push(`${at}: Segment ${i + 1} ${fill ? `isn't ${fill}` : "has a fill"}`);
-      if (boundId(segment, "height") !== size(k, md ? "size/32" : "size/28").id) problems.push(`${at}: Segment ${i + 1} isn't ${md ? "size/32" : "size/28"} tall`);
+      if (boundId(segment, "height") !== size(k, tall).id) problems.push(`${at}: Segment ${i + 1} isn't ${tall} tall`);
       const label = segment.findChild((n) => n.type === "TEXT" && n.name === "Label") as TextNode | null;
       if (!label || !label.characters || paintVar(label.fills) !== color(k, ink).id) problems.push(`${at}: Segment ${i + 1}'s label isn't ${ink}`);
       const icon = segment.findChild((n) => n.type === "FRAME" && n.name === "Icon") as FrameNode | null;
-      if (md && (!icon || glyphInk(icon) !== color(k, ink).id)) problems.push(`${at}: Segment ${i + 1}'s icon isn't ${ink}`);
-      if (md && icon && icon.visible !== (boolProp(instance, "Show icons") !== false)) problems.push(`${at}: Segment ${i + 1}'s icon doesn't follow Show icons`);
-      if (!md && icon) problems.push(`${at}: Segment ${i + 1} has an icon; sm has none`);
+      if (!sm && (!icon || glyphInk(icon) !== color(k, ink).id)) problems.push(`${at}: Segment ${i + 1}'s icon isn't ${ink}`);
+      if (!sm && icon && icon.visible !== (boolProp(instance, "Show icons") !== false)) problems.push(`${at}: Segment ${i + 1}'s icon doesn't follow Show icons`);
+      if (sm && icon) problems.push(`${at}: Segment ${i + 1} has an icon; sm has none`);
     }
   }
-  for (const want of ["md first", "md second", "sm first", "sm second"]) if (!seen.has(want)) problems.push(`Controls/Segmented control: no ${want} instance on any page to read`);
+  for (const want of ["md first", "md second", "sm first", "sm second", "lg first", "lg second"]) if (!seen.has(want)) problems.push(`Controls/Segmented control: no ${want} instance on any page to read`);
   return problems;
 }
 

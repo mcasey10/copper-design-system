@@ -587,7 +587,7 @@
       "id": "controls-segmented-control",
       "name": "Controls/Segmented control",
       "description": "Two options side by side in a pill, of which exactly one is selected, such as Automated and Manual.",
-      "details": "Size (md / sm) × Selected (first / second) × State (default / hover / focus). Label 1, Label 2 and Show icons are component properties. md is the mode toggle: 32-tall segments in a 1.5px border, with the automated (a lightning bolt) and manual (a pencil) icons, 6 from their labels; sm is a setting's toggle, such as the optimization priority: 28-tall segments in a 1px border, no icons (Show icons does nothing there). The selected segment is filled with the accent and white text; under the pointer the other segment tints; the focus ring goes round the whole control. Labels are Body-strong and never truncate. The same in both densities. In code a radio group: Tab enters at the selected segment, the arrow keys move and select; its label names the group.",
+      "details": "Size (md / sm / lg) × Selected (first / second) × State (default / hover / focus). Label 1, Label 2 and Show icons are component properties. md is the mode toggle: 32-tall segments in a 1.5px border, with the automated (a lightning bolt) and manual (a pencil) icons, 6 from their labels; sm is a setting's toggle, such as the optimization priority: 28-tall segments in a 1px border, no icons (Show icons does nothing there). The selected segment is filled with the accent and white text; under the pointer the other segment tints; the focus ring goes round the whole control. Labels are Body-strong and never truncate; at lg they wrap. lg is the touch size of the mode toggle: two equal segments across its container. The same in both densities. In code a radio group: Tab enters at the selected segment, the arrow keys move and select; its label names the group.",
       "useWhen": "The user switches between two modes or settings that apply at once, such as Automated and Manual, or Tax-first and Balance-first.",
       "dontUseWhen": "There are more than two options or the choice needs explaining first (use Radios), or choosing starts an action (use buttons).",
       "related": [
@@ -607,13 +607,14 @@
       "figma": {
         "name": "Controls/Segmented control",
         "file": "https://www.figma.com/community/file/1719379957484027763",
-        "variants": 12,
+        "variants": 18,
         "variantProperties": [
           {
             "name": "Size",
             "values": [
               "md",
-              "sm"
+              "sm",
+              "lg"
             ]
           },
           {
@@ -663,7 +664,8 @@
             "kind": "variant",
             "values": [
               "md",
-              "sm"
+              "sm",
+              "lg"
             ]
           },
           {

@@ -258,6 +258,8 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Size: "md", Selected: "second", State: "default" },
     { Size: "sm", Selected: "first", State: "default" },
     { Size: "sm", Selected: "second", State: "default" },
+    { Size: "lg", Selected: "first", State: "default" },
+    { Size: "lg", Selected: "second", State: "default" },
   ],
   // The open menu is added after these, in a frame of its own (openMenu), so it covers nothing.
   "Controls/Kebab menu": [
@@ -693,7 +695,7 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
     return { Label: choice.name, Description: choice.description, "Show description": true };
   },
   "Controls/Segmented control": (p) => {
-    const [first, second] = (p.Size === "md" ? CHOICES.modes : CHOICES.priority).options;
+    const [first, second] = (p.Size === "sm" ? CHOICES.priority : CHOICES.modes).options;
     return { "Label 1": first, "Label 2": second };
   },
   "Data/Expandable detail": () => ({ Label: "Breakdown" }),

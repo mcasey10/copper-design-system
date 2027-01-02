@@ -124,12 +124,13 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Controls/Segmented control": {
     description: "Two options side by side in a pill, of which exactly one is selected, such as Automated and Manual.",
     details:
-      "Size (md / sm) × Selected (first / second) × State (default / hover / focus). Label 1, Label 2 and Show icons are " +
+      "Size (md / sm / lg) × Selected (first / second) × State (default / hover / focus). Label 1, Label 2 and Show icons are " +
       "component properties. md is the mode toggle: 32-tall segments in a 1.5px border, with the automated (a lightning " +
       "bolt) and manual (a pencil) icons, 6 from their labels; sm is a setting's toggle, such as the optimization " +
       "priority: 28-tall segments in a 1px border, no icons (Show icons does nothing there). The selected segment is " +
       "filled with the accent and white text; under the pointer the other segment tints; the focus ring goes round the " +
-      "whole control. Labels are Body-strong and never truncate. The same in both densities. In code a radio group: Tab " +
+      "whole control. Labels are Body-strong and never truncate; at lg they wrap. lg is the touch size of the mode toggle: " +
+      "two equal segments across its container. The same in both densities. In code a radio group: Tab " +
       "enters at the selected segment, the arrow keys move and select; its label names the group.",
     use: "the user switches between two modes or settings that apply at once, such as Automated and Manual, or Tax-first and Balance-first.",
     dont:
@@ -141,9 +142,10 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
         Size: {
           md: "The mode toggle: 32-tall segments in a 1.5px border, with the automated (a lightning bolt) and manual (a pencil) icons, 6 from their labels.",
           sm: "A setting's toggle, such as the optimization priority: 28-tall segments in a 1px border, no icons (Show icons does nothing there).",
+          lg: "The touch size of the mode toggle: two equal segments, 48 tall, across its container, with the same icons and border as md.",
         },
       },
-      parts: ["Labels are Body-strong and never truncate."],
+      parts: ["Labels are Body-strong and never truncate; at lg they wrap."],
       behavior: ["The selected segment is filled with the accent and white text; under the pointer the other segment tints; the focus ring goes round the whole control."],
       layout: ["The same in both densities."],
     },

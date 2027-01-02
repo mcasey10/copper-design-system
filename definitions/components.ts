@@ -67,13 +67,14 @@ const DEFINITIONS = {
       slot("Content"),
     ],
   },
-  // 2 × 2 × 3 = 12 variants. Two options side by side in a pill, of which exactly one is selected: the mode toggle (md:
+  // 3 × 2 × 3 = 18 variants. Two options side by side in a pill, of which exactly one is selected: the mode toggle (md:
   // 32-tall segments in a 1.5px border, with the automated and manual icons) and the optimization priority toggle (sm:
-  // 28-tall segments in a 1px border, no icons). The segments are layers, not components. Selected is the control's
+  // 28-tall segments in a 1px border, no icons). lg is the touch size of the mode toggle: two equal segments, 48 tall,
+  // across its container. The segments are layers, not components. Selected is the control's
   // value; hover tints the unselected segment, focus rings the whole control (the selected segment holds the keyboard
   // focus). Show icons does nothing at sm, which has no icons. The same in both densities. In code a radio group.
   "Controls/Segmented control": {
-    variants: { Size: ["md", "sm"], Selected: ["first", "second"], State: ["default", "hover", "focus"] },
+    variants: { Size: ["md", "sm", "lg"], Selected: ["first", "second"], State: ["default", "hover", "focus"] },
     properties: [text("Label 1", "Option 1"), text("Label 2", "Option 2"), bool("Show icons", true)],
   },
   // 2 × 3 = 6 variants. A 24px button with three dots that opens a menu: Expanded is the menu's value, as the coach

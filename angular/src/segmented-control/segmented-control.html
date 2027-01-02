@@ -1,4 +1,4 @@
-<span class="cu-segmented__frame">
+<span class="cu-segmented__frame" [class.cu-segmented__frame--fills]="size() === 'lg'">
   <span [class]="sizeClass()" role="radiogroup" [attr.aria-label]="label()">
     @for (segment of segments(); track segment.value) {
       <label class="cu-segmented__segment" [class.cu-segmented__segment--selected]="selected() === segment.value">
