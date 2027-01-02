@@ -128,7 +128,7 @@ import { ensureSectionTabs } from "../components/sectionTabs";
 import { HEADER_FEATURES, SECTION_TABS, TOP_ITEMS } from "../../../definitions/words";
 import { TIPS } from "../../../definitions/tips";
 import { ORDER } from "../../../definitions/sample";
-import { accountGroups, breakdownLines, CHOICES, orderEntries, orderPlaced, priorityChoices, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
+import { accountGroups, amountToSell, breakdownLines, CHOICES, orderEntries, orderPlaced, priorityChoices, SCENARIO_MENU, STATUS_BADGES, summaryCards } from "../../../definitions/words";
 import { scenarioCard as sampleCard } from "../../../definitions/sample";
 import { space, setNum } from "@mcasey10/foundry/plugin/core/helpers";
 import content from "../../../content/figma";
@@ -187,7 +187,8 @@ const PREVIEW = "Preview";
  * The instances in each preview row: Button's kinds at md and sm, then its pills at the touch size, lg; Checkbox
  * unchecked and checked, at rest and disabled, then at lg;
  * Text field's default, error and disabled at both sizes; Amount input in dollars at md (default, error, disabled), and at
- * sm in dollars and shares (default), in shares with an error, and in percent (default); Badge with each icon; Figure in each direction at the
+ * sm in dollars and shares (default), in shares with an error, and in percent (default), then at lg, asking how much to
+ * sell; Badge with each icon; Figure in each direction at the
  * medium size, then a large gain and a small impact; the Lot detail header; Lot detail
  * row's gain, loss and hold-period gain, and a read-only gain; Lot details table in both Terms; Lot detail totals in each
  * Direction; Details row collapsed, expanded and disabled; Fund row in each mode; the Fund table header; the Summary
@@ -245,6 +246,7 @@ export const PREVIEW_VARIANTS: Record<string, Props[]> = {
     { Unit: "shares", Size: "sm", State: "default" },
     { Unit: "shares", Size: "sm", State: "error" },
     { Unit: "percent", Size: "sm", State: "default" },
+    { Unit: "dollars", Size: "lg", State: "default" },
   ],
   "Data/Badge": [
     { Tone: "warning", Icon: "warning" },
@@ -702,7 +704,13 @@ export const PREVIEW_PROPERTIES: Record<string, (props: Props) => Record<string,
   "Data/Badge": (p) =>
     p.Tone === "info" ? { Label: STATUS_BADGES.Processing.label } : p.Tone === "success" ? { Label: STATUS_BADGES.Executed.label } : undefined,
   "Data/Allocation stacked bar": (p) => (p[PREVIEW] === "with legend" ? { "Show legend": true } : undefined),
-  "Input/Amount input": (p) => (p.Unit === "shares" ? { Value: "12.500" } : p.Unit === "percent" ? { Value: "55%" } : undefined),
+  "Input/Amount input": (p): Record<string, string> | undefined => {
+    if (p.Size === "lg") {
+      const { label, value, helper } = amountToSell();
+      return { Label: label, Value: value, Helper: helper };
+    }
+    return p.Unit === "shares" ? { Value: "12.500" } : p.Unit === "percent" ? { Value: "55%" } : undefined;
+  },
   "Data/Figure": (p) => ({ Value: FIGURE_PREVIEW[p.Direction] }),
   "Data/Fund row": fundRowValues,
   "Data/Summary banner": bannerPreviewValues,

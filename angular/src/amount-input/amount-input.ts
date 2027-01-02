@@ -7,8 +7,9 @@
 // While the user types, the field shows what they typed, and each change is reported as valueInput, as the field would
 // hold it if it were left then, so a total can follow the typing. Text that isn't an amount, a negative number
 // included, is left as typed, for the application to mark invalid. The State part "error" is the input `invalid` (the
-// contract's stateInputs); focus is CSS (:focus-within); disabled the native disabled of the input inside. Height and
-// side padding follow the Density mode; the width doesn't (amount-input.css).
+// contract's stateInputs); focus is CSS (:focus-within); disabled the native disabled of the input inside. At md and sm,
+// height and side padding follow the Density mode; the width doesn't (amount-input.css). lg, the touch size, is the same in
+// both densities and fills its container: the host takes the class cu-fills.
 import { booleanAttribute, ChangeDetectionStrategy, Component, input, model, output, ViewEncapsulation } from "@angular/core";
 import type { VariantValue } from "../../../definitions/components";
 
@@ -48,11 +49,12 @@ let nextId = 0;
   styleUrl: "./amount-input.css",
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
+  host: { "[class.cu-fills]": "size() === 'lg'" },
 })
 export class AmountInput {
   /** Unit: dollars | shares | percent. */
   readonly unit = input<VariantValue<"Input/Amount input", "Unit">>("dollars");
-  /** Size: md | sm. */
+  /** Size: md | sm | lg (the touch size). */
   readonly size = input<VariantValue<"Input/Amount input", "Size">>("md");
   /** Label (text property). Without Show label, it is still the field's accessible name. */
   readonly label = input<string>("Amount");

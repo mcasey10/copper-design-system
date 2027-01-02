@@ -1,15 +1,18 @@
 <div
   class="cu-amount-input"
   [class.cu-amount-input--sm]="size() === 'sm'"
+  [class.cu-amount-input--lg]="size() === 'lg'"
   [class.cu-amount-input--invalid]="invalid()"
   [class.cu-amount-input--disabled]="disabled()"
   [attr.aria-disabled]="disabled() ? 'true' : null"
 >
   @if (showLabel()) {
-    <label class="cu-amount-input__label cu-text-label" [for]="id">{{ label() }}</label>
+    <label class="cu-amount-input__label" [class.cu-text-label]="size() !== 'lg'" [class.cu-text-body-strong]="size() === 'lg'" [for]="id">{{ label() }}</label>
   }
   <input
-    class="cu-amount-input__input cu-text-body-numeric"
+    class="cu-amount-input__input"
+    [class.cu-text-body-numeric]="size() !== 'lg'"
+    [class.cu-text-title]="size() === 'lg'"
     type="text"
     inputmode="decimal"
     autocomplete="off"

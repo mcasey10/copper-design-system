@@ -212,28 +212,36 @@ export const COMPONENT_DOCS: Record<string, ComponentDoc> = {
   "Input/Amount input": {
     description: "A field for typing an amount in dollars, shares or percent, right-aligned in tabular figures.",
     details:
-      "Unit (dollars / shares / percent) × Size (md / sm) × State (default / focus / error / error-focus / disabled). " +
+      "Unit (dollars / shares / percent) × Size (md / sm / lg) × State (default / focus / error / error-focus / disabled). " +
       "Label, Value, Helper, Show label and Show helper are component properties. The units look the same: what is " +
       "typed is read as written, a decimal point marking the fraction (25000 becomes $25,000.00, 25 becomes 25%), and " +
       "shown with 2 decimals for dollars, 3 for shares, and as a whole percent with % after it (33.5 becomes 34%), " +
       "formatted when the field loses focus. Each change is also reported as it is typed, so a total can follow. A " +
       "negative number isn't formatted: it stays as typed for the application to mark. The value is right-aligned in " +
-      "Body-numeric and never truncated. In an error, the border turns the critical color and the helper text becomes " +
-      "the error message. Height and side padding follow the Density mode; the width doesn't.",
+      "Body-numeric (Title at lg) and never truncated. In an error, the border turns the critical color and the helper " +
+      "text becomes the error message. lg is the touch size: 48 tall in both densities, filling its container, its text " +
+      "at 20 so that a phone's browser doesn't zoom in on it. At md and sm, height and side padding follow the Density " +
+      "mode; the width doesn't.",
     use:
       "the user types a dollar amount, a number of shares or a percentage, such as an amount to sell or a target mix: md " +
-      "on a page, sm in a table row. Name a percent field by what it's a percentage of, such as Stocks.",
+      "on a page, sm in a table row, lg on a narrow screen or wherever people touch. Name a percent field by what it's a " +
+      "percentage of, such as Stocks.",
     dont: "the value isn't an amount (use a text field), or the amount is shown but not edited (show it as text).",
     related: [FIGURES, FUND_LIST],
     definition: {
-      parts: ["The value is right-aligned in Body-numeric and never truncated."],
+      variantNotes: {
+        Size: {
+          lg: "The touch size: 48 tall in both densities, filling its container. The label in Body-strong, the value in Title, at 20 so that a phone's browser doesn't zoom in on it.",
+        },
+      },
+      parts: ["The value is right-aligned in Body-numeric (Title at lg) and never truncated."],
       behavior: [
         "The units look the same: what is typed is read as written, a decimal point marking the fraction (25000 becomes $25,000.00, 25 becomes 25%), and shown with 2 decimals for dollars, 3 for shares, and as a whole percent with % after it (33.5 becomes 34%), formatted when the field loses focus.",
         "Each change is also reported as it is typed, as the field would hold it if left then, so a total can follow the typing.",
         "A negative number isn't formatted: it stays as typed, for the application to mark as an error.",
         "In an error, the border turns the critical color and the helper text becomes the error message.",
       ],
-      layout: ["Height and side padding follow the Density mode; the width doesn't."],
+      layout: ["At md and sm, height and side padding follow the Density mode; the width doesn't. lg is the same in both densities."],
     },
   },
   "Data/Badge": {

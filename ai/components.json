@@ -1046,8 +1046,8 @@
       "id": "input-amount-input",
       "name": "Input/Amount input",
       "description": "A field for typing an amount in dollars, shares or percent, right-aligned in tabular figures.",
-      "details": "Unit (dollars / shares / percent) × Size (md / sm) × State (default / focus / error / error-focus / disabled). Label, Value, Helper, Show label and Show helper are component properties. The units look the same: what is typed is read as written, a decimal point marking the fraction (25000 becomes $25,000.00, 25 becomes 25%), and shown with 2 decimals for dollars, 3 for shares, and as a whole percent with % after it (33.5 becomes 34%), formatted when the field loses focus. Each change is also reported as it is typed, so a total can follow. A negative number isn't formatted: it stays as typed for the application to mark. The value is right-aligned in Body-numeric and never truncated. In an error, the border turns the critical color and the helper text becomes the error message. Height and side padding follow the Density mode; the width doesn't.",
-      "useWhen": "The user types a dollar amount, a number of shares or a percentage, such as an amount to sell or a target mix: md on a page, sm in a table row. Name a percent field by what it's a percentage of, such as Stocks.",
+      "details": "Unit (dollars / shares / percent) × Size (md / sm / lg) × State (default / focus / error / error-focus / disabled). Label, Value, Helper, Show label and Show helper are component properties. The units look the same: what is typed is read as written, a decimal point marking the fraction (25000 becomes $25,000.00, 25 becomes 25%), and shown with 2 decimals for dollars, 3 for shares, and as a whole percent with % after it (33.5 becomes 34%), formatted when the field loses focus. Each change is also reported as it is typed, so a total can follow. A negative number isn't formatted: it stays as typed for the application to mark. The value is right-aligned in Body-numeric (Title at lg) and never truncated. In an error, the border turns the critical color and the helper text becomes the error message. lg is the touch size: 48 tall in both densities, filling its container, its text at 20 so that a phone's browser doesn't zoom in on it. At md and sm, height and side padding follow the Density mode; the width doesn't.",
+      "useWhen": "The user types a dollar amount, a number of shares or a percentage, such as an amount to sell or a target mix: md on a page, sm in a table row, lg on a narrow screen or wherever people touch. Name a percent field by what it's a percentage of, such as Stocks.",
       "dontUseWhen": "The value isn't an amount (use a text field), or the amount is shown but not edited (show it as text).",
       "related": [
         {
@@ -1066,7 +1066,7 @@
       "figma": {
         "name": "Input/Amount input",
         "file": "https://www.figma.com/community/file/1719379957484027763",
-        "variants": 30,
+        "variants": 45,
         "variantProperties": [
           {
             "name": "Unit",
@@ -1080,7 +1080,8 @@
             "name": "Size",
             "values": [
               "md",
-              "sm"
+              "sm",
+              "lg"
             ]
           },
           {
@@ -1145,7 +1146,8 @@
             "kind": "variant",
             "values": [
               "md",
-              "sm"
+              "sm",
+              "lg"
             ]
           },
           {

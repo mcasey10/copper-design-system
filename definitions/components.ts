@@ -98,11 +98,12 @@ const DEFINITIONS = {
       bool("Show helper", true),
     ],
   },
-  // 3 × 2 × 5 = 30 variants. One field for dollars, shares and percent: the units look the same and differ only in how
-  // code formats the value. md (48px) is the page input; sm (28px, 120px wide) the input inside a table row. Value is
-  // one default for every variant, in dollars, as Figma keeps one default per text property; code starts empty.
+  // 3 × 3 × 5 = 45 variants. One field for dollars, shares and percent: the units look the same and differ only in how
+  // code formats the value. md (48px) is the page input; sm (28px, 120px wide) the input inside a table row; lg (48px in
+  // both densities) the touch size: it fills its container, its text at 20px. Value is one default for every variant, in
+  // dollars, as Figma keeps one default per text property; code starts empty.
   "Input/Amount input": {
-    variants: { Unit: ["dollars", "shares", "percent"], Size: ["md", "sm"], State: FIELD_STATES },
+    variants: { Unit: ["dollars", "shares", "percent"], Size: ["md", "sm", "lg"], State: FIELD_STATES },
     properties: [
       text("Label", "Amount"),
       text("Value", "$1,250.00"),

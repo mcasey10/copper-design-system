@@ -3,7 +3,7 @@
 //   1. Button's link kind uses Body-link and is underlined in every state; the other kinds use Body-strong. (Foundry's
 //      link-text rows check one layer in every variant, so they can't hold a rule that depends on the kind.)
 //   2. Each newer component's text layers use their text styles: Checkbox's label is Label (Body at lg); Amount input's label is
-//      Label, its value Body-numeric (tabular figures), its helper Label, or Label-strong in an error; Badge's label is
+//      Label (Body-strong at lg), its value Body-numeric (tabular figures; Title at lg), its helper Label, or Label-strong in an error; Badge's label is
 //      Badge. Figure: its value in its Size's style (large Heading, medium Body-strong-numeric, small Label-strong).
 //      Details row: the details text Small-italic, the trigger's label Label. Fund row: the fund name Label, the
 //      symbol Body-link (drawn as Link md; its color in row 9), the method Body-strong, eyebrow labels and the shares Eyebrow, the sell amount and the tax
@@ -20,7 +20,8 @@
 //   4. Sizes: heights, side paddings and the field's gaps are bound to Density variables, not straight to Size or
 //      Spacing, so both densities resolve: Button's primary and secondary kinds (the link kind hugs its label; lg, the touch
 //      size, is bound to size/48 and no Density variable), and every
-//      Text field and Amount input. A component that is the same in both densities is bound to its Size and Spacing steps and to no
+//      Text field and Amount input (its lg, the touch size: size/320 wide, its field size/48 tall at least, space/12 at the
+//      sides). A component that is the same in both densities is bound to its Size and Spacing steps and to no
 //      Density variable (Checkbox, Badge, Figure): Checkbox's box is size/16 (size/24 at lg, in a target size/48); Badge's padding is space/2 above and below and space/8 at the sides,
 //      its gap space/4 and its icon size/16. Details row: its header's minimum height and side padding
 //      (row/details-height, row/details-padding-x). Fund row: its main row's height, side padding, top padding and
@@ -513,7 +514,7 @@ const TEXT_STYLES: Record<string, (props: Record<string, string>) => Record<stri
       ? { "Row › Track › Stocks › Value": "Caption", "Row › Track › Bonds › Value": "Caption", "Row › Track › Reserves › Value": "Caption" }
       : {}),
   }),
-  "Input/Amount input": (p) => ({ Label: "Label", Value: "Body-numeric", Helper: p.State.indexOf("error") >= 0 ? "Label-strong" : "Label" }),
+  "Input/Amount input": (p) => ({ Label: p.Size === "lg" ? "Body-strong" : "Label", Value: p.Size === "lg" ? "Title" : "Body-numeric", Helper: p.State.indexOf("error") >= 0 ? "Label-strong" : "Label" }),
   "Data/Badge": () => ({ Label: "Badge" }),
   "Data/Details row": () => ({ "Header › Message › Details text": "Small-italic", "Header › Trigger › Label": "Label" }),
   "Data/Lot detail header": () => LOT_CELLS.reduce((all, cell) => ({ ...all, [`${cell} › Label`]: "Label-strong" }), {} as Record<string, string>),
@@ -1215,6 +1216,16 @@ function sizeBindings(setName: string, variant: ComponentNode): Binding[] {
     ];
   }
   const field = variant.findChild((n) => n.type === "FRAME" && n.name === "Field");
+  // Amount input's lg, the touch size: the same in both densities, at least 48 tall.
+  if (p.Size === "lg") {
+    return [
+      [variant, "width", ...s("size/320")],
+      [field, "minHeight", ...s("size/48")],
+      [field, "paddingLeft", ...sp("space/12")],
+      [field, "paddingRight", ...sp("space/12")],
+      [variant, "itemSpacing", ...d("field/gap")],
+    ];
+  }
   return [
     [field, "height", ...d(md ? "control/height" : "field/height-sm")],
     [field, "paddingLeft", ...d("field/padding-x")],

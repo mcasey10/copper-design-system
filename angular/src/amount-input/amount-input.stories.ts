@@ -13,6 +13,8 @@ import {
 import { COMPONENTS } from "../../../definitions/components";
 import { CONTRACT } from "../../../definitions/contract";
 import { docFor } from "../../../definitions/docs";
+import { amountToSell } from "../../../definitions/words";
+import { doubleText, expectNothingCut } from "../stories/text-size";
 import { AmountInput } from "./amount-input";
 
 const NAME = "Input/Amount input";
@@ -48,7 +50,7 @@ export const Invalid: Story = { name: "Error", args: { invalid: true, helper: "E
 
 export const Disabled: Story = { args: { disabled: true } };
 
-/** Both sizes: md (48px, 200px wide) on a page, sm (28px, 120px wide) inside a table row. */
+/** The two desktop sizes: md (48px, 200px wide) on a page, sm (28px, 120px wide) inside a table row. */
 export const Sizes: Story = {
   render: () => ({
     template: `<div class="cu-story-row"><cu-amount-input label="Medium" value="$1,250.00"></cu-amount-input><cu-amount-input size="sm" unit="shares" label="Small" value="12.500"></cu-amount-input></div>`,
@@ -67,6 +69,72 @@ export const AllVariants: Story = {
       className: "cu-variants",
       captionClass: "cu-text-caption",
     }),
+};
+
+const SELL = amountToSell();
+
+/** The field at lg, asking how much to sell, with its words and attributes. */
+const touch = (attributes = "", { label, value, helper } = SELL as { label: string; value: string; helper: string }) =>
+  `<cu-amount-input size="lg" label="${label}" value="${value}" helper="${helper}" ${attributes}></cu-amount-input>`;
+
+/**
+ * lg, the touch size, in a frame as wide as a phone: 48 tall, across the frame, its text at 20, so that a phone's browser
+ * doesn't zoom in on it. A phone shows its number keys.
+ */
+export const Touch: Story = {
+  name: "Touch size",
+  tags: ["narrow", "play-fn"],
+  render: () => ({ template: `<div class="cu-story-phone">${touch()}</div>` }),
+  play: async ({ canvas, canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>(".cu-story-phone")!;
+    const field = canvas.getByRole("textbox", { name: SELL.label });
+    await expect(field).toHaveValue(SELL.value);
+    await expect(field).toHaveAttribute("inputmode", "decimal");
+    await expect(getComputedStyle(field).fontSize).toBe("20px");
+    await expect(field.getBoundingClientRect().height).toBe(48);
+    await expect(field.getBoundingClientRect().width).toBe(frame.getBoundingClientRect().width);
+    await expectNothingCut(frame);
+  },
+};
+
+/** lg in its states: empty, focused, more than the account holds (and focused), and disabled. */
+export const TouchStates: Story = {
+  name: "Touch size, states",
+  tags: ["narrow"],
+  parameters: { pseudo: FORCED_STATES, controls: { disable: true } },
+  render: () => ({
+    template:
+      `<div class="cu-story-phone">${touch("", { ...SELL, value: "" })}${touch('data-state="focus"')}` +
+      `${touch('[invalid]="true"', { ...SELL, ...SELL.tooMuch })}${touch('[invalid]="true" data-state="focus"', { ...SELL, ...SELL.tooMuch })}${touch("disabled")}</div>`,
+  }),
+};
+
+/** A question and a helper text too long for one line wrap; the field stays 48 tall. */
+export const TouchLongLabel: Story = {
+  name: "Touch size, long label",
+  tags: ["narrow", "play-fn"],
+  render: () => ({
+    template: `<div class="cu-story-phone">${touch("", { ...SELL, label: `${SELL.label} Give the amount before tax, for the whole account.`, helper: `${SELL.helper}. An order can be for any part of it.` })}</div>`,
+  }),
+  play: async ({ canvas, canvasElement }) => {
+    await expectNothingCut(canvasElement.querySelector<HTMLElement>(".cu-story-phone")!);
+    await expect(canvas.getByRole("textbox").getBoundingClientRect().height).toBe(48);
+  },
+};
+
+/** Text at twice its size: the question and the helper text wrap, and the field grows with its amount. */
+export const TouchLargeText: Story = {
+  name: "Touch size, text at 200%",
+  tags: ["narrow", "play-fn"],
+  render: () => ({ template: `<div class="cu-story-phone">${touch()}</div>` }),
+  play: async ({ canvas, canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLElement>(".cu-story-phone")!;
+    doubleText(frame);
+    await expectNothingCut(frame);
+    const field = canvas.getByRole<HTMLInputElement>("textbox");
+    await expect(field.clientHeight).toBeGreaterThanOrEqual(parseFloat(getComputedStyle(field).lineHeight));
+    await expect(field.scrollWidth).toBeLessThanOrEqual(field.clientWidth);
+  },
 };
 
 /**

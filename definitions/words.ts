@@ -8,7 +8,7 @@
 // transaction history keeps "transaction" (it lists recorded transactions, each an executed sell order); the
 // reference is the order number everywhere.
 
-import { accountValues, historyValues, orderValues, priorityValues, SETTLEMENT, TAX_YEAR } from "./sample";
+import { accountBalance, accountValues, dollars, historyValues, orderValues, priorityValues, saleFigures, SALES, SETTLEMENT, TAX_YEAR } from "./sample";
 import type { HeaderIconName } from "./glyphs";
 
 /** A Segmented control's two options and its group's accessible name. */
@@ -39,6 +39,18 @@ export function priorityChoices() {
       figures: [{ label: "Est. net tax", value: v.estNetTax, direction: "none" as const }, ...v.changes.map((c) => ({ label: c.label, value: c.value, direction: c.status === "neutral" ? ("none" as const) : c.status }))],
     };
   });
+}
+
+/** The amount to sell, as the sale's first screen asks for it (Amount input at lg), for the sample sale from the taxable account. */
+export function amountToSell() {
+  const available = dollars(accountBalance("taxable"));
+  return {
+    label: "How much would you like to sell?",
+    value: dollars(saleFigures(SALES.automated).amount),
+    helper: `Available in this account: ${available}`,
+    /** More than the account holds, and the message it gets. */
+    tooMuch: { value: dollars(accountBalance("taxable") + 1), helper: `Enter ${available} or less, the amount available in this account.` },
+  };
 }
 
 /** A scenario card's kebab menu: its button's accessible name and the items. */
